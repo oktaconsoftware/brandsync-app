@@ -11,6 +11,7 @@
 // });
 
 
+
 import { config } from 'dotenv';
 import { defineConfig } from 'drizzle-kit';
 
@@ -24,6 +25,6 @@ export default defineConfig({
   dbCredentials: {
     // If process.env.DATABASE_URL is undefined, it will throw an error immediately 
     // to let you know the .env isn't loading.
-    url: "postgresql://postgres:Admin%40123@localhost:5432/brandsync", 
+    url: process.env.DATABASE_URL, 
   },
 });
