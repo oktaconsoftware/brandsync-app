@@ -1,0 +1,129 @@
+
+
+import { db } from "@/db";
+import { businesses, reviewSignals , userPlans  } from "@/db/schema";
+import { eq, and, gte, count, avg, sql, desc } from "drizzle-orm";
+import { auth } from "@/auth";
+import BoosterDashboard from "./BoosterDashboard";
+
+export const dynamic = 'force-dynamic';
+
+export default async function Page() {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+
+// 1. Updated fetch to include the Plan from userPlans table
+const [data] = await db
+  .select({
+    business: businesses,       // All columns from businesses
+    plan: userPlans.currentPlan  // Just the plan name from userPlans
+  })
+  .from(businesses)
+  .leftJoin(userPlans, eq(businesses.userId, userPlans.userId))
+  .where(eq(businesses.userId, session.user.id))
+  .limit(1);
+
+if (!data?.business) return null;
+
+// 2. Flatten the object so 'plan' is inside the business object
+const business = {
+  ...data.business,
+  plan: data.plan || "basic" // Default to basic if no plan record exists
+};
+
+  // --- STATS LOGIC ---
+  const totalReviewsRes = await db
+    .select({ value: count() })
+    .from(reviewSignals)
+    .where(and(eq(reviewSignals.businessId, business.id), eq(reviewSignals.actionType, "REDIRECT")));
+
+  const vibeRes = await db
+    .select({ value: avg(reviewSignals.starRating) })
+    .from(reviewSignals)
+    .where(eq(reviewSignals.businessId, business.id));
+
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+  
+  const currentWeek = await db
+    .select({ value: count() })
+    .from(reviewSignals)
+    .where(and(eq(reviewSignals.businessId, business.id), eq(reviewSignals.actionType, "REDIRECT"), gte(reviewSignals.createdAt, weekAgo)));
+
+  const stats = {
+    totalReviews: totalReviewsRes[0]?.value.toString() || "0",
+    velocity: currentWeek[0]?.value > 0 ? `+${currentWeek[0].value} New` : "0 New",
+    sentiment: vibeRes[0]?.value ? `${Number(vibeRes[0].value).toFixed(1)} / 5` : "n/a"
+  };
+
+  // --- GRAPH TELEMETRY LOGIC ---
+  // Using TO_CHAR to force DB into YYYY-MM-DD string immediately
+  const graphRes = await db.execute(sql`
+    SELECT 
+      TO_CHAR(created_at, 'YYYY-MM-DD') as db_date,
+      COUNT(CASE WHEN action_type = 'SCAN' THEN 1 END) as scans,
+      COUNT(CASE WHEN action_type = 'REDIRECT' THEN 1 END) as redirects
+    FROM review_signals 
+    WHERE business_id = ${business.id}
+    AND created_at >= CURRENT_DATE - INTERVAL '7 days'
+    GROUP BY db_date 
+    ORDER BY db_date ASC
+  `);
+
+  console.log("🚩 DB RAW ROWS:", graphRes.rows); // <--- Checkpoint 1 (Terminal)
+
+  // Create 7-day template strings
+  const dateTemplate = [...Array(7)].map((_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    return d.toISOString().split('T')[0];
+  }).reverse();
+
+  const chartData = dateTemplate.map(tempDate => {
+    const dbRow = graphRes.rows.find(row => row.db_date === tempDate);
+    
+    return {
+      name: new Date(tempDate).toLocaleDateString('en-US', { weekday: 'short' }),
+      scans: Number(dbRow?.scans || 0),
+      redirects: Number(dbRow?.redirects || 0),
+    };
+  });
+
+  console.log("🚩 FINAL CHART DATA:", chartData); // <--- Checkpoint 2 (Terminal)
+
+  // --- RECENT FEEDBACK ---
+  const recentSignals = await db
+    .select()
+    .from(reviewSignals)
+    .where(eq(reviewSignals.businessId, business.id))
+    .orderBy(desc(reviewSignals.createdAt))
+    .limit(5);
+
+  // --- MARKET BENCHMARK ---
+  const userRateRes = await db.execute(sql`
+    SELECT (COUNT(CASE WHEN action_type = 'REDIRECT' THEN 1 END) * 100.0 / NULLIF(COUNT(CASE WHEN action_type = 'SCAN' THEN 1 END), 0)) as rate
+    FROM review_signals WHERE business_id = ${business.id}
+  `);
+
+  const industryRateRes = await db.execute(sql`
+    SELECT (COUNT(CASE WHEN action_type = 'REDIRECT' THEN 1 END) * 100.0 / NULLIF(COUNT(CASE WHEN action_type = 'SCAN' THEN 1 END), 0)) as avg_rate
+    FROM review_signals rs JOIN businesses b ON rs.business_id = b.id
+    WHERE b.category = ${business.category} AND b.id != ${business.id}
+  `);
+
+  const benchmark = {
+    userRate: Math.round(userRateRes.rows[0]?.rate || 0),
+    industryRate: Math.round(industryRateRes.rows[0]?.avg_rate || 25),
+    category: business.category
+  };
+
+  return (
+    <BoosterDashboard 
+      business={business} 
+      stats={stats} 
+      graphData={chartData} 
+      recentSignals={recentSignals}
+      benchmark={benchmark}
+    />
+  );
+}

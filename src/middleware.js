@@ -1,0 +1,62 @@
+import NextAuth from "next-auth";
+
+const { auth } = NextAuth({
+  providers: [], 
+  secret: process.env.AUTH_SECRET,
+});
+
+export default auth((req) => {
+  const isLoggedIn = !!req.auth;
+  const userPlan = req.auth?.user?.plan; 
+  const { nextUrl } = req;
+
+  const isAuthPage = nextUrl.pathname === "/auth";
+  const isPlansPage = nextUrl.pathname === "/plans";
+  
+  // Flag detection
+  const hasResetFlag = nextUrl.searchParams.get("reset") === "true";
+  const hasRefreshFlag = nextUrl.searchParams.get("refresh");
+
+  // 1. If logged in and trying to access /auth
+  if (isLoggedIn && isAuthPage) {
+    // If resetting, allow them to see the auth page to change account
+    if (hasResetFlag) return null; 
+    
+    // If they have a plan and NO reset flag, force them forward
+    if (userPlan) return Response.redirect(new URL("/onboarding", nextUrl));
+    
+    // Otherwise, send to plans
+    return Response.redirect(new URL("/plans", nextUrl));
+  }
+
+ 
+// 2. Logic for /plans page
+  if (isLoggedIn && isPlansPage) {
+    // If the URL has ?refresh=... we ALLOW the user to stay here 
+    // even if the cookie/session still thinks they have a plan.
+    if (nextUrl.searchParams.get("refresh")) {
+      return null; // Stay on plans page
+    }
+
+    // If NO refresh flag and they have a plan, push them forward
+    if (userPlan) {
+      return Response.redirect(new URL("/onboarding", nextUrl));
+    }
+    return null; 
+  }
+
+  // 3. Protect routes
+  const isProtected = ["/dashboard", "/onboarding", "/checkout"].some(path => 
+    nextUrl.pathname.startsWith(path)
+  );
+
+  if (isProtected && !isLoggedIn) {
+    return Response.redirect(new URL("/auth", nextUrl));
+  }
+
+  return null;
+});
+
+export const config = {
+  matcher: ["/((?!api|_next/static|_next/image|assets|favicon.ico).*)"],
+};

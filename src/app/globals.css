@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  /* This links the font variable from layout.js to Tailwind */
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui;
+}
+
+/* Rest of your global styles... */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
