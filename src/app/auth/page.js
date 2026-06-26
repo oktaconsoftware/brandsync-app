@@ -190,7 +190,7 @@ export default function AuthPage() {
 //       </div>
 //     </main>
 
-<main className="min-h-screen w-full bg-[#F8FAFC] flex items-center justify-center p-3 sm:p-6 md:p-8 font-['Poppins',sans-serif] relative overflow-hidden">
+<main className="min-h-screen w-full flex items-center justify-center p-3 sm:p-6 md:p-8 font-['Poppins',sans-serif] relative overflow-hidden">
   <Toaster position="top-right" />
   
   {/* Background Pattern */}
@@ -198,7 +198,7 @@ export default function AuthPage() {
        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg width='28' height='49' viewBox='0 0 28 49' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.47v12.81l11 6.35 11-6.35V17.47L14 11.11 3 17.47z' fill='%233956BC'/%3E%3C/svg%3E")` }} />
 
   {/* Main Card Wrapper */}
-  <div className="w-full max-w-6xl flex flex-col lg:grid lg:grid-cols-12 bg-white shadow-2xl rounded-3xl md:rounded-[2.5rem] overflow-hidden relative z-10 border border-slate-100">
+  <div className="w-full max-w-6xl flex flex-col lg:grid lg:grid-cols-12   overflow-hidden relative z-10 ">
 
     {/* Left Side: Branding */}
     <div className="lg:col-span-5 p-6 md:p-10 border-b lg:border-b-0 lg:border-r border-slate-100 bg-slate-50/50 hidden lg:flex flex-col justify-between relative">
@@ -264,7 +264,7 @@ export default function AuthPage() {
     </div>
 
     {/* Right Side: Form */}
-    <div className="lg:col-span-7 p-5 sm:p-8 md:p-12 bg-white flex items-center justify-center">
+    <div className="lg:col-span-7 p-5 sm:p-8 md:p-12  flex items-center justify-center">
       <div className="max-w-sm mx-auto w-full">
         
         {/* Mobile branding visibility header (Hidden on desktop) */}
@@ -272,9 +272,9 @@ export default function AuthPage() {
           <img 
             src="/assets/logobrandsync.png" 
             alt="BrandSync" 
-            className="h-10 mx-auto mb-3 object-contain"
+            className="h-15 mx-auto mb-3 object-contain"
           />
-          <h1 className="text-xl font-semibold text-slate-900 px-2">
+          <h1 className="text-lg font-semibold text-slate-900 px-2">
             {mode === "signup" ? "Scale your reputation." : "System Access Entry"}
           </h1>
         </div>
@@ -282,7 +282,7 @@ export default function AuthPage() {
         <button 
           onClick={handleGoogleLogin} 
           disabled={loading}
-          className="w-full flex items-center justify-center gap-3 border border-slate-200 py-3 md:py-3.5 rounded-2xl hover:bg-slate-50 transition-all active:scale-[0.98] disabled:opacity-50"
+          className="w-full flex items-center justify-center gap-3  py-3 md:py-3.5 rounded-2xl hover:bg-slate-50 transition-all active:scale-[0.98] disabled:opacity-50"
         >
           <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5" alt="Google" />
           <span className="text-[14px] font-[600] text-slate-700">Continue with Google</span>
