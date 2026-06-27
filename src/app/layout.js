@@ -7,7 +7,13 @@ const poppins = Poppins({
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-poppins",
 });
-
+// 1. Export the viewport configuration to lock down zooming
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
 export const metadata = {
   title: "BrandSync | Reputation Empire",
   description: "Automate your reputation and shield your brand.",
