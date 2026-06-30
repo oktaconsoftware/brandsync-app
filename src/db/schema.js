@@ -146,7 +146,7 @@ export const sessions = pgTable("session", {
 //   legalName: varchar("legal_name", { length: 255 }).notNull(), // Exact G-Maps Name
 //   ownerName: varchar("owner_name", { length: 255 }),
 //   whatsappNumber: varchar("whatsapp_number", { length: 20 }).notNull(),
-//   category: varchar("category", { length: 100 }).default("Restaurant"),
+//   category: varchar("category", { length: 100 }).default("Automotive"),
   
 //   // NEW Fields Added Basic in Form
 //   managerName: varchar("manager_name", { length: 255 }), 
@@ -203,76 +203,7 @@ export const sessions = pgTable("session", {
 
 // by mrudula 
 
-// export const businesses = pgTable("businesses", {
-//   id:     serial("id").primaryKey(),
-//   userId: text("user_id")
-//     .notNull()
-//     .references(() => users.id, { onDelete: "cascade" }),
 
-//   // ── STEP 1: IDENTITY ──────────────────────────────────────────────────────
-//   legalName:      varchar("legal_name",      { length: 255 }).notNull(),
-//   category:       varchar("category",        { length: 100 }).default("Restaurant"),
-//   whatsappNumber: varchar("whatsapp_number", { length: 20  }).notNull(),
-//   googleReviewUrl: text("google_review_url"),
-
-//   // Social media links (optional)
-//   instagramUrl: text("instagram_url"),
-//   facebookUrl:  text("facebook_url"),
-//   websiteUrl:   text("website_url"),
-
-//   // Logo (base64 or CDN URL set after upload)
-//   logoUrl: text("logo_url"),
-
-//   // ── STEP 2: LOCATION & BRANDING ──────────────────────────────────────────
-//   shippingAddress: text("shipping_address").notNull(),
-//   shippingPincode: varchar("shipping_pincode", { length: 10 }),
-
-//   // Brand identity printed on hardware
-//   brandColor:   varchar("brand_color",   { length: 10  }).default("#3956BC"),
-//   standTagline: varchar("stand_tagline", { length: 100 }).default("Scan to Review"),
-
-//   // ── STEP 3: AI SETTINGS ───────────────────────────────────────────────────
-//   openTime:  varchar("open_time",  { length: 10 }).default("10:00"),
-//   closeTime: varchar("close_time", { length: 10 }).default("21:00"),
-
-//   aiLanguage:   varchar("ai_language", { length: 50 }).default("English"),
-//   revisitDays:  integer("revisit_days").default(30),
-//   cooldownPeriod: integer("cooldown_period").default(30),
-
-//   // Automation feature toggles
-//   enableSmartReminders:     boolean("enable_smart_reminders").default(true),
-//   enableFestivalGreetings:  boolean("enable_festival_greetings").default(true),
-//   enableDrySpellProtection: boolean("enable_dry_spell_protection").default(true),
-//   usePersonalization:       boolean("use_personalization").default(true),
-
-//   // Reputation shield — private number for negative-review alerts
-//   ownerPrivateWhatsapp: varchar("owner_private_whatsapp", { length: 20 }),
-
-//   // ── STEP 4 / HARDWARE STATE (set server-side, not by form) ───────────────
-//   isPrinting:  boolean("is_printing").default(false).notNull(),
-//   isEncoded:   boolean("is_encoded").default(false).notNull(),
-//   isOnboarded: boolean("is_onboarded").default(false).notNull(),
-//   shippingStatus: text("shipping_status").default("in-production"),
-
-//   // ── GOOGLE / VERIFICATION ─────────────────────────────────────────────────
-//   isVerified:    boolean("is_verified").default(false),
-//   googlePlaceId: text("google_place_id"),
-//   isNewBusiness: boolean("is_new_business").default(false).notNull(),
-
-//   // ── LEGACY / PRESERVED FIELDS (kept for backward compat) ─────────────────
-//   // name is kept as an alias for legalName in older code paths
-//   name:       varchar("name",        { length: 255 }),
-//   ownerName:  varchar("owner_name",  { length: 255 }),
-//   managerName: varchar("manager_name", { length: 255 }),
-
-//   // Pro-plan enterprise extras (unused at ₹399 tier)
-//   fullAutopilot:    boolean("full_autopilot").default(false),
-//   locationTwoName:  varchar("location_two_name", { length: 255 }),
-//   locationTwoUrl:   text("location_two_url"),
-
-//   // ── TIMESTAMPS ────────────────────────────────────────────────────────────
-//   createdAt: timestamp("created_at").defaultNow().notNull(),
-// });
 
 export const businesses = pgTable("businesses", {
   id: serial("id").primaryKey(),
@@ -282,11 +213,10 @@ export const businesses = pgTable("businesses", {
 
   // ── STEP 1: IDENTITY & SOCIALS ──────────────────────────────────────────────
   businessName:   varchar("business_name",   { length: 255 }), // Captured as form.businessName
-  legalName:      varchar("legal_name",      { length: 255 }).notNull(),
   ownerName:      varchar("owner_name",      { length: 255 }),
-  managerName:    varchar("manager_name",    { length: 255 }),
-  category:       varchar("category",        { length: 100 }).default("Restaurant"),
+  category:       varchar("category",        { length: 100 }).default("Automotive"),
   industry:       varchar("industry",        { length: 100 }).default("Food & Beverage"),
+  businessType: varchar("business_type", { length: 30 }).default("Service Based"),
   description:    text("description"),
   logoUrl:        text("logo_url"),
   
