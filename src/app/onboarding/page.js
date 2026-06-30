@@ -85,45 +85,56 @@ return (
     <div className="max-w-7xl mx-auto relative z-10">
       
       {/* --- CONSOLE HEADER --- */}
-      <div className="mb-8 border-b border-slate-200 pb-6 flex flex-col md:flex-row justify-between items-end gap-4">
-        <div className="text-left">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="px-2 py-0.5 bg-slate-700 text-white text-[10px] font-base  rounded-md">
-              Terminal Step 02
-            </div>
-            <div className="h-px w-8 bg-slate-200" />
-            <span className="text-slate-400 font-base text-[10px]">Node Configuration Protocol</span>
-          </div>
-          
-          <h1 className="text-[24px] font-semibold text-slate-900">
-            Configure <span className="text-[#3956BC]">{plan}</span> Package
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={() => setHasGoogleLink(null)}
-            className="flex items-center gap-2 px-3 py-1.5 border border-slate-200 bg-white text-slate-500 rounded-md font-semibold hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer group"
-          >
-            <ArrowLeft size={12} className="group-hover:-translate-x-1 transition-transform" />
-            Change Node
-          </button>
-          
-          <div className="h-8 w-px bg-slate-200 hidden md:block" />
-          
-          <div className="hidden md:flex flex-col text-right">
-            <span className="text-[10px] font-[600] text-slate-400  ">Auth Status</span>
-            <span className="text-[8px]  text-emerald-500 ">Verified Merchant</span>
-          </div>
-        </div>
+     
+<div className="mb-8 flex flex-col gap-6 border-b border-slate-200 pb-6 md:flex-row md:items-center md:justify-between">
+  {/* Left Side: Hierarchy & Title */}
+  <div className="flex flex-col items-start gap-2">
+    {/* Breadcrumb / Protocol Info */}
+    <div className="flex flex-wrap items-center gap-2 text-[10px] font-medium sm:gap-3">
+      <div className="rounded-md bg-slate-800 px-2 py-0.5 font-semibold text-white">
+        Terminal Step 02
       </div>
+      <div className="h-px w-6 bg-slate-200 sm:w-8" />
+      <span className="text-slate-400">Node Configuration Protocol</span>
+    </div>
+    
+    {/* Main Heading */}
+    <h1 className="text-xl font-bold tracking-tight text-gray-950 sm:text-2xl md:text-3xl">
+      Configure <span className="text-blue-600">basic</span> Package
+    </h1>
+  </div>
 
+  {/* Right Side: Actions & Status */}
+  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 md:border-none md:pt-0">
+    {/* Action Button */}
+    <button 
+      onClick={() => setHasGoogleLink(null)}
+      className="group flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition-all hover:bg-slate-50 hover:text-slate-900 shadow-sm"
+    >
+      <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" />
+      Change Node
+    </button>
+    
+    {/* Divider (Hidden on Mobile) */}
+    <div className="hidden h-8 w-px bg-slate-200 md:block" />
+    
+    {/* Status Info (Adaptive layout) */}
+    <div className="flex flex-row items-center gap-2 text-left md:flex-col md:items-end md:gap-0 md:text-right">
+      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        Auth Status:
+      </span>
+      <span className="inline-flex items-center rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 md:bg-transparent md:p-0 md:text-emerald-500">
+        Verified Merchant
+      </span>
+    </div>
+  </div>
+</div>
       {/* --- FORM DEPLOYMENT ZONE --- */}
-      <div className="bg-white border border-slate-200 rounded-md shadow-sm overflow-hidden">
+      <div className="  overflow-hidden">
         {/* Module ID Bar */}
-        <div className="bg-slate-50 px-4 py-2 border-b border-slate-200 flex items-center gap-2">
-           <div className="w-2 h-2 rounded-full bg-[#3956BC]" />
-           <span className="text-[10px] font-semibold  text-slate-400">
+        <div className=" py-2  flex items-center gap-2">
+           <div className="w-2 h-2" />
+           <span className="text-[10px] font-semibold  ">
             Active : <span className="text-blue-400 text-[12px]">{plan.toUpperCase()}</span> Logic v1.0
            </span>
         </div>
