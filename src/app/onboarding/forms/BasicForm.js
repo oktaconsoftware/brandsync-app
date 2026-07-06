@@ -669,7 +669,7 @@ export function BasicForm({ plan, hasGoogle }) {
       style={{ fontFamily: "'Poppins', sans-serif" }}
     >
       {/* ── LEFT SIDEBAR ── */}
-      <aside className="lg:w-[300px] xl:w-[340px] bg-[linear-gradient(165deg,#0A1130_0%,#141C45_55%,#1E2A66_100%)] border-b lg:border-b-0 lg:border-r border-slate-200 p-5 sm:p-6 lg:p-8 flex flex-col justify-between shrink-0 relative overflow-hidden">
+      <aside className="lg:w-[300px] xl:w-[340px] bg-[#3956BC] border-b lg:border-b-0 lg:border-r border-slate-200 p-5 sm:p-6 lg:p-8 flex flex-col justify-between shrink-0 relative overflow-hidden">
         {/* ambient glow */}
         <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64  bg-[#5571E3]/25 blur-[90px]" />
         <div className="pointer-events-none absolute bottom-0 left-0 w-48 h-48  bg-amber-400/10 blur-[80px]" />
@@ -678,11 +678,9 @@ export function BasicForm({ plan, hasGoogle }) {
         <div className="space-y-5 lg:space-y-7 relative">
           <div className="flex items-center justify-between pb-5 lg:pb-6 border-b border-white/[0.08]">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-[#5571E3] to-[#3956BC] rounded-xl flex items-center justify-center shadow-lg shadow-blue-900/40 ring-1 ring-white/10">
-                <Cpu size={18} className="text-white" />
-              </div>
+           
               <div className="min-w-0">
-                <p className="text-[13px] sm:text-[14px] font-bold text-white leading-none truncate tracking-wide">BrandSync</p>
+                <img src="assets/logobrandsync.png" alt="logobrandsync" className="w-60 h-20" />
                 <p className="text-[10px] sm:text-[11px] font-semibold text-amber-300 mt-1 truncate">
                   {plan === "pro" ? "₹799 Pro Setup" : "₹399 Smart Setup"}
                 </p>
@@ -750,7 +748,7 @@ export function BasicForm({ plan, hasGoogle }) {
             style={{ width: `${progressPercent}%` }}
           />
         </div>
-        <div className="flex items-center justify-between px-4 sm:px-8 py-3.5 sm:py-4 border-b border-slate-100">
+        <div className="flex items-center justify-between px-3 sm:px-2 py-3.5 sm:py-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <span className="text-[12px] sm:text-[13px] font-bold text-slate-800">{progressPercent}% complete</span>
             <span className="hidden sm:inline text-[11px] text-slate-300">·</span>
@@ -763,7 +761,7 @@ export function BasicForm({ plan, hasGoogle }) {
         </div>
 
         <form onSubmit={(e) => e.preventDefault()} className="flex flex-col h-full">
-          <div className="flex-1 px-4 py-5 sm:p-8 md:p-10 lg:p-12 xl:p-14 flex flex-col overflow-y-auto">
+          <div className="flex-1 px-3 md:px-2 py-5 sm:p-8 md:p-10 lg:p-12 xl:p-14 flex flex-col overflow-y-auto">
             <div className="max-w-[580px] w-full mx-auto pb-8">
 
               {/* ── STEP 1 – BUSINESS PROFILE ── */}
@@ -890,7 +888,7 @@ export function BasicForm({ plan, hasGoogle }) {
 
                   <SectionLabel icon={<Sparkles size={13} />} label="AI Preferences" badge="Editable later" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                    <SelectField label="AI Language" value={form.aiLanguage} onChange={v => set("aiLanguage", v)} options={["English","Hindi","Marathi","Tamil","Telugu","Gujarati","Bengali","Kannada"]} />
+                    <SelectField label="AI Language" value={form.aiLanguage} onChange={v => set("aiLanguage", v)} options={["English"]} />
                     <SelectField label="Reminder Interval" value={String(form.revisitDays)} onChange={v => set("revisitDays", Number(v))} options={["7","14","21","30","45","60"]} suffix=" days" />
                   </div>
 

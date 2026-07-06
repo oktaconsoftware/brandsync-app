@@ -88,7 +88,7 @@ return (
      
 <div className="mb-8 flex flex-col gap-6 border-b border-slate-200 pb-6 md:flex-row md:items-center md:justify-between">
   {/* Left Side: Hierarchy & Title */}
-  <div className="flex flex-col items-start gap-2">
+  <div className="flex flex-col items-start gap-2 px-3 md:px-0">
     {/* Breadcrumb / Protocol Info */}
     <div className="flex flex-wrap items-center gap-2 text-[10px] font-medium sm:gap-3">
       <div className="rounded-md bg-slate-800 px-2 py-0.5 font-semibold text-white">
@@ -105,14 +105,13 @@ return (
   </div>
 
   {/* Right Side: Actions & Status */}
-  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 md:border-none md:pt-0">
+  <div className="flex flex-wrap items-center justify-between gap-4 px-3 md:px-0 border-t border-slate-100 pt-4 md:border-none md:pt-0">
     {/* Action Button */}
     <button 
       onClick={() => setHasGoogleLink(null)}
       className="group flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition-all hover:bg-slate-50 hover:text-slate-900 shadow-sm"
     >
       <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" />
-      Change Node
     </button>
     
     {/* Divider (Hidden on Mobile) */}
