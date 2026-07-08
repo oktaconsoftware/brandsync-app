@@ -63,6 +63,191 @@
 // }
 
 
+// import { auth } from "@/auth";
+// import { db } from "@/db";
+// import { businesses, users } from "@/db/schema";
+// import { eq } from "drizzle-orm";
+// import { NextResponse } from "next/server";
+
+// export async function POST(req) {
+//   try {
+//     const session = await auth();
+
+//     if (!session?.user?.id) {
+//       return NextResponse.json(
+//         { error: "Unauthorized" },
+//         { status: 401 }
+//       );
+//     }
+
+//     const data = await req.json();
+
+//     // Google Verification Logic
+//     const isVerified =
+//       data.hasGoogle === true &&
+//       data.googleReviewUrl &&
+//       data.googleReviewUrl.length > 10;
+
+//     await db.insert(businesses).values({
+//       // =====================================================
+//       // USER
+//       // =====================================================
+//       userId: session.user.id,
+
+//       // =====================================================
+//       // STEP 1 : BUSINESS IDENTITY
+//       // =====================================================
+//       businessName: data.businessName || data.name || "My Business",
+//       ownerName: data.ownerName || null,
+
+//       category: data.category || "Restaurant",
+//       industry: data.industry || "Food & Beverage",
+//       businessType: data.businessType || "Service Based",
+
+//       description: data.description || null,
+
+//       logoUrl: data.logoUrl || null,
+
+//       whatsappNumber: data.whatsappNumber,
+
+//       businessPhone: data.businessPhone || null,
+
+//       emailAddress: data.emailAddress || null,
+
+//       instagramUrl: data.instagramUrl || null,
+
+//       facebookUrl: data.facebookUrl || null,
+
+//       websiteUrl: data.websiteUrl || null,
+
+//       // =====================================================
+//       // STEP 2 : ADDRESS
+//       // =====================================================
+
+//       shippingAddress: data.shippingAddress || "Pending",
+
+//       city: data.city || null,
+
+//       state: data.state || null,
+
+//       shippingPincode: data.shippingPincode || null,
+
+//       googleMapsUrl: data.googleMapsUrl || null,
+
+//       googleReviewUrl: data.googleReviewUrl || null,
+
+//       brandColor: data.brandColor || "#3956BC",
+
+//       standTagline:
+//         data.standTagline || "Scan to Review",
+
+//       // =====================================================
+//       // STEP 3 : AI SETTINGS
+//       // =====================================================
+
+//       openTime: data.openTime || "10:00",
+
+//       closeTime: data.closeTime || "21:00",
+
+//       aiLanguage: data.aiLanguage || "English",
+
+//       revisitDays:
+//         data.revisitDays
+//           ? Number(data.revisitDays)
+//           : 30,
+
+//       cooldownPeriod:
+//         data.cooldownPeriod
+//           ? Number(data.cooldownPeriod)
+//           : 30,
+
+//       enableSmartReminders:
+//         data.enableSmartReminders ?? true,
+
+//       enableFestivalGreetings:
+//         data.enableFestivalGreetings ?? true,
+
+//       enableDrySpellProtection:
+//         data.enableDrySpellProtection ?? true,
+
+//       usePersonalization:
+//         data.usePersonalization ?? true,
+
+//       ownerPrivateWhatsapp:
+//         data.ownerPrivateWhatsapp || null,
+
+//       // =====================================================
+//       // STEP 4 : HARDWARE
+//       // =====================================================
+
+//       isPrinting: false,
+
+//       isEncoded: false,
+
+//       isOnboarded: true,
+
+//       shippingStatus: "in-production",
+
+//       // =====================================================
+//       // GOOGLE
+//       // =====================================================
+
+//       isVerified,
+
+//       googlePlaceId:
+//         data.googlePlaceId || null,
+
+//       isNewBusiness:
+//         data.isNewBusiness ?? false,
+
+//       // =====================================================
+//       // LEGACY FIELDS
+//       // =====================================================
+
+//       name:
+//         data.businessName ||
+//         data.name ||
+//         "My Business",
+
+//       fullAutopilot:
+//         data.fullAutopilot ?? false,
+
+//       locationTwoName:
+//         data.locationTwoName || null,
+
+//       locationTwoUrl:
+//         data.locationTwoUrl || null,
+//     });
+
+//     // =====================================================
+//     // USER ONBOARDED
+//     // =====================================================
+
+//     await db
+//       .update(users)
+//       .set({
+//         onboarded: true,
+//       })
+//       .where(eq(users.id, session.user.id));
+
+//     return NextResponse.json({
+//       success: true,
+//     });
+//   } catch (error) {
+//     console.error("ONBOARDING_ERROR:", error);
+
+//     return NextResponse.json(
+//       {
+//         error: "Failed to deploy infrastructure",
+//       },
+//       {
+//         status: 500,
+//       }
+//     );
+//   }
+// }
+
+//This Code is commented by Aditya Salokhe
 import { auth } from "@/auth";
 import { db } from "@/db";
 import { businesses, users } from "@/db/schema";

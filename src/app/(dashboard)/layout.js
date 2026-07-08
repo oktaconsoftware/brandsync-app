@@ -138,6 +138,154 @@
 // }
 
 
+// export const dynamic = "force-dynamic";
+
+// import { auth } from "@/auth";
+// import { redirect } from "next/navigation";
+// import { db } from "@/db";
+// import { businesses, userPlans } from "@/db/schema";
+// import { eq } from "drizzle-orm";
+// import Sidebar from "./Sidebar"; 
+// import ProfileDropdown from "./dashboard/ProfileDropdown";
+// import Link from "next/link";
+// import { Globe, Crown, Zap, Building2, ShieldAlert, ArrowRight, ShieldCheck } from "lucide-react"; 
+
+// export default async function DashboardLayout({ children }) {
+//   const session = await auth();
+//   if (!session?.user?.id) redirect("/auth");
+
+//   const [business] = await db.select().from(businesses).where(eq(businesses.userId, session.user.id)).limit(1);
+//   const [planRecord] = await db.select().from(userPlans).where(eq(userPlans.userId, session.user.id)).limit(1);
+
+//   if (!business) redirect("/onboarding");
+
+//   // Logic Constants
+//   const isUnverified = !business.isVerified;
+//   const brandColor = business.brandColor || "#3957BB";
+//   const activePlan = planRecord?.currentPlan?.toLowerCase() || "basic";
+
+//   const planStyles = {
+//     basic: {
+//       label: "Basic",
+//       icon: <Zap size={14} />,
+//       colorClass: "bg-blue-50/50 border-blue-100 text-blue-600",
+//     },
+//     pro: {
+//       label: "Pro",
+//       icon: <Crown size={14} />,
+//       colorClass: "bg-emerald-50/50 border-emerald-100 text-emerald-600",
+//     },
+//     business: {
+//       label: "Empire",
+//       icon: <Building2 size={14} />,
+//       colorClass: "bg-slate-900 border-slate-800 text-white shadow-md",
+//     }
+//   };
+
+//   const style = planStyles[activePlan] || planStyles.basic;
+
+//   return (
+//     <div 
+//       className="flex min-h-screen w-full overflow-hidden bg-slate-50 flex-col md:flex-row"
+//       style={{ "--brand": brandColor }}
+//     >
+//       {/* SIDEBAR NAVIGATION CONTROL */}
+//       <Sidebar 
+//         brandColor={brandColor} 
+//         businessName={business.legalName || business.name} 
+//         logoUrl={business.logoUrl} 
+//         plan={activePlan}
+//       />
+
+//       {/* CORE INTERFACE WRAPPER */}
+//       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto overflow-x-hidden">
+        
+//         {/* MODERN SHIELD BANNER */}
+//         {isUnverified && (
+//           <div className="bg-slate-900 text-white py-3.5 px-4 sm:px-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between z-[40] animate-in slide-in-from-top duration-500 w-full shrink-0">
+//             <div className="flex items-start sm:items-center gap-3 min-w-0">
+//               <div className="p-2 bg-amber-500 rounded-xl shadow-lg shadow-amber-500/20 shrink-0 mt-0.5 sm:mt-0">
+//                 <ShieldAlert size={14} className="text-slate-900" />
+//               </div>
+//               <div className="flex flex-col min-w-0">
+//                 <p className="text-[12px] font-semibold tracking-tight leading-snug">
+//                   Infrastructure in Shield Mode
+//                 </p>
+//                 <p className="text-[10px] text-slate-400 font-medium leading-normal mt-0.5 sm:mt-0">
+//                   Connect your Google Business link to activate hardware sync
+//                 </p>
+//               </div>
+//             </div>
+//             <Link 
+//               href="/dashboard/settings" 
+//               className="group flex items-center justify-center gap-2 bg-white/10 hover:bg-white text-white hover:text-slate-900 px-4 sm:px-5 py-2 w-full sm:w-auto rounded-xl border border-white/10 transition-all duration-300 cursor-pointer shrink-0 text-center"
+//             >
+//               <span className="text-[11px] font-semibold">Connect Google</span>
+//               <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform shrink-0" />
+//             </Link>
+//           </div>
+//         )}
+
+//         {/* HEADER CONTROL BAR */}
+//         <header className="h-20 bg-white/80 backdrop-blur-xl border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-5 sticky top-0 z-30 shrink-0 w-full">
+          
+//           {/* LEFT HEADER: NAVIGATION & STATUS CHIPS */}
+//           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+           
+//            {/* HOME DOMAIN LINK */}
+// <Link href="/" className="flex items-center gap-2 text-slate-500 transition-all duration-300 hover:scale-105 group cursor-pointer shrink-0 p-1">
+//   <Globe size={16} className="group-hover:text-[var(--brand)] transition-colors shrink-0" />
+//   <span className="text-[12px] font-semibold text-slate-700 group-hover:text-slate-900 transition-colors">
+//     {business.name}
+//   </span>
+// </Link>
+
+//             <div className="h-4 w-px bg-slate-200 hidden sm:block shrink-0" />
+
+//             {/* APPLICATION INFRASTRUCTURE BADGE */}
+//             <div className={`flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-xl border transition-all shrink-0 ${style.colorClass}`}>
+//               <span className="shrink-0">{style.icon}</span>
+//               <span className="text-[11px] font-bold tracking-tight uppercase sm:normal-case sm:font-semibold">
+//                 {style.label}<span className="hidden sm:inline"> System</span>
+//               </span>
+//             </div>
+
+//             {/* VERIFICATION BADGE */}
+//             {!isUnverified && (
+//               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 shrink-0">
+//                 <ShieldCheck size={13} className="shrink-0" />
+//                 <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider hidden xs:inline-block">Node Active</span>
+//               </div>
+//             )}
+//           </div>
+
+//           {/* RIGHT HEADER: PROFILE DROP-DOWN WINDOW */}
+//           <div className="flex items-center gap-3 shrink-0">
+//             <div className="h-8 w-px bg-slate-200 hidden xs:block shrink-0" />
+//             <div className="shrink-0">
+//               <ProfileDropdown 
+//                 businessName={business.name} 
+//                 email={session.user.email} 
+//                 whatsapp={business.whatsappNumber}
+//                 googleUrl={business.googleReviewUrl}
+//                 brandColor={brandColor} 
+//               />
+//             </div>
+//           </div>
+//         </header>
+
+//         {/* MAIN VIEWPANEL INTERFACE AREA */}
+//         <main className="flex-1 w-full min-w-0 p-3 sm:p-6 md:p-8 bg-[#F8FAFC]">
+//           <div className="max-w-[1600px] mx-auto w-full">
+//             {children}
+//           </div>
+//         </main>
+//       </div>
+//     </div>
+//   );
+// }
+
+//This Code Is Commented by Aditya Salokhe
 export const dynamic = "force-dynamic";
 
 import { auth } from "@/auth";
@@ -152,11 +300,20 @@ import { Globe, Crown, Zap, Building2, ShieldAlert, ArrowRight, ShieldCheck } fr
 
 export default async function DashboardLayout({ children }) {
   const session = await auth();
+  
+  // 1. Check if logged in
   if (!session?.user?.id) redirect("/auth");
 
+  // 2. CHECK ONBOARDING STATUS (If false, kick them to onboarding)
+  if (session.user.onboarded === false) {
+    redirect("/onboarding");
+  }
+
+  // 3. Fetch Business & Plan Data (Only runs if they passed the onboarding check!)
   const [business] = await db.select().from(businesses).where(eq(businesses.userId, session.user.id)).limit(1);
   const [planRecord] = await db.select().from(userPlans).where(eq(userPlans.userId, session.user.id)).limit(1);
 
+  // Fallback catch just in case their business data was deleted
   if (!business) redirect("/onboarding");
 
   // Logic Constants
@@ -231,14 +388,14 @@ export default async function DashboardLayout({ children }) {
           
           {/* LEFT HEADER: NAVIGATION & STATUS CHIPS */}
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-           
-           {/* HOME DOMAIN LINK */}
-<Link href="/" className="flex items-center gap-2 text-slate-500 transition-all duration-300 hover:scale-105 group cursor-pointer shrink-0 p-1">
-  <Globe size={16} className="group-hover:text-[var(--brand)] transition-colors shrink-0" />
-  <span className="text-[12px] font-semibold text-slate-700 group-hover:text-slate-900 transition-colors">
-    {business.name}
-  </span>
-</Link>
+            
+            {/* HOME DOMAIN LINK */}
+            <Link href="/" className="flex items-center gap-2 text-slate-500 transition-all duration-300 hover:scale-105 group cursor-pointer shrink-0 p-1">
+              <Globe size={16} className="group-hover:text-[var(--brand)] transition-colors shrink-0" />
+              <span className="text-[12px] font-semibold text-slate-700 group-hover:text-slate-900 transition-colors">
+                {business.name}
+              </span>
+            </Link>
 
             <div className="h-4 w-px bg-slate-200 hidden sm:block shrink-0" />
 
