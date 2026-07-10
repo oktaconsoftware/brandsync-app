@@ -1265,6 +1265,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation"; // <-- NEW IMPORT
 import {
   Loader2,
   Zap,
@@ -1524,8 +1525,14 @@ const STEP_FEATURES = {
 
 // ─── MAIN COMPONENT
 export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
+  const router = useRouter(); // <-- NEW
+  const searchParams = useSearchParams(); // <-- NEW
   const [loading, setLoading] = useState(false);
-  const [activeStep, setActiveStep] = useState(1);
+
+  // <-- NEW: Check the URL for the current step, default to 1
+  const initialStep = parseInt(searchParams.get("step")) || 1;
+  const [activeStep, setActiveStep] = useState(initialStep);
+
   const [lastSaved, setLastSaved] = useState("Just now");
 
   const [form, setForm] = useState({
@@ -1594,8 +1601,24 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
     return () => clearTimeout(timeout);
   }, [form]);
 
-  const nextStep = () => setActiveStep((s) => Math.min(s + 1, 4));
-  const prevStep = () => setActiveStep((s) => Math.max(s - 1, 1));
+  // --- NEW: URL Syncing Logic ---
+  // This pushes the new step to the URL without reloading the page
+  const updateStepInUrl = (newStep) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("step", newStep);
+    router.push(`?${params.toString()}`, { scroll: false });
+  };
+
+  const nextStep = () => updateStepInUrl(Math.min(activeStep + 1, 4));
+  const prevStep = () => updateStepInUrl(Math.max(activeStep - 1, 1));
+
+  // This listens for when the user clicks the Browser Back/Forward arrows
+  useEffect(() => {
+    const stepFromUrl = parseInt(searchParams.get("step")) || 1;
+    if (stepFromUrl !== activeStep) {
+      setActiveStep(stepFromUrl);
+    }
+  }, [searchParams]);
   const progressPercent = Math.round(((activeStep - 1) / 3) * 100);
 
   // Explicitly handled submission function to prevent accidental triggers
@@ -1604,9 +1627,9 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
     try {
       // NEW: Combine 3 separate keywords into a single comma-separated string for the database
       const autoKeywords = [form.keyword1, form.keyword2, form.keyword3]
-        .map(kw => kw ? kw.trim() : "") 
-        .filter(Boolean)                 
-        .join(", ");                    
+        .map((kw) => (kw ? kw.trim() : ""))
+        .filter(Boolean)
+        .join(", ");
 
       // NEW: Exclude individual keyword fields to keep the API payload clean
       const { keyword1, keyword2, keyword3, ...restOfForm } = form;
@@ -1614,11 +1637,11 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
       const res = await fetch("/api/onboarding/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          ...restOfForm, 
-          plan, 
+        body: JSON.stringify({
+          ...restOfForm,
+          plan,
           hasGoogle,
-          autoKeywords // NEW: Added the formatted keywords string to the final payload
+          autoKeywords, // NEW: Added the formatted keywords string to the final payload
         }),
       });
 
