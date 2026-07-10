@@ -267,11 +267,12 @@ export async function POST(req) {
 
     const data = await req.json();
 
-    // Google Verification Logic
-    const isVerified =
+    // STRICT BOOLEAN FIX: Ensures this returns true or false, preventing Postgres 'empty string' errors
+    const isVerified = Boolean(
       data.hasGoogle === true &&
-      data.googleReviewUrl &&
-      data.googleReviewUrl.length > 10;
+      typeof data.googleReviewUrl === "string" &&
+      data.googleReviewUrl.length > 10
+    );
 
     await db.insert(businesses).values({
       // =====================================================
@@ -306,7 +307,7 @@ export async function POST(req) {
       websiteUrl: data.websiteUrl || null,
 
       // =====================================================
-      // STEP 2 : ADDRESS
+      // STEP 2 : ADDRESS & BRANDING
       // =====================================================
 
       shippingAddress: data.shippingAddress || "Pending",
@@ -320,11 +321,13 @@ export async function POST(req) {
       googleMapsUrl: data.googleMapsUrl || null,
 
       googleReviewUrl: data.googleReviewUrl || null,
+      
+      // Auto Keywords
+      autoKeywords: data.autoKeywords || null,
 
       brandColor: data.brandColor || "#3956BC",
 
-      standTagline:
-        data.standTagline || "Scan to Review",
+      standTagline: data.standTagline || "Scan to Review",
 
       // =====================================================
       // STEP 3 : AI SETTINGS
@@ -336,30 +339,17 @@ export async function POST(req) {
 
       aiLanguage: data.aiLanguage || "English",
 
-      revisitDays:
-        data.revisitDays
-          ? Number(data.revisitDays)
-          : 30,
+      revisitDays: data.revisitDays ? Number(data.revisitDays) : 30,
 
-      cooldownPeriod:
-        data.cooldownPeriod
-          ? Number(data.cooldownPeriod)
-          : 30,
+      cooldownPeriod: data.cooldownPeriod ? Number(data.cooldownPeriod) : 30,
 
-      enableSmartReminders:
-        data.enableSmartReminders ?? true,
+      // Strict cast fallback for AI toggles to prevent DB crash
+      enableSmartReminders: data.enableSmartReminders !== undefined ? Boolean(data.enableSmartReminders) : true,
+      enableFestivalGreetings: data.enableFestivalGreetings !== undefined ? Boolean(data.enableFestivalGreetings) : true,
+      enableDrySpellProtection: data.enableDrySpellProtection !== undefined ? Boolean(data.enableDrySpellProtection) : true,
+      usePersonalization: data.usePersonalization !== undefined ? Boolean(data.usePersonalization) : true,
 
-      enableFestivalGreetings:
-        data.enableFestivalGreetings ?? true,
-
-      enableDrySpellProtection:
-        data.enableDrySpellProtection ?? true,
-
-      usePersonalization:
-        data.usePersonalization ?? true,
-
-      ownerPrivateWhatsapp:
-        data.ownerPrivateWhatsapp || null,
+      ownerPrivateWhatsapp: data.ownerPrivateWhatsapp || null,
 
       // =====================================================
       // STEP 4 : HARDWARE
@@ -379,29 +369,23 @@ export async function POST(req) {
 
       isVerified,
 
-      googlePlaceId:
-        data.googlePlaceId || null,
+      googlePlaceId: data.googlePlaceId || null,
 
-      isNewBusiness:
-        data.isNewBusiness ?? false,
+      // STRICT BOOLEAN FIX
+      isNewBusiness: Boolean(data.isNewBusiness),
 
       // =====================================================
       // LEGACY FIELDS
       // =====================================================
 
-      name:
-        data.businessName ||
-        data.name ||
-        "My Business",
+      name: data.businessName || data.name || "My Business",
 
-      fullAutopilot:
-        data.fullAutopilot ?? false,
+      // STRICT BOOLEAN FIX
+      fullAutopilot: Boolean(data.fullAutopilot),
 
-      locationTwoName:
-        data.locationTwoName || null,
+      locationTwoName: data.locationTwoName || null,
 
-      locationTwoUrl:
-        data.locationTwoUrl || null,
+      locationTwoUrl: data.locationTwoUrl || null,
     });
 
     // =====================================================

@@ -373,6 +373,9 @@ export const businesses = pgTable("businesses", {
   googleMapsUrl:   text("google_maps_url"),
   googleReviewUrl: text("google_review_url"),
 
+  // NEW: Added for auto-review keywords
+  autoKeywords:    text("auto_keywords"),
+
   // Brand identity printed on hardware
   brandColor:   varchar("brand_color",   { length: 10 }).default("#3956BC"),
   standTagline: varchar("stand_tagline", { length: 100 }).default("Scan to Review"),
