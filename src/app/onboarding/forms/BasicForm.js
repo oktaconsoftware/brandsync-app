@@ -1548,6 +1548,9 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
     shippingPincode: "",
     googleMapsUrl: "",
     googleReviewUrl: "",
+    keyword1: "",
+    keyword2: "",
+    keyword3: "",
     brandColor: "#3956BC",
     standTagline: "Scan to Review",
     openTime: "10:00",
@@ -1564,7 +1567,26 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
   });
 
   const set = (key, val) => setForm((f) => ({ ...f, [key]: val }));
+  // --- Auto-Keyword Logic ---
+  const getSuggestedKeywords = () => {
+    const baseIndustry = form.industry || form.category || "Service";
+    const baseName = form.businessName || "Business";
+    return [
+      `Best ${baseIndustry}`,
+      `Top Quality`,
+      `Great Experience`,
+      `Highly Recommended`,
+      `${baseName} Review`,
+    ];
+  };
+  const handleKeywordSelect = (kw) => {
+    if (!form.keyword1) set("keyword1", kw);
+    else if (!form.keyword2) set("keyword2", kw);
+    else if (!form.keyword3) set("keyword3", kw);
+    else toast.error("All 3 keywords are full! Clear one to add more.");
+  };
 
+  // --------------------------
   // Auto-save simulation
   useEffect(() => {
     setLastSaved("Saving...");
@@ -1580,15 +1602,28 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
   const handleFinalSubmit = async () => {
     setLoading(true);
     try {
+      // NEW: Combine 3 separate keywords into a single comma-separated string for the database
+      const autoKeywords = [form.keyword1, form.keyword2, form.keyword3]
+        .map(kw => kw ? kw.trim() : "") 
+        .filter(Boolean)                 
+        .join(", ");                    
+
+      // NEW: Exclude individual keyword fields to keep the API payload clean
+      const { keyword1, keyword2, keyword3, ...restOfForm } = form;
+
       const res = await fetch("/api/onboarding/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, plan, hasGoogle }),
+        body: JSON.stringify({ 
+          ...restOfForm, 
+          plan, 
+          hasGoogle,
+          autoKeywords // NEW: Added the formatted keywords string to the final payload
+        }),
       });
 
       if (res.ok) {
         toast.success("Setup finished successfully");
-        // Forces a hard reload so the NextAuth session pulls the new onboarded: true status
         window.location.href = "/dashboard";
       } else {
         toast.error("Setup interrupted — please retry");
@@ -1923,6 +1958,53 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
                         required
                       />
                     )}
+                    {/* --- NEW: AUTO-REVIEW KEYWORDS SECTION --- */}
+                    <SectionLabel
+                      icon={<Sparkles size={13} />}
+                      label="Auto-Review Keywords"
+                      desc="Add 3 keywords. Customers can click these to auto-write their reviews."
+                    />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+                      <InputField
+                        label="Keyword 1"
+                        value={form.keyword1}
+                        onChange={(v) => set("keyword1", v)}
+                        placeholder="e.g. Best Service"
+                      />
+                      <InputField
+                        label="Keyword 2"
+                        value={form.keyword2}
+                        onChange={(v) => set("keyword2", v)}
+                        placeholder="e.g. Top Quality"
+                      />
+                      <InputField
+                        label="Keyword 3"
+                        value={form.keyword3}
+                        onChange={(v) => set("keyword3", v)}
+                        placeholder="e.g. Fast Delivery"
+                      />
+                    </div>
+
+                    {/* Smart Keyword Suggestions */}
+                    <div className="mt-4 p-4 bg-slate-50/80 rounded-xl border border-slate-100 mb-2">
+                      <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2.5">
+                        Smart Suggestions (Based on Profile)
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {getSuggestedKeywords().map((kw, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => handleKeywordSelect(kw)}
+                            className="px-3 py-1.5 bg-white border border-blue-100 text-[#3956BC] rounded-lg text-[11px] sm:text-[12px] font-semibold hover:bg-[#3956BC] hover:text-white hover:border-[#3956BC] hover:shadow-md transition-all duration-200 cursor-pointer"
+                          >
+                            + {kw}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    {/* --- END OF NEW SECTION --- */}
 
                     <SectionLabel
                       icon={<Sparkles size={13} />}
