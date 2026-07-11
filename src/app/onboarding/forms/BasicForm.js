@@ -1554,7 +1554,7 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
     state: "",
     shippingPincode: "",
     googleMapsUrl: "",
-    googleReviewUrl: "",
+    googleReviewUrl: initialGoogleLink,
     keyword1: "",
     keyword2: "",
     keyword3: "",
@@ -1971,16 +1971,6 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
                       onChange={(v) => set("googleMapsUrl", v)}
                       placeholder="https://maps.google.com/..."
                     />
-                    {hasGoogle && (
-                      <InputField
-                        label="Google Review Link"
-                        leftIcon={<Star size={13} />}
-                        value={form.googleReviewUrl}
-                        onChange={(v) => set("googleReviewUrl", v)}
-                        placeholder="https://g.page/r/..."
-                        required
-                      />
-                    )}
                     {/* --- NEW: AUTO-REVIEW KEYWORDS SECTION --- */}
                     <SectionLabel
                       icon={<Sparkles size={13} />}
