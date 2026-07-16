@@ -1625,13 +1625,13 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
   const handleFinalSubmit = async () => {
     setLoading(true);
     try {
-      // NEW: Combine 3 separate keywords into a single comma-separated string for the database
+      // Combine 3 separate keywords into a single comma-separated string for the database
       const autoKeywords = [form.keyword1, form.keyword2, form.keyword3]
         .map((kw) => (kw ? kw.trim() : ""))
         .filter(Boolean)
         .join(", ");
 
-      // NEW: Exclude individual keyword fields to keep the API payload clean
+      // Exclude individual keyword fields to keep the API payload clean
       const { keyword1, keyword2, keyword3, ...restOfForm } = form;
 
       const res = await fetch("/api/onboarding/complete", {
@@ -1641,13 +1641,14 @@ export function BasicForm({ plan, hasGoogle, initialGoogleLink = "" }) {
           ...restOfForm,
           plan,
           hasGoogle,
-          autoKeywords, // NEW: Added the formatted keywords string to the final payload
+          autoKeywords,
         }),
       });
 
       if (res.ok) {
-        toast.success("Setup finished successfully");
-        window.location.href = "/dashboard";
+        toast.success("Setup complete! Redirecting to plans...");
+        // 🚀 CHANGED THIS LINE: Send them to pricing to lock them in!
+        window.location.href = "/pricing";
       } else {
         toast.error("Setup interrupted — please retry");
       }

@@ -291,12 +291,12 @@ export const dynamic = "force-dynamic";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { businesses, userPlans } from "@/db/schema";
+import { businesses, userPlans, subscriptions} from "@/db/schema";
 import { eq } from "drizzle-orm";
 import Sidebar from "./Sidebar"; 
 import ProfileDropdown from "./dashboard/ProfileDropdown";
 import Link from "next/link";
-import { Globe, Crown, Zap, Building2, ShieldAlert, ArrowRight, ShieldCheck } from "lucide-react"; 
+import { Globe, Crown, Zap, Building2, ShieldAlert, ArrowRight, ShieldCheck, CreditCard, Lock } from "lucide-react"; 
 
 export default async function DashboardLayout({ children }) {
   const session = await auth();
@@ -309,18 +309,26 @@ export default async function DashboardLayout({ children }) {
     redirect("/onboarding");
   }
 
-  // 3. Fetch Business & Plan Data (Only runs if they passed the onboarding check!)
+  // 3. Fetch Business & Plan Data 
   const [business] = await db.select().from(businesses).where(eq(businesses.userId, session.user.id)).limit(1);
   const [planRecord] = await db.select().from(userPlans).where(eq(userPlans.userId, session.user.id)).limit(1);
+  const [subscription] = await db.select().from(subscriptions).where(eq(subscriptions.userId, session.user.id)).limit(1);
 
-  // Fallback catch just in case their business data was deleted
+  // Fallback catch
   if (!business) redirect("/onboarding");
 
   // Logic Constants
+  const isPaymentActive = subscription?.status === "active"; 
   const isUnverified = !business.isVerified;
-  const brandColor = business.brandColor || "#3957BB";
-  const activePlan = planRecord?.currentPlan?.toLowerCase() || "basic";
+  
+  // Banner Priority Logic
+  const showPaymentBanner = !isPaymentActive;
+  const showGoogleBanner = isPaymentActive && isUnverified;
+  const showAnyBanner = showPaymentBanner || showGoogleBanner;
 
+  const brandColor = business.brandColor || "#3957BB";
+  
+  const activePlan = planRecord?.currentPlan?.toLowerCase() || "basic";
   const planStyles = {
     basic: {
       label: "Basic",
@@ -343,7 +351,9 @@ export default async function DashboardLayout({ children }) {
 
   return (
     <div 
-      className="flex min-h-screen w-full overflow-hidden bg-slate-50 flex-col md:flex-row"
+      className={`flex w-full bg-slate-50 flex-col md:flex-row overscroll-none ${
+        !isPaymentActive ? "h-[100dvh] overflow-hidden" : "min-h-screen overflow-hidden"
+      }`}
       style={{ "--brand": brandColor }}
     >
       {/* SIDEBAR NAVIGATION CONTROL */}
@@ -355,44 +365,57 @@ export default async function DashboardLayout({ children }) {
       />
 
       {/* CORE INTERFACE WRAPPER */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto overflow-x-hidden">
+      <div 
+        className={`flex-1 flex flex-col min-w-0 overflow-x-hidden ${
+          !isPaymentActive ? "h-full overflow-hidden" : "h-[100dvh] md:h-screen overflow-y-auto"
+        }`}
+      >
         
-        {/* MODERN SHIELD BANNER */}
-        {isUnverified && (
-          <div className="bg-slate-900 text-white py-3.5 px-4 sm:px-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between z-[40] animate-in slide-in-from-top duration-500 w-full shrink-0">
-            <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="p-2 bg-amber-500 rounded-xl shadow-lg shadow-amber-500/20 shrink-0 mt-0.5 sm:mt-0">
-                <ShieldAlert size={14} className="text-slate-900" />
+        {/* DYNAMIC ACTION BANNER */}
+        {showAnyBanner && (
+          <div className={`py-3 sm:py-3.5 px-4 sm:px-8 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between z-[40] animate-in slide-in-from-top duration-500 w-full shrink-0 border-b ${showPaymentBanner ? "bg-rose-600 text-white border-rose-700" : "bg-slate-900 text-white border-transparent"}`}>
+            
+            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 w-full sm:w-auto">
+              <div className={`p-2 rounded-xl shadow-lg shrink-0 mt-0.5 sm:mt-0 ${showPaymentBanner ? "bg-white/20" : "bg-amber-500 shadow-amber-500/20"}`}>
+                {showPaymentBanner ? <CreditCard size={14} className="text-white" /> : <ShieldAlert size={14} className="text-slate-900" />}
               </div>
               <div className="flex flex-col min-w-0">
-                <p className="text-[12px] font-semibold tracking-tight leading-snug">
-                  Infrastructure in Shield Mode
+                <p className="text-[11px] sm:text-[12px] font-semibold tracking-tight leading-snug">
+                  {showPaymentBanner ? "Action Required: Subscription Inactive" : "Infrastructure in Shield Mode"}
                 </p>
-                <p className="text-[10px] text-slate-400 font-medium leading-normal mt-0.5 sm:mt-0">
-                  Connect your Google Business link to activate hardware sync
+                <p className={`text-[9px] sm:text-[10px] font-medium leading-normal mt-0.5 sm:mt-0 ${showPaymentBanner ? "text-rose-100" : "text-slate-400"}`}>
+                  {showPaymentBanner 
+                    ? "Your automation features and hardware are currently paused." 
+                    : "Connect your Google Business link to activate hardware sync"}
                 </p>
               </div>
             </div>
+
             <Link 
-              href="/dashboard/settings" 
-              className="group flex items-center justify-center gap-2 bg-white/10 hover:bg-white text-white hover:text-slate-900 px-4 sm:px-5 py-2 w-full sm:w-auto rounded-xl border border-white/10 transition-all duration-300 cursor-pointer shrink-0 text-center"
+              href={showPaymentBanner ? "/pricing" : "/dashboard/settings"} 
+              className={`group flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-2 w-full sm:w-auto rounded-xl transition-all duration-300 cursor-pointer shrink-0 text-center ${
+                showPaymentBanner 
+                  ? "bg-white text-rose-600 hover:bg-rose-50 shadow-sm" 
+                  : "bg-white/10 hover:bg-white text-white hover:text-slate-900 border border-white/10"
+              }`}
             >
-              <span className="text-[11px] font-semibold">Connect Google</span>
+              <span className="text-[11px] font-semibold">
+                {showPaymentBanner ? "View Plans" : "Connect Google"}
+              </span>
               <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform shrink-0" />
             </Link>
           </div>
         )}
 
         {/* HEADER CONTROL BAR */}
-        <header className="h-20 bg-white/80 backdrop-blur-xl border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-5 sticky top-0 z-30 shrink-0 w-full">
+        <header className="h-16 sm:h-20 bg-white/80 backdrop-blur-xl border-b border-slate-200 px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-5 sticky top-0 z-30 shrink-0 w-full">
           
           {/* LEFT HEADER: NAVIGATION & STATUS CHIPS */}
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             
-            {/* HOME DOMAIN LINK */}
-            <Link href="/" className="flex items-center gap-2 text-slate-500 transition-all duration-300 hover:scale-105 group cursor-pointer shrink-0 p-1">
-              <Globe size={16} className="group-hover:text-[var(--brand)] transition-colors shrink-0" />
-              <span className="text-[12px] font-semibold text-slate-700 group-hover:text-slate-900 transition-colors">
+            <Link href="/" className="flex items-center gap-1.5 sm:gap-2 text-slate-500 transition-all duration-300 hover:scale-105 group cursor-pointer shrink-0 p-1">
+              <Globe size={14} className="sm:w-4 sm:h-4 group-hover:text-[var(--brand)] transition-colors shrink-0" />
+              <span className="text-[11px] sm:text-[12px] font-semibold text-slate-700 group-hover:text-slate-900 transition-colors truncate max-w-[90px] sm:max-w-none">
                 {business.name}
               </span>
             </Link>
@@ -400,26 +423,26 @@ export default async function DashboardLayout({ children }) {
             <div className="h-4 w-px bg-slate-200 hidden sm:block shrink-0" />
 
             {/* APPLICATION INFRASTRUCTURE BADGE */}
-            <div className={`flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-xl border transition-all shrink-0 ${style.colorClass}`}>
-              <span className="shrink-0">{style.icon}</span>
-              <span className="text-[11px] font-bold tracking-tight uppercase sm:normal-case sm:font-semibold">
+            <div className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border transition-all shrink-0 ${style.colorClass}`}>
+              <span className="shrink-0 scale-90 sm:scale-100">{style.icon}</span>
+              <span className="text-[9px] sm:text-[11px] font-bold tracking-tight uppercase sm:normal-case sm:font-semibold">
                 {style.label}<span className="hidden sm:inline"> System</span>
               </span>
             </div>
 
             {/* VERIFICATION BADGE */}
             {!isUnverified && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 shrink-0">
-                <ShieldCheck size={13} className="shrink-0" />
-                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider hidden xs:inline-block">Node Active</span>
+              <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 shrink-0 hidden xs:flex">
+                <ShieldCheck size={12} className="sm:w-[13px] sm:h-[13px] shrink-0" />
+                <span className="text-[8px] sm:text-[10px] font-black uppercase tracking-wider hidden md:inline-block">Node Active</span>
               </div>
             )}
           </div>
 
           {/* RIGHT HEADER: PROFILE DROP-DOWN WINDOW */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="h-8 w-px bg-slate-200 hidden xs:block shrink-0" />
-            <div className="shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="h-6 sm:h-8 w-px bg-slate-200 hidden xs:block shrink-0" />
+            <div className="shrink-0 scale-95 sm:scale-100">
               <ProfileDropdown 
                 businessName={business.name} 
                 email={session.user.email} 
@@ -432,10 +455,52 @@ export default async function DashboardLayout({ children }) {
         </header>
 
         {/* MAIN VIEWPANEL INTERFACE AREA */}
-        <main className="flex-1 w-full min-w-0 p-3 sm:p-6 md:p-8 bg-[#F8FAFC]">
-          <div className="max-w-[1600px] mx-auto w-full">
-            {children}
+        <main 
+          className={`flex-1 w-full min-w-0 p-3 sm:p-6 md:p-8 bg-[#F8FAFC] relative ${
+            !isPaymentActive ? "h-full overflow-hidden" : ""
+          }`}
+        >
+          
+          {/* THE BLUR WRAPPER */}
+          <div 
+            className={`h-full transition-all duration-500 ${
+              !isPaymentActive 
+                ? "blur-md opacity-40 pointer-events-none select-none touch-none" 
+                : "blur-0 opacity-100"
+            }`}
+          >
+            <div className="max-w-[1600px] mx-auto w-full">
+              {children}
+            </div>
           </div>
+
+          {/* THE LOCK OVERLAY - Changed from z-50 to z-10 so it stays strictly behind the mobile menu */}
+          {!isPaymentActive && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-50/30 backdrop-blur-[2px] p-4 sm:p-6">
+              <div className="bg-white p-6 sm:p-8 w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-300">
+                
+                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-slate-50 rounded-full flex items-center justify-center mb-3 sm:mb-4 border border-slate-100 shadow-inner">
+                  <Lock size={24} className="sm:w-7 sm:h-7 text-[#3956BC]" />
+                </div>
+                
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">
+                  System Locked
+                </h2>
+                
+                <p className="text-xs sm:text-sm text-slate-500 mb-5 sm:mb-6">
+                  Your AI Engine and infrastructure nodes are currently paused. Please complete your setup to unlock full access.
+                </p>
+                
+                <Link 
+                  href="/pricing"
+                  className="w-full py-3 sm:py-3.5 px-4 bg-[#3956BC] hover:bg-[#2d4499] text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-blue-900/20"
+                >
+                  Unlock Dashboard
+                </Link>
+              </div>
+            </div>
+          )}
+          
         </main>
       </div>
     </div>

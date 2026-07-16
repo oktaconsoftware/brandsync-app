@@ -301,7 +301,7 @@
 //   createdAt: timestamp("created_at").defaultNow().notNull(),
 // });
 //This Code is commented By Aditya Salokhe 
-import { pgTable, serial, integer, varchar, text, timestamp, primaryKey , boolean} from "drizzle-orm/pg-core";
+import { pgTable, serial, integer, varchar, text, timestamp, primaryKey , boolean, jsonb} from "drizzle-orm/pg-core";
 
 /* ================= AUTH.JS / GOOGLE TABLES ================= */
 
@@ -416,6 +416,8 @@ export const businesses = pgTable("businesses", {
 
   // ── TIMESTAMPS ────────────────────────────────────────────────────────────
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  // NEW: Track payment status right on the business profile
+  paymentStatus: text("payment_status").default("pending"),
 });
 
 export const userPlans = pgTable("user_plans", {
@@ -437,4 +439,81 @@ export const reviewSignals = pgTable("review_signals", {
   starRating: integer("star_rating"),
   selectedChips: text("selected_chips"), // Stringified array
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+
+//Payment & Subscription Tables
+
+// ============================================================================
+// 1. SUBSCRIPTIONS TABLE (Tracks the ongoing Autopay agreement)
+// ============================================================================
+export const subscriptions = pgTable("subscriptions", {
+  id: serial("id").primaryKey(),
+  
+  userId: text("user_id").unique().notNull(),
+
+  // 'smart' or 'pro'
+  planType: varchar("plan_type", { length: 50 }).notNull(), 
+  
+  // 'monthly' or 'yearly'
+  billingCycle: varchar("billing_cycle", { length: 20 }).notNull(), 
+
+  // 'razorpay', 'stripe', etc.
+  paymentGateway: varchar("payment_gateway", { length: 50 }).notNull(),
+  
+  // The universal ID for the recurring profile (Stripe/Razorpay both use sub_xxxxx)
+  gatewaySubscriptionId: varchar("gateway_subscription_id", { length: 255 }).unique().notNull(),
+
+  // Standardized Status: 'active', 'past_due', 'canceled', 'completed'
+  status: varchar("status", { length: 50 }).default("active").notNull(),
+
+  // Tracks when the next payment is going to happen
+  currentPeriodStart: timestamp("current_period_start"),
+  currentPeriodEnd: timestamp("current_period_end"),
+  
+  // If true, the user canceled, but they still have access until currentPeriodEnd
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),
+
+  // Webhook payload dump
+  gatewayResponse: jsonb("gateway_response"),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// ============================================================================
+// 2. PAYMENTS TABLE (Tracks the actual money deducted every month/year)
+// ============================================================================
+export const payments = pgTable("payments", {
+  id: serial("id").primaryKey(),
+  
+  userId: text("user_id").unique().notNull(),
+
+  // Link to the subscription that triggered this payment (Nullable just in case you ever do one-time setups)
+  subscriptionId: integer("subscription_id")
+    .references(() => subscriptions.id, { onDelete: "set null" }),
+
+  paymentGateway: varchar("payment_gateway", { length: 50 }).notNull(),
+
+  // The ID created BEFORE checkout starts (e.g., order_id or invoice_id)
+  gatewayOrderId: varchar("gateway_order_id", { length: 255 }).unique(),
+  
+  // The ID received AFTER a successful payment (e.g., pay_id or charge_id)
+  gatewayPaymentId: varchar("gateway_payment_id", { length: 255 }),
+  
+  // Security verification hash
+  gatewaySignature: text("gateway_signature"),
+
+  // 🌟 THE LIFESAVER COLUMN (Dump the raw webhook object here)
+  gatewayResponse: jsonb("gateway_response"),
+  
+  // Amount in smallest currency unit (e.g., ₹399 = 39900)
+  amount: integer("amount").notNull(), 
+  currency: varchar("currency", { length: 10 }).default("INR").notNull(),
+  
+  // 'pending', 'success', 'failed', 'refunded'
+  status: varchar("status", { length: 50 }).default("pending").notNull(), 
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
