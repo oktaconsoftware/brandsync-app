@@ -91,68 +91,142 @@
 // }
 
 
+// export const dynamic = "force-dynamic";
+
+// import { auth } from "@/auth";
+// import Link from "next/link";
+// import Image from "next/image";
+// import UserMenu from "./UserMenu.client";
+// import { ArrowRight, Terminal, Activity } from "lucide-react";
+
+// export default async function Navbar() {
+//   const session = await auth();
+//   const user = session?.user;
+
+//   return (
+//     <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-slate-200/60 font-['Poppins',sans-serif]">
+//       {/* Infrastructure Glow */}
+//       <div className="absolute top-0 left-1/4 w-[300px] h-[100px] bg-[#3956BC]/5 blur-[60px] rounded-full -z-10" />
+
+//       <div className="max-w-7xl mx-auto py-5 relative z-10">
+//         <div className="flex justify-between items-center h-16">
+          
+//           {/* LEFT: LOGO & SYSTEM STATUS */}
+//           <div className="flex items-center gap-8">
+//             <Link href="/" className="transition-transform active:scale-95">
+//               <Image
+//                 src="/assets/logobrandsync.png"
+//                 alt="BrandSync"
+//                 width={180}
+//                 height={70}
+//                 className="object-contain"
+//                 priority
+//               />
+//             </Link>
+
+//             {/* Syncing with Hero Status Bar */}
+//             <div className="hidden lg:flex items-center gap-4 pl-8 border-l border-slate-100">
+//                <div className="flex items-center gap-2">
+//                   <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
+//                   <span className="text-[13px] font-bold  text-slate-400">Node_Stable</span>
+//                </div>
+//                <div className="flex items-center gap-2">
+//                   <Activity size={10} className="text-slate-300" />
+//                   <span className="text-[13px] font-bold text-slate-400">v2.6_Sync</span>
+//                </div>
+//             </div>
+//           </div>
+
+//           {/* CENTER: TECHNICAL NAV */}
+        
+
+//           {/* RIGHT: COMMAND AREA */}
+//           <div className="flex items-center gap-4">
+//             {!user ? (
+//               <Link
+//                 href="/auth"
+//                 className="inline-flex items-center justify-center rounded-md bg-slate-900 px-5 py-2 text-[14px] font-bold text-white shadow-xl hover:bg-[#3956BC] transition-all active:scale-95 group"
+//               >
+//                  Get Started
+//                 <ArrowRight size={12} className="ml-2 group-hover:translate-x-1 transition-transform" />
+//               </Link>
+//             ) : (
+//               <div className="flex items-center gap-4">
+//                 <div className="h-6 w-px bg-slate-200" />
+//                 <UserMenu
+//                   email={user.email}
+//                   avatar={user.image || `https://api.dicebear.com/7.x/initials/svg?seed=${user.email}`}
+//                 />
+//               </div>
+//             )}
+//           </div>
+//         </div>
+//       </div>
+//     </header>
+//   );
+// }
+
+
+
+
+
 export const dynamic = "force-dynamic";
 
 import { auth } from "@/auth";
 import Link from "next/link";
 import Image from "next/image";
 import UserMenu from "./UserMenu.client";
-import { ArrowRight, Terminal, Activity } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export default async function Navbar() {
   const session = await auth();
   const user = session?.user;
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-slate-200/60 font-['Poppins',sans-serif]">
-      {/* Infrastructure Glow */}
-      <div className="absolute top-0 left-1/4 w-[300px] h-[100px] bg-[#3956BC]/5 blur-[60px] rounded-full -z-10" />
-
-      <div className="max-w-7xl mx-auto py-5 relative z-10">
-        <div className="flex justify-between items-center h-16">
+    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-sm border-b border-slate-100 font-['Poppins',sans-serif]">
+      <div className="max-w-6xl mx-auto px-4 md:px-8">
+        <div className="flex justify-between items-center h-16 md:h-20">
           
-          {/* LEFT: LOGO & SYSTEM STATUS */}
-          <div className="flex items-center gap-8">
-            <Link href="/" className="transition-transform active:scale-95">
+          {/* LEFT: LOGO */}
+          <div className="flex items-center">
+            <Link href="/" className="transition-transform active:scale-95 flex items-center">
               <Image
-                src="/assets/logobrandsync.png"
+                src="/1.png"
                 alt="BrandSync"
-                width={180}
-                height={70}
-                className="object-contain"
+                width={150}
+                height={40}
+                className="object-contain w-[120px] md:w-[150px] h-auto"
                 priority
               />
             </Link>
-
-            {/* Syncing with Hero Status Bar */}
-            <div className="hidden lg:flex items-center gap-4 pl-8 border-l border-slate-100">
-               <div className="flex items-center gap-2">
-                  <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-[13px] font-bold  text-slate-400">Node_Stable</span>
-               </div>
-               <div className="flex items-center gap-2">
-                  <Activity size={10} className="text-slate-300" />
-                  <span className="text-[13px] font-bold text-slate-400">v2.6_Sync</span>
-               </div>
-            </div>
           </div>
 
-          {/* CENTER: TECHNICAL NAV */}
-        
+     
 
           {/* RIGHT: COMMAND AREA */}
           <div className="flex items-center gap-4">
             {!user ? (
-              <Link
-                href="/auth"
-                className="inline-flex items-center justify-center rounded-md bg-slate-900 px-5 py-2 text-[14px] font-bold text-white shadow-xl hover:bg-[#3956BC] transition-all active:scale-95 group"
-              >
-                 Get Started
-                <ArrowRight size={12} className="ml-2 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              <div className="flex items-center gap-4">
+                <Link 
+                  href="/auth" 
+                  className="hidden sm:block text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/auth"
+                  className="inline-flex items-center justify-center rounded-xl bg-[#3956BC] px-4 md:px-5 py-2 md:py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition-colors active:scale-95 group"
+                >
+                  Get started
+                  <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
             ) : (
               <div className="flex items-center gap-4">
-                <div className="h-6 w-px bg-slate-200" />
+                <Link href="/dashboard" className="hidden sm:block text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
+                  Dashboard
+                </Link>
+                <div className="h-5 w-px bg-slate-200 hidden sm:block" />
                 <UserMenu
                   email={user.email}
                   avatar={user.image || `https://api.dicebear.com/7.x/initials/svg?seed=${user.email}`}
@@ -160,9 +234,9 @@ export default async function Navbar() {
               </div>
             )}
           </div>
+          
         </div>
       </div>
     </header>
   );
 }
-
