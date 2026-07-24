@@ -144,7 +144,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-white border-t border-slate-200 font-['Poppins',sans-serif]">
-      <div className="max-w-6xl mx-auto px-4 md:px-8 pt-16 pb-8">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-16 pb-8">
         
         {/* --- MAIN FOOTER GRID --- */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 mb-12 md:mb-16">
@@ -157,7 +157,7 @@ export default function Footer() {
                 alt="BrandSync"
                 width={150}
                 height={50}
-                className="object-contain w-[130px] md:w-[150px] h-auto"
+                className="object-contain w-[130px] md:w-[250px] h-auto"
                 priority
               />
             </Link>

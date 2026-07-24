@@ -184,7 +184,7 @@ export default async function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-sm border-b border-slate-100 font-['Poppins',sans-serif]">
-      <div className="max-w-6xl mx-auto px-4 md:px-8">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-4">
         <div className="flex justify-between items-center h-16 md:h-20">
           
           {/* LEFT: LOGO */}
@@ -195,7 +195,7 @@ export default async function Navbar() {
                 alt="BrandSync"
                 width={150}
                 height={40}
-                className="object-contain w-[120px] md:w-[150px] h-auto"
+                className="object-contain w-[120px] md:w-[250px] h-auto"
                 priority
               />
             </Link>

@@ -666,7 +666,7 @@ import { motion } from "framer-motion";
 import {
   Star, Contact, Palette, Bot, MessageCircle, BarChart3,
   CheckCircle2, XCircle, ArrowRight, Smartphone, QrCode, 
-  Globe, Zap, PlayCircle, ShieldCheck
+  Globe, Zap, PlayCircle, ShieldCheck , ChevronDown 
 } from "lucide-react";
 
 // Subtle SaaS Animations
@@ -682,6 +682,25 @@ const staggerContainer = {
   whileInView: { transition: { staggerChildren: 0.1 }, viewport: { once: true } }
 };
 
+// animation variants for staggering children
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1, delayChildren: 0.1 }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 15, filter: "blur(4px)" },
+  show: { 
+    opacity: 1, 
+    y: 0, 
+    filter: "blur(0px)",
+    transition: { duration: 0.5, ease: "easeOut" }
+  }
+};
+
 export default function HomePage() {
   const [mounted, setMounted] = useState(false);
 
@@ -692,314 +711,658 @@ export default function HomePage() {
   if (!mounted) return null;
 
   return (
-    <main className="bg-[#FAFAFA] text-slate-800 selection:bg-[#3956BC] selection:text-white antialiased font-['Poppins',sans-serif]">
+    <main className="bg-[#FAFAFA] text-slate-800 selection:bg-[#3956BC]
+     selection:text-white antialiased font-['Poppins',sans-serif]">
+
+    <section className="relative overflow-hidden bg-white">
       
-      {/* ================= 01. HERO SECTION ================= */}
-      <section className="relative pt-12 pb-16 md:pt-24 md:pb-32 overflow-hidden px-4 md:px-8 flex flex-col items-center text-center">
-        {/* Subtle background glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-blue-100/40 blur-[100px] rounded-full pointer-events-none" />
+      {/* abstract ambient background elements */}
+      <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-bl from-[#00c2cc]/5 to-transparent rounded-bl-[120px] pointer-events-none hidden lg:block" />
+      <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-50/50 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-10 flex flex-col lg:flex-row items-center gap-12 lg:gap-16 relative z-10">
         
-        <div className="max-w-4xl mx-auto relative z-10 space-y-6 md:space-y-8 mt-8">
-          
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 text-[#3956BC] text-xs md:text-sm font-medium rounded-full shadow-sm mb-6">
-              <Zap size={14} className="text-[#3956BC]" fill="currentColor" /> 
-              Grow your business with AI
+        {/* left column: your content + bullet points */}
+        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="flex-1 space-y-6 text-left max-w-2xl lg:max-w-none mx-auto lg:mx-0">
+           
+           {/* dynamic badge */}
+           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200 text-[#0a1930] text-xs font-semibold rounded-full shadow-sm">
+             <Zap size={14} className="text-[#00c2cc] animate-pulse" fill="currentColor" /> 
+             grow your business with ai
+           </div>
+
+           {/* main headline */}
+           <h1 className="text-4xl sm:text-5xl capitalize lg:text-[36px] font-extrabold text-[#0a1930] leading-[1.05] tracking-tight">
+             One platform to get more customers,
+             build trust <br/>and <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00c2cc] to-blue-500">grow faster.</span>
+           </h1>
+
+           {/* subheadline */}
+           <p className="text-slate-500 text-base md:text-lg font-medium max-w-lg leading-relaxed">
+             BrandSync is an ai-powered growth platform that helps local businesses collect Google reviews, create marketing content, build a digital presence, and connect on WhatsApp.
+           </p>
+
+           {/* feature pills */}
+           <div className="flex flex-wrap gap-2 pt-1">
+             <FeaturePill icon="⭐" text="Google reviews" delay={0} />
+             <FeaturePill icon="💼" text="Digital card" delay={0.1} />
+             <FeaturePill icon="🎨" text="Brand studio" delay={0.2} />
+             <FeaturePill icon="🤖" text="Ai manager" delay={0.3} />
+           </div>
+
+           {/* newly added bullet points */}
+           <div className="flex flex-col gap-3 pt-2">
+              <div className="flex items-center gap-3">
+                 <div className="w-5 h-5 rounded-full bg-[#00c2cc]/10 flex items-center justify-center shrink-0">
+                    <CheckCircle2 size={14} className="text-[#00c2cc]" />
+                 </div>
+                 <span className="text-sm font-semibold text-slate-700">ai-powered google review collection & replies</span>
+              </div>
+              <div className="flex items-center gap-3">
+                 <div className="w-5 h-5 rounded-full bg-[#00c2cc]/10 flex items-center justify-center shrink-0">
+                    <CheckCircle2 size={14} className="text-[#00c2cc]" />
+                 </div>
+                 <span className="text-sm font-semibold text-slate-700">instant digital business card & nfc support</span>
+              </div>
+              <div className="flex items-center gap-3">
+                 <div className="w-5 h-5 rounded-full bg-[#00c2cc]/10 flex items-center justify-center shrink-0">
+                    <CheckCircle2 size={14} className="text-[#00c2cc]" />
+                 </div>
+                 <span className="text-sm font-semibold text-slate-700">whatsapp broadcast hub & ai marketing manager</span>
+              </div>
+           </div>
+
+           {/* cta block */}
+           <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
+              <Link href="/auth" className="w-full sm:w-auto px-8 py-3.5 bg-[#0a1930] text-white font-medium text-sm rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10 text-center active:scale-[0.98] flex items-center justify-center group">
+                 Start free trial <ArrowRight size={16} className="ml-2 opacity-70 group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <button className="w-full sm:w-auto px-8 py-3.5 bg-white text-slate-700 border border-slate-200 hover:border-[#00c2cc]/50 hover:bg-slate-50 flex items-center justify-center font-medium text-sm transition-all rounded-xl active:scale-[0.98]">
+                 <PlayCircle size={18} className="mr-2 text-[#00c2cc]" /> Watch demo
+              </button>
+           </div>
+           
+           {/* pricing note */}
+           <p className="text-xs md:text-sm font-medium text-slate-400">
+             Only ₹399/month • cancel anytime
+           </p>
+
+        </motion.div>
+
+        {/* right column: enriched abstract dashboard ui */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }} className="flex-1 w-full max-w-2xl mx-auto lg:w-auto perspective-1000">
+           
+           {/* main dashboard glass container */}
+           <div className="bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-[32px] p-6 shadow-2xl shadow-slate-200/50 flex flex-col gap-5 relative overflow-hidden">
+              
+              {/* browser/app header */}
+              <div className="flex justify-between items-center pb-4 border-b border-slate-100/80">
+                 <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-slate-200" />
+                    <div className="w-3 h-3 rounded-full bg-slate-200" />
+                    <div className="w-3 h-3 rounded-full bg-slate-200" />
+                 </div>
+                 <div className="text-[11px] font-semibold text-slate-400 bg-slate-50 px-3 py-1 rounded-full">brandsync workspace</div>
+              </div>
+              
+              {/* bento grid inner layout */}
+              <div className="grid grid-cols-2 gap-4">
+                 
+                 {/* stat box 1: reviews */}
+                 <div className="bg-slate-50 rounded-2xl border border-slate-100 p-4 flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                       <div className="w-8 h-8 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center"><Star size={16} fill="currentColor" /></div>
+                       <div className="text-[10px] font-bold text-green-500 bg-green-50 px-2 py-0.5 rounded">+12 today</div>
+                    </div>
+                    <div>
+                       <div className="text-2xl font-bold text-[#0a1930]">4.9</div>
+                       <div className="text-xs text-slate-400 font-medium">Google rating (842 reviews)</div>
+                    </div>
+                 </div>
+
+                 {/* stat box 2: whatsapp / messages */}
+                 <div className="bg-[#00c2cc]/5 rounded-2xl border border-[#00c2cc]/20 p-4 flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                       <div className="w-8 h-8 bg-[#00c2cc]/20 text-[#00c2cc] rounded-lg flex items-center justify-center"><MessageCircle size={16} fill="currentColor" /></div>
+                       <div className="text-[10px] font-bold text-[#00c2cc] bg-white px-2 py-0.5 rounded shadow-sm">active</div>
+                    </div>
+                    <div>
+                       <div className="text-lg font-bold text-[#0a1930]">Diwali offer sent</div>
+                       <div className="text-xs text-slate-500 font-medium">Delivered to 1,250 customers</div>
+                    </div>
+                 </div>
+              </div>
+
+              {/* abstract ai studio & chart section */}
+              <div className="grid grid-cols-3 gap-4 h-32">
+                 
+                 {/* ai generation block */}
+                 <div className="col-span-1 bg-slate-50 rounded-2xl border border-slate-100 p-3 flex flex-col items-center justify-center gap-2 text-center relative overflow-hidden">
+                    <Bot size={24} className="text-[#00c2cc] mb-1" />
+                    <div className="text-[10px] font-bold text-slate-600">ai brand studio</div>
+                    <div className="w-4/5 h-1.5 bg-slate-200 rounded-full" />
+                    <div className="w-3/5 h-1.5 bg-slate-200 rounded-full" />
+                    {/* scanline effect */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#00c2cc]/10 to-transparent w-full h-full animate-[ping_3s_ease-in-out_infinite]" />
+                 </div>
+
+                 {/* abstract bar chart block */}
+                 <div className="col-span-2 bg-slate-50 rounded-2xl border border-slate-100 p-4 flex items-end justify-between gap-2">
+                    <div className="w-full h-[30%] bg-slate-200 rounded-t-md transition-all hover:bg-slate-300" />
+                    <div className="w-full h-[50%] bg-slate-200 rounded-t-md transition-all hover:bg-slate-300" />
+                    <div className="w-full h-[40%] bg-slate-200 rounded-t-md transition-all hover:bg-slate-300" />
+                    <div className="w-full h-[70%] bg-[#00c2cc]/40 rounded-t-md transition-all" />
+                    <div className="w-full h-[90%] bg-[#00c2cc] rounded-t-md relative transition-all shadow-[0_0_15px_rgba(0,194,204,0.4)]">
+                      <div className="absolute -top-7 left-1/2 -translate-x-1/2 bg-[#0a1930] text-white text-[9px] px-2 py-1 rounded font-bold shadow-md whitespace-nowrap">
+                         +42% growth
+                      </div>
+                    </div>
+                 </div>
+                 
+              </div>
+           </div>
+        </motion.div>
+
+      </div>
+    </section>
+
+      <section className="relative py-10 bg-white overflow-hidden border-t border-slate-100">
+        
+        {/* modern dotted grid background matching the hero */}
+        <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
+        
+        {/* ambient background glows */}
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-[#00c2cc]/5 to-transparent rounded-bl-full pointer-events-none" />
+        <div className="absolute bottom-0 left-[-10%] w-[500px] h-[500px] bg-red-400/5 blur-[120px] rounded-full pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center px-4 sm:px-6 relative z-10">
+
+          {/* left column: the problem (staggered entry) */}
+          <motion.div 
+            initial="hidden" 
+            whileInView="show" 
+            viewport={{ once: true, margin: "-100px" }} 
+            variants={{
+              hidden: { opacity: 0 },
+              show: { opacity: 1, transition: { staggerChildren: 0.1 } }
+            }}
+            className="flex flex-col"
+          >
+            {/* sleek problem badge */}
+            <motion.div variants={fadeUpItem} className="self-start mb-6">
+               <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-red-50/50 backdrop-blur-sm border border-red-100 text-red-500 text-xs font-semibold rounded-full shadow-sm ring-1 ring-red-500/10">
+                 <XCircle size={14} className="text-red-400" />
+                 The old way
+               </div>
+            </motion.div>
+
+            {/* headline */}
+            <motion.h2 variants={fadeUpItem} className="text-3xl capitalize md:text-4xl lg:text-5xl font-bold text-[#0a1930] leading-[1.1] tracking-tighter mb-5 max-w-lg">
+              Running a business is hard. marketing shouldn't be.
+            </motion.h2>
+
+            {/* subtext */}
+            <motion.p variants={fadeUpItem} className="text-slate-500 text-base md:text-lg font-medium max-w-lg leading-relaxed mb-8">
+              business owners waste hours every week trying to keep up with digital demands, jumping between expensive, fragmented tools.
+            </motion.p>
+
+            {/* animated problem list items */}
+            <motion.div variants={fadeUpItem} className="flex flex-col gap-3.5">
+               <ProblemItem text="asking customers for reviews manually" />
+               <ProblemItem text="designing social media posts from scratch" />
+               <ProblemItem text="replying to scattered whatsapp messages" />
+               <ProblemItem text="planning marketing campaigns blindly" />
+            </motion.div>
+          </motion.div>
+
+          {/* right column: the solution (premium glassmorphic card) */}
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95, rotateY: -5 }} 
+            whileInView={{ opacity: 1, scale: 1, rotateY: 0 }} 
+            viewport={{ once: true, margin: "-100px" }} 
+            transition={{ duration: 0.8, type: "spring", stiffness: 40 }}
+            className="relative w-full perspective-1000"
+          >
+            {/* massive ambient background glow for the card */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-[120%] bg-[#00c2cc]/10 blur-[120px] rounded-full pointer-events-none" />
+
+            {/* glassmorphic solution container */}
+            <div className="bg-white/60 backdrop-blur-2xl border border-white/80 rounded-[32px] p-10 md:p-14 shadow-[0_20px_60px_-15px_rgba(0,194,204,0.15)] flex flex-col items-center justify-center text-center relative overflow-hidden group ring-1 ring-slate-900/5">
+
+               {/* animated sweeping gradient on hover */}
+               <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-[#00c2cc]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+
+               {/* dynamic glowing icon container */}
+               <div className="w-24 h-24 bg-gradient-to-br from-[#00c2cc]/10 to-blue-500/10 border border-[#00c2cc]/20 rounded-[24px] flex items-center justify-center mb-8 relative transform transition-all duration-500 group-hover:scale-105 group-hover:-translate-y-1 group-hover:shadow-[0_10px_30px_-10px_rgba(0,194,204,0.4)]">
+                  <Bot size={44} className="text-[#00c2cc]" />
+                  {/* pulse indicator */}
+                  <div className="absolute -top-2 -right-2 w-7 h-7 bg-white rounded-full flex items-center justify-center shadow-md ring-1 ring-slate-900/5">
+                     <span className="relative flex h-3 w-3">
+                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                       <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                     </span>
+                  </div>
+               </div>
+
+               {/* solution headline */}
+               <h3 className="text-3xl md:text-4xl lg:text-4xl font-bold 
+               text-[#0a1930] leading-[1.1] tracking-tighter mb-5 max-w-sm mx-auto capitalize">
+                 brandsync automates all of it <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00c2cc] to-blue-500">with ai.</span>
+               </h3>
+
+               {/* solution subtext */}
+               <p className="text-base md:text-lg font-medium text-slate-500 max-w-xs mx-auto">
+                 your digital marketing on autopilot. one unified dashboard, zero stress.
+               </p>
+
             </div>
+          </motion.div>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 leading-[1.2] md:leading-[1.1] tracking-tight">
-              One platform to get more customers, <br className="hidden md:block" />
-              build trust, and <span className="text-[#3956BC]">grow faster.</span>
-            </h1>
+        </div>
+      </section>
 
-            <p className="text-slate-500 text-sm md:text-lg font-medium leading-relaxed max-w-2xl mx-auto mt-6">
-              BrandSync is an AI-powered growth platform that helps local businesses collect Google reviews, create marketing content, build a digital presence, and connect on WhatsApp—all from a single dashboard.
+{/* ================= 03. OUTCOME-DRIVEN FEATURES (Running Carousel) ================= */}
+      <section className="relative py-10 px-4 lg:py-12 bg-[#fafafa] overflow-hidden border-y border-slate-100">
+        
+        {/* subtle background mesh */}
+        <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-50 pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto relative z-10 px-1 md:px-6">
+          
+          {/* section header */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-12 md:mb-16 flex flex-col items-center"
+          >
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#0a1930] tracking-tight mb-4 max-w-2xl">
+              everything you need to grow
+            </h2>
+            <p className="text-base md:text-lg text-slate-500 font-medium max-w-xl">
+              built for business owners who want results, not complexity. watch how brandsync works for you.
             </p>
           </motion.div>
 
-          {/* Feature Pills */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="flex flex-wrap justify-center gap-2 md:gap-3 max-w-3xl mx-auto pt-2">
-            <HeroBadge icon="⭐" text="Google Reviews" />
-            <HeroBadge icon="💼" text="Digital Business Card" />
-            <HeroBadge icon="🎨" text="AI Brand Studio" />
-            <HeroBadge icon="🤖" text="AI Marketing Manager" />
-            <HeroBadge icon="💬" text="WhatsApp Hub" />
+          {/* auto-running carousel container */}
+          <FeatureCarousel />
+
+        </div>
+      </section>
+
+    {/* ================= 05. WHO IS IT FOR (Modern Pill Grid) ================= */}
+      <section className="relative py-24 lg:py-32 bg-white overflow-hidden border-b border-slate-100">
+        
+        {/* ambient background glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[300px] bg-gradient-to-r from-[#00c2cc]/5 via-blue-500/5 to-[#00c2cc]/5 blur-[100px] pointer-events-none rounded-full" />
+
+        <div className="max-w-6xl mx-auto px-4 md:px-6 relative z-10">
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-12 md:mb-16 flex flex-col items-center"
+          >
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#0a1930] tracking-tight mb-4 max-w-2xl">
+              perfect for every local business
+            </h2>
+            <p className="text-base md:text-lg text-slate-500 font-medium max-w-xl">
+              designed specifically for brick-and-mortar stores, clinics, and service providers.
+            </p>
           </motion.div>
 
-          {/* CTA Buttons */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="pt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mx-auto">
-            <Link href="/auth" className="w-full sm:w-auto px-6 py-3.5 bg-[#3956BC] text-white flex items-center justify-center font-semibold text-sm md:text-base hover:bg-slate-800 transition-colors rounded-xl shadow-md">
-               Start free trial <ArrowRight size={18} className="ml-2" />
-            </Link>
-            <button className="w-full sm:w-auto px-6 py-3.5 bg-white text-slate-700 border border-slate-200 flex items-center justify-center font-semibold text-sm md:text-base hover:bg-slate-50 transition-colors rounded-xl shadow-sm">
-               <PlayCircle size={18} className="mr-2 text-slate-400" /> Watch demo
-            </button>
+          <motion.div 
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-50px" }}
+            variants={{
+              hidden: { opacity: 0 },
+              show: { opacity: 1, transition: { staggerChildren: 0.05 } }
+            }}
+            className="flex flex-wrap justify-center gap-3 md:gap-4 max-w-4xl mx-auto"
+          >
+             <IndustryPill icon="🍽️" name="restaurants" />
+             <IndustryPill icon="☕" name="cafes" />
+             <IndustryPill icon="💇" name="salons" />
+             <IndustryPill icon="🏥" name="clinics" />
+             <IndustryPill icon="💊" name="medical stores" />
+             <IndustryPill icon="🏋️" name="gyms" />
+             <IndustryPill icon="🏨" name="hotels" />
+             <IndustryPill icon="🏡" name="real estate" />
+             <IndustryPill icon="🛒" name="retail shops" />
+             <IndustryPill icon="📱" name="mobile shops" />
+             <IndustryPill icon="🚗" name="garages" />
+             <IndustryPill icon="🎓" name="coaching classes" />
           </motion.div>
-          
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="text-xs md:text-sm font-medium text-slate-400">
-            Only ₹399/month • Cancel anytime
-          </motion.p>
-          
+
         </div>
       </section>
 
-      {/* ================= 02. PROBLEM & SOLUTION (SaaS Style) ================= */}
-      <section className="py-16 md:py-24 bg-white border-y border-slate-100 px-4 md:px-8">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
-          <motion.div {...fadeInUp}>
-             <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Running a business is hard.</h2>
-             <h3 className="text-lg md:text-xl font-semibold text-slate-500 mb-6">Marketing shouldn't be.</h3>
-             <p className="text-sm md:text-base text-slate-600 mb-6">Business owners waste hours every week trying to keep up with digital demands:</p>
-             <ul className="space-y-3">
-               <ProblemItem text="Asking customers for reviews manually" />
-               <ProblemItem text="Designing social media posts from scratch" />
-               <ProblemItem text="Replying to scattered WhatsApp messages" />
-               <ProblemItem text="Planning marketing campaigns blindly" />
-             </ul>
+{/* ================= 06. COMPARISON TABLE (Modern SaaS Grid) ================= */}
+      <section className="relative py-24 lg:py-32 bg-white overflow-hidden border-t border-slate-100">
+        
+        {/* ambient glow behind the table to highlight the brandsync column */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-[#00c2cc]/5 blur-[120px] rounded-full pointer-events-none" />
+
+        <div className="max-w-5xl mx-auto px-4 md:px-6 relative z-10">
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-12 md:mb-16 flex flex-col items-center"
+          >
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#0a1930] tracking-tight mb-4">
+              why choose brandsync?
+            </h2>
+            <p className="text-base md:text-lg text-slate-500 font-medium max-w-xl">
+              unlike scattered tools, brandsync combines everything into one unified platform.
+            </p>
           </motion.div>
-          
-          <motion.div {...fadeInUp} className="bg-slate-50 border border-slate-100 p-8 md:p-12 rounded-3xl text-center flex flex-col justify-center items-center relative overflow-hidden">
-             <div className="absolute top-0 right-0 w-32 h-32 bg-blue-100 rounded-full blur-3xl opacity-50 pointer-events-none" />
-             <Bot size={48} className="text-[#3956BC] mb-5 relative z-10" />
-             <h3 className="text-xl md:text-2xl font-bold text-slate-900 leading-tight relative z-10">
-               BrandSync automates <br/> all of it with AI.
-             </h3>
-             <p className="text-sm text-slate-500 mt-3 relative z-10">Your digital marketing on autopilot.</p>
-          </motion.div>
-        </div>
-      </section>
 
-      {/* ================= 03. OUTCOME-DRIVEN FEATURES ================= */}
-      <section className="py-16 md:py-24 px-4 md:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Everything you need to grow</h2>
-            <p className="text-sm md:text-base text-slate-500 mt-3">Built for business owners who want results, not complexity.</p>
-          </div>
-
-          <div className="space-y-6">
-            {/* Outcome 1: Customers & Trust */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FeatureBlock 
-                icon={<Star size={22} />} 
-                title="AI-powered Google reviews" 
-                subtitle="Build trust & improve your online reputation."
-                quote="More reviews = More customers."
-                features={["QR review system", "NFC review cards", "AI review writer", "AI review replies", "Review analytics"]}
-              />
-              <FeatureBlock 
-                icon={<Contact size={22} />} 
-                title="Digital business card" 
-                subtitle="Your business online in minutes."
-                quote="Share your business with one QR code."
-                features={["AI mini website", "Products & services", "Image gallery", "Click to call", "WhatsApp chat"]}
-              />
-            </div>
-
-            {/* Outcome 2: Promotion */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FeatureBlock 
-                icon={<Palette size={22} />} 
-                title="AI brand studio" 
-                subtitle="Design marketing content instantly."
-                features={["Festival posts & stories", "Promotional banners", "Offer posters", "Caption generator", "Hashtag generator"]}
-              />
-              <FeatureBlock 
-                icon={<Bot size={22} />} 
-                title="AI marketing manager" 
-                subtitle="Your personal 24x7 marketing expert."
-                features={["Daily posting guide", "Festival alerts", "Offer suggestions", "Competitor insights", "Growth recommendations"]}
-              />
-            </div>
-
-            {/* Outcome 3: Connection & Measurement */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FeatureBlock 
-                icon={<MessageCircle size={22} />} 
-                title="WhatsApp customer hub" 
-                subtitle="Connect with customers easily."
-                features={["Click-to-WhatsApp", "AI reply suggestions", "Review follow-ups", "Broadcast templates", "Appointment reminders"]}
-              />
-              <FeatureBlock 
-                icon={<BarChart3 size={22} />} 
-                title="AI business dashboard" 
-                subtitle="Know exactly what's happening."
-                features={["Google reviews tracking", "Customer growth metrics", "Marketing performance", "Profile views", "AI recommendations"]}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= 04. HOW IT WORKS ================= */}
-      <section className="py-16 md:py-24 bg-white border-y border-slate-100 px-4 md:px-8">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">How it works</h2>
-            <p className="text-sm md:text-base text-slate-500 mt-2">Get started in under 10 minutes.</p>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 relative">
-            <StepCard num="1" title="Register" desc="Sign up your business." />
-            <StepCard num="2" title="Profile" desc="Complete details." />
-            <StepCard num="3" title="Digital card" desc="Generate QR & link." />
-            <StepCard num="4" title="Reviews" desc="Start collecting." />
-            <StepCard num="5" title="Content" desc="Create AI posts." />
-            <StepCard num="6" title="Grow" desc="Scale your brand." />
-          </div>
-        </div>
-      </section>
-
-      {/* ================= 05. WHO IS IT FOR ================= */}
-      <section className="py-16 md:py-20 px-4 md:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-8 md:mb-10">Perfect for every local business</h2>
-          <div className="flex flex-wrap justify-center gap-3">
-             <IndustryPill icon="🍽" name="Restaurants" />
-             <IndustryPill icon="☕" name="Cafes" />
-             <IndustryPill icon="💇" name="Salons" />
-             <IndustryPill icon="🏥" name="Clinics" />
-             <IndustryPill icon="💊" name="Medical stores" />
-             <IndustryPill icon="🏋" name="Gyms" />
-             <IndustryPill icon="🏨" name="Hotels" />
-             <IndustryPill icon="🏡" name="Real estate" />
-             <IndustryPill icon="🛒" name="Retail shops" />
-             <IndustryPill icon="📱" name="Mobile shops" />
-             <IndustryPill icon="🚗" name="Garages" />
-             <IndustryPill icon="🎓" name="Coaching classes" />
-          </div>
-        </div>
-      </section>
-
-      {/* ================= 06. COMPARISON TABLE ================= */}
-      <section className="py-16 md:py-24 bg-white border-t border-slate-100 px-4 md:px-8 overflow-x-auto">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 text-center mb-3">Why choose BrandSync?</h2>
-          <p className="text-sm md:text-base text-center text-slate-500 mb-10">Unlike scattered tools, BrandSync combines everything into one unified platform.</p>
-          
-          <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm">
-            <table className="w-full text-left text-sm md:text-[15px]">
-              <thead className="bg-slate-50 border-b border-slate-200">
-                <tr>
-                  <th className="py-4 px-4 md:px-6 font-semibold text-slate-700">Feature</th>
-                  <th className="py-4 px-4 md:px-6 font-semibold text-slate-500 text-center border-x border-slate-200">Other tools</th>
-                  <th className="py-4 px-4 md:px-6 font-bold text-[#3956BC] text-center bg-blue-50/50">BrandSync</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                <TableRow feature="Google reviews management" />
-                <TableRow feature="Digital business card" />
-                <TableRow feature="AI marketing studio" />
-                <TableRow feature="WhatsApp customer hub" />
-                <TableRow feature="AI manager assistant" />
-                <TableRow feature="Unified single dashboard" />
-                <tr>
-                  <td className="py-4 px-4 md:px-6 font-semibold text-slate-800">Pricing structure</td>
-                  <td className="py-4 px-4 md:px-6 text-center text-slate-500 font-medium border-x border-slate-200">Expensive & fragmented</td>
-                  <td className="py-4 px-4 md:px-6 text-center text-[#3956BC] font-bold bg-blue-50/50">₹399 / month</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= 07. PRICING ================= */}
-      <section id="pricing" className="py-16 md:py-24 bg-slate-50 px-4 md:px-8 border-y border-slate-200">
-        <div className="max-w-md mx-auto">
-          <motion.div {...fadeInUp} className="bg-white rounded-3xl p-6 md:p-10 relative overflow-hidden text-center shadow-md border border-slate-200">
-            <div className="inline-block px-3 py-1 bg-blue-50 text-[#3956BC] text-xs font-semibold rounded-full mb-6">
-              One simple plan
-            </div>
+          {/* modern comparison container */}
+          <div className="relative max-w-4xl mx-auto">
             
-            <div className="flex justify-center items-baseline gap-1 mb-2">
-              <span className="text-4xl md:text-5xl font-bold text-slate-900">₹399</span>
-              <span className="text-sm font-medium text-slate-500">/ month</span>
-            </div>
-            <p className="text-sm text-slate-500 mb-8">Everything included. No hidden fees.</p>
+            {/* brandsync column highlight background (desktop) */}
+            <div className="absolute top-0 right-0 bottom-0 w-1/3 bg-gradient-to-b from-[#00c2cc]/10 via-[#00c2cc]/5 to-transparent rounded-2xl md:rounded-3xl border border-[#00c2cc]/20 shadow-[0_0_40px_rgba(0,194,204,0.15)] -z-10 hidden md:block" />
 
-            <ul className="space-y-4 mb-8 text-left border-t border-slate-100 pt-8">
-              <CheckItem text="AI Google reviews" />
-              <CheckItem text="AI digital business card" />
-              <CheckItem text="AI brand studio" />
-              <CheckItem text="AI marketing manager" />
-              <CheckItem text="WhatsApp customer hub" />
-              <CheckItem text="Business analytics dashboard" />
-              <CheckItem text="Free updates & secure cloud" />
-            </ul>
+            {/* glassmorphic table wrapper */}
+            <div className="bg-white/60 backdrop-blur-2xl border border-slate-200/80 rounded-2xl md:rounded-3xl shadow-2xl shadow-slate-200/40 overflow-hidden ring-1 ring-slate-900/5">
+              
+              {/* table header */}
+              <div className="grid grid-cols-3 items-end border-b border-slate-100 bg-slate-50/50 p-4 md:p-6">
+                <div className="text-sm md:text-base font-bold text-slate-500">feature</div>
+                <div className="text-center text-sm md:text-base font-bold text-slate-400">other tools</div>
+                <div className="text-center flex flex-col items-center justify-center">
+                   <div className="inline-flex mb-2 px-2.5 py-0.5 bg-[#00c2cc]/10 text-[#00c2cc] text-[10px] font-bold rounded-full tracking-wide">
+                     best value
+                   </div>
+                   <div className="text-base md:text-xl font-bold text-[#0a1930] tracking-tight">brandsync</div>
+                </div>
+              </div>
 
-            <div className="space-y-4">
-              <Link href="/auth" className="w-full py-3.5 bg-[#3956BC] text-white text-sm md:text-base font-semibold rounded-xl flex items-center justify-center hover:bg-slate-800 transition-colors shadow-sm">
-                Get started today
-              </Link>
-              <p className="text-xs font-medium text-slate-500">Cancel anytime. 100% risk-free.</p>
+              {/* table body - staggered rows */}
+              <motion.div 
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, margin: "-50px" }}
+                variants={{
+                  hidden: { opacity: 0 },
+                  show: { opacity: 1, transition: { staggerChildren: 0.05 } }
+                }}
+                className="flex flex-col"
+              >
+                <ComparisonRow feature="google reviews management" />
+                <ComparisonRow feature="digital business card" />
+                <ComparisonRow feature="ai marketing studio" />
+                <ComparisonRow feature="whatsapp customer hub" />
+                <ComparisonRow feature="ai manager assistant" />
+                <ComparisonRow feature="unified single dashboard" isLast />
+              </motion.div>
+
+              {/* pricing row (highlighted footer) */}
+              <div className="grid grid-cols-3 items-center bg-slate-50 p-5 md:p-8 border-t border-slate-200">
+                <div className="text-sm md:text-lg font-bold text-[#0a1930]">pricing structure</div>
+                <div className="text-center text-xs md:text-sm font-medium text-slate-500 px-2 leading-tight">
+                  expensive & fragmented
+                </div>
+                <div className="text-center flex justify-center">
+                  <div className="inline-flex items-center justify-center px-4 py-2 bg-[#0a1930] text-white text-sm md:text-lg font-bold rounded-xl shadow-lg shadow-slate-900/10 hover:scale-105 transition-transform cursor-default">
+                    ₹399 / mo
+                  </div>
+                </div>
+              </div>
+
             </div>
+          </div>
+
+        </div>
+      </section>
+
+{/* ================= 07. PRICING (Modern SaaS Two-Tier) ================= */}
+      <section id="pricing" className="relative py-24 lg:py-32 bg-[#fafafa] px-4 md:px-6 border-y border-slate-100 overflow-hidden">
+        
+        {/* ambient background elements */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-[#00c2cc]/5 blur-[100px] rounded-full pointer-events-none" />
+
+        <div className="max-w-5xl mx-auto relative z-10">
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-16 flex flex-col items-center"
+          >
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#00c2cc]/10 text-[#00c2cc] border border-[#00c2cc]/20 text-xs font-semibold rounded-full shadow-sm mb-5">
+               clear & simple
+            </div>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#0a1930] tracking-tight mb-4 max-w-lg">
+              one platform. one price.
+            </h2>
+            <p className="text-base md:text-lg text-slate-500 font-medium max-w-xl">
+              automate your entire digital marketing for less than the cost of a single restaurant meal. no hidden fees.
+            </p>
           </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+             
+             {/* monthly plan (light card) */}
+             <motion.div 
+               initial={{ opacity: 0, x: -20 }}
+               whileInView={{ opacity: 1, x: 0 }}
+               viewport={{ once: true, margin: "-100px" }}
+               transition={{ duration: 0.5, delay: 0.1 }}
+               className="bg-white/80 backdrop-blur-xl rounded-[32px] p-8 md:p-10 border border-slate-200 shadow-xl shadow-slate-200/50 relative flex flex-col"
+             >
+                <div className="text-lg font-bold text-[#0a1930] mb-1">monthly plan</div>
+                <p className="text-sm text-slate-500 font-medium mb-6">perfect for getting started.</p>
+                
+                <div className="flex items-baseline gap-1 mb-8">
+                  <span className="text-4xl md:text-5xl font-bold text-[#0a1930] tracking-tight">₹399</span>
+                  <span className="text-sm font-medium text-slate-500">/ month</span>
+                </div>
+
+                <div className="w-full h-px bg-slate-100 mb-8" />
+
+                <ul className="space-y-4 mb-10 flex-grow">
+                  <PricingCheckItem text="ai-powered google reviews" />
+                  <PricingCheckItem text="digital business card & nfc" />
+                  <PricingCheckItem text="ai brand studio (posts & offers)" />
+                  <PricingCheckItem text="whatsapp customer hub" />
+                  <PricingCheckItem text="marketing analytics dashboard" />
+                  <PricingCheckItem text="free updates & secure cloud" />
+                </ul>
+
+                <Link href="/auth" className="w-full py-4 bg-white text-slate-700 text-sm font-bold rounded-xl flex items-center justify-center hover:bg-slate-50 border border-slate-200 transition-colors shadow-sm active:scale-[0.98]">
+                  start monthly trial
+                </Link>
+             </motion.div>
+
+             {/* yearly plan (dark premium card) */}
+             <motion.div 
+               initial={{ opacity: 0, x: 20 }}
+               whileInView={{ opacity: 1, x: 0 }}
+               viewport={{ once: true, margin: "-100px" }}
+               transition={{ duration: 0.5, delay: 0.2 }}
+               className="bg-[#0a1930] rounded-[32px] p-8 md:p-10 border border-[#0a1930] shadow-2xl shadow-[#0a1930]/20 relative flex flex-col transform md:-translate-y-4 ring-1 ring-slate-900/5"
+             >
+                {/* floating popular badge */}
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#00c2cc] to-blue-500 text-white text-[11px] font-bold px-4 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+                  most popular • 2 months free
+                </div>
+
+                <div className="absolute inset-0 bg-[radial-gradient(#ffffff15_1px,transparent_1px)] [background-size:20px_20px] opacity-20 pointer-events-none rounded-[32px]" />
+
+                <div className="relative z-10">
+                   <div className="text-lg font-bold text-white mb-1">yearly plan</div>
+                   <p className="text-sm text-slate-400 font-medium mb-6">commit to growth and save.</p>
+                   
+                   <div className="flex items-baseline gap-1 mb-8">
+                     <span className="text-4xl md:text-5xl font-bold text-white tracking-tight">₹3,999</span>
+                     <span className="text-sm font-medium text-slate-400">/ year</span>
+                   </div>
+
+                   <div className="w-full h-px bg-white/10 mb-8" />
+
+                   <ul className="space-y-4 mb-10 flex-grow">
+                     <PricingCheckItem text="everything in monthly" dark />
+                     <PricingCheckItem text="save ₹789 annually" dark highlight />
+                     <PricingCheckItem text="priority whatsapp support" dark />
+                     <PricingCheckItem text="early access to new ai tools" dark />
+                   </ul>
+
+                   <Link href="/auth" className="w-full py-4 bg-[#00c2cc] text-white text-sm font-bold rounded-xl flex items-center justify-center hover:bg-[#00a8b3] transition-colors shadow-lg shadow-[#00c2cc]/20 active:scale-[0.98]">
+                     get 14 days free
+                   </Link>
+                </div>
+             </motion.div>
+
+          </div>
+          
+          <motion.div 
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.4 }}
+            className="text-center mt-12"
+          >
+            <p className="text-sm font-medium text-slate-400">
+              100% risk-free. no credit card required for trial. cancel anytime.
+            </p>
+          </motion.div>
+
         </div>
       </section>
 
-      {/* ================= 08. FAQ & ABOUT ================= */}
-      <section className="py-16 md:py-24 px-4 md:px-8">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 md:gap-16">
+    {/* ================= 08. FAQ & ABOUT (Modern Interactive) ================= */}
+      <section className="relative py-24 lg:py-32 bg-white px-4 md:px-6 overflow-hidden border-t border-slate-100">
+        
+        {/* ambient background blur */}
+        <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[500px] h-[500px] bg-blue-50/50 blur-[100px] rounded-full pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-20 relative z-10">
            
-           <div className="lg:col-span-5 space-y-6">
-              <div className="inline-flex items-center gap-2 text-[#3956BC] font-semibold text-sm mb-2">
-                <ShieldCheck size={18} /> About us
+           {/* left column: about us */}
+           <motion.div 
+             initial={{ opacity: 0, x: -20 }}
+             whileInView={{ opacity: 1, x: 0 }}
+             viewport={{ once: true, margin: "-100px" }}
+             transition={{ duration: 0.5, ease: "easeOut" }}
+             className="lg:col-span-5 flex flex-col"
+           >
+              <div className="inline-flex items-center self-start gap-2 px-3 py-1.5 bg-[#00c2cc]/10 text-[#00c2cc] border border-[#00c2cc]/20 text-xs font-semibold rounded-full shadow-sm mb-6">
+                <ShieldCheck size={14} /> 
+                about brandsync
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Built for modern businesses</h2>
-              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-                BrandSync is an innovative AI platform developed by <strong className="font-semibold text-slate-900">Oktacon Softwares</strong>. We help local shops, clinics, restaurants, salons, and service providers centralize their customer engagement, reputation management, and digital marketing into one easy-to-use application.
+              
+              <h2 className="text-3xl md:text-4xl font-bold text-[#0a1930] tracking-tight mb-5 max-w-sm">
+                built for modern local businesses.
+              </h2>
+              
+              <p className="text-slate-500 text-base font-medium leading-relaxed mb-8 max-w-md">
+                brandsync is an innovative ai platform developed by <strong className="text-[#0a1930] font-bold relative inline-block">oktacon softwares<span className="absolute bottom-0 left-0 w-full h-1 bg-[#00c2cc]/20 -z-10 rounded-full"></span></strong>. we help local shops, clinics, restaurants, and service providers centralize their customer engagement, reputation management, and digital marketing into one effortless application.
               </p>
-           </div>
 
-           <div className="lg:col-span-7 space-y-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Frequently asked questions</h2>
-              <div className="space-y-4 pt-4">
-                <FAQNode q="What is BrandSync?" a="BrandSync is an AI-powered business growth platform designed to help businesses improve their online presence, collect Google reviews, create marketing content, and connect with customers." />
-                <FAQNode q="Is there any setup fee?" a="No. There are no setup fees or hidden charges. You only pay the flat monthly subscription." />
-                <FAQNode q="Do I need technical knowledge?" a="Not at all. BrandSync is built specifically for business owners. The interface is clean, intuitive, and incredibly easy to use." />
-                <FAQNode q="Can I use it on mobile?" a="Yes. The platform is fully cloud-based and responsive, working seamlessly on desktop, tablet, and mobile devices." />
-                <FAQNode q="Is my data secure?" a="Absolutely. We use industry-standard encryption and secure cloud infrastructure to protect your business and customer data." />
+              {/* trust indicators */}
+              <div className="grid grid-cols-2 gap-4">
+                 <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4">
+                    <div className="text-2xl font-bold text-[#0a1930] mb-1">24/7</div>
+                    <div className="text-xs font-semibold text-slate-500">ai automation</div>
+                 </div>
+                 <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4">
+                    <div className="text-2xl font-bold text-[#0a1930] mb-1">100%</div>
+                    <div className="text-xs font-semibold text-slate-500">secure data cloud</div>
+                 </div>
               </div>
-           </div>
+           </motion.div>
+
+           {/* right column: interactive faq accordion */}
+           <motion.div 
+             initial="hidden"
+             whileInView="show"
+             viewport={{ once: true, margin: "-50px" }}
+             variants={{
+               hidden: { opacity: 0 },
+               show: { opacity: 1, transition: { staggerChildren: 0.1 } }
+             }}
+             className="lg:col-span-7 flex flex-col"
+           >
+              <h2 className="text-2xl md:text-3xl font-bold text-[#0a1930] tracking-tight mb-8">
+                frequently asked questions
+              </h2>
+              
+              <div className="space-y-3">
+                <FAQNode 
+                  q="what is brandsync?" 
+                  a="brandsync is an ai-powered business growth platform designed to help businesses improve their online presence, collect google reviews, create marketing content, and connect with customers effortlessly." 
+                />
+                <FAQNode 
+                  q="is there any setup fee?" 
+                  a="no. there are no setup fees or hidden charges. you only pay the flat monthly subscription of ₹399." 
+                />
+                <FAQNode 
+                  q="do i need technical knowledge?" 
+                  a="not at all. brandsync is built specifically for business owners. the interface is clean, intuitive, and extremely easy to navigate." 
+                />
+                <FAQNode 
+                  q="can i use it on mobile?" 
+                  a="yes. the platform is fully cloud-based and responsive, working seamlessly across desktop, tablet, and mobile devices." 
+                />
+                <FAQNode 
+                  q="is my data secure?" 
+                  a="absolutely. we use industry-standard encryption and secure cloud infrastructure to protect all your business and customer data." 
+                />
+              </div>
+           </motion.div>
 
         </div>
       </section>
-
-      {/* ================= 09. FINAL CTA & FOOTER ================= */}
-      <footer className="bg-white border-t border-slate-200 text-center pt-16 md:pt-24 pb-8 px-4">
-         <div className="max-w-3xl mx-auto mb-16 md:mb-20">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Ready to grow your business?</h2>
-            <p className="text-sm md:text-base text-slate-500 mb-8 max-w-xl mx-auto">Join BrandSync today and start attracting more customers, earning more Google reviews, and marketing your business effortlessly with AI.</p>
-            <Link href="/auth" className="inline-flex items-center justify-center px-8 py-3.5 bg-[#3956BC] text-white font-semibold text-sm md:text-base hover:bg-slate-800 transition-colors rounded-xl shadow-md">
-               Start free trial — Only ₹399/mo
-            </Link>
-         </div>
-
-         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 border-t border-slate-100 pt-8">
-            <div className="text-lg font-bold text-slate-900 tracking-tight">
-              Brand<span className="text-[#3956BC]">Sync</span>
-            </div>
-            <div className="text-xs md:text-sm text-slate-500 font-medium">
-               &copy; {new Date().getFullYear()} BrandSync. Powered by Oktacon Softwares.
-            </div>
-         </div>
-      </footer>
 
     </main>
   );
 }
 
-// --- REUSABLE UI COMPONENTS ---
-
-function HeroBadge({ icon, text }) {
+// sleek pricing check item component
+function PricingCheckItem({ text, dark = false, highlight = false }) {
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-full text-xs md:text-sm font-medium text-slate-700 shadow-sm">
-      <span>{icon}</span> {text}
-    </div>
+    <li className="flex items-center gap-3">
+      <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${dark ? 'bg-[#00c2cc]/20 border border-[#00c2cc]/30' : 'bg-[#00c2cc]/10 border border-[#00c2cc]/20'}`}>
+         <CheckCircle2 size={13} className="text-[#00c2cc]" strokeWidth={2.5} />
+      </div>
+      <span className={`text-sm font-medium ${dark ? (highlight ? 'text-white font-bold' : 'text-slate-300') : 'text-slate-600'}`}>
+        {text}
+      </span>
+    </li>
   );
 }
 
+// modern comparison row component
+function ComparisonRow({ feature, isLast = false }) {
+  
+  const rowVariant = {
+    hidden: { opacity: 0, x: -15 },
+    show: { opacity: 1, x: 0, transition: { duration: 0.4, ease: "easeOut" } }
+  };
+
+  return (
+    <motion.div variants={rowVariant} className={`grid grid-cols-3 items-center p-4 md:p-6 hover:bg-slate-50/80 transition-colors ${!isLast ? 'border-b border-slate-100' : ''}`}>
+      <div className="text-xs sm:text-sm md:text-base font-medium text-slate-600 pr-2">
+        {feature}
+      </div>
+      <div className="flex justify-center text-slate-300">
+        <XCircle size={20} strokeWidth={2.5} className="opacity-60" />
+      </div>
+      <div className="flex justify-center text-[#00c2cc]">
+        <CheckCircle2 size={24} strokeWidth={2.5} className="drop-shadow-sm" />
+      </div>
+    </motion.div>
+  );
+}
 function ProblemItem({ text }) {
   return (
     <li className="flex items-start gap-3 text-sm md:text-base text-slate-600 font-medium">
@@ -1008,79 +1371,219 @@ function ProblemItem({ text }) {
   );
 }
 
-function FeatureBlock({ icon, title, subtitle, quote, features }) {
-  return (
-    <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 hover:border-slate-300 transition-colors shadow-sm">
-       <div className="w-10 h-10 md:w-12 md:h-12 bg-blue-50/50 rounded-xl flex items-center justify-center text-[#3956BC] border border-blue-100 mb-5">
-          {icon}
-       </div>
-       <h3 className="text-lg md:text-xl font-bold text-slate-900 mb-1">{title}</h3>
-       <p className="text-sm md:text-[15px] text-slate-500 font-medium mb-6">{subtitle}</p>
-       
-       <div className="flex flex-col gap-3 mb-6">
-          {features.map((f, i) => (
-             <div key={i} className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="text-[#3956BC] shrink-0 mt-0.5" />
-                <span className="text-xs md:text-sm text-slate-600 font-medium">{f}</span>
-             </div>
-          ))}
-       </div>
-
-       {quote && (
-          <div className="bg-slate-50 border-l-2 border-[#3956BC] px-4 py-3 text-xs md:text-sm font-medium text-slate-700 italic rounded-r-lg">
-            "{quote}"
-          </div>
-       )}
-    </div>
-  );
-}
-
-function StepCard({ num, title, desc }) {
-  return (
-    <div className="bg-slate-50 border border-slate-100 p-4 rounded-2xl text-center shadow-sm">
-       <div className="w-8 h-8 mx-auto bg-white border border-slate-200 text-slate-700 rounded-full flex items-center justify-center font-bold text-sm mb-3 shadow-sm">
-         {num}
-       </div>
-       <div className="font-semibold text-slate-900 text-sm mb-1">{title}</div>
-       <div className="text-xs text-slate-500 font-medium">{desc}</div>
-    </div>
-  );
-}
-
+// updated premium industry pill component
 function IndustryPill({ icon, name }) {
+  
+  const pillVariant = {
+    hidden: { opacity: 0, scale: 0.9, y: 15 },
+    show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } }
+  };
+
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-white border border-slate-200 rounded-full text-xs md:text-sm font-medium text-slate-700 shadow-sm hover:shadow-md transition-shadow cursor-default">
-       <span>{icon}</span> {name}
-    </div>
+    <motion.div 
+      variants={pillVariant}
+      whileHover={{ scale: 1.05, y: -2 }}
+      className="flex items-center gap-2.5 px-4 py-2.5 md:px-5 md:py-3 bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-2xl text-sm md:text-base font-semibold text-slate-600 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:shadow-xl hover:shadow-[#00c2cc]/10 hover:border-[#00c2cc]/30 transition-all cursor-default group"
+    >
+       <span className="text-lg md:text-xl group-hover:scale-110 transition-transform origin-center">
+         {icon}
+       </span> 
+       <span className="group-hover:text-[#0a1930] transition-colors">
+         {name}
+       </span>
+    </motion.div>
   );
 }
 
-function TableRow({ feature }) {
-  return (
-    <tr>
-      <td className="py-4 px-4 md:px-6 font-medium text-sm md:text-base text-slate-700">{feature}</td>
-      <td className="py-4 px-4 md:px-6 text-center text-slate-300 border-x border-slate-200"><XCircle size={18} className="mx-auto" /></td>
-      <td className="py-4 px-4 md:px-6 text-center text-[#3956BC] bg-blue-50/30"><CheckCircle2 size={20} className="mx-auto" /></td>
-    </tr>
-  );
-}
 
-function CheckItem({ text }) {
-  return (
-    <li className="flex items-center gap-3 text-sm md:text-base font-medium text-slate-700">
-      <div className="w-5 h-5 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
-         <CheckCircle2 size={14} className="text-[#3956BC]" />
-      </div>
-      {text}
-    </li>
-  );
-}
-
+// interactive faq accordion component
 function FAQNode({ q, a }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const nodeVariant = {
+    hidden: { opacity: 0, y: 15 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } }
+  };
+
   return (
-    <div className="bg-white border border-slate-200 p-5 md:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-       <h4 className="text-sm md:text-base font-bold text-slate-900 mb-2">{q}</h4>
-       <p className="text-xs md:text-sm text-slate-600 leading-relaxed font-medium">{a}</p>
+    <motion.div variants={nodeVariant} className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+       <button 
+         onClick={() => setIsOpen(!isOpen)}
+         className="w-full flex items-center justify-between p-5 text-left focus:outline-none group"
+       >
+          <span className="text-sm md:text-base font-bold text-[#0a1930] group-hover:text-[#00c2cc] transition-colors pr-4">
+            {q}
+          </span>
+          <div className={`w-8 h-8 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 bg-[#00c2cc]/10 border-[#00c2cc]/20' : ''}`}>
+             <ChevronDown size={16} className={isOpen ? 'text-[#00c2cc]' : 'text-slate-400'} />
+          </div>
+       </button>
+       
+       <motion.div 
+         initial={false}
+         animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
+         transition={{ duration: 0.3, ease: "easeInOut" }}
+         className="overflow-hidden"
+       >
+          <div className="p-5 pt-0 text-sm font-medium text-slate-500 leading-relaxed border-t border-slate-50 mt-1">
+             {a}
+          </div>
+       </motion.div>
+    </motion.div>
+  );
+}
+
+// reusable animated pill component
+function FeaturePill({ icon, text, delay }) {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ delay: 0.4 + delay, type: "spring", stiffness: 100 }}
+      whileHover={{ scale: 1.05, y: -2 }}
+      className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-full text-xs font-semibold text-slate-600 shadow-sm cursor-default"
+    >
+      <span>{icon}</span> {text}
+    </motion.div>
+  );
+}
+
+const fadeUpItem = {
+  hidden: { opacity: 0, y: 15, filter: "blur(4px)" },
+  show: { 
+    opacity: 1, 
+    y: 0, 
+    filter: "blur(0px)",
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } 
+  }
+};
+// feature data array
+const featuresData = [
+  {
+    icon: <Star size={24} strokeWidth={2.5} />,
+    title: "ai-powered google reviews",
+    subtitle: "build trust & improve your online reputation effortlessly.",
+    features: ["qr review system", "nfc review cards", "ai review writer", "ai review replies", "review analytics"]
+  },
+  {
+    icon: <Contact size={24} strokeWidth={2.5} />,
+    title: "digital business card",
+    subtitle: "get your entire business online in a matter of minutes.",
+    features: ["ai mini website", "products & services", "image gallery", "click to call", "whatsapp chat"]
+  },
+  {
+    icon: <Palette size={24} strokeWidth={2.5} />,
+    title: "ai brand studio",
+    subtitle: "design professional marketing content instantly with ai.",
+    features: ["festival posts & stories", "promotional banners", "offer posters", "caption generator", "hashtag generator"]
+  },
+  {
+    icon: <Bot size={24} strokeWidth={2.5} />,
+    title: "ai marketing manager",
+    subtitle: "your personal 24x7 marketing expert that never sleeps.",
+    features: ["daily posting guide", "festival alerts", "offer suggestions", "competitor insights", "growth recommendations"]
+  },
+  {
+    icon: <MessageCircle size={24} strokeWidth={2.5} />,
+    title: "whatsapp customer hub",
+    subtitle: "connect with customers right where they already chat.",
+    features: ["click-to-whatsapp", "ai reply suggestions", "review follow-ups", "broadcast templates", "appointment reminders"]
+  },
+  {
+    icon: <BarChart3 size={24} strokeWidth={2.5} />,
+    title: "ai business dashboard",
+    subtitle: "know exactly what's happening with your growth metrics.",
+    features: ["google reviews tracking", "customer growth metrics", "marketing performance", "profile views", "ai recommendations"]
+  }
+];
+
+function FeatureCarousel() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+
+  // auto-run the carousel every 3.5 seconds, pause on hover
+  useEffect(() => {
+    if (isHovered) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % featuresData.length);
+    }, 2500);
+    return () => clearInterval(timer);
+  }, [isHovered]);
+
+  return (
+    <div 
+      className="relative w-full h-[520px] sm:h-[480px] flex items-center justify-center perspective-1000 overflow-hidden"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      {featuresData.map((feature, index) => {
+        // calculate distance from active index to create infinite loop effect
+        let diff = index - activeIndex;
+        if (diff > featuresData.length / 2) diff -= featuresData.length;
+        if (diff < -featuresData.length / 2) diff += featuresData.length;
+
+        const isActive = diff === 0;
+        
+        // dynamic styles based on position
+        const scale = isActive ? 1 : 0.85;
+        const opacity = Math.abs(diff) <= 2 ? (isActive ? 1 : 0.4) : 0;
+        const zIndex = 20 - Math.abs(diff);
+        
+        // handles responsive horizontal spread
+        const xPos = `calc(${diff * 110}%)`;
+
+        return (
+          <motion.div
+            key={index}
+            animate={{ x: xPos, scale, opacity, zIndex }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute top-4 w-[90vw] sm:w-[380px] h-[440px] cursor-pointer"
+            onClick={() => setActiveIndex(index)}
+          >
+            {/* premium running card */}
+            <div className={`w-full h-full p-8 rounded-[32px] border flex flex-col transition-all duration-500 ${isActive ? 'bg-white border-slate-200 shadow-2xl shadow-slate-200/60 ring-1 ring-slate-900/5' : 'bg-white/40 border-slate-200/50 backdrop-blur-sm'}`}>
+              
+               {/* dynamic glowing icon */}
+               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-all duration-500 shadow-sm ${isActive ? 'bg-[#00c2cc] text-white shadow-[#00c2cc]/20 scale-110' : 'bg-slate-100 text-slate-400 border border-slate-200/60'}`}>
+                  {feature.icon}
+               </div>
+               
+               <h3 className={`text-xl font-bold mb-2 tracking-tight transition-colors ${isActive ? 'text-[#0a1930]' : 'text-slate-500'}`}>
+                 {feature.title}
+               </h3>
+               
+               <p className="text-sm text-slate-500 font-medium mb-8 flex-grow">
+                 {feature.subtitle}
+               </p>
+               
+               {/* elegant features list */}
+               <div className="flex flex-col gap-3 mb-2">
+                  {feature.features.map((f, i) => (
+                     <div key={i} className="flex items-start gap-3">
+                        <div className="mt-0.5">
+                           <CheckCircle2 size={16} className={`${isActive ? 'text-[#00c2cc]' : 'text-slate-300'}`} />
+                        </div>
+                        <span className={`text-sm font-medium ${isActive ? 'text-slate-600' : 'text-slate-400'}`}>
+                          {f}
+                        </span>
+                     </div>
+                  ))}
+               </div>
+            </div>
+          </motion.div>
+        );
+      })}
+
+      {/* running progress indicators */}
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center gap-2">
+         {featuresData.map((_, idx) => (
+            <div 
+              key={idx} 
+              onClick={() => setActiveIndex(idx)}
+              className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${activeIndex === idx ? 'w-8 bg-[#00c2cc]' : 'w-2 bg-slate-200 hover:bg-slate-300'}`} 
+            />
+         ))}
+      </div>
     </div>
   );
 }
