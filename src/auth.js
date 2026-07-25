@@ -60,8 +60,8 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
-import { db } from "@/db"; 
-import { users, userPlans, businesses } from "@/db/schema"; 
+import { db } from "./db"; 
+import { users, userPlans, businesses } from "./db/schema"; 
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
