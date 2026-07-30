@@ -57,20 +57,24 @@ function PricingCard({ tier }) {
   return (
     <motion.div
       variants={itemVariants}
-      className={`rounded-2xl sm:rounded-[32px] p-6 sm:p-8 flex flex-col justify-between h-full relative transition-all duration-300 ${
+      className={`rounded-2xl sm:rounded-[32px] p-6 sm:p-8 flex flex-col justify-between
+         h-full relative transition-all duration-300 ${
         tier.highlighted 
           ? "bg-white border-2 border-[#3b82f6]/30 shadow-[0_20px_60px_-15px_rgba(59,130,246,0.15)] lg:scale-[1.03] z-10" 
           : "bg-white/80 backdrop-blur-md border border-slate-200/60 shadow-[0_10px_30px_-15px_rgba(0,0,0,0.05)] hover:bg-white hover:border-slate-300"
       }`}
     >
       {tier.highlighted && (
-        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[#3b82f6] text-[#ffffff] font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] shadow-[0_4px_12px_rgba(59,130,246,0.3)] whitespace-nowrap">
+        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1.5
+         rounded-full bg-[#3b82f6] text-[#ffffff] 
+         text-[9px] sm:text-[14px] font-base ">
           Most Popular
         </span>
       )}
       
       <div>
-        <h3 className="font-display text-[18px] sm:text-[20px] md:text-2xl font-bold tracking-tight text-[#0f172a] mb-1.5">
+        <h3 className="font-display text-[18px] sm:text-[20px] md:text-3xl font-semibold 
+         text-[#0f172a] mb-1.5">
           {tier.name}
         </h3>
         <p className="text-[13px] sm:text-[14px] md:text-[15px] mb-6 sm:mb-8 text-[#64748b] leading-relaxed">
@@ -78,11 +82,11 @@ function PricingCard({ tier }) {
         </p>
         
         <div className="flex items-baseline gap-1 mb-6 sm:mb-8">
-          <span className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#0f172a]">
+          <span className="font-display text-4xl sm:text-4xl  font-semibold  text-[#0f172a]">
             {tier.price}
           </span>
           {tier.period && (
-            <span className="text-[14px] sm:text-[15px] md:text-[16.5px] font-medium text-[#64748b]">
+            <span className="text-[14px] sm:text-[15px] md:text-[16px] font-normal text-rose-600">
               {tier.period}
             </span>
           )}
@@ -90,7 +94,8 @@ function PricingCard({ tier }) {
         
         <ul className="space-y-3 sm:space-y-4 mb-8 sm:mb-10">
           {tier.features.map((f) => (
-            <li key={f} className="flex items-start gap-3 text-[13px] sm:text-[14.5px] md:text-[15.5px] text-[#0f172a] font-medium">
+            <li key={f} className="flex items-start gap-3 text-[13px] sm:text-[14.5px]
+             md:text-[14px] text-[#0f172a] font-base">
               <Check size={18} strokeWidth={2.5} className="mt-0.5 shrink-0 text-[#3b82f6]" />
               <span>{f}</span>
             </li>
@@ -126,7 +131,7 @@ function PricingCard({ tier }) {
 // ================= PAGE =================
 export default function PricingSection() {
   return (
-    <section id="pricing" className="relative bg-[#f8fafc] py-16 md:py-24 scroll-mt-24 overflow-hidden border-b border-black/5 selection:bg-[#3b82f6]/20 selection:text-[#0f172a]">
+    <section id="pricing" className="relative bg-[#f8fafc] py-10 scroll-mt-24 overflow-hidden border-b border-black/5 selection:bg-[#3b82f6]/20 selection:text-[#0f172a]">
       
       {/* Ambient Background Glow */}
       <div 
@@ -179,9 +184,9 @@ export default function PricingSection() {
           viewport={{ once: true, margin: "-100px" }}
           className="w-full overflow-x-auto pb-8 pt-4 no-scrollbar lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0"
         >
-          <div className="flex lg:grid lg:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch w-max lg:w-auto px-1">
+          <div className="flex lg:grid md:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch w-max lg:w-auto px-1">
             {PRICING_TIERS.map((tier) => (
-              <div key={tier.name} className="w-[300px] sm:w-[340px] lg:w-auto shrink-0 flex flex-col">
+              <div key={tier.name} className="w-[300px] md:w-[360px]  shrink-0 flex flex-col">
                 <PricingCard tier={tier} />
               </div>
             ))}

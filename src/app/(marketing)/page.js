@@ -15,7 +15,7 @@ export default async function MarketingHomePage() {
       
         <HeroSection user={user} />
         <FeaturesSection/>
-        <ProductSection/>
+        {/* <ProductSection/> */}
         <PricingSection />
         <HomeCTASection/>
       </main>

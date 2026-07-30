@@ -288,7 +288,7 @@ export default function LightThemeFeaturesSection() {
 
       </div>
           {/* STATS STRIP */}
-      <div className="bg-white md:mt-4 border-b border-slate-100 py-4 px-4 flex flex-wrap justify-center gap-6 md:gap-12 text-[11px] md:text-[13px] font-medium text-slate-500">
+      <div className="bg-white md:mt-10 border-b border-slate-100 py-4 px-4 flex flex-wrap justify-center gap-6 md:gap-12 text-[11px] md:text-[13px] font-medium text-slate-500">
         <span className="flex items-center gap-1.5"><strong className="text-[#0a1930] font-semibold text-[13px] md:text-[15px]">12K+</strong> Businesses</span>
         <span className="flex items-center gap-1.5"><strong className="text-[#0a1930] font-semibold text-[13px] md:text-[15px]">38M+</strong> Automations</span>
         <span className="flex items-center gap-1.5"><strong className="text-[#0a1930] font-semibold text-[13px] md:text-[15px]">4.9/5</strong> Rating</span>

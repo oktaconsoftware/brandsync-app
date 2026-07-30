@@ -23,7 +23,7 @@ const itemVariants = {
 
 export default function HomeCTASection() {
   return (
-    <section className="relative overflow-hidden bg-[#f8fafc] py-20 md:py-32 w-full border-t border-b border-black/5 my-0 selection:bg-[#3b82f6]/20 selection:text-[#0f172a]">
+    <section className="relative overflow-hidden bg-[#f8fafc] py-10 w-full border-t border-b border-black/5 my-0 selection:bg-[#3b82f6]/20 selection:text-[#0f172a]">
       
       {/* ================= AMBIENT BACKGROUND EFFECTS ================= */}
       <div 
