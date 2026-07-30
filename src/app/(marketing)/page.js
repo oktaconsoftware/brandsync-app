@@ -1,6 +1,9 @@
 import { auth } from "../../auth"; // Ensure this matches your Auth.js path
 import HeroSection from "./components/HeroSection";
-import MarketingContent from "./components/MarketingContent";
+import PricingSection from "./components/PricingSection";
+import FeaturesSection from "./components/FeaturesSection";
+import ProductSection from "./components/ProductSection";
+import HomeCTASection from "./components/HomeCTASection"
 
 export default async function MarketingHomePage() {
   const session = await auth();
@@ -9,11 +12,12 @@ export default async function MarketingHomePage() {
   return (
     <div className="w-full bg-white font-['Poppins',sans-serif] overflow-x-hidden">
       <main>
-        {/* Pass the user prop for the merged Navbar inside HeroSection */}
+      
         <HeroSection user={user} />
-        
-        {/* Render the rest of the interactive marketing content */}
-        <MarketingContent />
+        <FeaturesSection/>
+        <ProductSection/>
+        <PricingSection />
+        <HomeCTASection/>
       </main>
     </div>
   );
