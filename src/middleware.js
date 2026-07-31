@@ -58,5 +58,6 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|assets|favicon.ico).*)"],
+  // Protects the dashboard, but explicitly ALLOWS /onboarding and /auth
+  matcher: ["/dashboard/:path*", "/api/protected/:path*"],
 };
