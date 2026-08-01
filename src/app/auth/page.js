@@ -427,17 +427,15 @@
 //     </main>
 //   );
 // }
-
-
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation"; 
 import toast, { Toaster } from "react-hot-toast";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Check, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Check, ShieldCheck, Sparkles, Star, Building2, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ================= ANIMATION VARIANTS =================
@@ -481,13 +479,33 @@ function PasswordStrength({ password }) {
 export default function AuthPage() {
   const router = useRouter(); 
   const [mode, setMode] = useState("signin");
-  const [name, setName] = useState("");
+  
+  const [ownerName, setOwnerName] = useState("");
+  const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // 🚀 RESTORE DRAFT IF USER CLICKED "BACK" FROM ONBOARDING
+  useEffect(() => {
+    try {
+      const pendingRaw = window.sessionStorage.getItem("pending_signup");
+      if (pendingRaw) {
+        const pending = JSON.parse(pendingRaw);
+        setMode("signup");
+        if (pending.ownerName) setOwnerName(pending.ownerName);
+        if (pending.businessName) setBusinessName(pending.businessName);
+        if (pending.email) setEmail(pending.email);
+        if (pending.password) setPassword(pending.password);
+      }
+    } catch (error) {
+      // Ignore corrupted session storage
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -495,12 +513,22 @@ export default function AuthPage() {
 
     try {
       if (mode === "signup") {
-        // 🚀 SECURE DEFERRAL FOR NON-GOOGLE USERS
-        window.sessionStorage.setItem("pending_signup", JSON.stringify({ name, email, password }));
+        const emailLower = email.toLowerCase().trim();
+        if (!emailLower.endsWith("@gmail.com")) {
+          toast.error("Please use a @gmail.com address so Google Login works smoothly later.", { duration: 4000 });
+          setLoading(false);
+          return;
+        }
+
+        window.sessionStorage.setItem("pending_signup", JSON.stringify({ 
+          name: ownerName, 
+          ownerName, 
+          businessName,
+          email: emailLower, 
+          password 
+        }));
         
         toast.success("Details saved. Moving to final setup...");
-        
-        // Use hard redirect to guarantee bypass of any React state snags
         window.location.href = "/onboarding"; 
         
       } else {
@@ -515,7 +543,6 @@ export default function AuthPage() {
   };
 
   const handleSocialSignIn = (provider) => {
-    // 🚀 Automatically route Google sign-ins to onboarding
     signIn(provider, { callbackUrl: "/onboarding" });
   };
 
@@ -583,18 +610,47 @@ export default function AuthPage() {
             </AnimatePresence>
 
             <motion.form variants={itemVariants} onSubmit={handleSubmit} className="space-y-3.5">
+              
               <AnimatePresence mode="popLayout">
                 {mode === "signup" && (
-                  <motion.div initial={{ opacity: 0, y: -10, height: 0 }} animate={{ opacity: 1, y: 0, height: "auto" }} exit={{ opacity: 0, y: -10, height: 0 }} className="space-y-1 overflow-hidden">
-                    <label htmlFor="name" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Full name</label>
-                    <input id="name" type="text" value={name} onChange={(e) => setName(e.target.value)} required maxLength={50} className="w-full h-11 px-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="John Doe" />
+                  <motion.div initial={{ opacity: 0, y: -10, height: 0 }} animate={{ opacity: 1, y: 0, height: "auto" }} exit={{ opacity: 0, y: -10, height: 0 }} className="space-y-3.5 overflow-hidden pb-1">
+                    
+                    <div className="space-y-1">
+                      <label htmlFor="ownerName" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Owner Name</label>
+                      <div className="relative">
+                        <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input id="ownerName" type="text" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required maxLength={50} className="w-full h-11 pl-9 pr-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="John Doe" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="businessName" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Business Name</label>
+                      <div className="relative">
+                        <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input id="businessName" type="text" value={businessName} onChange={(e) => setBusinessName(e.target.value)} required maxLength={100} className="w-full h-11 pl-9 pr-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="Acme Corp" />
+                      </div>
+                    </div>
+
                   </motion.div>
                 )}
               </AnimatePresence>
 
               <div className="space-y-1">
                 <label htmlFor="email" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Email address</label>
-                <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="w-full h-11 px-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="you@company.com" />
+                <input 
+                  id="email" 
+                  type="email" 
+                  value={email} 
+                  onChange={(e) => setEmail(e.target.value)} 
+                  required 
+                  className={`w-full h-11 px-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400`} 
+                  placeholder={mode === "signup" ? "you@gmail.com" : "you@company.com"} 
+                />
+                {mode === "signup" && (
+                  <p className="text-[10px] text-[#64748b] ml-1 mt-1 font-medium">
+                    <span className="text-[#3b82f6]">*</span> Must be a @gmail.com address to link Google Reviews
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1">

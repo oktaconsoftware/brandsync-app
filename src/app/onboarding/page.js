@@ -788,7 +788,8 @@
 // }
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { signOut } from "next-auth/react"; 
 import {
@@ -800,7 +801,7 @@ import {
   Link as LinkIcon,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BasicForm as BusinessForm } from "./forms/BusinessDetailsForm"; 
+import {BusinessForm } from "./forms/BusinessDetailsForm"; 
 
 // ================= ANIMATION VARIANTS =================
 const EASE = [0.22, 0.61, 0.36, 1];
@@ -824,17 +825,42 @@ const viewVariants = {
 
 const DRAFT_KEY = "brandsync:onboarding:draft:v1";
 
-export default function OnboardingPage() {
-  // UI States: "selection" | "enter_link" | "instructions" | "form"
-  const [view, setView] = useState("selection");
+function OnboardingContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  
+  const view = searchParams.get("view") || "selection";
+  
+  // 🚀 FIX: Improved setView to handle history replacement and clean URLs
+  const setView = (newView, useReplace = false) => {
+    const params = new URLSearchParams(searchParams.toString());
+    
+    if (newView === "selection") {
+      params.delete("view"); // Keeps the URL clean (just /onboarding)
+    } else {
+      params.set("view", newView);
+    }
+    
+    // Clean up form step parameters if backing out of the form
+    if (newView !== "form") {
+      params.delete("step");
+    }
+    
+    const newUrl = params.toString() ? `?${params.toString()}` : "/onboarding";
+    
+    if (useReplace) {
+      router.replace(newUrl); // Overwrites history (prevents back-button loops)
+    } else {
+      router.push(newUrl); // Adds to history
+    }
+  };
+
   const [hasGoogle, setHasGoogle] = useState(false);
   const [googleLink, setGoogleLink] = useState("");
 
-  // Official Google Business Profile Creation Link
   const GMB_CREATE_LINK =
     "https://business.google.com/create/new?gmbsrc=in-en-z-z-z-gmb-s-z-u~bgcmhp-hom_hr-u&hl=en&skipLandingPage&skipPagesList=1&cbl=hr&cbp=hom&cbt=now&service=ome&original_intent=GMB&omec=MgIBAjosZ21ic3JjPWluLWVuLXotei16LWdtYi1zLXotdX5iZ2NtaHAtaG9tX2hyLXVAAUoTCPilzdvJvZUDFU3pyQMd8I4SFA%3D%3D";
 
-  // Restore state if they refresh the page
   useEffect(() => {
     try {
       const draft = JSON.parse(window.localStorage.getItem(DRAFT_KEY));
@@ -845,13 +871,11 @@ export default function OnboardingPage() {
     } catch {}
   }, []);
 
-  // Handle successful link submission
   const handleLinkSubmit = (e) => {
     e.preventDefault();
     if (googleLink.trim().length > 5) {
       setHasGoogle(true);
       
-      // Save to draft to survive page refreshes
       try {
         const existingDraft = JSON.parse(window.localStorage.getItem(DRAFT_KEY) || "{}");
         window.localStorage.setItem(DRAFT_KEY, JSON.stringify({
@@ -861,47 +885,34 @@ export default function OnboardingPage() {
         }));
       } catch(err) {}
 
-      setView("form");
+      // 🚀 FIX: Pass 'true' to replace the enter_link screen in the browser history
+      setView("form", true); 
     }
-  };
-
-  // Handle continuation without a Google link (Shield Mode)
-  const handleShieldMode = () => {
-    setHasGoogle(false);
-    setGoogleLink("");
-    
-    // Save state to draft
-    try {
-      const existingDraft = JSON.parse(window.localStorage.getItem(DRAFT_KEY) || "{}");
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({
-        ...existingDraft,
-        googleReviewUrl: "",
-        isGoogleRegistered: false
-      }));
-    } catch(err) {}
-
-    setView("form");
   };
 
   return (
     <div className="min-h-[100dvh] bg-[#f8fafc] w-full font-['Inter',sans-serif] selection:bg-[#3b82f6]/20 selection:text-[#0f172a] relative overflow-hidden flex flex-col">
       
-      {/* Desktop Ambient Glow */}
       <div 
         className="hidden md:block absolute inset-0 pointer-events-none" 
         style={{ background: "radial-gradient(circle at 50% 0%, rgba(59,130,246,0.06), transparent 60%)" }} 
         aria-hidden="true" 
       />
 
-      {/* SECURE SIGN OUT BUTTON */}
-      <div className="absolute top-4 right-4 md:top-6 md:right-8 z-50">
+<div className="absolute top-4 right-4 md:top-6 md:right-8 z-50">
         <button 
-          onClick={() => {
+          onClick={async () => {
+            // 1. Clear all temporary onboarding data
             try { 
               window.localStorage.removeItem(DRAFT_KEY); 
               window.sessionStorage.removeItem("pending_signup");
             } catch(e) {}
-            signOut({ callbackUrl: "/auth" }); 
+            
+            // 2. Safely destroy the NextAuth session in the background
+            await signOut({ redirect: false });
+            
+            // 3. FORCE a hard redirect to the auth page
+            window.location.href = "/auth"; 
           }} 
           className="group flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-full shadow-sm hover:shadow-md hover:border-slate-300 transition-all cursor-pointer"
         >
@@ -963,7 +974,7 @@ export default function OnboardingPage() {
 
                 <motion.button
                   variants={itemVariants}
-                  onClick={handleShieldMode} 
+                  onClick={() => setView("instructions")} 
                   className="w-full group bg-white md:bg-white/80 md:backdrop-blur-md border border-slate-200/80 p-5 sm:p-6 rounded-[24px] shadow-sm md:shadow-[0_15px_40px_-15px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_60px_-15px_rgba(234,179,8,0.15)] hover:border-[#eab308]/30 transition-all duration-300 flex items-center justify-between text-left active:bg-slate-50"
                 >
                   <div className="flex items-center gap-4 sm:gap-5">
@@ -972,10 +983,10 @@ export default function OnboardingPage() {
                     </div>
                     <div>
                       <h3 className="text-[16px] sm:text-[18px] font-display font-bold text-[#0f172a] tracking-tight">
-                        No Google Link (Shield Mode)
+                        I don't have a Google Link
                       </h3>
                       <p className="text-[13px] sm:text-[14px] text-[#64748b] mt-1 leading-relaxed">
-                        Collect reviews internally. We'll help you sync with Google later.
+                        Learn how to set up your business on Google and get a link.
                       </p>
                     </div>
                   </div>
@@ -983,11 +994,6 @@ export default function OnboardingPage() {
                 </motion.button>
               </div>
 
-              <div className="mt-6 text-center">
-                <button onClick={() => setView("instructions")} className="text-[13px] font-semibold text-[#64748b] hover:text-[#3b82f6] transition-colors underline underline-offset-4">
-                  I don't know how to find my Google link
-                </button>
-              </div>
             </motion.div>
           </motion.div>
         )}
@@ -1205,5 +1211,13 @@ export default function OnboardingPage() {
 
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function OnboardingPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#f8fafc]" />}>
+      <OnboardingContent />
+    </Suspense>
   );
 }
