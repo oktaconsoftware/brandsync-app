@@ -55,21 +55,25 @@
 //     },
 //   },
 // });
-
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { db } from "./db"; 
-import { users, userPlans, businesses } from "./db/schema"; 
+import { users } from "./db/schema"; 
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
-// Define the configuration
 export const authConfig = {
   adapter: DrizzleAdapter(db),
   session: { strategy: "jwt" },
   secret: process.env.AUTH_SECRET,
+  
+  // 🚀 FIX 1: Tell NextAuth to use YOUR custom login page, not the default one!
+  pages: {
+    signIn: "/auth", 
+  },
+  
   providers: [
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
@@ -77,34 +81,72 @@ export const authConfig = {
     }),
     Credentials({
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null;
-        const [user] = await db.select().from(users).where(eq(users.email, credentials.email)).limit(1);
-        if (!user || !user.passwordHash) return null;
+        if (!credentials?.email || !credentials?.password) {
+          throw new Error("Missing credentials");
+        }
+        
+        // Force the email to lowercase just like we did in signup
+        const emailLower = credentials.email.toLowerCase().trim();
+        
+        const [dbUser] = await db.select().from(users).where(eq(users.email, emailLower)).limit(1);
+        
+        if (!dbUser || !dbUser.passwordHash) {
+          throw new Error("Invalid email or password");
+        }
 
-        const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
-        if (!isValid) return null;
+        const isValid = await bcrypt.compare(credentials.password, dbUser.passwordHash);
+        
+        if (!isValid) {
+          throw new Error("Invalid email or password");
+        }
 
-        return { id: user.id, email: user.email, name: user.name };
+        return { 
+          id: dbUser.id, 
+          email: dbUser.email, 
+          name: dbUser.name, 
+          role: dbUser.role,
+          onboarded: dbUser.onboarded 
+        };
       }
     })
   ],
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) token.id = user.id;
+    async jwt({ token, user, trigger, session }) {
+      // 1. Initial login: Map user data to the token
+      if (user) {
+        token.id = user.id;
+        token.role = user.role;
+        token.onboarded = user.onboarded;
+      } 
+      
+      // 2. 🚀 FIX 2: PERFORMANCE. Only query the DB if the token LOST the data!
+      // This prevents your database from crashing under heavy load.
+      else if (token?.email && (token.role === undefined || token.onboarded === undefined)) {
+        const [dbUser] = await db.select().from(users).where(eq(users.email, token.email)).limit(1);
+        if (dbUser) {
+          token.role = dbUser.role;
+          token.onboarded = dbUser.onboarded;
+        }
+      }
+
+      // 3. Allow manual session updates from the frontend (useful for later)
+      if (trigger === "update" && session) {
+        token.role = session.role ?? token.role;
+        token.onboarded = session.onboarded ?? token.onboarded;
+      }
+      
       return token;
     },
     async session({ session, token }) {
-      if (token?.id) session.user.id = token.id;
+      // Bind the fresh data to the active session sent to the browser
+      if (token && session.user) {
+        session.user.id = token.id;
+        session.user.role = token.role;
+        session.user.onboarded = token.onboarded;
+      }
       return session;
     },
-    async redirect({ url, baseUrl }) {
-      if (url.includes("/auth") || url === baseUrl) {
-        return `${baseUrl}/plans`; 
-      }
-      return url.startsWith(baseUrl) ? url : baseUrl;
-    },
   },
-};
+}; 
 
-// This line is what creates the 'auth' export you are trying to use
 export const { handlers, auth, signIn, signOut } = NextAuth(authConfig);

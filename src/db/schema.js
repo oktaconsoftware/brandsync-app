@@ -3,7 +3,7 @@ import { pgTable, serial, integer, varchar, text, timestamp, primaryKey , boolea
 
 /* ================= AUTH.JS / GOOGLE TABLES ================= */
 
-// Updated User table to work with Google Auth
+// Updated User table to work with Google Auth and Role-Based Access
 export const users = pgTable("user", {
   id: text("id").notNull().primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text("name"),
@@ -12,6 +12,10 @@ export const users = pgTable("user", {
   image: text("image"),
   onboarded: boolean("onboarded").default(false), // Keeps track of onboarding status
   passwordHash: text("password_hash"), 
+  
+  // 🚀 ADDED ROLE FIELD: Defaults to "owner" for all normal sign-ups
+  role: varchar("role", { length: 20 }).default("owner").notNull(),
+  
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 // Required for OAuth providers like Google

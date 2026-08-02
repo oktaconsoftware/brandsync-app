@@ -507,7 +507,43 @@ export default function AuthPage() {
     }
   }, []);
 
-  const handleSubmit = async (e) => {
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setLoading(true);
+
+  //   try {
+  //     if (mode === "signup") {
+  //       const emailLower = email.toLowerCase().trim();
+  //       if (!emailLower.endsWith("@gmail.com")) {
+  //         toast.error("Please use a @gmail.com address so Google Login works smoothly later.", { duration: 4000 });
+  //         setLoading(false);
+  //         return;
+  //       }
+
+  //       window.sessionStorage.setItem("pending_signup", JSON.stringify({ 
+  //         name: ownerName, 
+  //         ownerName, 
+  //         businessName,
+  //         email: emailLower, 
+  //         password 
+  //       }));
+        
+  //       toast.success("Details saved. Moving to final setup...");
+  //       window.location.href = "/onboarding"; 
+        
+  //     } else {
+  //       const result = await signIn("credentials", { email, password, redirect: false });
+  //       if (result?.error) throw new Error("Invalid email or password.");
+  //       window.location.href = "/dashboard";
+  //     }
+  //   } catch (err) {
+  //     toast.error(err.message);
+  //     setLoading(false);
+  //   }
+  // };
+
+
+const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
@@ -532,9 +568,40 @@ export default function AuthPage() {
         window.location.href = "/onboarding"; 
         
       } else {
+        // --- SIGN IN MODE ---
         const result = await signIn("credentials", { email, password, redirect: false });
         if (result?.error) throw new Error("Invalid email or password.");
-        window.location.href = "/dashboard";
+        
+        // 1. Wait a tiny bit for NextAuth to fully write the cookie
+        await new Promise((resolve) => setTimeout(resolve, 200));
+
+        // 2. Fetch the fresh session to see who just logged in
+        const res = await fetch("/api/auth/session", { cache: "no-store" });
+        const session = await res.json();
+        
+        console.log("🚨 ACTIVE SESSION IN AUTH PAGE:", session);
+        
+        const role = session?.user?.role;
+        const onboarded = session?.user?.onboarded;
+
+        // 3. 🚀 THE ROUTE MAP: Add future roles here easily (No .env needed!)
+        const roleRedirects = {
+          "admin": "/admin",
+          "marketing": "/marketing-dashboard",
+          "support": "/helpdesk",
+          "owner": "/dashboard", 
+          "user": "/dashboard"   
+        };
+
+        // 4. Smart Scalable Routing
+        if (!onboarded && role !== "admin") {
+          // Everyone (except admins) must finish onboarding first
+          window.location.href = "/onboarding";
+        } else {
+          // Look up their role in the dictionary, default to /dashboard if not found
+          const destination = roleRedirects[role] || "/dashboard";
+          window.location.href = destination;
+        }
       }
     } catch (err) {
       toast.error(err.message);
