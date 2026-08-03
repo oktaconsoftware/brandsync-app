@@ -844,6 +844,7 @@ function AgentConsole() {
 }
 
 /* ================= HERO SECTION ================= */
+/* ================= HERO SECTION ================= */
 
 const EASE = [0.22, 0.61, 0.36, 1];
 
@@ -869,6 +870,22 @@ export default function HeroSection({ user }) {
     { name: "Real Estate", emoji: "🏡" },
   ];
 
+  // 🚀 THE FIX: Determine the correct dashboard link based on the user's role
+  const role = user?.role || "user";
+  const isAdmin = role === process.env.NEXT_PUBLIC_ADMIN_ROLE || role === "admin";
+  const isMarketing = role === "marketing";
+
+  let dashLink = "/dashboard";
+  let dashLabel = "Dashboard";
+
+  if (isAdmin) {
+    dashLink = "/admin";
+    dashLabel = "Admin Panel";
+  } else if (isMarketing) {
+    dashLink = "/marketing-dashboard";
+    dashLabel = "Marketing Hub";
+  }
+
   return (
     <>
       <InjectStyles />
@@ -884,7 +901,6 @@ export default function HeroSection({ user }) {
               "radial-gradient(760px circle at 78% 30%, rgba(80,162,255,0.11), transparent 62%), radial-gradient(640px circle at 6% 10%, rgba(242,190,92,0.07), transparent 55%), linear-gradient(to bottom, transparent 55%, rgba(2,6,23,0.95) 100%)",
           }}
         />
-       
 
         {/* ================= NAVBAR (Drop-in Ready) ================= */}
         <nav className="absolute top-0 left-0 w-full z-50">
@@ -924,16 +940,12 @@ export default function HeroSection({ user }) {
                   </>
                 ) : (
                   <>
-                    <Link
-                      href="/dashboard"
-                      className="text-[11px] sm:text-xs md:text-sm font-medium text-[#94a3b8] hover:text-white transition-colors"
-                    >
-                      Dashboard
-                    </Link>
-                    <div className="h-5 w-px bg-white/20 hidden sm:block" />
+                 
+                    {/* 🚀 Pass the role into the UserMenu! */}
                     <UserMenu
                       email={user.email}
-                      avatar={user.image || `https://api.dicebear.com/7.x/initials/svg?seed=${user.email}`}
+                      avatar={user.image}
+                      role={role}
                     />
                   </>
                 )}
@@ -1062,7 +1074,6 @@ export default function HeroSection({ user }) {
           </div>
 
           {/* ---------- bottom: marquee ---------- */}
-          {/* Note: Added col-span-1 lg:col-span-2 and overflow-hidden to fix the grid layout break */}
           <div className="mt-12 md:mt-16 pt-6 md:pt-8 border-t border-white/10 relative w-full col-span-1 lg:col-span-2 overflow-hidden">
             <div className="text-[10px] md:text-xs font-semibold text-slate-400 mb-4 text-center lg:text-left uppercase tracking-widest">
               Trusted by businesses across industries

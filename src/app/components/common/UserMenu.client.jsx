@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -8,11 +7,13 @@ import {
   CreditCard, 
   LogOut, 
   ChevronDown, 
-  Settings
+  Settings,
+  Shield,     
+  Megaphone   
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
-export default function UserMenu({ email, avatar }) {
+export default function UserMenu({ email, avatar, role = "user" }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -27,10 +28,22 @@ export default function UserMenu({ email, avatar }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Check roles
+  const isAdmin = role === process.env.NEXT_PUBLIC_ADMIN_ROLE || role === "admin";
+  const isMarketing = role === "marketing";
+
+  // Make the role display text look nice
+  const displayRole = isAdmin ? "Admin" : role.charAt(0).toUpperCase() + role.slice(1);
+
+  // 🚀 THE FIX: If avatar is null (like for Admins), generate one instantly based on their email!
+  const safeEmail = email || "User";
+  const fallbackAvatar = `https://api.dicebear.com/7.x/initials/svg?seed=${safeEmail}&backgroundColor=00c2cc`;
+  const imageSrc = avatar || fallbackAvatar;
+
   return (
     <div className="relative inline-block text-left font-sans" ref={menuRef}>
       
-      {/* TRIGGER BUTTON: BLENDS INTO DARK HERO NAVBAR */}
+      {/* TRIGGER BUTTON */}
       <button
         onClick={() => setOpen(!open)}
         className={`flex items-center gap-2 rounded-full p-1 pr-3 md:pr-4 transition-all duration-200 border ${
@@ -40,9 +53,9 @@ export default function UserMenu({ email, avatar }) {
         }`}
       >
         <div className="relative">
+          {/* 🚀 Updated image tag to use the safe imageSrc */}
           <img
-            src={avatar}
-            onError={(e) => { e.target.src = `https://api.dicebear.com/7.x/initials/svg?seed=${email}&backgroundColor=00c2cc`; }}
+            src={imageSrc}
             alt="User avatar"
             className="h-7 w-7 md:h-8 md:w-8 rounded-full border border-white/20 object-cover bg-[#0a1930]"
           />
@@ -51,7 +64,7 @@ export default function UserMenu({ email, avatar }) {
         
         <div className="hidden sm:flex items-center gap-1.5 md:gap-2">
           <span className="max-w-[120px] truncate text-[12px] md:text-[13px] font-medium text-slate-200">
-            {email.split('@')[0]}
+            {safeEmail.split('@')[0]}
           </span>
           <ChevronDown 
             size={14} 
@@ -60,39 +73,61 @@ export default function UserMenu({ email, avatar }) {
         </div>
       </button>
 
-      {/* DROPDOWN MENU: DARK PREMIUM SAAS STYLE */}
+      {/* DROPDOWN MENU */}
       {open && (
-        <div 
-          className="absolute right-0 mt-2 w-56 md:w-60 origin-top-right rounded-2xl border border-white/10 bg-[#0d2044]/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50 z-[100] animate-in fade-in zoom-in-95 duration-150"
-        >
+        <div className="absolute right-0 mt-2 w-56 md:w-60 origin-top-right rounded-2xl border border-white/10 bg-[#0d2044]/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50 z-[100] animate-in fade-in zoom-in-95 duration-150">
+          
           {/* USER INFO HEADER */}
           <div className="px-3 py-2.5 mb-1 border-b border-white/10 bg-white/5 rounded-xl">
-            <p className="text-[10px] md:text-[11px] font-medium text-slate-400 mb-0.5">Signed in as</p>
-            <p className="truncate text-[12px] md:text-[13px] font-semibold text-white tracking-tight">{email}</p>
+            <div className="flex justify-between items-center mb-0.5">
+              <p className="text-[10px] md:text-[11px] font-medium text-slate-400">Signed in as</p>
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-white/10 text-slate-300">
+                {displayRole}
+              </span>
+            </div>
+            <p className="truncate text-[12px] md:text-[13px] font-semibold text-white tracking-tight">{safeEmail}</p>
           </div>
 
           <div className="space-y-0.5 py-1">
-            <MenuLink 
-              href="/dashboard" 
-              icon={<LayoutDashboard size={14} />} 
-              label="Dashboard" 
-              onClick={() => setOpen(false)}
-            />
-            <MenuLink 
-              href="/dashboard/billing" 
-              icon={<CreditCard size={14} />} 
-              label="Billing & Plans" 
-              onClick={() => setOpen(false)}
-            />
-            <MenuLink 
-              href="/settings" 
-              icon={<Settings size={14} />} 
-              label="Account Settings" 
-              onClick={() => setOpen(false)}
-            />
+            
+            {/* 🛑 STRICT ROLE SEPARATION 🛑 */}
+            {isAdmin ? (
+              // ADMIN SEES ONLY THIS
+              <MenuLink 
+                href="/admin" 
+                icon={<Shield size={14} />} 
+                label="Admin Panel" 
+                onClick={() => setOpen(false)}
+              />
+            ) : isMarketing ? (
+              // MARKETERS SEE ONLY THIS
+              <MenuLink 
+                href="/marketing-dashboard" 
+                icon={<Megaphone size={14} />} 
+                label="Marketing Hub" 
+                onClick={() => setOpen(false)}
+              />
+            ) : (
+              // REGULAR USERS / OWNERS SEE THIS
+              <>
+                <MenuLink 
+                  href="/dashboard" 
+                  icon={<LayoutDashboard size={14} />} 
+                  label="Dashboard" 
+                  onClick={() => setOpen(false)}
+                />
+                <MenuLink 
+                  href="/settings" 
+                  icon={<Settings size={14} />} 
+                  label="Account Settings" 
+                  onClick={() => setOpen(false)}
+                />
+              </>
+            )}
+
           </div>
 
-          {/* LOGOUT ACTION */}
+          {/* LOGOUT ACTION (EVERYONE GETS THIS) */}
           <div className="mt-1 border-t border-white/10 pt-1">
              <button
                 onClick={() => signOut({ callbackUrl: "/" })}
