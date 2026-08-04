@@ -1,594 +1,532 @@
-// "use client";
-
-// import { useState, useEffect, useRef } from "react";
-// import { QRCodeCanvas } from "qrcode.react";
-// import { toPng } from "html-to-image";
-// import { 
-//   Download, Copy, Loader2, Printer, Check, Smartphone, 
-//   Zap, Cpu, ShieldAlert, Upload, Image as ImageIcon, Palette, Type, Link as LinkIcon, ExternalLink, Eye, Sliders
-// } from "lucide-react";
-// import toast, { Toaster } from "react-hot-toast";
-
-// export default function QRManager() {
-//   const [business, setBusiness] = useState(null);
-//   const [loading, setLoading] = useState(true);
-//   const [uploading, setUploading] = useState(false);
-//   const [texture, setTexture] = useState("dots"); 
-//   const [activeMobileTab, setActiveMobileTab] = useState("preview");
-//   const standyRef = useRef(null);
-//   const fileInputRef = useRef(null);
-
-//   useEffect(() => {
-//     async function fetchBusiness() {
-//       try {
-//         const res = await fetch("/api/business/me");
-//         if (!res.ok) throw new Error("Failed to fetch");
-//         const data = await res.json();
-//         setBusiness(data);
-//       } catch (err) {
-//         console.error("failed to load system nodes");
-//         toast.error("Could not sync with business node");
-//       } finally {
-//         setLoading(false);
-//       }
-//     }
-//     fetchBusiness();
-//   }, []);
-
-//   const themeColor = business?.brandColor || "#50A2FF";
-//   const isShieldMode = !business?.isVerified || !business?.googleReviewUrl;
-  
-//   const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
-//   const bridgeUrl = `${baseUrl}/r/${business?.id || "loading"}`;
-
-//   const updateParameter = async (field, value) => {
-//     setBusiness(prev => ({ ...prev, [field]: value }));
-//     try {
-//       const res = await fetch("/api/business/update", {
-//         method: "PATCH",
-//         headers: { "Content-Type": "application/json" },
-//         body: JSON.stringify({ [field]: value }),
-//       });
-//       if (!res.ok) throw new Error();
-//     } catch (err) {
-//       toast.error(`Failed to sync ${field}`);
-//     }
-//   };
-
-//   const handleLogoUpload = async (e) => {
-//     const file = e.target.files[0];
-//     if (!file || file.size > 1024 * 1024) return toast.error("Logo must be under 1MB");
-//     const reader = new FileReader();
-//     reader.onloadend = async () => {
-//       const base64String = reader.result;
-//       setUploading(true);
-//       try {
-//         const res = await fetch("/api/business/update", {
-//           method: "PATCH",
-//           headers: { "Content-Type": "application/json" },
-//           body: JSON.stringify({ logoUrl: base64String }),
-//         });
-//         if (res.ok) {
-//           setBusiness(prev => ({ ...prev, logoUrl: base64String }));
-//           toast.success("Identity Updated");
-//         }
-//       } catch (err) {
-//         toast.error("Sync failed");
-//       } finally {
-//         setUploading(false);
-//       }
-//     };
-//     reader.readAsDataURL(file);
-//   };
-
-//   const downloadFullStandy = async () => {
-//     if (!standyRef.current) return;
-//     const toastId = toast.loading("optimizing export...");
-//     try {
-//       const dataUrl = await toPng(standyRef.current, { 
-//         quality: 1.0, 
-//         pixelRatio: 4, 
-//         backgroundColor: "#ffffff" 
-//       });
-//       const link = document.createElement("a");
-//       link.download = `${business?.name || 'node'}-print-ready.png`;
-//       link.href = dataUrl;
-//       link.click();
-//       toast.success("Industrial Standy Exported!", { id: toastId });
-//     } catch (err) {
-//       toast.error("Export protocol failed", { id: toastId });
-//     }
-//   };
-
-//   if (loading) return (
-//     <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-//       <Loader2 className="animate-spin text-slate-300" size={32} />
-//     </div>
-//   );
-
-//   return (
-//     <div className="min-h-screen bg-[#f8fafc] pb-24 md:pb-12 font-['Poppins',sans-serif]">
-//       <Toaster />
-      
-//       {/* Mobile-Native App Floating Navigation Tabs */}
-//       <div className="md:hidden sticky top-0 bg-white/90 backdrop-blur-md border-b border-slate-200/80 z-40 p-3.5 flex justify-center gap-2 shadow-sm">
-//         <button 
-//           onClick={() => setActiveMobileTab("preview")}
-//           className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-[12px] font-semibold transition-all duration-200 ${
-//             activeMobileTab === "preview" ? "bg-slate-900 text-white shadow-sm scale-[1.02]" : "bg-slate-50 text-slate-600 active:bg-slate-100"
-//           }`}
-//         >
-//           <Eye size={16} /> Live Preview
-//         </button>
-//         <button 
-//           onClick={() => setActiveMobileTab("configure")}
-//           className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-[12px] font-semibold transition-all duration-200 ${
-//             activeMobileTab === "configure" ? "bg-slate-900 text-white shadow-sm scale-[1.02]" : "bg-slate-50 text-slate-600 active:bg-slate-100"
-//           }`}
-//         >
-//           <Sliders size={16} /> Configure
-//         </button>
-//       </div>
-
-//       <div className="max-w-6xl mx-auto p-4 md:p-8 lg:p-12 space-y-6 md:space-y-12">
-        
-//         {/* Header Engine Profile */}
-//         <header className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3 border-b border-slate-200/60 pb-5 md:border-none">
-//           <div>
-//             <h1 className="text-[20px] md:text-[24px] font-bold text-slate-900 tracking-tight">Hardware Production Console</h1>
-//             <p className="text-[10px] mt-1 text-slate-400 font-medium tracking-wide uppercase font-mono break-all">
-//               INDUSTRIAL PRINT ENGINE // NODE CID: {business?.id}
-//             </p>
-//           </div>
-//           <div className={`self-start sm:self-auto px-3 py-1.5 rounded-lg flex items-center gap-2 border ${
-//             isShieldMode ? 'bg-amber-50 border-amber-100 text-amber-600' : 'bg-emerald-50 border-emerald-100 text-emerald-600'
-//           }`}>
-//             {isShieldMode ? <ShieldAlert size={14}/> : <Check size={14}/>}
-//             <span className="text-[10px] font-bold uppercase tracking-wider">{isShieldMode ? 'shield protocol active' : 'verified google sync'}</span>
-//           </div>
-//         </header>
-
-//         {/* Core Layout Split Engine */}
-//         <div className="grid lg:grid-cols-12 gap-6 md:gap-8 lg:gap-12 items-start">
-          
-//           {/* VIEWPORT: PREVIEW DISPLAY */}
-//           <div className={`lg:col-span-5 flex flex-col items-center lg:sticky lg:top-8 ${
-//             activeMobileTab === "preview" ? "block animate-fade-in" : "hidden md:flex"
-//           }`}>
-//             <div className="w-full flex justify-center bg-white md:bg-transparent py-8 md:py-0 rounded-2xl border border-slate-100 md:border-none shadow-sm md:shadow-none">
-//               <div ref={standyRef} className="relative w-[290px] sm:w-[340px] h-[440px] sm:h-[510px] bg-white flex flex-col items-center border border-slate-200 overflow-hidden shadow-xl md:shadow-2xl scale-100 origin-top rounded-sm">
-                
-//                 <div className="absolute top-0 left-0 w-full h-1.5 flex shrink-0 z-20">
-//                   <div className="h-full flex-1" style={{ backgroundColor: themeColor }} />
-//                   <div className="h-full w-12 sm:w-16 bg-slate-900" />
-//                 </div>
-
-//                 <div className="w-full h-36 sm:h-48 flex flex-col items-center justify-center relative border-b border-slate-100 overflow-hidden pt-4 shrink-0">
-//                   <div className="relative z-10 flex flex-col items-center gap-3">
-//                     {business?.logoUrl ? (
-//                       <div className="w-20 h-20 sm:w-28 sm:h-28 bg-white flex items-center justify-center p-1 overflow-hidden">
-//                         <img 
-//                           src={business.logoUrl} 
-//                           alt="Logo" 
-//                           className="max-w-full max-h-full object-contain" 
-//                         />
-//                       </div>
-//                     ) : (
-//                       <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white flex items-center justify-center border border-slate-100">
-//                          <Zap size={32} style={{ color: themeColor }} fill={themeColor} />
-//                       </div>
-//                     )}
-//                   </div>
-//                 </div>
-
-//                 <div className="flex-1 w-full flex flex-col items-center justify-center relative px-6 sm:px-10">
-//                   <div className="relative scale-90 sm:scale-100">
-//                     <div className="absolute -top-3 -left-3 w-8 h-8 border-t-2 border-l-2" style={{ borderColor: themeColor }} />
-//                     <div className="absolute -bottom-3 -right-3 w-8 h-8 border-b-2 border-r-2" style={{ borderColor: themeColor }} />
-//                     <div className="bg-white p-4 sm:p-5 shadow-[0_15px_40px_rgba(0,0,0,0.06)] border border-slate-50 relative z-10">
-//                       {/* Fixed Typo here: size property cleaned up flawlessly */}
-//                       <QRCodeCanvas value={bridgeUrl} size={150} level={"H"} fgColor="#0f172a" />
-//                     </div>
-//                   </div>
-//                 </div>
-
-//                 <div className="pb-6 sm:pb-8 px-5 sm:px-8 text-center w-full shrink-0">
-//                   <div className="flex items-center justify-center gap-3 mb-2.5">
-//                       <div className="h-[1px] flex-1 bg-slate-100" />
-//                       <span className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] flex items-center gap-1.5 whitespace-nowrap">
-//                         <Smartphone size={10} /> Scan Logic Active
-//                       </span>
-//                       <div className="h-[1px] flex-1 bg-slate-100" />
-//                   </div>
-//                   <p className="text-slate-900 text-[12px] sm:text-[14px] font-semibold tracking-tight leading-tight uppercase line-clamp-2">
-//                     {business?.standTagline || "Tap to Share Experience"}
-//                   </p>
-//                 </div>
-
-//                 <div className="w-full bg-[#0f172a] text-white flex flex-col items-center py-2.5 shrink-0">
-//                   <div className="flex items-center justify-center gap-2">
-//                       <Cpu size={12} style={{ color: themeColor }} />
-//                       <p className="text-[9px] font-base tracking-widest text-white/70 uppercase">Powered By BrandSync_Engine</p>
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-
-//             <button 
-//               onClick={downloadFullStandy} 
-//               className="hidden md:flex mt-6 w-full py-4 text-[13px] font-semibold text-white transition-all shadow-md hover:brightness-105 active:scale-[0.99] items-center justify-center gap-3 rounded-xl" 
-//               style={{ backgroundColor: themeColor }}
-//             >
-//               <Download size={18} /> Export Industrial Print File
-//             </button>
-//           </div>
-
-//           {/* VIEWPORT: PARAMETERS FORM DATA */}
-//           <div className={`lg:col-span-7 space-y-4 md:space-y-6 ${
-//             activeMobileTab === "configure" ? "block animate-fade-in" : "hidden md:block"
-//           }`}>
-            
-//             <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-//                <div className="flex items-center justify-between flex-wrap gap-2">
-//                   <div className="flex items-center gap-2 text-slate-900">
-//                     <LinkIcon size={16} className="text-slate-500" />
-//                     <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Live Routing Node</h3>
-//                   </div>
-//                   <a href={`/r/${business?.id}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[11px] font-bold text-blue-600 uppercase hover:underline tracking-tight">
-//                     Test Link <ExternalLink size={11} />
-//                   </a>
-//                </div>
-//                <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between overflow-hidden">
-//                   <code className="text-[11px] text-emerald-400 font-mono truncate mr-4">{bridgeUrl}</code>
-//                   <button onClick={() => { navigator.clipboard.writeText(bridgeUrl); toast.success("Bridge URL Copied"); }} className="p-2 hover:bg-white/10 rounded-lg transition-colors shrink-0">
-//                     <Copy size={14} className="text-slate-400" />
-//                   </button>
-//                </div>
-//             </div>
-
-//             <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4 sm:space-y-6">
-//                <div className="flex items-center gap-2 text-slate-900">
-//                  <ImageIcon size={16} className="text-slate-500" />
-//                  <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Visual Identity</h3>
-//                </div>
-//                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-//                   <div onClick={() => fileInputRef.current.click()} className="w-20 h-20 border-2 border-dashed border-slate-200 hover:border-slate-400 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-slate-50 transition-all bg-slate-50 relative shrink-0 overflow-hidden group">
-//                     <input type="file" ref={fileInputRef} onChange={handleLogoUpload} className="hidden" accept="image/*" />
-//                     {business?.logoUrl ? (
-//                       <img src={business.logoUrl} className="w-full h-full object-contain p-2" alt="Uploaded Identity" />
-//                     ) : (
-//                       <Upload size={20} className="text-slate-400 group-hover:text-slate-600" />
-//                     )}
-//                     {uploading && (
-//                       <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
-//                         <Loader2 className="animate-spin text-slate-600" size={16} />
-//                       </div>
-//                     )}
-//                   </div>
-//                   <div className="w-full">
-//                     <ConfigInput label="Public Display Name" value={business?.legalName || ""} onChange={v => updateParameter("legalName", v)} />
-//                   </div>
-//                </div>
-//             </div>
-
-//             <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-//               <div className="flex items-center gap-2 text-slate-900">
-//                 <Zap size={16} className="text-slate-500" />
-//                 <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Handoff Configuration</h3>
-//               </div>
-//               <ConfigInput 
-//                 label="Final Google Review Link" 
-//                 value={business?.googleReviewUrl || ""} 
-//                 onChange={v => updateParameter("googleReviewUrl", v)} 
-//                 placeholder="Paste your Google Maps Review URL here" 
-//               />
-//             </div>
-
-//             <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-//               <div className="flex items-center gap-2 text-slate-900">
-//                 <Type size={16} className="text-slate-500" />
-//                 <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Messaging Console</h3>
-//               </div>
-//               <ConfigInput label="Stand Tagline" value={business?.standTagline || ""} onChange={v => updateParameter("standTagline", v)} placeholder="e.g., Scan to Share Experience" />
-//             </div>
-
-//             <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-//               <div className="flex items-center gap-2 text-slate-900">
-//                 <Palette size={16} className="text-slate-500" />
-//                 <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Industrial Aesthetics</h3>
-//               </div>
-//               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-//                 <TextureBtn active={texture === "dots"} label="Technical Dots" onClick={() => setTexture("dots")} />
-//                 <TextureBtn active={texture === "topo"} label="Topo Waves" onClick={() => setTexture("topo")} />
-//                 <TextureBtn active={texture === "grid"} label="Blueprint Grid" onClick={() => setTexture("grid")} />
-//               </div>
-//             </div>
-
-//             <div className="bg-[#0f172a] p-5 sm:p-8 rounded-2xl text-white shadow-md">
-//                <h3 className="text-[13px] sm:text-[14px] font-semibold mb-5 flex items-center gap-2" style={{ color: themeColor }}>
-//                  <Printer size={16} /> Node Specifications
-//                </h3>
-//                <div className="grid grid-cols-2 gap-y-5 gap-x-6 sm:gap-x-10">
-//                   <ProductionSpec label="Material" value="4mm Industrial PVC" />
-//                   <ProductionSpec label="AI Logic Profile" value={business?.category || "General Services"} />
-//                   <ProductionSpec label="Resolution" value="4000x6000px High-Res" />
-//                   <ProductionSpec label="Technology" value="Dual-Core (NFC + QR)" />
-//                </div>
-//             </div>
-
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* Floating Mobile Footer Action Drawer */}
-//       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200/80 p-4 z-40 shadow-[0_-8px_24px_rgba(0,0,0,0.06)]">
-//         <button 
-//           onClick={downloadFullStandy} 
-//           className="w-full py-3.5 text-[13px] font-bold text-white transition-all active:scale-[0.97] flex items-center justify-center gap-2 rounded-xl shadow-sm"
-//           style={{ backgroundColor: themeColor }}
-//         >
-//           <Download size={16} /> Export Print File
-//         </button>
-//       </div>
-//     </div>
-//   );
-// }
-
-// function ConfigInput({ label, value, onChange, placeholder }) {
-//   return (
-//     <div className="space-y-1.5 w-full">
-//       <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{label}</label>
-//       <input 
-//         type="text" 
-//         value={value} 
-//         placeholder={placeholder} 
-//         onChange={e => onChange(e.target.value)} 
-//         className="w-full h-11 px-4 bg-slate-50 border border-slate-100 rounded-xl text-[13px] font-medium outline-none focus:bg-white focus:border-slate-300 transition-all text-slate-800 placeholder:text-slate-400" 
-//       />
-//     </div>
-//   );
-// }
-
-// function TextureBtn({ active, label, onClick }) {
-//   return (
-//     <button onClick={onClick} className={`h-11 px-4 rounded-xl text-[12px] font-bold transition-all border ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 active:bg-slate-50'}`}>
-//       {label}
-//     </button>
-//   );
-// }
-
-// function ProductionSpec({ label, value }) {
-//   return (
-//     <div className="min-w-0">
-//       <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider truncate">{label}</p>
-//       <p className="text-[13px] font-semibold mt-0.5 text-slate-200 truncate">{value}</p>
-//     </div>
-//   );
-// }
-
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { toPng } from "html-to-image";
-import { 
-  Download, Copy, Loader2, Printer, Check, Smartphone, 
-  Zap, Cpu, ShieldAlert, Upload, Image as ImageIcon, Palette, Type, Link as LinkIcon, ExternalLink, Eye, Sliders
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Eye,
+  Image as ImageIcon,
+  Link as LinkIcon,
+  Loader2,
+  Palette,
+  Printer,
+  ShieldAlert,
+  SlidersHorizontal,
+  Sparkles,
+  Star,
+  Type,
+  Upload,
+  Zap,
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
+
+const EASE = [0.22, 0.61, 0.36, 1];
+
+const containerVariants = {
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.09,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 26 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      ease: EASE,
+    },
+  },
+};
+
+const googleColors = ["#4285F4", "#34A853", "#FBBC05", "#EA4335"];
+
+const textureStyles = {
+  dots: {
+    backgroundImage:
+      "radial-gradient(circle at 1px 1px, rgba(59,130,246,0.18) 1px, transparent 0)",
+    backgroundSize: "18px 18px",
+  },
+  waves: {
+    backgroundImage:
+      "repeating-radial-gradient(circle at 50% 50%, rgba(59,130,246,0.13) 0 2px, transparent 2px 16px)",
+    backgroundSize: "130px 130px",
+  },
+  grid: {
+    backgroundImage:
+      "linear-gradient(rgba(15,23,42,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.06) 1px, transparent 1px)",
+    backgroundSize: "22px 22px",
+  },
+};
 
 export default function QRManager() {
   const [business, setBusiness] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [texture, setTexture] = useState("dots"); 
+  const [texture, setTexture] = useState("dots");
   const [activeMobileTab, setActiveMobileTab] = useState("preview");
+  const [origin, setOrigin] = useState("");
+
   const standyRef = useRef(null);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
 
   useEffect(() => {
     async function fetchBusiness() {
       try {
         const res = await fetch("/api/business/me");
-        if (!res.ok) throw new Error("Failed to fetch");
+        if (!res.ok) throw new Error("Failed to fetch business node");
+
         const data = await res.json();
         setBusiness(data);
       } catch (err) {
-        console.error("failed to load system nodes");
+        console.error("Failed to load business node", err);
         toast.error("Could not sync with business node");
       } finally {
         setLoading(false);
       }
     }
+
     fetchBusiness();
   }, []);
 
-  const themeColor = business?.brandColor || "#50A2FF";
+  const themeColor = business?.brandColor || "#3b82f6";
   const isShieldMode = !business?.isVerified || !business?.googleReviewUrl;
-  
-  const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || origin || "http://localhost:3000").replace(/\/$/, "");
   const bridgeUrl = `${baseUrl}/r/${business?.id || "loading"}`;
 
   const updateParameter = async (field, value) => {
-    setBusiness(prev => ({ ...prev, [field]: value }));
+    setBusiness((prev) => ({ ...(prev || {}), [field]: value }));
+
     try {
       const res = await fetch("/api/business/update", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [field]: value }),
       });
-      if (!res.ok) throw new Error();
+
+      if (!res.ok) throw new Error(`Failed to sync ${field}`);
     } catch (err) {
+      console.error(err);
       toast.error(`Failed to sync ${field}`);
     }
   };
 
-  const handleLogoUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file || file.size > 1024 * 1024) return toast.error("Logo must be under 1MB");
+  const handleLogoUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 1024 * 1024) {
+      toast.error("Logo must be under 1MB");
+      return;
+    }
+
     const reader = new FileReader();
+
     reader.onloadend = async () => {
       const base64String = reader.result;
       setUploading(true);
+
       try {
         const res = await fetch("/api/business/update", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ logoUrl: base64String }),
         });
-        if (res.ok) {
-          setBusiness(prev => ({ ...prev, logoUrl: base64String }));
-          toast.success("Identity Updated");
-        }
+
+        if (!res.ok) throw new Error("Logo sync failed");
+
+        setBusiness((prev) => ({ ...(prev || {}), logoUrl: base64String }));
+        toast.success("Visual identity updated");
       } catch (err) {
-        toast.error("Sync failed");
+        console.error(err);
+        toast.error("Logo sync failed");
       } finally {
         setUploading(false);
       }
     };
+
     reader.readAsDataURL(file);
+  };
+
+  const copyBridgeUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(bridgeUrl);
+      toast.success("Bridge URL copied");
+    } catch {
+      toast.error("Could not copy link");
+    }
   };
 
   const downloadFullStandy = async () => {
     if (!standyRef.current) return;
-    const toastId = toast.loading("optimizing export...");
+
+    const toastId = toast.loading("Preparing print file...");
+
     try {
-      const dataUrl = await toPng(standyRef.current, { 
-        quality: 1.0, 
-        pixelRatio: 4, 
-        backgroundColor: "#ffffff" 
+      const dataUrl = await toPng(standyRef.current, {
+        quality: 1,
+        pixelRatio: 4,
+        backgroundColor: "#ffffff",
+        cacheBust: true,
       });
+
       const link = document.createElement("a");
-      link.download = `${business?.name || 'node'}-print-ready.png`;
+      link.download = `${business?.legalName || business?.name || "google-review-standee"}-print-ready.png`;
       link.href = dataUrl;
       link.click();
-      toast.success("Industrial Standy Exported!", { id: toastId });
+
+      toast.success("Print-ready standee exported", { id: toastId });
     } catch (err) {
-      toast.error("Export protocol failed", { id: toastId });
+      console.error(err);
+      toast.error("Export failed. Try again.", { id: toastId });
     }
   };
 
-  if (loading) return (
-    <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-      <Loader2 className="animate-spin text-slate-300" size={32} />
-    </div>
-  );
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc]">
+        <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-slate-200/60 bg-white/80 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] backdrop-blur-md">
+          <div className="absolute inset-0 rounded-3xl bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.12),transparent_65%)]" />
+          <Loader2 className="relative animate-spin text-[#3b82f6]" size={30} />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pb-24 md:pb-12 font-['Poppins',sans-serif]">
-      <Toaster />
-      
-      {/* Mobile-Native App Floating Navigation Tabs */}
-      <div className="md:hidden sticky top-0 bg-white/90 backdrop-blur-md border-b border-slate-200/80 z-40 p-3.5 flex justify-center gap-2 shadow-sm">
-        <button 
-          onClick={() => setActiveMobileTab("preview")}
-          className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-[12px] font-semibold transition-all duration-200 ${
-            activeMobileTab === "preview" ? "bg-slate-900 text-white shadow-sm scale-[1.02]" : "bg-slate-50 text-slate-600 active:bg-slate-100"
-          }`}
-        >
-          <Eye size={16} /> Live Preview
-        </button>
-        <button 
-          onClick={() => setActiveMobileTab("configure")}
-          className={`flex-1 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-[12px] font-semibold transition-all duration-200 ${
-            activeMobileTab === "configure" ? "bg-slate-900 text-white shadow-sm scale-[1.02]" : "bg-slate-50 text-slate-600 active:bg-slate-100"
-          }`}
-        >
-          <Sliders size={16} /> Configure
-        </button>
+    <div className="relative min-h-screen overflow-hidden bg-[#f8fafc] pb-24 font-sans text-[#0f172a] md:pb-12">
+      <Toaster position="top-right" />
+
+      <div className="pointer-events-none fixed inset-0 -z-10">
+        <div className="absolute left-[-12%] top-[-14%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.12),transparent_63%)] blur-2xl" />
+        <div className="absolute right-[-10%] top-[18%] h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(234,179,8,0.10),transparent_62%)] blur-2xl" />
+        <div className="absolute bottom-[-16%] left-[25%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.08),transparent_64%)] blur-2xl" />
       </div>
 
-      <div className="max-w-6xl mx-auto p-4 md:p-8 lg:p-12 space-y-6 md:space-y-12">
-        
-        {/* Header Engine Profile */}
-        <header className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3 border-b border-slate-200/60 pb-5 md:border-none">
-          <div>
-            <h1 className="text-[20px] md:text-[24px] font-bold text-slate-900 tracking-tight">Hardware Production Console</h1>
-            <p className="text-[10px] mt-1 text-slate-400 font-medium tracking-wide uppercase font-mono break-all">
-              INDUSTRIAL PRINT ENGINE // NODE CID: {business?.id}
-            </p>
-          </div>
-          <div className={`self-start sm:self-auto px-3 py-1.5 rounded-lg flex items-center gap-2 border ${
-            isShieldMode ? 'bg-amber-50 border-amber-100 text-amber-600' : 'bg-emerald-50 border-emerald-100 text-emerald-600'
-          }`}>
-            {isShieldMode ? <ShieldAlert size={14}/> : <Check size={14}/>}
-            <span className="text-[10px] font-bold uppercase tracking-wider">{isShieldMode ? 'shield protocol active' : 'verified google sync'}</span>
-          </div>
-        </header>
+      <MobileTabs activeMobileTab={activeMobileTab} setActiveMobileTab={setActiveMobileTab} />
 
-        {/* Core Layout Split Engine */}
-    <div className="grid lg:grid-cols-12 gap-6 md:gap-8 lg:gap-10 items-start w-full font-sans antialiased selection:bg-slate-900/10">
-  
-  {/* VIEWPORT: PREVIEW DISPLAY */}
-  <div className={`lg:col-span-5 flex flex-col items-center lg:sticky lg:top-8 w-full ${
-    activeMobileTab === "preview" ? "block animate-fade-in" : "hidden md:flex"
-  }`}>
-    <div className="w-full flex justify-center bg-transparent py-4 md:py-0">
-      
-      {/* Flat High-Conversion Counter Standee Face (Inspired by image_2b66f5.png) */}
-      <div 
-        ref={standyRef} 
-        className="relative w-[295px] sm:w-[335px] h-[465px] sm:h-[520px] bg-white flex flex-col items-center justify-between overflow-hidden scale-100 origin-top rounded-2xl border border-slate-200 shadow-[0_15px_35px_-5px_rgba(0,0,0,0.05)]"
+      <motion.main
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="mx-auto max-w-7xl space-y-6 p-4 md:space-y-8 md:p-8 lg:p-10"
       >
-        
-        {/* UPPER BACKGROUND SPLASH: Flat Segmented Google Color Background */}
-        <div className="absolute top-0 left-0 w-full h-24 sm:h-28 bg-transparent z-0 overflow-hidden select-none pointer-events-none">
-          <div className="absolute inset-0 bg-gradient-to-r from-[#4285F4] via-[#EA4335] to-[#FBBC05]" />
-          <div className="absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-[#34A853] opacity-95 mix-blend-multiply filter blur-sm" />
-          <div className="absolute inset-0 bg-black/5" />
-        </div>
+        <motion.header
+          variants={itemVariants}
+          className="relative overflow-hidden rounded-[2rem] border border-slate-200/60 bg-white/80 p-5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] backdrop-blur-md md:p-7 lg:p-8"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(59,130,246,0.10),transparent_34%),radial-gradient(circle_at_88%_15%,rgba(234,179,8,0.10),transparent_28%)]" />
 
-        {/* HEADER BRAND PORTION: Suspended Floating Google Badge Element */}
-        <div className="w-full relative z-10 pt-4 flex flex-col items-center shrink-0">
-          {/* Centered Circular Google Logo Shield Asset */}
-          <div className="w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-full flex items-center justify-center p-3 shadow-md border border-slate-100 mb-2 mt-2">
+          <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl">
+              <PremiumBadge>Google review print console</PremiumBadge>
+
+              <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] tracking-tight text-[#0f172a] sm:text-5xl md:text-6xl">
+                Build a premium QR <span className="font-serif font-normal italic text-[#3b82f6]">standee</span> in seconds.
+              </h1>
+
+              <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-[#64748b] sm:text-[15px] md:text-[16.5px]">
+                Design, preview, and export a print-ready Google Review QR standee that routes customers through your smart business node.
+              </p>
+            </div>
+
+            <div
+              className={`inline-flex w-fit items-center gap-2 rounded-xl border px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.18em] ${
+                isShieldMode
+                  ? "border-red-200 bg-red-50 text-red-500"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-600"
+              }`}
+            >
+              {isShieldMode ? <ShieldAlert size={15} /> : <Check size={15} />}
+              {isShieldMode ? "handoff required" : "google sync active"}
+            </div>
+          </div>
+        </motion.header>
+
+        <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+          <motion.section
+            variants={itemVariants}
+            className={`lg:sticky lg:top-8 lg:col-span-5 ${activeMobileTab === "preview" ? "block" : "hidden md:block"}`}
+          >
+            <GlassPanel className="p-4 md:p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-[#3b82f6]">
+                    live output
+                  </p>
+                  <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-[#0f172a]">
+                    Standee preview
+                  </h2>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                  PNG / 4x
+                </div>
+              </div>
+
+              <div className="flex justify-center rounded-[1.5rem] border border-black/5 bg-[#f8fafc] p-4 shadow-inner md:p-6">
+                <GoogleReviewStandee business={business} bridgeUrl={bridgeUrl} standyRef={standyRef} texture={texture} />
+              </div>
+
+              <motion.button
+                type="button"
+                onClick={downloadFullStandy}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className="group mt-5 hidden w-full items-center justify-center gap-2 rounded-xl bg-[#3b82f6] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-600 md:flex"
+              >
+                Export print file
+                <Download className="transition-transform duration-200 group-hover:translate-y-0.5" size={17} />
+              </motion.button>
+            </GlassPanel>
+          </motion.section>
+
+          <motion.section
+            variants={containerVariants}
+            className={`space-y-4 lg:col-span-7 ${activeMobileTab === "configure" ? "block" : "hidden md:block"}`}
+          >
+            <motion.div variants={itemVariants}>
+              <GlassPanel>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <SectionTitle icon={<LinkIcon size={16} />} eyebrow="routing" title="Live routing node" />
+
+                  <a
+                    href={`/r/${business?.id || ""}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group inline-flex items-center gap-1.5 rounded-xl border border-[#3b82f6]/20 bg-[#3b82f6]/10 px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#3b82f6] transition-all duration-200 hover:bg-[#3b82f6]/15"
+                  >
+                    test link
+                    <ExternalLink className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" size={12} />
+                  </a>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                  <code className="min-w-0 truncate font-mono text-[11px] font-semibold text-slate-600">{bridgeUrl}</code>
+                  <button
+                    type="button"
+                    onClick={copyBridgeUrl}
+                    className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition-all duration-200 hover:bg-slate-50 hover:text-[#3b82f6]"
+                    aria-label="Copy bridge URL"
+                  >
+                    <Copy size={15} />
+                  </button>
+                </div>
+              </GlassPanel>
+            </motion.div>
+
+            <motion.div variants={itemVariants}>
+              <GlassPanel>
+                <SectionTitle icon={<ImageIcon size={16} />} eyebrow="identity" title="Visual identity" />
+
+                <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="group relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#3b82f6]/30 bg-[#3b82f6]/10 transition-all duration-200 hover:bg-[#3b82f6]/15"
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      onChange={handleLogoUpload}
+                      className="hidden"
+                      accept="image/*"
+                    />
+
+                    {business?.logoUrl ? (
+                      <img src={business.logoUrl} className="h-full w-full object-contain p-2" alt="Business logo" />
+                    ) : (
+                      <Upload className="text-[#3b82f6] transition-transform duration-200 group-hover:-translate-y-0.5" size={22} />
+                    )}
+
+                    {uploading && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-sm">
+                        <Loader2 className="animate-spin text-[#3b82f6]" size={18} />
+                      </div>
+                    )}
+                  </button>
+
+                  <ConfigInput
+                    label="Public display name"
+                    value={business?.legalName || ""}
+                    onChange={(value) => updateParameter("legalName", value)}
+                    placeholder="Business name shown on standee"
+                  />
+                </div>
+              </GlassPanel>
+            </motion.div>
+
+            <motion.div variants={itemVariants}>
+              <GlassPanel>
+                <SectionTitle icon={<Zap size={16} />} eyebrow="handoff" title="Google review destination" />
+
+                <div className="mt-4">
+                  <ConfigInput
+                    label="Final Google review link"
+                    value={business?.googleReviewUrl || ""}
+                    onChange={(value) => updateParameter("googleReviewUrl", value)}
+                    placeholder="Paste your Google Maps review URL here"
+                  />
+                </div>
+              </GlassPanel>
+            </motion.div>
+
+            <motion.div variants={itemVariants}>
+              <GlassPanel>
+                <SectionTitle icon={<Type size={16} />} eyebrow="copy" title="Standee messaging" />
+
+                <div className="mt-4">
+                  <ConfigInput
+                    label="Bottom tagline"
+                    value={business?.standTagline || ""}
+                    onChange={(value) => updateParameter("standTagline", value)}
+                    placeholder="e.g. Scan to share your experience"
+                  />
+                </div>
+              </GlassPanel>
+            </motion.div>
+
+            <motion.div variants={itemVariants}>
+              <GlassPanel>
+                <SectionTitle icon={<Palette size={16} />} eyebrow="style" title="Ambient texture" />
+
+                <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                  <TextureButton active={texture === "dots"} label="Soft dots" onClick={() => setTexture("dots")} />
+                  <TextureButton active={texture === "waves"} label="Halo waves" onClick={() => setTexture("waves")} />
+                  <TextureButton active={texture === "grid"} label="Clean grid" onClick={() => setTexture("grid")} />
+                </div>
+              </GlassPanel>
+            </motion.div>
+
+            <motion.div variants={itemVariants}>
+              <div className="relative overflow-hidden rounded-[1.5rem] border border-slate-200/60 bg-white/95 p-5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] backdrop-blur-md">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_10%,rgba(59,130,246,0.08),transparent_35%)]" />
+
+                <div className="relative">
+                  <SectionTitle icon={<Printer size={16} />} eyebrow="production" title="Print specifications" />
+
+                  <div className="mt-5 grid grid-cols-2 gap-4">
+                    <ProductionSpec label="Material" value="4mm PVC / Acrylic" />
+                    <ProductionSpec label="Profile" value={business?.category || "Google Reviews"} />
+                    <ProductionSpec label="Export" value="High-res PNG" />
+                    <ProductionSpec label="Technology" value="Smart QR routing" />
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.section>
+        </div>
+      </motion.main>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/60 bg-white/90 p-4 shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.16)] backdrop-blur-md md:hidden">
+        <button
+          type="button"
+          onClick={downloadFullStandy}
+          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#3b82f6] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 active:scale-[0.98]"
+        >
+          Export print file
+          <Download className="transition-transform duration-200 group-hover:translate-y-0.5" size={17} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function GoogleReviewStandee({ business, bridgeUrl, standyRef, texture }) {
+  const displayName = business?.legalName || business?.name || "Your Business";
+  const tagline = business?.standTagline || "Scan to share your experience";
+
+  return (
+    <div
+      ref={standyRef}
+      className="relative flex h-[465px] w-[295px] flex-col overflow-hidden rounded-[28px] border border-slate-200/70 bg-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.14)] sm:h-[520px] sm:w-[335px]"
+    >
+      <div className="absolute inset-0 bg-white" />
+      <div className="absolute inset-0 opacity-70" style={textureStyles[texture] || textureStyles.dots} />
+      <div className="absolute -left-24 -top-24 h-60 w-60 rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.18),transparent_62%)]" />
+      <div className="absolute -right-24 -top-20 h-56 w-56 rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(234,179,8,0.16),transparent_62%)]" />
+      <div className="absolute bottom-[-90px] left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.08),transparent_64%)]" />
+
+      <div className="absolute left-0 top-0 z-20 flex h-1.5 w-full">
+        {googleColors.map((color) => (
+          <div key={color} className="h-full flex-1" style={{ backgroundColor: color }} />
+        ))}
+      </div>
+
+      <div className="relative z-10 flex h-full min-h-0 w-full flex-col items-center">
+        <div className="w-full shrink-0 px-5 pt-5 text-center sm:pt-6">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#3b82f6]/20 bg-[#3b82f6]/10 px-3 py-1.5">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#3b82f6] opacity-50" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#3b82f6]" />
+            </span>
+            <span className="font-mono text-[8px] font-bold uppercase tracking-[0.2em] text-[#3b82f6]">
+              Google Review
+            </span>
+          </div>
+
+          <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200/70 bg-white p-3 shadow-[0_14px_35px_-12px_rgba(0,0,0,0.25)] sm:h-16 sm:w-16">
             {business?.logoUrl ? (
-              <img src={business.logoUrl} alt="Identity Token" className="w-full h-full object-contain" />
+              <img src={business.logoUrl} alt="Business logo" className="h-full w-full object-contain" />
             ) : (
-              <span className="font-black text-2xl text-[#4285F4] font-sans">G</span>
+              <span className="font-display text-3xl font-bold leading-none text-[#4285F4]">G</span>
             )}
           </div>
 
-          {/* Golden Badge Stars Row */}
-          <div className="flex items-center justify-center gap-0.5 mb-2">
-            {[...Array(5)].map((_, i) => (
-              <svg key={i} width="13" height="13" viewBox="0 0 24 24" fill="#FBBC05">
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-              </svg>
+          <div className="mb-1.5 flex items-center justify-center gap-0.5">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Star key={index} size={13} className="fill-[#eab308] text-[#eab308] drop-shadow-sm sm:h-3.5 sm:w-3.5" />
             ))}
           </div>
 
-          {/* Call to Action Typography Module */}
-          <div className="text-center px-4 w-full">
-            <h2 className="text-[13px] sm:text-[14px] font-bold text-slate-700 tracking-tight">
-              Scan to Rate Us on <span className="font-extrabold"><span className="text-[#4285F4]">G</span><span className="text-[#EA4335]">o</span><span className="text-[#FBBC05]">o</span><span className="text-[#4285F4]">g</span><span className="text-[#34A853]">l</span><span className="text-[#EA4335]">e</span></span>
-            </h2>
-            <p className="text-[13px] sm:text-[14px] font-black text-slate-900 mt-0.5 truncate max-w-[240px] mx-auto tracking-tight">
-              {business?.legalName || "B-Hardy Global"}
-            </p>
-          </div>
+          <h2 className="font-display text-[15px] font-bold leading-[1.12] tracking-tight text-[#0f172a] sm:text-[18px]">
+            Scan to Rate Us on{" "}
+            <span className="font-bold tracking-[-0.06em]">
+              <span className="text-[#4285F4]">G</span>
+              <span className="text-[#EA4335]">o</span>
+              <span className="text-[#FBBC05]">o</span>
+              <span className="text-[#4285F4]">g</span>
+              <span className="text-[#34A853]">l</span>
+              <span className="text-[#EA4335]">e</span>
+            </span>
+          </h2>
+
+          <p className="mx-auto mt-1 max-w-[245px] truncate text-[12px] font-semibold leading-relaxed text-[#64748b] sm:text-[13px]">
+            {displayName}
+          </p>
         </div>
 
-        {/* CENTRAL PORTION: Flat High-Legibility QR Code Viewport Frame */}
-        <div className="flex-1 w-full flex flex-col items-center justify-center relative px-8 py-2">
-          <div className="relative w-full aspect-square flex items-center justify-center max-w-[185px] sm:max-w-[215px]">
-            
-            {/* Split Branding Corner Accents (Direct replica from reference image) */}
-            <div className="absolute -top-2.5 -left-2.5 w-6 h-6 border-t-[3px] border-l-[3px] rounded-tl-md" style={{ borderColor: "#EA4335" }} />
-            <div className="absolute -top-2.5 -right-2.5 w-6 h-6 border-t-[3px] border-r-[3px] rounded-tr-md" style={{ borderColor: "#4285F4" }} />
-            <div className="absolute -bottom-2.5 -left-2.5 w-6 h-6 border-b-[3px] border-l-[3px] rounded-bl-md" style={{ borderColor: "#FBBC05" }} />
-            <div className="absolute -bottom-2.5 -right-2.5 w-6 h-6 border-b-[3px] border-r-[3px] rounded-br-md" style={{ borderColor: "#34A853" }} />
+        <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-center px-7 py-2">
+          <div className="relative flex h-[174px] w-[174px] shrink-0 items-center justify-center sm:h-[212px] sm:w-[212px]">
+            <div className="absolute inset-[-12px] rounded-[30px] bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.14),transparent_68%)]" />
 
-            {/* Flat Protected White Isolation Mask Block */}
-            <div className="w-full h-full p-4 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center">
+            <StandeeCorner className="-left-2.5 -top-2.5 border-l-[#ef4444] border-t-[#ef4444]" />
+            <StandeeCorner className="-right-2.5 -top-2.5 rotate-90 border-l-[#3b82f6] border-t-[#3b82f6]" />
+            <StandeeCorner className="-bottom-2.5 -right-2.5 rotate-180 border-l-[#22c55e] border-t-[#22c55e]" />
+            <StandeeCorner className="-bottom-2.5 -left-2.5 -rotate-90 border-l-[#eab308] border-t-[#eab308]" />
+
+            <div className="relative z-10 flex h-full w-full items-center justify-center rounded-[24px] border border-slate-200/70 bg-white p-4 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.24)] sm:p-5">
               <QRCodeCanvas
                 value={bridgeUrl}
                 size={512}
-                level="M" 
+                level="H"
                 includeMargin={false}
-                fgColor="#0f172a" 
-                bgColor="transparent"
-                qrstyle="squares" 
+                fgColor="#0f172a"
+                bgColor="#ffffff"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -597,150 +535,92 @@ export default function QRManager() {
               />
             </div>
           </div>
+
+          
         </div>
 
-        {/* LOWER PORTION: Clean Footnote Metadata Info */}
-        <div className="w-full flex flex-col items-center shrink-0">
-          <div className="pb-4 px-5 text-center w-full">
-            <p className="text-slate-400 text-[9px] font-bold tracking-widest uppercase select-none mb-1">
-              {business?.standTagline || "TAP SMART PHONE ON PLATE"}
-            </p>
-            <div className="flex items-center justify-center gap-1 opacity-75">
-              <span className="text-[8px] font-medium text-slate-400 uppercase tracking-wider">Powered By</span>
-              <span className="text-[10px] font-black text-slate-800 tracking-tight lowercase flex items-center gap-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block animate-pulse" /> grexa
-              </span>
-            </div>
-          </div>
+        <div className="relative z-10 w-full shrink-0 px-5 pb-4 text-center sm:pb-5">
+          <p className="select-none font-mono text-[8px] font-bold uppercase tracking-[0.22em] text-slate-500 sm:text-[9px]">
+            {tagline}
+          </p>
 
-          {/* Base Flat Segmented Ribbon */}
-          <div className="w-full h-1.5 flex shrink-0">
-            <div className="h-full flex-1 bg-[#4285F4]" />
-            <div className="h-full flex-1 bg-[#34A853]" />
-            <div className="h-full flex-1 bg-[#FBBC05]" />
-            <div className="h-full flex-1 bg-[#EA4335]" />
+          <div className="mt-2 flex items-center justify-center gap-1.5 text-[10px] text-slate-400">
+            <Sparkles size={12} className="text-[#3b82f6]" />
+            <span className="font-mono font-bold uppercase tracking-[0.16em]">powered by Brandsync</span>
           </div>
         </div>
+      </div>
 
+      <div className="absolute bottom-0 left-0 z-20 flex h-1.5 w-full">
+        {googleColors.map((color) => (
+          <div key={color} className="h-full flex-1" style={{ backgroundColor: color }} />
+        ))}
       </div>
     </div>
+  );
+}
 
-    {/* Export Standee Print Button Component */}
-    <button 
-      onClick={downloadFullStandy} 
-      className="hidden md:flex mt-6 w-full py-3.5 text-[13px] font-semibold text-white transition-all shadow-md hover:brightness-110 active:scale-[0.99] items-center justify-center gap-2 rounded-xl" 
-      style={{ backgroundColor: themeColor }}
+function MobileTabs({ activeMobileTab, setActiveMobileTab }) {
+  return (
+    <div className="sticky top-0 z-40 flex gap-2 border-b border-slate-200/60 bg-white/90 p-3.5 shadow-sm backdrop-blur-md md:hidden">
+      <button
+        type="button"
+        onClick={() => setActiveMobileTab("preview")}
+        className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+          activeMobileTab === "preview"
+            ? "bg-[#3b82f6] text-white shadow-sm"
+            : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+        }`}
+      >
+        <Eye size={16} /> Preview
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setActiveMobileTab("configure")}
+        className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+          activeMobileTab === "configure"
+            ? "bg-[#3b82f6] text-white shadow-sm"
+            : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+        }`}
+      >
+        <SlidersHorizontal size={16} /> Configure
+      </button>
+    </div>
+  );
+}
+
+function PremiumBadge({ children }) {
+  return (
+    <div className="inline-flex items-center gap-2 rounded-full border border-[#3b82f6]/20 bg-[#3b82f6]/10 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#3b82f6]">
+      <span className="relative flex h-2 w-2">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#3b82f6] opacity-50" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-[#3b82f6]" />
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function GlassPanel({ children, className = "" }) {
+  return (
+    <div
+      className={`rounded-[1.5rem] border border-slate-200/60 bg-white/80 p-5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] backdrop-blur-md ${className}`}
     >
-      <Download size={16} /> Export Industrial Print File
-    </button>
-  </div>
-
-  {/* VIEWPORT: PARAMETERS FORM DATA */}
-  <div className={`lg:col-span-7 space-y-4 md:space-y-5 ${
-    activeMobileTab === "configure" ? "block animate-fade-in" : "hidden md:block"
-  }`}>
-    
-    <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-3">
-       <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2 text-slate-900">
-            <LinkIcon size={15} className="text-slate-400" />
-            <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Live Routing Node</h3>
-          </div>
-          <a href={`/r/${business?.id}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[11px] font-bold text-blue-600 uppercase hover:underline tracking-tight">
-            Test Link <ExternalLink size={11} />
-          </a>
-       </div>
-       <div className="p-3 bg-slate-950 rounded-xl border border-slate-900 flex items-center justify-between overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
-          <code className="text-[11px] text-emerald-400 font-mono truncate mr-4">{bridgeUrl}</code>
-          <button onClick={() => { navigator.clipboard.writeText(bridgeUrl); toast.success("Bridge URL Copied"); }} className="p-2 hover:bg-white/10 rounded-lg transition-colors shrink-0">
-            <Copy size={14} className="text-zinc-400" />
-          </button>
-       </div>
+      {children}
     </div>
+  );
+}
 
-    <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-4">
-       <div className="flex items-center gap-2 text-slate-900">
-         <ImageIcon size={15} className="text-slate-400" />
-         <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Visual Identity</h3>
-       </div>
-       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
-          <div onClick={() => fileInputRef.current.click()} className="w-16 h-16 border-2 border-dashed border-slate-200 hover:border-slate-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:bg-slate-50 transition-all bg-slate-50 relative shrink-0 overflow-hidden group shadow-inner">
-            <input type="file" ref={fileInputRef} onChange={handleLogoUpload} className="hidden" accept="image/*" />
-            {business?.logoUrl ? (
-              <img src={business.logoUrl} className="w-full h-full object-contain p-2" alt="Uploaded Profile" />
-            ) : (
-              <Upload size={18} className="text-slate-400 group-hover:text-slate-600" />
-            )}
-            {uploading && (
-              <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
-                <Loader2 className="animate-spin text-slate-600" size={14} />
-              </div>
-            )}
-          </div>
-          <div className="w-full">
-            <ConfigInput label="Public Display Name" value={business?.legalName || ""} onChange={v => updateParameter("legalName", v)} />
-          </div>
-       </div>
-    </div>
-
-    <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-3">
-      <div className="flex items-center gap-2 text-slate-900">
-        <Zap size={15} className="text-slate-400" />
-        <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Handoff Configuration</h3>
+function SectionTitle({ icon, eyebrow, title }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#3b82f6]/20 bg-[#3b82f6]/10 text-[#3b82f6]">
+        {icon}
       </div>
-      <ConfigInput 
-        label="Final Google Review Link" 
-        value={business?.googleReviewUrl || ""} 
-        onChange={v => updateParameter("googleReviewUrl", v)} 
-        placeholder="Paste your Google Maps Review URL here" 
-      />
-    </div>
-
-    <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-3">
-      <div className="flex items-center gap-2 text-slate-900">
-        <Type size={15} className="text-slate-400" />
-        <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Messaging Console</h3>
-      </div>
-      <ConfigInput label="Stand Tagline" value={business?.standTagline || ""} onChange={v => updateParameter("standTagline", v)} placeholder="e.g., Scan to Share Experience" />
-    </div>
-
-    <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_2px_rgba(0,0,0,0.01)] space-y-4">
-      <div className="flex items-center gap-2 text-slate-900">
-        <Palette size={15} className="text-slate-400" />
-        <h3 className="text-[13px] sm:text-[14px] font-bold text-slate-800">Industrial Aesthetics</h3>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <TextureBtn active={texture === "dots"} label="Technical Dots" onClick={() => setTexture("dots")} />
-        <TextureBtn active={texture === "topo"} label="Topo Waves" onClick={() => setTexture("topo")} />
-        <TextureBtn active={texture === "grid"} label="Blueprint Grid" onClick={() => setTexture("grid")} />
-      </div>
-    </div>
-
-    <div className="bg-slate-900 p-6 sm:p-7 rounded-2xl text-white shadow-xl border border-slate-800">
-       <h3 className="text-[13px] sm:text-[14px] font-bold mb-4 flex items-center gap-2" style={{ color: themeColor }}>
-         <Printer size={15} /> Node Specifications
-       </h3>
-       <div className="grid grid-cols-2 gap-y-4 gap-x-6 sm:gap-x-10 text-xs text-slate-400">
-          <ProductionSpec label="Material" value="4mm Industrial PVC" />
-          <ProductionSpec label="AI Logic Profile" value={business?.category || "General Services"} />
-          <ProductionSpec label="Resolution" value="4000x6000px High-Res" />
-          <ProductionSpec label="Technology" value="Dual-Core (NFC + QR)" />
-       </div>
-    </div>
-
-  </div> 
-</div>
-      </div>
-
-      {/* Floating Mobile Footer Action Drawer */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200/80 p-4 z-40 shadow-[0_-8px_24px_rgba(0,0,0,0.06)]">
-        <button 
-          onClick={downloadFullStandy} 
-          className="w-full py-3.5 text-[13px] font-bold text-white transition-all active:scale-[0.97] flex items-center justify-center gap-2 rounded-xl shadow-sm"
-          style={{ backgroundColor: themeColor }}
-        >
-          <Download size={16} /> Export Print File
-        </button>
+      <div>
+        <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-[#3b82f6]">{eyebrow}</p>
+        <h3 className="font-display text-base font-bold tracking-tight text-[#0f172a]">{title}</h3>
       </div>
     </div>
   );
@@ -748,22 +628,30 @@ export default function QRManager() {
 
 function ConfigInput({ label, value, onChange, placeholder }) {
   return (
-    <div className="space-y-1.5 w-full">
-      <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{label}</label>
-      <input 
-        type="text" 
-        value={value} 
-        placeholder={placeholder} 
-        onChange={e => onChange(e.target.value)} 
-        className="w-full h-11 px-4 bg-slate-50 border border-slate-100 rounded-xl text-[13px] font-medium outline-none focus:bg-white focus:border-slate-300 transition-all text-slate-800 placeholder:text-slate-400" 
+    <div className="w-full space-y-1.5">
+      <label className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-500">{label}</label>
+      <input
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-[14px] font-medium text-[#0f172a] outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-[#3b82f6]/40 focus:bg-white focus:ring-4 focus:ring-[#3b82f6]/10"
       />
     </div>
   );
 }
 
-function TextureBtn({ active, label, onClick }) {
+function TextureButton({ active, label, onClick }) {
   return (
-    <button onClick={onClick} className={`h-11 px-4 rounded-xl text-[12px] font-bold transition-all border ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 active:bg-slate-50'}`}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-xl border px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-all duration-200 ${
+        active
+          ? "border-[#3b82f6]/30 bg-[#3b82f6] text-white shadow-sm"
+          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+      }`}
+    >
       {label}
     </button>
   );
@@ -771,9 +659,34 @@ function TextureBtn({ active, label, onClick }) {
 
 function ProductionSpec({ label, value }) {
   return (
-    <div className="min-w-0">
-      <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider truncate">{label}</p>
-      <p className="text-[13px] font-semibold mt-0.5 text-slate-200 truncate">{value}</p>
+    <div className="rounded-xl border border-slate-200 bg-white/80 p-4">
+      <p className="font-mono text-[8px] font-bold uppercase tracking-[0.22em] text-slate-500">{label}</p>
+      <p className="mt-1 truncate text-[13px] font-semibold text-[#0f172a]">{value}</p>
     </div>
   );
+}
+
+function GoogleLetter() {
+  return (
+    <span className="font-display text-5xl font-bold leading-none tracking-tight">
+      <span className="text-[#4285F4]">G</span>
+    </span>
+  );
+}
+
+function GoogleWordmark({ className = "" }) {
+  return (
+    <div className={`font-display font-bold leading-none tracking-[-0.08em] ${className}`} aria-label="Google">
+      <span className="text-[#4285F4]">G</span>
+      <span className="text-[#EA4335]">o</span>
+      <span className="text-[#FBBC05]">o</span>
+      <span className="text-[#4285F4]">g</span>
+      <span className="text-[#34A853]">l</span>
+      <span className="text-[#EA4335]">e</span>
+    </div>
+  );
+}
+
+function StandeeCorner({ className = "" }) {
+  return <span className={`absolute z-20 h-9 w-9 rounded-tl-xl border-l-[4px] border-t-[4px] ${className}`} />;
 }

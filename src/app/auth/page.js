@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
@@ -47,10 +47,8 @@ function PasswordStrength({ password }) {
   );
 }
 
-export default function AuthPage() {
+function AuthContent() {
   const router = useRouter(); 
-  
-  // 🚀 FIX: You must initialize the useSearchParams hook first!
   const searchParams = useSearchParams();
   const refCode = searchParams?.get("ref") || null;
   
@@ -347,5 +345,20 @@ export default function AuthPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+// Add this at the very bottom of the file!
+export default function AuthPage() {
+  return (
+    <Suspense 
+      fallback={
+        <div className="h-[100dvh] w-full flex items-center justify-center bg-[#f8fafc]">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#3b82f6]"></div>
+        </div>
+      }
+    >
+      <AuthContent />
+    </Suspense>
   );
 }
