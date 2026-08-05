@@ -312,6 +312,7 @@ import {
   Megaphone,
   Menu,
   QrCode,
+  Star,
   Settings,
   X,
 } from "lucide-react";
@@ -452,12 +453,20 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
             onClose={closeSidebar}
           />
 
-          <div className="mx-3 my-4 border-t border-slate-100" />
-
-          <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
-            Asset Nodes
+          <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400 mt-4">
+            Reputation
           </p>
           <SidebarLink
+            href="/dashboard/reviews"
+            icon={<Star size={18} />}
+            label="AI Reviews"
+            active={pathname === "/dashboard/reviews"}
+            brandColor={themeColor}
+            available={hasBasic}
+            onClose={closeSidebar}
+          />
+
+             <SidebarLink
             href="/dashboard/qr-manager"
             icon={<QrCode size={18} />}
             label="QR Panel"
@@ -466,6 +475,13 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
             available={hasBasic}
             onClose={closeSidebar}
           />
+
+          <div className="mx-3 my-4 border-t border-slate-100" />
+
+          <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
+            Asset Nodes
+          </p>
+       
           <SidebarLink
             href="/dashboard/brandpost"
             icon={<Megaphone size={18} />}
@@ -476,12 +492,7 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
             onClose={closeSidebar}
           />
 
-          <div className="mx-3 my-4 border-t border-slate-100" />
-
-          <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
-            Growth Engine
-          </p>
-          <SidebarLink
+                <SidebarLink
             href="/dashboard/websitecard"
             icon={<Globe size={18} />}
             label="Website Card"
@@ -490,6 +501,13 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
             available={hasBasic}
             onClose={closeSidebar}
           />
+
+          <div className="mx-3 my-4 border-t border-slate-100" />
+
+          <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
+            Growth Engine
+          </p>
+    
           <SidebarLink
             href="/dashboard/analytics"
             icon={<BarChart3 size={18} />}
