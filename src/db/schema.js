@@ -212,8 +212,10 @@ export const payments = pgTable("payments", {
 export const plans = pgTable("plans", {
   id: serial("id").primaryKey(),
   planName: varchar("plan_name", { length: 50 }).notNull().unique(),
-  monthlyPrice: integer("monthly_price").notNull().default(399),
-  yearlyPrice: integer("yearly_price").notNull().default(3999),
+  monthlyPrice: integer("monthly_price").notNull().default(499),
+  quarterlyPrice: integer("quarterly_price").notNull().default(1422),
+  halfyearlyPrice: integer("half_yearly_price").notNull().default(2695),
+  yearlyPrice: integer("yearly_price").notNull().default(5090),
   isActive: boolean("is_active").default(true),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
