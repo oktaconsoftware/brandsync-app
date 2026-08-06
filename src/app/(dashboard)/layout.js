@@ -479,7 +479,7 @@ export const dynamic = "force-dynamic";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { businesses, userPlans } from "@/db/schema";
+import { businesses } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import Sidebar from "./Sidebar";
 
@@ -492,15 +492,13 @@ export default async function DashboardLayout({ children }) {
     redirect("/onboarding");
   }
 
-  const [[business], [planRecord]] = await Promise.all([
+  const [[business]] = await Promise.all([
     db.select().from(businesses).where(eq(businesses.userId, session.user.id)).limit(1),
-    db.select().from(userPlans).where(eq(userPlans.userId, session.user.id)).limit(1),
   ]);
 
   if (!business) redirect("/onboarding");
 
   const brandColor = business.brandColor || "#3b82f6";
-  const activePlan = planRecord?.currentPlan?.toLowerCase() || "basic";
   const businessName = business.legalName || business.name || "Business";
 
   return (
@@ -520,7 +518,6 @@ export default async function DashboardLayout({ children }) {
         brandColor={brandColor}
         businessName={businessName}
         logoUrl={business.logoUrl}
-        plan={activePlan}
       />
 
       <div className="relative flex min-w-0 flex-1 flex-col md:h-[100dvh]">

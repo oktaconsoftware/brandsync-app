@@ -1,7 +1,7 @@
 
 
 import { db } from "@/db";
-import { businesses, reviewSignals , userPlans  } from "@/db/schema";
+import { businesses, reviewSignals   } from "@/db/schema";
 import { eq, and, gte, count, avg, sql, desc } from "drizzle-orm";
 import { auth } from "@/auth";
 import BoosterDashboard from "./BoosterDashboard";
@@ -15,11 +15,9 @@ export default async function Page() {
 // 1. Updated fetch to include the Plan from userPlans table
 const [data] = await db
   .select({
-    business: businesses,       // All columns from businesses
-    plan: userPlans.currentPlan  // Just the plan name from userPlans
+    business: businesses,       // All columns from businesse
   })
   .from(businesses)
-  .leftJoin(userPlans, eq(businesses.userId, userPlans.userId))
   .where(eq(businesses.userId, session.user.id))
   .limit(1);
 

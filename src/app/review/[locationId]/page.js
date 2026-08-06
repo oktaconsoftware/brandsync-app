@@ -14,13 +14,14 @@ export default async function PublicReviewPage({ params }) {
     notFound();
   }
 
-  // Fetch location and business data from PostgreSQL
+  // Fetch location and business data
   const [locationRecord] = await db
     .select({
       locationName: locations.name,
       googleReviewLink: locations.googleReviewLink,
       businessName: businesses.businessName,
       fallbackReviewUrl: businesses.googleReviewUrl,
+      businessId: businesses.id, // NEW: We need this to save the review
     })
     .from(locations)
     .leftJoin(businesses, eq(locations.businessId, businesses.id))
@@ -32,15 +33,14 @@ export default async function PublicReviewPage({ params }) {
   }
 
   const shopName = locationRecord.locationName || locationRecord.businessName || "Our Business";
-  
-  // 🚀 Dynamically pick the correct link for this specific business
   const reviewUrl = locationRecord.googleReviewLink || locationRecord.fallbackReviewUrl || "";
 
   return (
     <ReviewGatewayClient 
       shopName={shopName} 
       googleMapsUrl={reviewUrl} 
-      locationId={locationId} 
+      locationId={locationId}
+      businessId={locationRecord.businessId} // NEW: Passed as prop
     />
   );
 }

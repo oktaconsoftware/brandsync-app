@@ -244,37 +244,35 @@
 //     </div>
 //   );
 // }
-
 "use client";
 
 import { useState, useEffect } from "react";
-import { Star, Sparkles, Copy, CheckCircle2, ArrowRight, ThumbsUp, MessageSquare, Send, AlertCircle } from "lucide-react";
+import { Star, Sparkles, Copy, CheckCircle2, ArrowRight, ThumbsUp, MessageSquare, Send, AlertCircle, User } from "lucide-react";
 
-export default function ReviewGatewayClient({ shopName, googleMapsUrl, googleReviewLink, locationId }) {
+export default function ReviewGatewayClient({ shopName, googleMapsUrl, locationId, businessId }) {
   const [rating, setRating] = useState(0);
   const [hoveredStar, setHoveredStar] = useState(0);
   const [selectedTags, setSelectedTags] = useState([]);
   
   // States for the 1-Step Form
+  const [customerName, setCustomerName] = useState(""); // NEW: Customer Name State
   const [reviewText, setReviewText] = useState("");
   const [privateFeedback, setPrivateFeedback] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [submittedPrivate, setSubmittedPrivate] = useState(false);
+  const [nameError, setNameError] = useState(false); // NEW: Error state for missing name
 
-  // 🚀 Two separate tag lists based on their sentiment
   const positiveTags = ["Great Service", "Friendly Staff", "Amazing Quality", "Clean Environment", "Fast & Efficient", "Highly Recommend"];
   const negativeTags = ["Slow Service", "Staff Behavior", "Quality Issue", "High Prices", "Unclean Environment", "Not as Expected"];
 
-  // Clear tags if they change their mind
   useEffect(() => {
     setSelectedTags([]);
   }, [rating]);
 
-  // 🚀 INSTANT AI: Auto-builds both Positive Reviews AND Private Complaints
   useEffect(() => {
-    if (rating >= 3) { // Changed to accept 3, 4, and 5 stars
+    if (rating >= 3) {
       if (selectedTags.length === 0) {
         setReviewText(`I had a good experience at ${shopName}! Recommend checking them out.`);
       } else {
@@ -284,7 +282,7 @@ export default function ReviewGatewayClient({ shopName, googleMapsUrl, googleRev
         
         setReviewText(`I had a great experience at ${shopName}! I was really impressed by the ${formattedTags}. Highly recommend checking them out!`);
       }
-    } else if (rating > 0 && rating <= 2) { // Changed to only catch 1 and 2 stars
+    } else if (rating > 0 && rating <= 2) {
       if (selectedTags.length === 0) {
         setPrivateFeedback(""); 
       } else {
@@ -310,11 +308,42 @@ export default function ReviewGatewayClient({ shopName, googleMapsUrl, googleRev
     setSelectedTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
   };
 
+  // 🚀 NEW: Saves ONLY 3+ Star Reviews to the DB
+  const saveReviewToDatabase = async () => {
+    try {
+      await fetch("/api/reviews/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          businessId,
+          locationId,
+          starRating: rating,
+          reviewText,
+          customerName,
+          selectedChips: JSON.stringify(selectedTags),
+          actionType: "REVIEW_SUBMIT"
+        }),
+      });
+    } catch (error) {
+      console.error("Background save failed", error);
+    }
+  };
+
   // 1-Click Copy & Redirect (Public)
   const copyAndGoToGoogle = () => {
+    if (!customerName.trim()) {
+      setNameError(true);
+      return; // Stop if name is empty
+    }
+    setNameError(false);
+
     try { navigator.clipboard.writeText(reviewText); } catch (e) { console.log(e); }
     setCopied(true);
-    const targetLink = googleMapsUrl || googleReviewLink;
+
+    // Save to Database in the background!
+    saveReviewToDatabase();
+
+    const targetLink = googleMapsUrl;
     if (targetLink && targetLink.trim().length > 5) {
       setTimeout(() => { window.location.href = targetLink; }, 800);
     } else {
@@ -343,7 +372,7 @@ export default function ReviewGatewayClient({ shopName, googleMapsUrl, googleRev
     const current = hoveredStar || rating;
     if (current === 5) return "Excellent!";
     if (current === 4) return "Great!";
-    if (current === 3) return "Good"; // Changed from "Could be better" to a positive term
+    if (current === 3) return "Good";
     if (current === 2) return "Disappointing";
     if (current === 1) return "Poor";
     return "Tap a star to rate";
@@ -389,13 +418,32 @@ export default function ReviewGatewayClient({ shopName, googleMapsUrl, googleRev
           </p>
         </div>
 
-        {/* BOTTOM HALF: DYNAMICALLY REVEALED BASED ON RATING */}
+        {/* BOTTOM HALF */}
         <div className={`grid transition-all duration-500 ease-in-out ${rating > 0 ? "grid-rows-[1fr] opacity-100 mt-6 pt-6 border-t border-slate-100" : "grid-rows-[0fr] opacity-0"}`}>
           <div className="overflow-hidden">
             
             {/* 3, 4, OR 5 STARS: PUBLIC REVIEW BUILDER */}
             {rating >= 3 && (
               <div className="space-y-5 text-left animate-in fade-in slide-in-from-bottom-4 duration-500">
+                
+                {/* NEW: Customer Name Field */}
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-700 pl-1 flex items-center gap-1.5">
+                    <User size={14} className="text-[#3956BC]" /> Your Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={customerName}
+                    onChange={(e) => { setCustomerName(e.target.value); setNameError(false); }}
+                    placeholder="Enter your name"
+                    className={`w-full p-3.5 rounded-xl border bg-slate-50 text-sm focus:outline-none focus:ring-2 transition-all ${
+                      nameError ? "border-red-400 ring-2 ring-red-100" : "border-slate-200 focus:ring-[#3956BC]"
+                    }`}
+                  />
+                  {nameError && <p className="text-[10px] font-semibold text-red-500 pl-1">Name is required to post a review.</p>}
+                </div>
+
                 <div>
                   <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                     <Sparkles size={16} className="text-[#3956BC]" /> What stood out?
@@ -441,7 +489,7 @@ export default function ReviewGatewayClient({ shopName, googleMapsUrl, googleRev
               </div>
             )}
 
-            {/* 1 OR 2 STARS: PRIVATE SHIELD BUILDER */}
+            {/* 1 OR 2 STARS: PRIVATE SHIELD BUILDER (UNCHANGED) */}
             {rating > 0 && rating <= 2 && (
               <div className="space-y-5 text-left animate-in fade-in slide-in-from-bottom-4 duration-500">
                 {submittedPrivate ? (

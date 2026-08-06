@@ -117,7 +117,7 @@ export default function UserMenu({ email, avatar, role = "user" }) {
                   onClick={() => setOpen(false)}
                 />
                 <MenuLink 
-                  href="/settings" 
+                  href="/dashboard/settings" 
                   icon={<Settings size={14} />} 
                   label="Account Settings" 
                   onClick={() => setOpen(false)}

@@ -229,7 +229,6 @@
 //     </div>
 //   );
 // }
-
 export const dynamic = "force-dynamic";
 
 import { db } from "@/db";
@@ -238,7 +237,7 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { 
   MapPin, Star, ExternalLink, 
-  MessageCircle, Zap, Sparkles, QrCode, ShieldCheck, Settings
+  MessageCircle, Zap, Sparkles, QrCode, ShieldCheck, Settings, Share2, Smartphone
 } from "lucide-react";
 import Link from "next/link";
 import RecentReviewsManager from "./RecentReviewsManager";
@@ -279,6 +278,29 @@ export default async function ReviewsDashboard() {
         <p className="text-sm md:text-base text-slate-500 mt-1">Manage locations, QR codes, and automate your reputation growth.</p>
       </div>
 
+      {/* NEW: BIO-LINK BANNER (AT THE TOP) */}
+      <div className="bg-gradient-to-r from-[#4285F4] to-indigo-600 rounded-2xl p-6 md:p-8 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+        {/* Background glow effect */}
+        <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl pointer-events-none"></div>
+        
+        <div className="relative z-10 space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-[10px] font-bold uppercase tracking-widest mb-1 shadow-sm border border-white/20">
+            <Share2 size={12} /> New Feature
+          </div>
+          <h2 className="text-xl md:text-2xl font-bold tracking-tight">Your Smart Review Bio-Link</h2>
+          <p className="text-sm md:text-base text-blue-100 max-w-xl font-medium leading-relaxed">
+            Turn your Instagram and WhatsApp bio into a review generation machine. Showcase your 5-star ratings and collect reviews with one beautiful mobile link.
+          </p>
+        </div>
+        
+        <Link 
+          href="/dashboard/reviews/bio-link"
+          className="relative z-10 bg-white text-[#4285F4] px-6 py-3.5 rounded-xl font-bold text-sm hover:bg-slate-50 hover:scale-[1.02] active:scale-95 transition-all shadow-xl flex items-center justify-center gap-2 shrink-0 w-full md:w-auto"
+        >
+          <Smartphone size={18} /> Configure Bio-Link
+        </Link>
+      </div>
+
       {/* FULL WIDTH: Locations List (No Forms) */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 shadow-sm space-y-5 md:space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -316,7 +338,7 @@ export default async function ReviewsDashboard() {
 
                 <div className="mt-6 flex gap-2">
                   <Link 
-                    href={`/dashboard/qr-manager?location=${loc.id}`}
+                    href={`/dashboard/reviews/qr-manager?location=${loc.id}`}
                     className="flex-1 text-center py-2.5 bg-white border border-slate-200 rounded-xl text-xs md:text-sm font-semibold text-slate-700 hover:bg-[#4285F4] hover:text-white hover:border-[#4285F4] transition-colors shadow-sm flex items-center justify-center gap-1.5"
                   >
                     <QrCode size={16} /> Get QR Code
@@ -354,7 +376,7 @@ export default async function ReviewsDashboard() {
           
           {/* Feature 1: QR & NFC */}
           <Link 
-            href={businessLocations.length > 0 ? `/dashboard/qr-manager?location=${businessLocations[0].id}` : "#"} 
+            href={businessLocations.length > 0 ? `/dashboard/reviews/qr-manager?location=${businessLocations[0].id}` : "#"} 
             className="block p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#4285F4] hover:shadow-md transition-all group cursor-pointer relative"
           >
             <div className="w-10 h-10 bg-slate-100 text-slate-700 rounded-lg flex items-center justify-center mb-4 group-hover:bg-[#4285F4] group-hover:text-white transition-colors">

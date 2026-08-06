@@ -384,18 +384,6 @@ export const businesses = pgTable("businesses", {
   paymentStatus: text("payment_status").default("pending"),
 });
 
-export const userPlans = pgTable("user_plans", {
-  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  userId: text("user_id").notNull().unique().references(() => users.id),
-  currentPlan: varchar("current_plan", { length: 20 }).notNull(),
-  status: varchar("status", { length: 30 }).notNull(),
-  nextPlan: varchar("next_plan", { length: 20 }),
-  cycleEndsAt: timestamp("cycle_ends_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-
 /* ================= PAYMENTS & SUBSCRIPTIONS ================= */
 
 export const subscriptions = pgTable("subscriptions", {
@@ -445,10 +433,12 @@ export const plans = pgTable("plans", {
 export const reviewSignals = pgTable("review_signals", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id),
+  locationId: text("location_id"),  
   customerName: text("customer_name"),
-  actionType: text("action_type"), // "SCAN", "GENERATE", "REDIRECT"
+  actionType: text("action_type"), 
   starRating: integer("star_rating"),
-  selectedChips: text("selected_chips"), // Stringified array
+  selectedChips: text("selected_chips"), 
+  reviewText: text("review_text"), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

@@ -531,14 +531,13 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
             onClose={closeSidebar}
           />
 
-          <Link
-            href="/api/auth/signout"
-            onClick={closeSidebar}
-            className="group mt-1 flex items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold text-slate-400 transition-all hover:bg-red-50 hover:text-red-500 md:py-2.5 md:text-[12px]"
-          >
-            <LogOut size={18} className="transition-transform group-hover:translate-x-1" />
-            <span>Exit System</span>
-          </Link>
+
+ <button
+            onClick={() => signOut({ callbackUrl: "/" })}
+            className="group mt-1 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold text-slate-400 transition-all hover:bg-red-50 hover:text-red-500 md:py-2.5 md:text-[12px]"
+          >  <LogOut size={18} className="transition-transform group-hover:translate-x-1" />
+            <span>Exit System</span></button>
+       
         </div>
       </aside>
     </>
