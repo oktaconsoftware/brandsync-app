@@ -467,10 +467,10 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
           />
 
              <SidebarLink
-            href="/dashboard/qr-manager"
+            href="/dashboard/reviews/qr-manager"
             icon={<QrCode size={18} />}
             label="QR Panel"
-            active={pathname === "/dashboard/qr-manager"}
+            active={pathname === "/dashboard/reviews/qr-manager"}
             brandColor={themeColor}
             available={hasBasic}
             onClose={closeSidebar}
@@ -492,7 +492,7 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
             onClose={closeSidebar}
           />
 
-                <SidebarLink
+          <SidebarLink
             href="/dashboard/websitecard"
             icon={<Globe size={18} />}
             label="Website Card"
