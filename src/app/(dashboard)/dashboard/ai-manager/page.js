@@ -1,20 +1,17 @@
 export const dynamic = "force-dynamic";
 
 import { db } from "@/db";
-import { businesses, locations } from "@/db/schema";
+import { businesses } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import BioLinkManagerClient from "./BioLinkManagerClient";
+import AIManagerClient from "./AIManagerClient";
 
-export default async function BioLinkManagerPage() {
+export default async function AIManagerPage() {
   const session = await auth();
-  
-  if (!session?.user?.id) {
-    redirect("/login");
-  }
+  if (!session?.user?.id) redirect("/login");
 
-  // 1. Fetch the user's business
+  // Fetch the user's business details
   const [userBusiness] = await db
     .select()
     .from(businesses)
@@ -29,19 +26,9 @@ export default async function BioLinkManagerPage() {
     );
   }
 
-  // 2. Fetch all locations for this business
-  const businessLocations = await db
-    .select()
-    .from(locations)
-    .where(eq(locations.businessId, userBusiness.id));
-
-  // 3. Render the client component, passing the data it needs
   return (
     <div className="animate-in fade-in duration-500">
-      <BioLinkManagerClient 
-        business={userBusiness} 
-        locations={businessLocations} 
-      />
+      <AIManagerClient business={userBusiness} />
     </div>
   );
 }

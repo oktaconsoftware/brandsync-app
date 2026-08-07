@@ -474,9 +474,65 @@
 // }
 // This Code Is Commented by Aditya Salokhe
 
+// export const dynamic = "force-dynamic";
+
+// import { auth } from "@/auth";
+// import { redirect } from "next/navigation";
+// import { db } from "@/db";
+// import { businesses } from "@/db/schema";
+// import { eq } from "drizzle-orm";
+// import Sidebar from "./Sidebar";
+
+// export default async function DashboardLayout({ children }) {
+//   const session = await auth();
+
+//   if (!session?.user?.id) redirect("/auth");
+
+//   if (session.user.onboarded === false) {
+//     redirect("/onboarding");
+//   }
+
+//   const [[business]] = await Promise.all([
+//     db.select().from(businesses).where(eq(businesses.userId, session.user.id)).limit(1),
+//   ]);
+
+//   if (!business) redirect("/onboarding");
+
+//   const brandColor = business.brandColor || "#3b82f6";
+//   const businessName = business.legalName || business.name || "Business";
+
+//   return (
+//     <div
+//       className="relative flex min-h-[100dvh] w-full flex-col bg-[#f8fafc] text-[#0f172a] md:h-[100dvh]
+//        md:flex-row md:overflow-hidden"
+//       style={{ "--brand": brandColor }}
+//     >
+//       {/* Soft premium app background */}
+//       <div className="pointer-events-none fixed inset-0 -z-10">
+//         <div className="absolute -left-28 -top-32 h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.12),transparent_64%)] blur-2xl" />
+//         <div className="absolute right-[-120px] top-[20%] h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(234,179,8,0.10),transparent_64%)] blur-2xl" />
+//         <div className="absolute bottom-[-160px] left-[35%] h-[440px] w-[440px] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.07),transparent_66%)] blur-2xl" />
+//       </div>
+
+//       <Sidebar
+//         brandColor={brandColor}
+//         businessName={businessName}
+//         logoUrl={business.logoUrl}
+//       />
+
+//       <div className="relative flex min-w-0 flex-1 flex-col md:h-[100dvh]">
+//         <main className="relative min-h-0 flex-1 overflow-y-auto bg-[#f8fafc] px-1 pb-[calc(env(safe-area-inset-bottom)+88px)] pt-3 sm:px-6 sm:pt-6 md:px-8 md:pb-8 md:pt-8">
+//           <div className="mx-auto w-full max-w-[1600px]">{children}</div>
+//         </main>
+//       </div>
+//     </div>
+//   );
+// }
+
+
 export const dynamic = "force-dynamic";
 
-import { auth } from "@/auth";
+import { auth } from "@/auth"; // Removed signOut from here
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { businesses } from "@/db/schema";
@@ -504,7 +560,7 @@ export default async function DashboardLayout({ children }) {
   return (
     <div
       className="relative flex min-h-[100dvh] w-full flex-col bg-[#f8fafc] text-[#0f172a] md:h-[100dvh]
-       md:flex-row md:overflow-hidden"
+        md:flex-row md:overflow-hidden"
       style={{ "--brand": brandColor }}
     >
       {/* Soft premium app background */}

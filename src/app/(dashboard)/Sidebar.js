@@ -315,7 +315,9 @@ import {
   Star,
   Settings,
   X,
+  AirVent,
 } from "lucide-react";
+import { signOut } from "next-auth/react";
 
 export default function Sidebar({ brandColor, businessName, logoUrl, plan = "basic" }) {
   const pathname = usePathname();
@@ -345,6 +347,30 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
       document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
+
+  const handleCompleteSignOut = async () => {
+  // 1. Clear local & session storage
+  try {
+    localStorage.clear();
+    sessionStorage.clear();
+  } catch (e) {
+    console.error("Storage clear error:", e);
+  }
+
+  // 2. Clear all browser cookies explicitly
+  try {
+    document.cookie.split(";").forEach((c) => {
+      document.cookie = c
+        .replace(/^ +/, "")
+        .replace(/=.*/, "=;expires=" + new Date(0).toUTCString() + ";path=/");
+    });
+  } catch (e) {
+    console.error("Cookie clear error:", e);
+  }
+
+  // 3. Trigger NextAuth client sign out and redirect to auth
+  await signOut({ callbackUrl: "/auth" });
+};
 
   return (
     <>
@@ -517,6 +543,21 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
             available={hasBasic}
             onClose={closeSidebar}
           />
+                    <div className="mx-3 my-4 border-t border-slate-100" />
+
+          <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
+            Enterprise
+          </p>
+    
+          <SidebarLink
+            href="/dashboard/ai-manager"
+            icon={<><AirVent size={18} /></>}
+            label="AI Marketing Manager"
+            active={pathname === "/dashboard/ai-manager"}
+            brandColor={themeColor}
+            available={hasBasic}
+            onClose={closeSidebar}
+          />
         </nav>
 
         {/* Footer Section */}
@@ -532,12 +573,14 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
           />
 
 
- <button
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className="group mt-1 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold text-slate-400 transition-all hover:bg-red-50 hover:text-red-500 md:py-2.5 md:text-[12px]"
-          >  <LogOut size={18} className="transition-transform group-hover:translate-x-1" />
-            <span>Exit System</span></button>
-       
+<button
+  type="button"
+  onClick={handleCompleteSignOut}
+  className="group mt-1 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold text-slate-400 transition-all hover:bg-red-50 hover:text-red-500 md:py-2.5 md:text-[12px]"
+>
+  <LogOut size={18} className="transition-transform group-hover:translate-x-1" />
+  <span>Exit System</span>
+</button>
         </div>
       </aside>
     </>

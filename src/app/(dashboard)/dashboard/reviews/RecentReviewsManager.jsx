@@ -151,7 +151,7 @@ export default function RecentReviewsManager({ shopName, autoKeywords, activeLoc
       {/* Header section with Active Location badge */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
-          <h2 className="text-lg md:text-xl font-semibold text-slate-900 flex items-center gap-2">
+          <h2 className="text-lg md:text-xl font-base text-slate-900 flex items-center gap-2">
             <MessageSquareReply className="text-[#4285F4]" size={22} /> 
             SEO Quick Replies
           </h2>
@@ -164,8 +164,8 @@ export default function RecentReviewsManager({ shopName, autoKeywords, activeLoc
         {activeLocationName && (
           <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 rounded-lg border border-slate-200">
             <MapPin size={14} className="text-slate-500" />
-            <span className="text-xs font-semibold text-slate-700">Active Branch:</span>
-            <span className="text-xs font-semibold text-slate-900">{activeLocationName}</span>
+            <span className="text-xs font-base text-slate-700">Active Branch:</span>
+            <span className="text-xs font-base text-slate-900">{activeLocationName}</span>
           </div>
         )}
       </div>
@@ -178,17 +178,17 @@ export default function RecentReviewsManager({ shopName, autoKeywords, activeLoc
             className={`p-5 md:p-6 border rounded-2xl flex flex-col justify-between transition-all hover:shadow-md ${template.bg}`}
           >
             <div>
-              <div className="flex items-center gap-1.5 font-semibold text-[10px] md:text-xs uppercase tracking-wide text-slate-700 mb-3 md:mb-4 bg-white/70 w-fit px-3 py-1.5 rounded-lg shadow-sm border border-white/50">
+              <div className="flex items-center gap-1.5 font-base text-[10px] md:text-xs  tracking-wide text-slate-700 mb-3 md:mb-4 bg-white/70 w-fit px-3 py-1.5 rounded-lg shadow-sm border border-white/50">
                 {template.icon} {template.tag}
               </div>
-              <p className="text-base text-slate-800 font-medium leading-relaxed">
+              <p className="text-[10] text-slate-900 font-base leading-relaxed">
                 "{template.text}"
               </p>
             </div>
 
             <button
               onClick={() => copyAndReplyOnGoogle(template.id, template.text)}
-              className={`w-full mt-6 py-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+              className={`w-full mt-6 py-3.5 rounded-xl font-base text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
                 copiedId === template.id 
                   ? "bg-slate-900 text-white shadow-lg shadow-slate-900/20 border-transparent" 
                   : "bg-white text-slate-700 border border-slate-200 hover:border-[#4285F4] hover:text-[#4285F4] shadow-sm"

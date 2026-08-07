@@ -2,12 +2,15 @@ export const dynamic = "force-dynamic";
 
 import { db } from "@/db";
 import { businesses, locations, reviewSignals } from "@/db/schema";
-// IMPORT isNotNull and ne (not equal) to filter out empty names
 import { eq, desc, and, gte, isNotNull, ne } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { Star, MessageCircle, Instagram, ShieldCheck, Quote } from "lucide-react";
+import { 
+  Globe, Phone, Mail, MapPin, 
+  Instagram, Facebook, Youtube, MessageCircle, 
+  ShoppingBag, Sparkles, Star, Quote
+} from "lucide-react";
 
-export default async function PublicBioPage({ params }) {
+export default async function PublicDigitalCardPage({ params }) {
   const { slug } = await params;
 
   // 1. Fetch business details by slug
@@ -21,7 +24,7 @@ export default async function PublicBioPage({ params }) {
     return notFound();
   }
 
-  // 2. Safely fetch locations using the real business ID
+  // 2. Fetch locations to get the Location ID for the review button
   const businessLocations = await db
     .select()
     .from(locations)
@@ -32,7 +35,7 @@ export default async function PublicBioPage({ params }) {
     ? `/review/${primaryLocation.id}` 
     : business.googleReviewUrl || "#";
 
-  // 3. FETCH REVIEWS (More than 3 stars, Name is Not Null & Not Empty)
+  // 3. FETCH REVIEWS
   let dbReviews = [];
   try {
     dbReviews = await db
@@ -41,10 +44,10 @@ export default async function PublicBioPage({ params }) {
       .where(
         and(
           eq(reviewSignals.businessId, business.id),
-          gte(reviewSignals.starRating, 3), // 3, 4, and 5 stars (More than 3)
+          gte(reviewSignals.starRating, 3), 
           eq(reviewSignals.actionType, "REVIEW_SUBMIT"),
-          isNotNull(reviewSignals.customerName), // Name must exist
-          ne(reviewSignals.customerName, "")     // Name must not be empty string
+          isNotNull(reviewSignals.customerName),
+          ne(reviewSignals.customerName, "")
         )
       )
       .orderBy(desc(reviewSignals.createdAt))
@@ -53,124 +56,193 @@ export default async function PublicBioPage({ params }) {
     console.error("Error fetching reviews:", e);
   }
 
+  // --- MAP DATABASE FIELDS TO EXACT MOCKUP VARIABLES ---
+  const themeColor = business.brandColor || "#3956BC";
+  const shopName = business.businessName || "Our Business";
+  const tagline = business.category ? `Premium ${business.category} Services` : "Welcome to our digital storefront!";
+  const aboutText = business.about || "Welcome to our digital storefront! We are dedicated to providing the best products and services to our community.";
+  const phoneNo = business.whatsappNumber || ""; 
+  const whatsappNo = business.whatsappNumber || "";
+  const address = primaryLocation?.address || "Visit us in store today!";
+  const email = business.email || "contact@ourbusiness.com";
+
+  const instagram = business.instagramUrl || "";
+  const facebook = business.facebookUrl || "";
+  const youtube = business.youtubeUrl || "";
+  const website = business.websiteUrl || "";
+
+  const services = [
+    { id: 1, name: "Premium Service", price: "Contact Us", desc: `High quality ${business.category || 'professional'} service.` },
+    { id: 2, name: "Standard Product", price: "Best Price", desc: "Our most popular offering." }
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-100 flex justify-center p-0 sm:p-4 font-['Poppins',sans-serif] overflow-x-hidden">
+    <div className="min-h-screen bg-slate-50 sm:bg-slate-200 flex justify-center items-center sm:p-8 font-['Poppins',sans-serif]">
       
-      {/* Hide scrollbar for the horizontal scroll area */}
+      {/* CSS to hide scrollbars exactly like the mockup */}
       <style>{`
-        .hide-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .hide-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
 
-      <div className="w-full max-w-md bg-white min-h-screen sm:min-h-[90vh] sm:rounded-3xl shadow-xl overflow-hidden flex flex-col justify-between">
+      {/* 📱 PHONE MOCKUP WRAPPER: Full screen on Mobile, Framed Phone on Desktop */}
+      <div className="relative w-full h-screen sm:w-[360px] sm:h-[750px] sm:bg-slate-900 sm:rounded-[2.5rem] sm:p-3 sm:shadow-2xl sm:border-[6px] sm:border-slate-800 flex flex-col overflow-hidden">
         
-        <div className="p-6 space-y-6">
+        {/* Phone Notch (Only visible on desktop) */}
+        <div className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-800 rounded-b-xl z-50"></div>
+        
+        {/* SCREEN CONTENT - Exactly matching the dashboard preview sizes */}
+        <div className="w-full h-full bg-slate-50 sm:rounded-[1.75rem] overflow-y-auto hide-scrollbar relative pb-10">
           
-          {/* Header Profile */}
-          <div className="text-center space-y-3 pt-4">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#4285F4] to-indigo-600 text-white font-bold text-2xl flex items-center justify-center mx-auto shadow-md border-4 border-white">
-              {business.businessName?.charAt(0) || "B"}
-            </div>
-            <div>
-              <h1 className="font-semibold text-xl text-slate-900 flex items-center justify-center gap-1.5">
-                {business.businessName}
-                <ShieldCheck size={18} className="text-[#4285F4] fill-[#4285F4]/20" />
-              </h1>
-              <p className="text-xs font-medium text-slate-500 mt-0.5">
-                {primaryLocation?.name || "Official Page"}
-              </p>
-            </div>
+          <div className="h-32 w-full relative" style={{ backgroundColor: themeColor }}>
+            <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+          </div>
 
-            <div className="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 px-4 py-1.5 rounded-full shadow-2xs">
-              <div className="flex gap-0.5">
-                {[1,2,3,4,5].map(i => (
-                  <Star key={i} size={14} className="fill-[#FBBC04] text-[#FBBC04]" />
-                ))}
+          <div className="px-5 -mt-12 relative z-10 text-center mb-6">
+            <div className="w-24 h-24 bg-white rounded-full mx-auto border-4 border-white shadow-md flex items-center justify-center text-3xl font-black" style={{ color: themeColor }}>
+              {shopName.charAt(0)}
+            </div>
+            <h2 className="text-lg font-bold text-slate-900 mt-2 leading-tight">{shopName}</h2>
+            <p className="text-xs font-semibold mt-1" style={{ color: themeColor }}>{tagline}</p>
+          </div>
+
+          <div className="px-5 grid grid-cols-2 gap-3 mb-6">
+            {whatsappNo ? (
+              <a href={`https://wa.me/${whatsappNo.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="py-2.5 rounded-xl text-white font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-md hover:opacity-90 transition" style={{ backgroundColor: '#25D366' }}>
+                <MessageCircle size={14} /> WhatsApp
+              </a>
+            ) : (
+              <div className="py-2.5 rounded-xl text-white font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-md opacity-50 cursor-not-allowed" style={{ backgroundColor: '#25D366' }}>
+                <MessageCircle size={14} /> WhatsApp
               </div>
-              <span className="text-xs font-semibold text-slate-800">4.9</span>
-              <span className="text-xs text-slate-400 font-medium">• Google Verified</span>
-            </div>
-          </div>
-
-          {/* Primary CTA: Google Review Link */}
-          <a 
-            href={reviewGatewayUrl}
-            className="w-full py-4 bg-[#4285F4] hover:bg-blue-600 text-white rounded-2xl font-semibold text-sm shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 transition-all transform active:scale-[0.98] block text-center"
-          >
-            <Star size={18} className="fill-white" /> Leave us a 5-Star Review on Google
-          </a>
-
-          {/* Quick Action Grid */}
-          <div className="grid grid-cols-2 gap-3">
-            {business.whatsappNumber && (
-              <a href={`https://wa.me/${business.whatsappNumber}`} target="_blank" rel="noreferrer" className="p-3.5 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/60 rounded-2xl flex items-center gap-3 transition-colors">
-                <div className="p-2 bg-emerald-500 text-white rounded-xl"><MessageCircle size={18} /></div>
-                <div>
-                  <span className="text-xs font-semibold text-slate-900 block">WhatsApp</span>
-                  <span className="text-[10px] text-slate-500 font-medium">Chat instantly</span>
-                </div>
-              </a>
             )}
-            {business.instagramUrl && (
-              <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="p-3.5 bg-pink-50 hover:bg-pink-100/80 border border-pink-200/60 rounded-2xl flex items-center gap-3 transition-colors">
-                <div className="p-2 bg-pink-500 text-white rounded-xl"><Instagram size={18} /></div>
-                <div>
-                  <span className="text-xs font-semibold text-slate-900 block">Instagram</span>
-                  <span className="text-[10px] text-slate-500 font-medium">Follow us</span>
-                </div>
+            
+            {phoneNo ? (
+              <a href={`tel:${phoneNo.replace(/[^0-9+]/g, '')}`} className="py-2.5 rounded-xl text-white font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-md hover:opacity-90 transition" style={{ backgroundColor: themeColor }}>
+                <Phone size={14} /> Call Now
               </a>
+            ) : (
+               <div className="py-2.5 rounded-xl text-white font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-md opacity-50 cursor-not-allowed" style={{ backgroundColor: themeColor }}>
+                <Phone size={14} /> Call Now
+              </div>
             )}
           </div>
-        </div>
 
-        {/* 4. SWIPEABLE WALL OF LOVE (No Duplicates) */}
-        {dbReviews.length > 0 && (
-          <div className="py-6 space-y-4 bg-slate-50/50 border-t border-b border-slate-100">
-            <div className="px-6 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                <Quote size={14} className="text-[#4285F4]" /> Customer Wall of Love
-              </h2>
+          {(instagram || facebook || youtube || website) && (
+            <div className="px-5 flex justify-center gap-3 mb-8">
+              {instagram && <SocialIcon color="#E1306C" icon={<Instagram size={16}/>} url={instagram} />}
+              {facebook && <SocialIcon color="#1877F2" icon={<Facebook size={16}/>} url={facebook} />}
+              {youtube && <SocialIcon color="#FF0000" icon={<Youtube size={16}/>} url={youtube} />}
+              {website && <SocialIcon color={themeColor} icon={<Globe size={16}/>} url={website} />}
             </div>
+          )}
 
-            {/* Horizontal Swipeable Container */}
-            <div className="flex w-full overflow-x-auto snap-x snap-mandatory gap-4 px-6 pb-2 hide-scrollbar">
-              {dbReviews.map((review) => (
-                <div 
-                  key={review.id} 
-                  className="w-[280px] snap-center p-4 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3 shrink-0"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-800">
-                      {review.customerName}
-                    </span>
-                    <div className="flex gap-0.5">
-                      {[...Array(review.starRating || 5)].map((_, i) => (
-                        <Star key={i} size={10} className="fill-[#FBBC04] text-[#FBBC04]" />
-                      ))}
-                    </div>
+          <div className="px-5 mb-8">
+            <a href={reviewGatewayUrl} className="w-full bg-white border border-yellow-300 p-4 rounded-2xl flex flex-col items-center justify-center gap-2 shadow-sm hover:shadow-md transition group">
+              <div className="flex gap-0.5 text-yellow-400 group-hover:scale-110 transition-transform">
+                {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={16} className="fill-current" />)}
+              </div>
+              <span className="text-[11px] font-bold text-slate-800">Rate your experience on Google</span>
+            </a>
+          </div>
+
+          <div className="px-5 mb-8">
+            <h3 className="text-sm font-bold text-slate-900 mb-2 flex items-center gap-1.5">
+              <Sparkles size={14} style={{ color: themeColor }} /> About Us
+            </h3>
+            <p className="text-xs text-slate-600 leading-relaxed bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+              {aboutText}
+            </p>
+          </div>
+
+          <div className="px-5 mb-8">
+            <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-1.5">
+              <ShoppingBag size={14} style={{ color: themeColor }} /> Our Services
+            </h3>
+            <div className="space-y-3">
+              {services.map(service => (
+                <div key={service.id} className="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center">
+                  <div>
+                    <p className="text-[11px] font-bold text-slate-800">{service.name}</p>
+                    <p className="text-[9px] text-slate-500 mt-0.5">{service.desc}</p>
                   </div>
-                  <p className="text-xs text-slate-600 font-medium leading-relaxed italic line-clamp-3">
-                    "{review.reviewText}"
-                  </p>
+                  <span className="text-[11px] font-bold px-2 py-1 rounded-md" style={{ backgroundColor: `${themeColor}15`, color: themeColor }}>
+                    {service.price}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
-        )}
 
-        {/* Footer */}
-        <div className="p-6 text-center bg-white mt-auto">
-          <p className="text-xs font-semibold text-slate-400">
-            Powered by <span className="text-[#4285F4]">BrandSync</span>
-          </p>
+          {dbReviews && dbReviews.length > 0 && (
+            <div className="mb-8">
+              <h3 className="px-5 text-sm font-bold text-slate-900 mb-3 flex items-center gap-1.5">
+                <Quote size={14} style={{ color: themeColor }} /> Customer Reviews
+              </h3>
+              <div className="flex w-full overflow-x-auto snap-x snap-mandatory gap-3 px-5 pb-2 hide-scrollbar">
+                {dbReviews.map((review) => (
+                  <div key={review.id} className="w-[220px] snap-center p-3 bg-white rounded-2xl border border-slate-100 shadow-sm space-y-2 shrink-0">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold text-slate-800 truncate pr-2">
+                        {review.customerName}
+                      </span>
+                      <div className="flex gap-0.5 shrink-0">
+                        {[...Array(review.starRating || 5)].map((_, i) => (
+                          <Star key={i} size={8} className="fill-[#FBBC04] text-[#FBBC04]" />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-slate-600 font-medium leading-relaxed italic line-clamp-3">
+                      "{review.reviewText}"
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="px-5 mb-8">
+            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5"><MapPin size={14} className="text-slate-400" /></div>
+                <p className="text-[10px] text-slate-600 font-medium">{address}</p>
+              </div>
+              {email && (
+                <div className="flex items-center gap-3">
+                  <Mail size={14} className="text-slate-400" />
+                  <p className="text-[10px] text-slate-600 font-medium">{email}</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="px-5 mb-10">
+            <h3 className="text-sm font-bold text-slate-900 mb-3">Send Inquiry</h3>
+            <form className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+              <input type="text" placeholder="Your Name" required className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] outline-none" />
+              <input type="tel" placeholder="WhatsApp Number" required className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] outline-none" />
+              <textarea placeholder="How can we help?" rows="2" required className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] outline-none resize-none" />
+              <button type="button" className="w-full py-2.5 text-white font-bold text-[10px] rounded-lg shadow-sm transition hover:opacity-90" style={{ backgroundColor: themeColor }}>
+                Submit Inquiry
+              </button>
+            </form>
+          </div>
+
+          <div className="pb-6 text-center">
+            <p className="text-[9px] font-bold text-slate-400">Powered by <span className="text-emerald-500">BrandSync</span></p>
+          </div>
+
         </div>
-
       </div>
     </div>
+  );
+}
+
+function SocialIcon({ color, icon, url }) {
+  const validUrl = url.startsWith('http') ? url : `https://${url}`;
+  return (
+    <a href={validUrl} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-md hover:scale-110 transition cursor-pointer" style={{ backgroundColor: color }}>
+      {icon}
+    </a>
   );
 }
