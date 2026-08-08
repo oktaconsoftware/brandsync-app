@@ -135,8 +135,7 @@ export default function AIManagerClient({ business }) {
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-6 font-['Poppins',sans-serif] pb-20">
-      <Toaster position="top-center" />
-      
+    
       {/* 🌟 HERO SECTION */}
       <div className="bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900 rounded-[2rem] p-8 md:p-10 text-white shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-[120px] opacity-40 animate-pulse"></div>

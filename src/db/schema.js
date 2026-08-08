@@ -462,3 +462,15 @@ export const shieldedFeedback = pgTable("private_feedback", {
   resolved: boolean("resolved").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
+
+// Add this at the bottom of your schema.js
+export const customers = pgTable("customers", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id).notNull(),
+  name: text("name").notNull(),
+  whatsappNumber: varchar("whatsapp_number", { length: 20 }).notNull(),
+  source: varchar("source", { length: 50 }).default("Digital Card"), // "Digital Card", "QR Scan", "Manual"
+  tags: jsonb("tags").default([]),
+  lastActive: timestamp("last_active").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

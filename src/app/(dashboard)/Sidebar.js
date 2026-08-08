@@ -558,6 +558,16 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
             available={hasBasic}
             onClose={closeSidebar}
           />
+
+                  <SidebarLink
+            href="/dashboard/whatsapp-hub"
+            icon={<><Globe size={18} /></>}
+            label="WhatsApp Hub"
+            active={pathname === "/dashboard/whatsapp-hub"}
+            brandColor={themeColor}
+            available={hasBasic}
+            onClose={closeSidebar}
+          />
         </nav>
 
         {/* Footer Section */}

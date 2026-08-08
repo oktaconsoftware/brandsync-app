@@ -49,6 +49,12 @@ export default function DigitalCardClient({ business, locationId, reviews }) {
   // TRANSLATION STATE (Phone Preview)
   const [language, setLanguage] = useState("en"); // en, hi, mr
 
+  // INQUIRY FORM STATE
+  const [inquiryName, setInquiryName] = useState("");
+  const [inquiryPhone, setInquiryPhone] = useState("");
+  const [inquiryMessage, setInquiryMessage] = useState("");
+  const [isSubmittingInquiry, setIsSubmittingInquiry] = useState(false);
+
   // BUSINESS HOURS LOGIC (Checks current time)
   const [isOpen, setIsOpen] = useState(true);
   useEffect(() => {
@@ -133,6 +139,46 @@ END:VCARD`;
     }));
   };
 
+  // --- INQUIRY SUBMIT FUNCTION ---
+  const handleInquirySubmit = async () => {
+    if (!inquiryName || !inquiryPhone) {
+      toast.error("Please provide your name and WhatsApp number.");
+      return;
+    }
+
+    setIsSubmittingInquiry(true);
+
+    try {
+      const response = await fetch('/api/customer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessId: business?.id,
+          name: inquiryName,
+          whatsappNumber: inquiryPhone,
+          message: inquiryMessage,
+          source: "Digital Card Form"
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        toast.success("Inquiry sent successfully!");
+        setInquiryName("");
+        setInquiryPhone("");
+        setInquiryMessage("");
+      } else {
+        toast.error(data.error || "Failed to send inquiry.");
+      }
+    } catch (error) {
+      console.error("Error submitting inquiry:", error);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmittingInquiry(false);
+    }
+  };
+
   // TRANSLATION DICTIONARY
   const t = {
     about: { en: "About Us", hi: "हमारे बारे में"},
@@ -167,12 +213,10 @@ END:VCARD`;
           <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Digital Business Card</h1>
         </div>
         
-
         <div className="flex gap-2">
           <button onClick={copyLink} className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl flex items-center gap-2 transition border border-slate-200">
             <Copy size={16} /> Copy Link
           </button>
-        
         </div>
       </div>
 
@@ -442,13 +486,39 @@ END:VCARD`;
                 </div>
               </div>
 
+              {/* INQUIRY FORM */}
               <div className="px-5 mb-10">
                 <h3 className="text-sm font-bold text-slate-900 mb-3">{t.inquiry[language]}</h3>
                 <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-                  <input type="text" placeholder="Your Name" className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] outline-none" readOnly />
-                  <input type="text" placeholder="WhatsApp Number" className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] outline-none" readOnly />
-                  <textarea placeholder="How can we help?" rows="2" className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] outline-none resize-none" readOnly />
-                  <button className="w-full py-2.5 text-white font-bold text-[10px] rounded-lg shadow-sm" style={{ backgroundColor: cardData.themeColor }}>Submit Inquiry</button>
+                  <input 
+                    type="text" 
+                    placeholder="Your Name" 
+                    value={inquiryName}
+                    onChange={(e) => setInquiryName(e.target.value)}
+                    className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] outline-none focus:border-emerald-500 transition" 
+                  />
+                  <input 
+                    type="text" 
+                    placeholder="WhatsApp Number" 
+                    value={inquiryPhone}
+                    onChange={(e) => setInquiryPhone(e.target.value)}
+                    className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] outline-none focus:border-emerald-500 transition" 
+                  />
+                  <textarea 
+                    placeholder="How can we help?" 
+                    rows="2" 
+                    value={inquiryMessage}
+                    onChange={(e) => setInquiryMessage(e.target.value)}
+                    className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] outline-none resize-none focus:border-emerald-500 transition" 
+                  />
+                  <button 
+                    onClick={handleInquirySubmit}
+                    disabled={isSubmittingInquiry}
+                    className="w-full py-2.5 text-white font-bold text-[10px] rounded-lg shadow-sm disabled:opacity-70 transition" 
+                    style={{ backgroundColor: cardData.themeColor }}
+                  >
+                    {isSubmittingInquiry ? "Sending..." : "Submit Inquiry"}
+                  </button>
                 </div>
               </div>
 
