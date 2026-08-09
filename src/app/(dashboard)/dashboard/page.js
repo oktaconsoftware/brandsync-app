@@ -134,7 +134,7 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import BoosterDashboard from "./BoosterDashboard";
 import Link from "next/link";
-import { AlertTriangle, CreditCard } from "lucide-react";
+
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -156,36 +156,6 @@ export default async function DashboardPage() {
     .where(eq(subscriptions.userId, session.user.id))
     .limit(1);
 
-  // 3. EXPIRED LOGIC CHECK
-  const isExpired = userSub && new Date() > new Date(userSub.currentPeriodEnd);
-  const noSubscription = !userSub || userSub.status !== "active";
-
-// IF EXPIRED OR NEVER SUBSCRIBED -> SHOW LOCKOUT SCREEN
-  if (isExpired || noSubscription) {
-    return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6 font-['Poppins',sans-serif]">
-        <div className="bg-white max-w-md w-full rounded-3xl p-8 text-center shadow-2xl">
-          <div className="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
-            <AlertTriangle size={40} />
-          </div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-2">Payment Pending</h2>
-          <p className="text-sm font-medium text-slate-500 mb-8 leading-relaxed">
-            {isExpired 
-              ? "Your subscription period has ended. Please renew your plan to regain access to your dashboard and automations." 
-              : "You do not have an active plan. Please subscribe to activate your dashboard."}
-          </p>
-          
-       <a 
-            href="/upgrade"
-            className="w-full py-4 bg-slate-900 hover:bg-black text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg"
-          >
-            <CreditCard size={18}/> Proceed to Payment
-          </a>
-          
-        </div>
-      </div>
-    );
-  }
 
   // IF ACTIVE -> MERGE PLAN AND RENDER NORMAL DASHBOARD
   const business = {

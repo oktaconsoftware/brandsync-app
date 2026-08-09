@@ -529,15 +529,15 @@
 //   );
 // }
 
-
 export const dynamic = "force-dynamic";
 
 import { auth } from "@/auth"; // Removed signOut from here
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { businesses } from "@/db/schema";
+import { businesses , subscriptions} from "@/db/schema";
 import { eq } from "drizzle-orm";
 import Sidebar from "./Sidebar";
+import { AlertTriangle, CreditCard } from "lucide-react";
 
 export default async function DashboardLayout({ children }) {
   const session = await auth();
@@ -548,15 +548,58 @@ export default async function DashboardLayout({ children }) {
     redirect("/onboarding");
   }
 
-  const [[business]] = await Promise.all([
+  // 🔥 PERFORMANCE FIX: Fetch Business AND Subscription at the exact same time!
+  const [businessResult, subResult] = await Promise.all([
     db.select().from(businesses).where(eq(businesses.userId, session.user.id)).limit(1),
+    db.select().from(subscriptions).where(eq(subscriptions.userId, session.user.id)).limit(1)
   ]);
+
+  const business = businessResult[0];
+  const userSub = subResult[0];
 
   if (!business) redirect("/onboarding");
 
   const brandColor = business.brandColor || "#3b82f6";
   const businessName = business.legalName || business.name || "Business";
 
+// 3. EXPIRED LOGIC CHECK (Bulletproof)
+  const isExpired = userSub && userSub.currentPeriodEnd && (new Date() > new Date(userSub.currentPeriodEnd));
+  const noSubscription = !userSub || userSub.status !== "active";
+
+  // 🔥 TEMPORARY DEBUG: Look in your VS Code terminal to see exactly what dates the server sees!
+  console.log("--- EXPIRATION CHECK ---");
+  console.log("Today's Date:", new Date());
+  console.log("DB Expiry Date:", userSub?.currentPeriodEnd);
+  console.log("Is Expired?", isExpired);
+  console.log("------------------------");
+  
+  // IF EXPIRED OR NEVER SUBSCRIBED -> SHOW LOCKOUT SCREEN
+  if (isExpired || noSubscription) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6 font-['Poppins',sans-serif]">
+        <div className="bg-white max-w-md w-full rounded-3xl p-8 text-center shadow-2xl">
+          <div className="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+            <AlertTriangle size={40} />
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">Payment Pending</h2>
+          <p className="text-sm font-medium text-slate-500 mb-8 leading-relaxed">
+            {isExpired 
+              ? "Your subscription period has ended. Please renew your plan to regain access to your dashboard and automations." 
+              : "You do not have an active plan. Please subscribe to activate your dashboard."}
+          </p>
+            
+          <a 
+            href="/upgrade"
+            className="w-full py-4 bg-slate-900 hover:bg-black text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg"
+          >
+            <CreditCard size={18}/> Proceed to Payment
+          </a>
+            
+        </div>
+      </div>
+    );
+  }
+  
   return (
     <div
       className="relative flex min-h-[100dvh] w-full flex-col bg-[#f8fafc] text-[#0f172a] md:h-[100dvh]

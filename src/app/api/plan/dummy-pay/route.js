@@ -61,12 +61,12 @@
 //     return NextResponse.json({ error: "Failed to process payment" }, { status: 500 });
 //   }
 // }
-
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { subscriptions, payments, businesses } from "@/db/schema";
 import { auth } from "@/auth";
 import { eq } from "drizzle-orm";
+import crypto from "crypto"; // 🔥 Added native crypto for guaranteed uniqueness
 
 export async function POST(req) {
   try {
@@ -89,11 +89,13 @@ export async function POST(req) {
       endDate.setFullYear(startDate.getFullYear() + 1);
     }
 
-    const fakeSubId = `sub_test_${Date.now()}`;
-    const fakePaymentId = `pay_test_${Date.now()}`;
+    // 🔥 FIX: Use UUIDs. This guarantees zero database collisions forever.
+    const uniqueId = crypto.randomUUID();
+    const fakeSubId = `sub_test_${uniqueId}`;
+    const fakePaymentId = `pay_test_${uniqueId}`;
+    const fakeOrderId = `order_test_${uniqueId}`;
 
     // 2. UPSERT: Insert OR Update Subscription
-    // Because userId is unique(), we update the row if they are renewing.
     const [newSub] = await db.insert(subscriptions)
       .values({
         userId: session.user.id,
@@ -120,16 +122,38 @@ export async function POST(req) {
       })
       .returning();
 
-    // 3. Insert Payment Record (Keeps a history of all their payments)
-    await db.insert(payments).values({
-      userId: session.user.id,
-      subscriptionId: newSub.id,
-      paymentGateway: "TEST_MODE",
-      gatewayOrderId: `order_test_${Date.now()}`,
-      gatewayPaymentId: fakePaymentId,
-      amount: amount || 0,
-      status: "success",
-    });
+// 3. UPDATE OR INSERT PAYMENT RECORD
+    const existingPayment = await db
+      .select()
+      .from(payments)
+      .where(eq(payments.userId, session.user.id))
+      .limit(1);
+
+    if (existingPayment.length > 0) {
+      // 🔥 FIX: Update ONLY the single specific payment record we found!
+      await db.update(payments)
+        .set({
+          subscriptionId: newSub.id,
+          paymentGateway: "TEST_MODE",
+          gatewayOrderId: fakeOrderId, 
+          gatewayPaymentId: fakePaymentId,
+          amount: amount || 0,
+          status: "success",
+          updatedAt: new Date(),
+        })
+        .where(eq(payments.id, existingPayment[0].id)); // <--- CHANGED THIS LINE
+    } else {
+      // Insert new record with UUID
+      await db.insert(payments).values({
+        userId: session.user.id,
+        subscriptionId: newSub.id,
+        paymentGateway: "TEST_MODE",
+        gatewayOrderId: fakeOrderId,
+        gatewayPaymentId: fakePaymentId,
+        amount: amount || 0,
+        status: "success",
+      });
+    }
 
     // 4. Update Business payment status so dashboard unlocks
     await db.update(businesses)

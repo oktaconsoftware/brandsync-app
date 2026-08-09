@@ -442,6 +442,10 @@ export const reviewSignals = pgTable("review_signals", {
   selectedChips: text("selected_chips"), 
   reviewText: text("review_text"), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
+
+  // 🔥Replys TWO LINES:
+  status: text("status").default("pending"), 
+  replyText: text("reply_text"),
 });
 
 export const locations = pgTable("business_locations", {
@@ -474,3 +478,4 @@ export const customers = pgTable("customers", {
   lastActive: timestamp("last_active").defaultNow(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
