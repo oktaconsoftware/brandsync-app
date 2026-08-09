@@ -370,16 +370,6 @@
 // <div className="w-full mt-6 sm:mt-8">
 //   <MarketIntelligence benchmark={benchmark} brandColor={brandColor} />
 // </div>
-
-
-
-
-
-
-
-
-
-
 //           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
 //              <div className="bg-slate-900 rounded-md p-4 sm:p-5 text-white relative overflow-hidden flex flex-col justify-between min-h-[160px]">
 //                 <div className="relative z-10 space-y-4">
@@ -549,12 +539,6 @@
 //     )}
 //   </div>
 // </div>
-
-
-
-
-
-
 //           <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 shadow-sm">
 //              <div className="flex items-center gap-2 mb-4">
 //                 <Send size={16} style={{ color: brandColor }} />
@@ -597,11 +581,6 @@
 //     <FestivalSchedule brandColor={brandColor} />
 //   </div>
 // )}
-
-
-
-
-
 // {business?.plan !== "basic" && (
 //   <div className=" gap-6 mb-12">
 //     <div className="">
@@ -620,10 +599,6 @@
 //     </div>
 //   );
 // }
-
-
-
-
 // function MarketIntelligence({ benchmark, brandColor }) {
 //   const isLeading = benchmark.userRate >= benchmark.industryRate;
 //   const potentialGain = 85 - benchmark.userRate;
@@ -1106,19 +1081,21 @@
 //     </div>
 //   );
 // }
+
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { 
   Zap, MessageSquare, Star, ShieldCheck, 
   QrCode, Activity, ExternalLink, Smartphone, 
-  Megaphone, Users, RefreshCw, Sparkles 
+  Megaphone, Users, RefreshCw, Sparkles, TrendingUp, ChevronRight
 } from "lucide-react";
+import { 
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
+} from 'recharts';
 
 export default function BoosterDashboard({ business }) {
-
-
   const [greeting, setGreeting] = useState("Welcome");
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState(null);
@@ -1157,75 +1134,92 @@ export default function BoosterDashboard({ business }) {
   // Filter for only the last 5 days
   const fiveDayData = metrics?.chartData ? metrics.chartData.slice(-5) : [];
 
-    // Auto-scroll State & Ref
-  const scrollRef = useRef(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  // Auto-scroll Effect
-  useEffect(() => {
-    if (isHovered || !scrollRef.current || loading) return;
-
-    const scrollContainer = scrollRef.current;
-    
-    const scrollInterval = setInterval(() => {
-      // If we reach the bottom, instantly jump back to the top
-      if (scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 1) {
-        scrollContainer.scrollTop = 0;
-      } else {
-        // Scroll down by 1 pixel
-        scrollContainer.scrollTop += 1;
-      }
-    }, 40); // Change this number to adjust speed (lower = faster)
-
-    return () => clearInterval(scrollInterval);
-  }, [isHovered, loading, metrics]);
+  // --- NEW: Date & Expiration Logic ---
+  const startDate = business?.currentPeriodStart ? new Date(business.currentPeriodStart) : null;
+  const endDate = business?.currentPeriodEnd ? new Date(business.currentPeriodEnd) : null;
+  
+  let daysRemaining = null;
+  if (endDate) {
+    const diffTime = endDate.getTime() - new Date().getTime();
+    daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  }
+  
+  const formatDate = (date) => date ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  // ------------------------------------
 
   return (
-    <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 font-['Poppins',sans-serif] bg-[#f8fafc] min-h-screen text-slate-600">
+    <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-8 font-['Poppins',sans-serif] bg-[#f8fafc] min-h-screen text-slate-700 selection:bg-blue-100 selection:text-blue-900">
       
-      {/* 🌟 HEADER & LIVE SYNC */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 bg-slate-200 text-slate-700 text-xs font-semibold uppercase tracking-widest rounded-md">
-              {planName} Plan
-            </span>
-            <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-100">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live DB Sync
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
-            {greeting}, <span style={{ color: brandColor }}>{businessName}</span>.
-          </h1>
-          <p className="text-sm font-normal text-slate-500 mt-1">
-            Here is the real-time data for your infrastructure today.
-          </p>
-        </div>
+      {/* 🌟 PREMIUM HERO BANNER */}
+      <div className="relative overflow-hidden bg-white border border-slate-200 rounded-[2rem] p-6 sm:p-8 shadow-sm">
+        <div className="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 rounded-full blur-[100px] opacity-20 pointer-events-none" style={{ backgroundColor: brandColor }}></div>
         
-        <div className="flex flex-wrap gap-2 sm:gap-3">
-          <button 
-            onClick={fetchRealData}
-            disabled={loading}
-            className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            <RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Sync Now
-          </button>
-          <a 
-            href={`/p/${business?.slug || 'card'}`}
-            target="_blank"
-            rel="noreferrer"
-            className="flex-1 sm:flex-none px-4 py-2.5 text-white font-semibold text-sm rounded-xl transition shadow-md flex items-center justify-center gap-2 hover:opacity-90"
-            style={{ backgroundColor: brandColor }}
-          >
-            Live Site <ExternalLink size={16} />
-          </a>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <span className="px-3 py-1 bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest rounded-lg shadow-sm">
+                {planName} Plan
+              </span>
+              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-100">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live DB Sync
+              </span>
+
+                 {/* 🔥 NEW: Purchase, Expiry, and Countdown Warning Badge */}
+              {endDate && startDate && (
+                <span className={`px-3 py-1 text-[10px] font-base shadow-sm flex items-center gap-1.5
+                  ${daysRemaining <= 5 
+                    ? 'bg-red-50 text-red-600 border-red-200 animate-pulse' 
+                    : 'bg-white text-sky-500 border-slate-200'}`}
+                >
+                  {daysRemaining <= 5 && daysRemaining > 0 
+                    ? `⚠️ ${daysRemaining} Days to expire (${formatDate(endDate)})` 
+                    : daysRemaining === 0 
+                      ? `⚠️ Expires Today` 
+                      : `Purchased: ${formatDate(startDate)} • Expires: ${formatDate(endDate)}`
+                  }
+                </span>
+              )}
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight">
+              {greeting}, <span style={{ color: brandColor }}>{businessName}</span>.
+            </h1>
+            <p className="text-sm font-medium text-slate-500 mt-2 max-w-xl leading-relaxed">
+              Your intelligent command center. Monitor real-time analytics, intercept negative feedback, and launch campaigns from a single dashboard.
+            </p>
+          </div>
+          
+          
+          <div className="flex flex-wrap gap-3">
+            <button 
+              onClick={fetchRealData}
+              disabled={loading}
+              className="flex-1 sm:flex-none px-5 py-3 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Sync Data
+            </button>
+            <a 
+              href={`/p/${business?.slug || 'card'}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex-1 sm:flex-none px-5 py-3 text-white font-semibold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 hover:opacity-90 hover:shadow-lg hover:-translate-y-0.5"
+              style={{ backgroundColor: brandColor }}
+            >
+              Live Site <ExternalLink size={16} />
+            </a>
+            
+          </div>
+
+          
         </div>
       </div>
 
       {/* 🚀 QUICK LAUNCHPAD */}
       <div>
-        <h2 className="text-sm font-semibold text-slate-900 mb-3 uppercase tracking-widest">App Modules</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 mb-4">
+          <Zap size={18} className="text-amber-500" />
+          <h2 className="text-sm font-bold text-slate-900 uppercase tracking-widest">Quick Launchpad</h2>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <ModuleCard href="/dashboard/whatsapp-hub" icon={<MessageSquare size={20}/>} title="WhatsApp Hub" desc="Broadcasts & CRM" color="#10B981" />
           <ModuleCard href="/dashboard/ai-manager" icon={<Sparkles size={20}/>} title="AI Manager" desc="Daily Strategy" color="#6366F1" />
           <ModuleCard href="/dashboard/reviews" icon={<Star size={20}/>} title="AI Reviews" desc="Reputation Control" color="#F59E0B" />
@@ -1234,97 +1228,143 @@ export default function BoosterDashboard({ business }) {
       </div>
 
       {/* 📊 REAL CORE METRICS */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard title="Total Scans" value={loading ? "-" : metrics?.stats?.totalScans} sub="QR & NFC Hits" icon={<QrCode size={18}/>} color="#8B5CF6" />
         <StatCard title="Reviews Generated" value={loading ? "-" : metrics?.stats?.totalReviews} sub={`Avg Rating: ${metrics?.stats?.avgRating}`} icon={<Star size={18}/>} color="#F59E0B" />
-        <StatCard title="Conversion Rate" value={loading ? "-" : `${metrics?.stats?.conversionRate}%`} sub="Scan to Review" icon={<Activity size={18}/>} color="#3B82F6" />
+        <StatCard title="Conversion Rate" value={loading ? "-" : `${metrics?.stats?.conversionRate}%`} sub="Scan to Review" icon={<TrendingUp size={18}/>} color="#3B82F6" />
         <StatCard title="CRM Audience" value={loading ? "-" : metrics?.stats?.customerCount} sub="Real Contacts" icon={<Users size={18}/>} color={brandColor} />
       </div>
 
       {/* 📈 REAL CHARTS & ACTIVITY */}
-      <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
+      <div className="grid lg:grid-cols-3 gap-6">
         
-        {/* Real 5-Day Performance Chart */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        {/* RECHARTS Premium 5-Day Performance Chart */}
+        <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">5-Day Performance</h2>
-              <p className="text-xs font-normal text-slate-500">Live traffic from your Smart Stands & Links.</p>
+              <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Traffic Analytics</h2>
+              <p className="text-xs font-medium text-slate-500 mt-1">5-Day performance of your Smart Stands.</p>
             </div>
-            <div className="flex gap-4">
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full bg-slate-200"></div><span className="text-xs font-normal text-slate-500">Scans</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full" style={{ backgroundColor: brandColor }}></div><span className="text-xs font-normal text-slate-500">Reviews</span></div>
+            <div className="flex gap-5 bg-slate-50 px-4 py-2 rounded-xl border border-slate-100">
+              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-slate-200"></div><span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Scans</span></div>
+              <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: brandColor }}></div><span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Reviews</span></div>
             </div>
           </div>
           
-          <div className="flex-1 flex items-end justify-between gap-2 h-48 mt-2 pt-4 border-t border-slate-100">
+          <div className="w-full h-[250px] sm:h-[300px] mt-6">
             {loading ? (
-              <div className="w-full h-full flex items-center justify-center text-sm font-semibold text-slate-400 animate-pulse">Syncing Database...</div>
-            ) : fiveDayData.length > 0 ? fiveDayData.map((day, i) => {
-              const maxVal = Math.max(...fiveDayData.map(d => Math.max(d.scans, d.redirects)), 5);
-              const scanHeight = `${(day.scans / maxVal) * 100}%`;
-              const redirectHeight = `${(day.redirects / maxVal) * 100}%`;
-              
-              return (
-                <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
-                  <div className="w-full relative flex justify-center items-end h-full bg-slate-50 rounded-t-md hover:bg-slate-100 transition p-1">
-                    <div className="opacity-0 group-hover:opacity-100 absolute -top-10 bg-slate-900 text-white text-xs font-semibold px-2 py-1 rounded shadow-lg pointer-events-none transition-opacity whitespace-nowrap z-10">
-                      {day.scans} Scans, {day.redirects} Reviews
-                    </div>
-                    <div className="absolute bottom-0 w-[60%] bg-slate-200 rounded-t-md transition-all duration-700" style={{ height: scanHeight }}></div>
-                    <div className="absolute bottom-0 w-[60%] rounded-t-md transition-all duration-700 z-10" style={{ height: redirectHeight, backgroundColor: brandColor }}></div>
-                  </div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase">{day.name}</span>
-                </div>
-              );
-            }) : (
+              <div className="w-full h-full flex items-center justify-center text-sm font-semibold text-slate-400 animate-pulse">Syncing telemetry...</div>
+            ) : fiveDayData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={fiveDayData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis 
+                    dataKey="name" 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 600 }}
+                    dy={10}
+                  />
+                  <YAxis 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fill: '#94a3b8', fontSize: 11 }}
+                  />
+                  <Tooltip 
+                    cursor={{ fill: '#f8fafc' }}
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-slate-900 text-white p-4 rounded-2xl shadow-2xl border border-slate-800 min-w-[140px]">
+                            <p className="font-semibold text-xs mb-3 text-slate-400 uppercase tracking-widest">{label}</p>
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between gap-4">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+                                  <span className="text-sm font-semibold text-slate-200">Scans</span>
+                                </div>
+                                <span className="text-sm font-bold">{payload[0].value}</span>
+                              </div>
+                              <div className="flex items-center justify-between gap-4">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2.5 h-2.5 rounded-full shadow-[0_0_8px_rgba(0,0,0,0.5)]" style={{ backgroundColor: brandColor }}></div>
+                                  <span className="text-sm font-semibold text-white">Reviews</span>
+                                </div>
+                                <span className="text-sm font-bold text-white">{payload[1]?.value || 0}</span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Bar 
+                    dataKey="scans" 
+                    fill="#e2e8f0" 
+                    radius={[4, 4, 0, 0]} 
+                    maxBarSize={32}
+                    animationDuration={1500}
+                  />
+                  <Bar 
+                    dataKey="redirects" 
+                    fill={brandColor} 
+                    radius={[4, 4, 0, 0]} 
+                    maxBarSize={32}
+                    animationDuration={1500}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
               <div className="w-full h-full flex items-center justify-center text-sm font-normal text-slate-400">No data available.</div>
             )}
           </div>
         </div>
 
-{/* Real Live Activity Feed */}
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col">
+        {/* Real Live Activity Feed (No Auto-scroll, Max 4 Items) */}
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-semibold text-slate-900">Live DB Activity</h2>
-            <Link href="/dashboard/reviews" className="text-xs font-semibold text-blue-600 hover:underline">View All</Link>
+            <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Live Activity</h2>
+            <Link href="/dashboard/reviews" className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+              View All <ChevronRight size={14}/>
+            </Link>
           </div>
           
-          {/* Added ref, onMouseEnter, and onMouseLeave for auto-scrolling */}
-          <div 
-            ref={scrollRef}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            className="flex-1 overflow-y-auto space-y-3 pr-2 custom-scrollbar h-48 max-h-48 scroll-smooth"
-          >
+          <div className="flex-1 flex flex-col space-y-3 mt-2">
             {loading ? (
-              <div className="text-center py-10">
-                <RefreshCw size={24} className="mx-auto text-slate-300 animate-spin mb-2"/>
-                <p className="text-xs font-normal text-slate-500">Fetching logs...</p>
+              <div className="text-center py-12">
+                <RefreshCw size={28} className="mx-auto text-slate-200 animate-spin mb-3"/>
+                <p className="text-xs font-medium text-slate-400">Syncing database logs...</p>
               </div>
             ) : metrics?.recentActivity && metrics.recentActivity.length > 0 ? (
-              metrics.recentActivity.slice(0, 10).map((signal, i) => (
-                <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${signal.actionType === 'REDIRECT' ? 'bg-amber-100 text-amber-600' : 'bg-blue-100 text-blue-600'}`}>
-                    {signal.actionType === 'REDIRECT' ? <Star size={14} className="fill-current"/> : <Smartphone size={14}/>}
+              metrics.recentActivity.slice(0, 4).map((signal, i) => {
+                const isReviewAction = signal.actionType === 'REVIEW_SUBMIT' || signal.actionType === 'RATING';
+                
+                return (
+                  <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-slate-200 hover:shadow-sm transition-all group">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${isReviewAction ? 'bg-amber-50 text-amber-500 border border-amber-100' : 'bg-blue-50 text-blue-500 border border-blue-100'}`}>
+                      {isReviewAction ? <Star size={16} className="fill-current"/> : <Smartphone size={16}/>}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-slate-800 truncate group-hover:text-slate-900">
+                        {signal.actionType === 'REVIEW_SUBMIT' ? 'Submitted a Google Review' : 
+                         signal.actionType === 'RATING' ? `Rated ${signal.starRating} Stars` : 
+                         'Scanned Smart Stand'}
+                      </p>
+                      <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
+                        {signal.customerName || "Anonymous Scan"}
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-400 shrink-0 bg-slate-50 px-2 py-1 rounded-md">
+                      {new Date(signal.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    </span>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-900 truncate">
-                      {signal.actionType === 'REDIRECT' ? 'Left a Google Review' : 'Scanned NFC Stand'}
-                    </p>
-                    <p className="text-xs text-slate-500 font-normal truncate mt-0.5">
-                      {signal.customerName || "Anonymous Scan"}
-                    </p>
-                  </div>
-                  <span className="text-[10px] font-semibold text-slate-400 shrink-0">
-                    {new Date(signal.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                  </span>
-                </div>
-              ))
+                );
+              })
             ) : (
-              <div className="text-center py-10">
-                <Activity size={32} className="mx-auto text-slate-200 mb-2"/>
-                <p className="text-xs font-normal text-slate-500">No activity yet.</p>
+              <div className="text-center py-12">
+                <Activity size={32} className="mx-auto text-slate-200 mb-3"/>
+                <p className="text-xs font-medium text-slate-400">No activity yet.</p>
               </div>
             )}
           </div>
@@ -1333,45 +1373,51 @@ export default function BoosterDashboard({ business }) {
 
       {/* 🛡️ REAL REPUTATION SHIELD STATUS (PRO ONLY) */}
       {isPro && (
-        <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
-          <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl flex flex-col justify-between border border-slate-800 relative overflow-hidden">
-            <ShieldCheck size={120} className="absolute -right-6 -bottom-6 text-emerald-500 opacity-10" />
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="bg-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col justify-between border border-slate-800 relative overflow-hidden group">
+            <ShieldCheck size={160} className="absolute -right-10 -bottom-10 text-emerald-500 opacity-5 group-hover:scale-110 transition-transform duration-700" />
             <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-6">
-                <ShieldCheck size={20} className="text-emerald-400" />
-                <h2 className="text-lg font-semibold">Reputation Shield Live</h2>
-              </div>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center p-4 bg-white/5 rounded-xl border border-white/10">
-                  <div>
-                    <span className="text-sm font-semibold block mb-1">Negative Reviews Intercepted</span>
-                    <span className="text-xs text-slate-400 font-normal">Prevented from reaching Google Maps</span>
+              <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-emerald-500/20 rounded-xl border border-emerald-500/30">
+                    <ShieldCheck size={20} className="text-emerald-400" />
                   </div>
-                  <span className="text-3xl font-semibold text-emerald-400">
+                  <h2 className="text-xl font-semibold">Reputation Shield Live</h2>
+                </div>
+                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.8)]"></div>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="flex justify-between items-center p-5 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm">
+                  <div>
+                    <span className="text-sm font-bold block mb-1">Negative Reviews Intercepted</span>
+                    <span className="text-xs text-slate-400 font-medium">1 & 2 star ratings prevented from reaching Google.</span>
+                  </div>
+                  <span className="text-4xl font-black text-emerald-400 tracking-tighter">
                     {loading ? "-" : metrics?.stats?.shieldedCount || "0"}
                   </span>
                 </div>
               </div>
             </div>
-            <p className="text-xs text-slate-400 font-normal leading-relaxed mt-6">
-              When a customer clicks 1-2 stars on your review page, we block them from Google and redirect them to a private feedback form.
-            </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-center">
-            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 mb-4">
-              <Zap size={24} />
+          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm flex flex-col justify-center relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-[100px] -z-0"></div>
+            <div className="relative z-10">
+              <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-6 border border-blue-100">
+                <Zap size={24} />
+              </div>
+              <h3 className="text-2xl font-semibold text-slate-900 mb-3 tracking-tight">Automations Armed</h3>
+              <p className="text-sm text-slate-500 font-medium leading-relaxed mb-8 max-w-md">
+                Your business is fully synchronized. Your WhatsApp Hub has securely captured <span className="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded mx-1">{loading ? "-" : metrics?.stats?.customerCount} contacts</span> ready for your next broadcast campaign.
+              </p>
+              <Link 
+                href="/dashboard/whatsapp-hub" 
+                className="inline-flex items-center gap-2 px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:-translate-y-0.5"
+              >
+                Launch Broadcast <ChevronRight size={16}/>
+              </Link>
             </div>
-            <h3 className="text-xl font-semibold text-slate-900 mb-2">Automations Armed</h3>
-            <p className="text-sm text-slate-500 font-normal leading-relaxed mb-6">
-              Your business is fully synchronized. Your WhatsApp Hub has access to <span className="font-semibold text-slate-800">{loading ? "-" : metrics?.stats?.customerCount} Real Contacts</span> ready for your next broadcast campaign.
-            </p>
-            <Link 
-              href="/dashboard/whatsapp-hub" 
-              className="px-6 py-3 text-center sm:text-left bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition shadow-lg shadow-blue-500/20 sm:self-start"
-            >
-              Launch a Broadcast
-            </Link>
           </div>
         </div>
       )}
@@ -1380,35 +1426,38 @@ export default function BoosterDashboard({ business }) {
   );
 }
 
-// --- MICRO COMPONENTS ---
+// --- PREMIUM MICRO COMPONENTS ---
 
 function ModuleCard({ href, icon, title, desc, color }) {
   return (
-    <Link href={href} className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-slate-300 transition-all group flex flex-col h-full">
-      <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 transition-transform group-hover:scale-110" style={{ backgroundColor: `${color}15`, color: color }}>
+    <Link href={href} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:-translate-y-1.5 hover:shadow-lg hover:border-slate-300 transition-all duration-300 group flex flex-col h-full relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-1 opacity-0 group-hover:opacity-100 transition-opacity" style={{ backgroundColor: color }}></div>
+      <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3" style={{ backgroundColor: `${color}15`, color: color }}>
         {icon}
       </div>
-      <h3 className="text-sm font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">{title}</h3>
-      <p className="text-xs font-normal text-slate-500 mt-1">{desc}</p>
+      <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors tracking-tight">{title}</h3>
+      <p className="text-xs font-medium text-slate-500 mt-1.5">{desc}</p>
     </Link>
   );
 }
 
 function StatCard({ title, value, sub, icon, color }) {
   return (
-    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between h-32">
-      <div className="flex justify-between items-start mb-2">
-        <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${color}15`, color: color }}>
+    <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between h-36 relative overflow-hidden group hover:border-slate-300 transition-colors">
+      <div className="flex justify-between items-start mb-2 relative z-10">
+        <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">{title}</p>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110" style={{ backgroundColor: `${color}15`, color: color }}>
           {icon}
         </div>
       </div>
-      <div>
-        <p className="text-2xl font-semibold text-slate-900 tracking-tight leading-none mb-1 truncate">{value}</p>
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-semibold text-slate-500">{title}</p>
-          {sub && <span className="text-[10px] font-normal text-slate-400">{sub}</span>}
+      <div className="relative z-10">
+        <div className="flex items-baseline gap-2">
+          <p className="text-3xl font-semibold text-slate-900 tracking-tighter leading-none">{value}</p>
+          {sub && <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{sub}</span>}
         </div>
       </div>
+      {/* Decorative Bottom Line */}
+      <div className="absolute bottom-0 left-0 w-full h-1 opacity-10" style={{ backgroundColor: color }}></div>
     </div>
   );
 }

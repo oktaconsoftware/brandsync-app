@@ -17,7 +17,13 @@ export default auth((req) => {
   const hasResetFlag = nextUrl.searchParams.get("reset") === "true";
   const hasRefreshFlag = nextUrl.searchParams.get("refresh");
 
-  // 1. If logged in and trying to access /auth
+  // 🔥 1. ABSOLUTE BYPASS
+  if (nextUrl.pathname.startsWith("/upgrade") || nextUrl.pathname.startsWith("/pricing") || nextUrl.pathname.startsWith("/plans")) {
+    console.log(`[Middleware] ✅ Allowing access to ${nextUrl.pathname}`);
+    return null; 
+  }
+
+  // 1. If logged in and trying to access /auth 
   if (isLoggedIn && isAuthPage) {
     // If resetting, allow them to see the auth page to change account
     if (hasResetFlag) return null; 

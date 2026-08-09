@@ -528,21 +528,7 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
             onClose={closeSidebar}
           />
 
-          <div className="mx-3 my-4 border-t border-slate-100" />
-
-          <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
-            Growth Engine
-          </p>
     
-          <SidebarLink
-            href="/dashboard/analytics"
-            icon={<BarChart3 size={18} />}
-            label="ROI Reports"
-            active={pathname === "/dashboard/analytics"}
-            brandColor={themeColor}
-            available={hasBasic}
-            onClose={closeSidebar}
-          />
                     <div className="mx-3 my-4 border-t border-slate-100" />
 
           <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">

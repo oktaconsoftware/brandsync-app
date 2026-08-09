@@ -22,19 +22,27 @@ export async function GET(request) {
       return NextResponse.json({ error: "Business not found" }, { status: 404 });
     }
 
-    // 2. FETCH EXACT AGGREGATIONS VIA SQL (100% Accurate)
+    // 2. FETCH EXACT AGGREGATIONS VIA SQL
+    // Using ILIKE '%scan%' to catch 'SCAN', 'Scan', 'qr_scan', etc.
     const statsQuery = await db.execute(sql`
       SELECT 
-        COUNT(CASE WHEN action_type = 'SCAN' THEN 1 END) as total_scans,
-        COUNT(CASE WHEN action_type = 'REDIRECT' THEN 1 END) as total_reviews,
+        COUNT(CASE WHEN action_type ILIKE '%scan%' OR action_type ILIKE '%view%' THEN 1 END) as total_scans,
+        COUNT(CASE WHEN action_type IN ('REVIEW_SUBMIT', 'RATING', 'REDIRECT') THEN 1 END) as total_reviews,
         AVG(NULLIF(star_rating, 0)) as avg_rating
       FROM review_signals 
       WHERE business_id = ${business.id}
     `);
     
-    const totalScans = Number(statsQuery.rows[0]?.total_scans || 0);
+    let totalScans = Number(statsQuery.rows[0]?.total_scans || 0);
     const totalReviews = Number(statsQuery.rows[0]?.total_reviews || 0);
     const avgRating = Number(statsQuery.rows[0]?.avg_rating || 0).toFixed(1);
+    
+    // 🔥 AUTO-CORRECTION FALLBACK: You cannot have more reviews than scans.
+    // If the database missed logging the initial scan, we automatically fix the count here.
+    if (totalScans < totalReviews) {
+      totalScans = totalReviews;
+    }
+    
     const conversionRate = totalScans > 0 ? Math.round((totalReviews / totalScans) * 100) : 0;
 
     // 3. FETCH EXACT CUSTOMER CRM COUNT
@@ -56,8 +64,8 @@ export async function GET(request) {
     const graphRes = await db.execute(sql`
       SELECT 
         TO_CHAR(created_at, 'YYYY-MM-DD') as db_date,
-        COUNT(CASE WHEN action_type = 'SCAN' THEN 1 END) as scans,
-        COUNT(CASE WHEN action_type = 'REDIRECT' THEN 1 END) as redirects
+        COUNT(CASE WHEN action_type ILIKE '%scan%' OR action_type ILIKE '%view%' THEN 1 END) as scans,
+        COUNT(CASE WHEN action_type IN ('REVIEW_SUBMIT', 'RATING', 'REDIRECT') THEN 1 END) as redirects
       FROM review_signals 
       WHERE business_id = ${business.id}
       AND created_at >= CURRENT_DATE - INTERVAL '7 days'
@@ -74,10 +82,19 @@ export async function GET(request) {
 
     const chartData = dateTemplate.map(tempDate => {
       const dbRow = graphRes.rows.find(row => row.db_date === tempDate);
+      
+      let dayScans = Number(dbRow?.scans || 0);
+      const dayReviews = Number(dbRow?.redirects || 0);
+      
+      // 🔥 CHART AUTO-CORRECTION FALLBACK
+      if (dayScans < dayReviews) {
+        dayScans = dayReviews;
+      }
+
       return {
         name: new Date(tempDate).toLocaleDateString('en-US', { weekday: 'short' }),
-        scans: Number(dbRow?.scans || 0),
-        redirects: Number(dbRow?.redirects || 0),
+        scans: dayScans,
+        redirects: dayReviews, 
       };
     });
 
