@@ -28,6 +28,27 @@ export default function UserMenu({ email, avatar, role = "user" }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // 🧹 CUSTOM LOGOUT HANDLER
+  const handleLogout = async () => {
+    if (typeof window !== "undefined") {
+      // 1. Clear Local Storage
+      localStorage.clear();
+      
+      // 2. Clear Session Storage
+      sessionStorage.clear();
+      
+      // 3. Clear all frontend-accessible Cookies
+      document.cookie.split(";").forEach((cookie) => {
+        const eqPos = cookie.indexOf("=");
+        const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
+        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+      });
+    }
+
+    // 4. Finally, trigger NextAuth signout to destroy the secure HTTP-only session token
+    await signOut({ callbackUrl: "/" });
+  };
+
   // Check roles
   const isAdmin = role === process.env.NEXT_PUBLIC_ADMIN_ROLE || role === "admin";
   const isMarketing = role === "marketing";
@@ -35,7 +56,7 @@ export default function UserMenu({ email, avatar, role = "user" }) {
   // Make the role display text look nice
   const displayRole = isAdmin ? "Admin" : role.charAt(0).toUpperCase() + role.slice(1);
 
-  // 🚀 THE FIX: If avatar is null (like for Admins), generate one instantly based on their email!
+  // 🚀 If avatar is null (like for Admins), generate one instantly based on their email!
   const safeEmail = email || "User";
   const fallbackAvatar = `https://api.dicebear.com/7.x/initials/svg?seed=${safeEmail}&backgroundColor=00c2cc`;
   const imageSrc = avatar || fallbackAvatar;
@@ -53,7 +74,6 @@ export default function UserMenu({ email, avatar, role = "user" }) {
         }`}
       >
         <div className="relative">
-          {/* 🚀 Updated image tag to use the safe imageSrc */}
           <img
             src={imageSrc}
             alt="User avatar"
@@ -127,10 +147,11 @@ export default function UserMenu({ email, avatar, role = "user" }) {
 
           </div>
 
-          {/* LOGOUT ACTION (EVERYONE GETS THIS) */}
+          {/* LOGOUT ACTION */}
           <div className="mt-1 border-t border-white/10 pt-1">
+             {/* 🚀 Updated to use handleLogout */}
              <button
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={handleLogout}
                 className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] md:text-[13px] font-medium cursor-pointer text-red-400 transition-all hover:bg-red-500/10 hover:text-red-300"
               >
                 <LogOut size={14} />

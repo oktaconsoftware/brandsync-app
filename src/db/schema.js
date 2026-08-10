@@ -311,6 +311,7 @@ export const businesses = pgTable("businesses", {
   slug: varchar("slug", { length: 255 }).unique(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   marketingCode: varchar("marketing_code", { length: 255 }),
+  brandColor: varchar("brand_color", { length: 10 }).default("#3182ce"), 
 
   // ── STEP 1: IDENTITY & SOCIALS ──────────────────────────────────────────────
   businessName:   varchar("business_name",   { length: 255 }), 
@@ -493,4 +494,15 @@ export const marketers = pgTable('marketers', {
   profitSharingPercentage: real('profit_sharing_percentage').default(0).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const automationEvents = pgTable("automation_events", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id),
+  // AI_REPLY | REMINDER | DRY_SPELL | FESTIVAL | SHIELD_ALERT | DIGEST
+  type: text("type").notNull(),
+  title: text("title").notNull(),
+  detail: text("detail"),
+  status: text("status").default("done"), // done | queued | skipped
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
