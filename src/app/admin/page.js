@@ -20,7 +20,8 @@ import {
   Shield,
 } from "lucide-react";
 import { PlansSection } from "./PlansSection";
-
+import {AdminSettingsSection} from "./AdminSettingsSection";
+import  MarketersSection  from "./MarketersSection";
 export const dynamic = "force-dynamic";
 
 // ── SERVER ACTION FOR UPDATING PLAN PRICE ──
@@ -275,88 +276,16 @@ export default async function AdminDashboard({ searchParams }) {
 
         {/* ── TAB 2: PLANS ── */}
         {tab === "plans" && (
-          <PlansSection planRecord={planRecord} updateAction={updatePlanPriceAction} />
+          <PlansSection
+            planRecord={planRecord}
+            updateAction={updatePlanPriceAction}
+          />
         )}
 
         {/* ── TAB 3: MARKETING TEAM ── */}
-        {tab === "marketers" && (
-          <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <h2 className="text-lg font-bold text-slate-800">
-                  Marketing Team
-                </h2>
-                <p className="text-sm text-slate-500">
-                  Add marketing agents and manage their login access.
-                </p>
-              </div>
-              <button className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 flex items-center gap-2 cursor-pointer">
-                <Plus size={16} /> Add Marketer
-              </button>
-            </div>
+        {tab === "marketers" && <MarketersSection />}
 
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-              <table className="w-full text-left text-sm whitespace-nowrap">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
-                  <tr>
-                    <th className="px-6 py-4">Agent Details</th>
-                    <th className="px-6 py-4">Role</th>
-                    <th className="px-6 py-4">Date Added</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {allMarketers.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan="4"
-                        className="px-6 py-12 text-center text-slate-500"
-                      >
-                        <Users
-                          size={32}
-                          className="mx-auto text-slate-300 mb-3"
-                        />
-                        <p className="font-medium text-slate-900">
-                          No marketers added yet.
-                        </p>
-                      </td>
-                    </tr>
-                  ) : (
-                    allMarketers.map((user) => (
-                      <tr key={user.id} className="hover:bg-slate-50/50">
-                        <td className="px-6 py-4">
-                          <p className="font-bold text-slate-900">
-                            {user.name}
-                          </p>
-                          <p className="text-xs text-slate-500">{user.email}</p>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-100">
-                            Marketing
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-slate-500 text-xs">
-                          {new Date(user.createdAt).toLocaleDateString()}
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex justify-end gap-2">
-                            <button className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer">
-                              <Edit size={16} />
-                            </button>
-                            <button className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer">
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
+        
         {/* ── TAB 4: ADMIN SETTINGS ── */}
         {tab === "settings" && (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-xl">

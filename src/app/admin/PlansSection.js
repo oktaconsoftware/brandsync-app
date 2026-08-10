@@ -1,11 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { X, CreditCard } from "lucide-react";
+import { X, CreditCard, Lock, Eye, EyeOff, CheckCircle2 } from "lucide-react";
 
 export function PlansSection({ planRecord, updateAction }) {
   const [editingCard, setEditingCard] = useState(null);
   const [currentPrice, setCurrentPrice] = useState(0);
+  
+  // Controls the separate password authorization popup
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [adminPassword, setAdminPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // Toast notification state
+  const [toastMessage, setToastMessage] = useState(null);
 
   const planIntervals = planRecord
     ? [
@@ -19,22 +28,40 @@ export function PlansSection({ planRecord, updateAction }) {
   const handleOpenModal = (card) => {
     setEditingCard(card);
     setCurrentPrice(Number(card.price) || 0);
-  };
-
-  const handleDecrease = () => {
-    setCurrentPrice((prev) => Math.max(0, prev - 50));
-  };
-
-  const handleIncrease = () => {
-    setCurrentPrice((prev) => prev + 50);
+    setShowPasswordModal(false);
+    setAdminPassword("");
+    setShowPassword(false);
+    setErrorMessage("");
   };
 
   const handleClose = () => {
     setEditingCard(null);
+    setShowPasswordModal(false);
+    setAdminPassword("");
+    setShowPassword(false);
+    setErrorMessage("");
+  };
+
+  const handleProceedToAuth = (e) => {
+    e.preventDefault();
+    const finalPrice = Number(currentPrice);
+    if (isNaN(finalPrice) || finalPrice < 0) return;
+    
+    setShowPasswordModal(true);
+    setAdminPassword("");
+    setShowPassword(false);
+    setErrorMessage("");
+  };
+
+  const triggerToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 3500);
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 relative">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-lg font-bold text-slate-800">
           Pricing & Billing Intervals
@@ -46,7 +73,6 @@ export function PlansSection({ planRecord, updateAction }) {
           <div className="col-span-full bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500">
             <CreditCard size={32} className="mx-auto text-slate-300 mb-3" />
             <p className="font-medium text-slate-900">No plan found in database</p>
-            <p className="text-xs text-slate-400 mt-1">Please run the SQL insert seed query first.</p>
           </div>
         ) : (
           planIntervals.map((card) => (
@@ -58,14 +84,12 @@ export function PlansSection({ planRecord, updateAction }) {
                 <div className="text-[11px] font-bold text-blue-600 uppercase tracking-widest mb-1">
                   {card.title}
                 </div>
-
                 <h3 className="text-2xl font-black text-slate-900 mb-4">
                   ₹{card.price}
                   <span className="text-sm font-medium text-slate-500">
                     /{card.suffix}
                   </span>
                 </h3>
-
                 <p className="text-sm text-slate-500 mb-6">
                   Manage the base pricing for your standard offering.
                 </p>
@@ -82,7 +106,8 @@ export function PlansSection({ planRecord, updateAction }) {
         )}
       </div>
 
-      {editingCard && (
+      {/* ── STEP 1: PRICE ADJUSTMENT MODAL ── */}
+      {editingCard && !showPasswordModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
           <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-sm w-full p-6 relative animate-in zoom-in-95 duration-200">
             <button
@@ -92,71 +117,70 @@ export function PlansSection({ planRecord, updateAction }) {
               <X size={18} />
             </button>
 
-            <div className="text-center mb-6">
+            <div className="text-center mb-5">
               <span className="text-[11px] font-bold text-blue-600 uppercase tracking-widest block mb-1">
-                {planRecord.planName} · {editingCard.title}
+                {planRecord.planName || "SMART"} · {editingCard.title.toUpperCase()}
               </span>
               <h3 className="text-xl font-bold text-slate-900">Adjust Price</h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {editingCard.key === "monthly" 
-                  ? "Changing monthly will auto-recalculate other intervals." 
-                  : "Use buttons to adjust the pricing."}
-              </p>
+              {editingCard.key === "monthly" && (
+                <p className="text-xs text-slate-500 mt-1">
+                  Changing monthly will auto-recalculate other intervals.
+                </p>
+              )}
             </div>
 
-            <form
-              action={async (formData) => {
-                // If editing monthly, calculate auto-discounted values and inject them into formData
-                if (editingCard.key === "monthly") {
-                  const m = Number(currentPrice);
-                  const q = Math.round((m * 3) * 0.95);
-                  const h = Math.round((m * 6) * 0.90);
-                  const y = Math.round((m * 12) * 0.85);
-
-                  formData.set("monthlyPrice", m);
-                  formData.set("quarterlyPrice", q);
-                  formData.set("halfyearlyPrice", h);
-                  formData.set("yearlyPrice", y);
-                } else {
-                  formData.set("price", currentPrice);
-                }
-
-                await updateAction(formData);
-                handleClose();
-              }}
-              className="space-y-6"
-            >
-              <input type="hidden" name="planId" value={planRecord.id} />
-              <input type="hidden" name="interval" value={editingCard.key} />
-
-              <div className="flex items-center justify-center gap-4 py-4 bg-slate-50 rounded-xl border border-slate-100">
+            <form onSubmit={handleProceedToAuth} className="space-y-4">
+              <div className="flex items-center justify-center gap-4 py-3 bg-slate-50 rounded-xl border border-slate-100">
                 <button
                   type="button"
-                  onClick={handleDecrease}
-                  className="w-12 h-12 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-base shadow-xs flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
+                  onClick={() => setCurrentPrice((prev) => Math.max(0, (Number(prev) || 0) - 50))}
+                  className="w-12 h-12 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-base shadow-xs flex items-center justify-center cursor-pointer"
                 >
                   -50
                 </button>
 
-                <div className="text-2xl font-black text-slate-900 min-w-[100px] text-center">
-                  ₹{currentPrice}
+                <div className="text-2xl font-black text-slate-900 min-w-[100px] text-center flex items-center justify-center">
+                  <span>₹</span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={currentPrice}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "") setCurrentPrice("");
+                      else {
+                        const num = Number(val);
+                        if (!isNaN(num) && num >= 0) setCurrentPrice(num);
+                      }
+                    }}
+                    className="w-16 bg-transparent border-none outline-none text-2xl font-black text-slate-900 text-center p-0 m-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  />
                 </div>
 
                 <button
                   type="button"
-                  onClick={handleIncrease}
-                  className="w-12 h-12 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-base shadow-xs flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
+                  onClick={() => setCurrentPrice((prev) => (Number(prev) || 0) + 50)}
+                  className="w-12 h-12 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-base shadow-xs flex items-center justify-center cursor-pointer"
                 >
                   +50
                 </button>
               </div>
 
               {editingCard.key === "monthly" && (
-                <div className="text-xs text-slate-500 bg-blue-50/50 border border-blue-100 p-3 rounded-xl space-y-1">
-                  <p className="font-semibold text-blue-900">Auto-calculated preview:</p>
-                  <p>Quarterly (5% off): ₹{Math.round((currentPrice * 3) * 0.95)}</p>
-                  <p>Half-Yearly (10% off): ₹{Math.round((currentPrice * 6) * 0.90)}</p>
-                  <p>Yearly (15% off): ₹{Math.round((currentPrice * 12) * 0.85)}</p>
+                <div className="p-3.5 bg-blue-50/40 border border-blue-100/80 rounded-xl space-y-1.5 text-xs text-slate-600">
+                  <p className="font-semibold text-blue-900 mb-1">Auto-calculated preview:</p>
+                  <div className="flex justify-between">
+                    <span>Quarterly (5% off):</span>
+                    <span className="font-semibold text-slate-900">₹{Math.round((Number(currentPrice || 0) * 3) * 0.95)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Half-Yearly (10% off):</span>
+                    <span className="font-semibold text-slate-900">₹{Math.round((Number(currentPrice || 0) * 6) * 0.90)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Yearly (15% off):</span>
+                    <span className="font-semibold text-slate-900">₹{Math.round((Number(currentPrice || 0) * 12) * 0.85)}</span>
+                  </div>
                 </div>
               )}
 
@@ -177,6 +201,106 @@ export function PlansSection({ planRecord, updateAction }) {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* ── STEP 2: ADMIN PASSWORD AUTHORIZATION MODAL ── */}
+      {editingCard && showPasswordModal && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-sm w-full p-6 relative animate-in zoom-in-95 duration-200">
+            <div className="text-center mb-6">
+              <div className="w-12 h-12 bg-red-50 text-red-600 rounded-xl flex items-center justify-center mx-auto mb-3">
+                <Lock size={22} />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900">Admin Authorization</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Enter admin password to confirm plan updates.
+              </p>
+            </div>
+
+            <form
+              action={async (formData) => {
+                try {
+                  const finalPrice = Number(currentPrice);
+                  if (isNaN(finalPrice) || finalPrice < 0) return;
+
+                  if (editingCard.key === "monthly") {
+                    formData.set("monthlyPrice", finalPrice);
+                    formData.set("quarterlyPrice", Math.round((finalPrice * 3) * 0.95));
+                    formData.set("halfyearlyPrice", Math.round((finalPrice * 6) * 0.90));
+                    formData.set("yearlyPrice", Math.round((finalPrice * 12) * 0.85));
+                  } else {
+                    formData.set("price", finalPrice);
+                  }
+
+                  formData.set("planId", planRecord.id);
+                  formData.set("interval", editingCard.key);
+                  formData.set("adminPassword", adminPassword);
+
+                  await updateAction(formData);
+                  handleClose();
+                  triggerToast("Plan pricing updated successfully!");
+                } catch (err) {
+                  setErrorMessage(err.message || "Authorization failed.");
+                }
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Admin Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    placeholder="Enter password"
+                    required
+                    autoFocus
+                    className="w-full pl-3 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none focus:border-blue-500 transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              {errorMessage && (
+                <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-2.5 rounded-xl font-medium text-center">
+                  {errorMessage}
+                </div>
+              )}
+
+              <div className="flex items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPasswordModal(false)}
+                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+                >
+                  Save & Update
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── TOAST NOTIFICATION CONTAINER ── */}
+      {toastMessage && (
+        <div className="fixed top-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300 border border-slate-800">
+          <CheckCircle2 size={20} className="text-emerald-400 shrink-0" />
+          <p className="text-sm font-medium">{toastMessage}</p>
         </div>
       )}
     </div>

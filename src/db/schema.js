@@ -253,7 +253,8 @@ import {
   uuid,
   primaryKey, 
   boolean, 
-  jsonb 
+  jsonb,
+  real 
 } from "drizzle-orm/pg-core";
 
 /* ================= AUTH.JS / GOOGLE TABLES ================= */
@@ -479,3 +480,17 @@ export const customers = pgTable("customers", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+//Marketers table Added by Aditya to configure the marketers and their profit sharing percentage
+export const marketers = pgTable('marketers', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  profilePicture: text('profile_picture'),
+  onboarded: boolean('onboarded').default(false).notNull(),
+  passwordHash: text('password_hash').notNull(),
+  role: text('role').default('marketing').notNull(),
+  profitSharingPercentage: real('profit_sharing_percentage').default(0).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
