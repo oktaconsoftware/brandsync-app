@@ -1,661 +1,3 @@
-
-// export const dynamic = "force-dynamic";
-
-// import { db } from "@/db";
-// import { locations, businesses } from "@/db/schema";
-// import { eq } from "drizzle-orm";
-// import { auth } from "@/auth";
-// import { 
-//   MapPin, Star, PlusCircle, ExternalLink, 
-//   Bot, MessageCircle, BarChart3, Zap, Sparkles, QrCode, ShieldCheck
-// } from "lucide-react";
-// import Link from "next/link";
-// import { revalidatePath } from "next/cache";
-// import RecentReviewsManager from "./RecentReviewsManager";
-
-// export default async function ReviewsDashboard() {
-//   const session = await auth();
-//   if (!session?.user?.id) return null;
-
-//   // 1. Get the current user's business
-//   const [userBusiness] = await db
-//     .select()
-//     .from(businesses)
-//     .where(eq(businesses.userId, session.user.id))
-//     .limit(1);
-
-//   if (!userBusiness) {
-//     return <div className="p-8 text-slate-500">Please complete your business setup first.</div>;
-//   }
-
-//   // 2. Fetch locations belonging ONLY to this business
-//   const businessLocations = await db
-//     .select()
-//     .from(locations)
-//     .where(eq(locations.businessId, userBusiness.id));
-
-//   // Server Action to add a location quickly
-  // async function addLocation(formData) {
-  //   "use server";
-  //   const name = formData.get("name");
-  //   const googleReviewLink = formData.get("googleReviewLink");
-
-  //   if (!name) return;
-
-  //   const sessionCheck = await auth();
-  //   if (!sessionCheck?.user?.id) return;
-
-  //   const [currentBusiness] = await db
-  //     .select()
-  //     .from(businesses)
-  //     .where(eq(businesses.userId, sessionCheck.user.id))
-  //     .limit(1);
-
-  //   if (!currentBusiness) return;
-
-  //   await db.insert(locations).values({
-  //     businessId: currentBusiness.id,
-  //     name,
-  //     googleReviewLink: googleReviewLink || currentBusiness.googleReviewUrl || "",
-  //   });
-
-  //   revalidatePath("/dashboard/reviews");
-  // }
-
-//   return (
-//     <div className="space-y-10 animate-in fade-in duration-500 max-w-6xl mx-auto font-['Poppins',sans-serif]">
-      
-//       {/* Header */}
-//       <div>
-//         <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#3956BC]/10 text-[#3956BC] rounded-full text-xs font-base uppercase tracking-wider mb-3">
-//           <Star size={14} className="fill-[#3956BC]" /> Complete Review Platform
-//         </div>
-//         <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">Review Management</h1>
-//         <p className="text-sm text-slate-500 mt-1">Manage locations, QR codes, and automate your reputation growth.</p>
-//       </div>
-
-//       {/* FULL WIDTH: Locations */}
-//       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
-//         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-//           <h2 className="text-lg font-base text-slate-900 flex items-center gap-2">
-//             <MapPin className="text-[#3956BC]" size={20} /> Active Locations ({businessLocations.length})
-//           </h2>
-//         </div>
-
-//         {businessLocations.length === 0 ? (
-//           <div className="p-8 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-center">
-//             <p className="text-sm font-base text-slate-700 mb-2">No locations configured yet.</p>
-//             <form action={addLocation} className="max-w-md mx-auto flex flex-col gap-3 mt-4">
-//               <input
-//                 type="text"
-//                 name="name"
-//                 placeholder="e.g., Main Branch / Store #1"
-//                 required
-//                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#3956BC]"
-//               />
-//               <input
-//                 type="url"
-//                 name="googleReviewLink"
-//                 placeholder="Google Review URL (https://g.page/...)"
-//                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#3956BC]"
-//               />
-//               <button
-//                 type="submit"
-//                 className="w-full px-5 py-2.5 bg-[#3956BC] text-white text-sm font-base rounded-xl hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
-//               >
-//                 <PlusCircle size={16} /> Add Location
-//               </button>
-//             </form>
-//           </div>
-//         ) : (
-//           <div className="space-y-6">
-//             <form action={addLocation} className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-3 items-center">
-//               <input
-//                 type="text"
-//                 name="name"
-//                 placeholder="Branch Name"
-//                 required
-//                 className="w-full sm:flex-1 px-4 py-2 bg-white rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#3956BC]"
-//               />
-//               <input
-//                 type="url"
-//                 name="googleReviewLink"
-//                 placeholder="Google Review URL"
-//                 className="w-full sm:flex-1 px-4 py-2 bg-white rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#3956BC]"
-//               />
-//               <button
-//                 type="submit"
-//                 className="w-full sm:w-auto px-4 py-2 bg-[#3956BC] text-white text-sm font-base rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 shrink-0"
-//               >
-//                 <PlusCircle size={16} /> Add Location
-//               </button>
-//             </form>
-
-//             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-//               {businessLocations.map((loc) => (
-//                 <div key={loc.id} className="p-5 border border-slate-100 bg-slate-50 rounded-2xl flex flex-col justify-between hover:shadow-md transition-shadow">
-//                   <div>
-//                     <h3 className="font-base text-slate-900 text-base">{loc.name}</h3>
-//                     <p className="text-xs text-slate-400 mt-1 truncate">{loc.googleReviewLink || "No link provided"}</p>
-//                   </div>
-
-//                   <div className="mt-6 flex gap-2">
-//                     <Link 
-//                       href={`/dashboard/reviews/qr-manager?location=${loc.id}`}
-//                       className="flex-1 text-center py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-base text-slate-700 hover:bg-[#3956BC] hover:text-white hover:border-[#3956BC] transition-colors shadow-sm flex items-center justify-center gap-1.5"
-//                     >
-//                       <QrCode size={14} /> Get QR Code
-//                     </Link>
-//                     <Link 
-//                       href={`/review/${loc.id}`}
-//                       target="_blank"
-//                       className="py-2.5 px-3 bg-slate-900 text-white rounded-xl text-xs font-base hover:bg-slate-800 transition-colors flex items-center justify-center gap-1 shadow-sm"
-//                     >
-//                       Test <ExternalLink size={12} />
-//                     </Link>
-//                   </div>
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-//         )}
-//       </div>
-
-//       {/* SEO AI REPLY SECTION */}
-//       <div>
-//         <RecentReviewsManager 
-//           shopName={userBusiness.businessName || "Our Business"} 
-//           autoKeywords={userBusiness.autoKeywords} 
-//         />
-//       </div>
-
-//       {/* BOTTOM SECTION: Full Platform Feature Grid */}
-//       <div className="pt-8 border-t border-slate-200">
-//         <h2 className="text-xl font-base text-slate-900 mb-6 flex items-center gap-2">
-//           <Zap className="text-[#3956BC]" size={24} /> Platform Modules
-//         </h2>
-        
-//         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          
-//           {/* Feature 1: QR & NFC - NOW CLICKABLE */}
-//           <Link 
-//             href={businessLocations.length > 0 ? `/dashboard/qr-manager?location=${businessLocations[0].id}` : "#"} 
-//             className="block p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#3956BC] hover:shadow-md transition-all group cursor-pointer relative"
-//           >
-//             <div className="w-10 h-10 bg-slate-100 text-slate-700 rounded-lg flex items-center justify-center mb-4 group-hover:bg-[#3956BC] group-hover:text-white transition-colors">
-//               <QrCode size={20} />
-//             </div>
-//             <h3 className="font-base text-slate-900 text-sm mb-1 group-hover:text-[#3956BC] transition-colors">QR & NFC Review System</h3>
-//             <p className="text-xs text-slate-500">Tap-to-review tags and standees for instant in-store reviews.</p>
-//             <div className="mt-4 text-xs font-base text-emerald-600 flex items-center gap-1"><ShieldCheck size={14}/> Active Module</div>
-//             <div className="absolute top-5 right-5 text-slate-300 group-hover:text-[#3956BC] transition-colors">
-//               <ExternalLink size={16} />
-//             </div>
-//           </Link>
-
-//           {/* Feature 2: AI Writer */}
-//           <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#3956BC]/50 transition-colors group">
-//             <div className="w-10 h-10 bg-blue-50 text-[#3956BC] rounded-lg flex items-center justify-center mb-4 group-hover:bg-[#3956BC] group-hover:text-white transition-colors">
-//               <Sparkles size={20} />
-//             </div>
-//             <h3 className="font-base text-slate-900 text-sm mb-1">AI Review Writer</h3>
-//             <p className="text-xs text-slate-500">Empowers customers with instant AI-generated 5-star review drafts.</p>
-//             <div className="mt-4 text-xs font-base text-emerald-600 flex items-center gap-1"><ShieldCheck size={14}/> Live on Gateway</div>
-//           </div>
-
-//           {/* Feature 3: Reputation Management */}
-//           <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#3956BC]/50 transition-colors group">
-//             <div className="w-10 h-10 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mb-4 group-hover:bg-red-500 group-hover:text-white transition-colors">
-//               <ShieldCheck size={20} />
-//             </div>
-//             <h3 className="font-base text-slate-900 text-sm mb-1">Reputation Management</h3>
-//             <p className="text-xs text-slate-500">Intercepts negative feedback privately before it hits Google.</p>
-//             <div className="mt-4 text-xs font-base text-emerald-600 flex items-center gap-1"><ShieldCheck size={14}/> Active Shield</div>
-//           </div>
-
-//           {/* Feature 4: WhatsApp */}
-//           <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#3956BC]/50 transition-colors group">
-//             <div className="w-10 h-10 bg-green-50 text-green-600 rounded-lg flex items-center justify-center mb-4 group-hover:bg-green-500 group-hover:text-white transition-colors">
-//               <MessageCircle size={20} />
-//             </div>
-//             <h3 className="font-base text-slate-900 text-sm mb-1">Smart WhatsApp Requests</h3>
-//             <p className="text-xs text-slate-500">Send automated review invitations directly via WhatsApp API.</p>
-//             <button className="mt-4 text-xs font-base text-[#3956BC] hover:underline">Connect WhatsApp →</button>
-//           </div>
-
-//         </div>
-//       </div>
-
-//     </div>
-//   );
-// }
-
-
-// export const dynamic = "force-dynamic";
-
-// import { db } from "@/db";
-// import { locations, businesses } from "@/db/schema";
-// import { eq } from "drizzle-orm";
-// import { auth } from "@/auth";
-// import { 
-//   MapPin, Star, ExternalLink, 
-//   MessageCircle, Zap, Sparkles, QrCode, ShieldCheck, Settings, Share2, Smartphone
-// } from "lucide-react";
-// import Link from "next/link";
-// import RecentReviewsManager from "./RecentReviewsManager";
-
-// export default async function ReviewsDashboard() {
-//   const session = await auth();
-//   if (!session?.user?.id) return null;
-
-//   // 1. Get the current user's business
-//   const [userBusiness] = await db
-//     .select()
-//     .from(businesses)
-//     .where(eq(businesses.userId, session.user.id))
-//     .limit(1);
-
-//   if (!userBusiness) {
-//     return <div className="p-8 text-slate-500 font-medium">Please complete your business setup first.</div>;
-//   }
-
-//   // 2. Fetch locations belonging ONLY to this business
-//   const businessLocations = await db
-//     .select()
-//     .from(locations)
-//     .where(eq(locations.businessId, userBusiness.id));
-
-//   // 3. Get the first location name to pass to the Reviews Manager
-//   const activeLocationName = businessLocations.length > 0 ? businessLocations[0].name : null;
-
-//   return (
-//     <div className="space-y-8 md:space-y-10 animate-in fade-in duration-500 max-w-6xl mx-auto font-['Poppins',sans-serif]">
-      
-//       {/* Header */}
-//       <div>
-//         <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-[#4285F4] rounded-full text-xs font-base uppercase tracking-wider mb-2 md:mb-3">
-//           <Star size={14} className="fill-[#4285F4]" /> Complete Review Platform
-//         </div>
-//         <h1 className="text-xl md:text-2xl font-base text-slate-900">Review Management</h1>
-//         <p className="text-sm md:text-base text-slate-500 mt-1">Manage locations, QR codes, and automate your reputation growth.</p>
-//       </div>
-
-//       {/* NEW: BIO-LINK BANNER (AT THE TOP) */}
-//       <div className="bg-gradient-to-r from-[#4285F4] to-indigo-600 rounded-2xl p-6 md:p-8 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
-//         {/* Background glow effect */}
-//         <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl pointer-events-none"></div>
-        
-//         <div className="relative z-10 space-y-2.5">
-//           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-[10px] font-base uppercase tracking-widest mb-1 shadow-sm border border-white/20">
-//             <Share2 size={12} /> New Feature
-//           </div>
-//           <h2 className="text-xl md:text-xl font-base tracking-tight">Your Smart Review Bio-Link</h2>
-//           <p className="text-[8px] md:text-sm text-blue-100 max-w-xl font-base leading-relaxed">
-//             Turn your Instagram and WhatsApp bio into a review generation machine. Showcase your 5-star ratings and collect reviews with one beautiful mobile link.
-//           </p>
-//         </div>
-        
-//         <Link 
-//           href="/dashboard/websitecard"
-//           className="relative z-10 bg-white text-[#4285F4] px-6 py-3.5 rounded-xl font-base text-sm hover:bg-slate-50 hover:scale-[1.02] active:scale-95 transition-all shadow-xl flex items-center justify-center gap-2 shrink-0 w-full md:w-auto"
-//         >
-//           <Smartphone size={18} /> Configure Bio-Link (Digital Card)
-//         </Link>
-//       </div>
-
-//       {/* FULL WIDTH: Locations List (No Forms) */}
-//       <div className="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 shadow-sm space-y-5 md:space-y-6">
-//         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-//           <h2 className="text-lg md:text-xl font-base text-slate-900 flex items-center gap-2">
-//             <MapPin className="text-[#4285F4]" size={20} /> Active Branches ({businessLocations.length})
-//           </h2>
-//           <Link 
-//             href="/dashboard/settings" 
-//             className="text-xs md:text-sm font-base text-[#4285F4] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5"
-//           >
-//             <Settings size={14} /> Manage in Settings
-//           </Link>
-//         </div>
-
-//         {businessLocations.length === 0 ? (
-//           <div className="p-8 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-center flex flex-col items-center justify-center">
-//             <MapPin size={32} className="text-slate-300 mb-3" />
-//             <p className="text-sm md:text-base font-base text-slate-700 mb-2">No locations configured yet.</p>
-//             <p className="text-xs md:text-sm text-slate-500 mb-5">Add your first branch in the settings to generate QR codes and collect reviews.</p>
-//             <Link 
-//               href="/dashboard/settings"
-//               className="px-5 py-2.5 bg-[#4285F4] text-white text-sm font-base rounded-xl hover:bg-blue-600 transition-colors"
-//             >
-//               Go to Settings
-//             </Link>
-//           </div>
-//         ) : (
-//           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-//             {businessLocations.map((loc) => (
-//               <div key={loc.id} className="p-5 border border-slate-100 bg-slate-50 rounded-2xl flex flex-col justify-between hover:shadow-md transition-shadow">
-//                 <div>
-//                   <h3 className="font-base text-slate-900 text-base">{loc.name}</h3>
-//                   <p className="text-xs md:text-sm text-slate-400 mt-1 truncate">{loc.googleReviewLink || "No link provided"}</p>
-//                 </div>
-
-//                 <div className="mt-6 flex gap-2">
-//                   <Link 
-//                     href={`/dashboard/reviews/qr-manager?location=${loc.id}`}
-//                     className="flex-1 text-center py-2.5 bg-white border border-slate-200 rounded-xl text-xs md:text-sm font-base text-slate-700 hover:bg-[#4285F4] hover:text-white hover:border-[#4285F4] transition-colors shadow-sm flex items-center justify-center gap-1.5"
-//                   >
-//                     <QrCode size={16} /> Get QR Code
-//                   </Link>
-//                   <Link 
-//                     href={`/review/${loc.id}`}
-//                     target="_blank"
-//                     className="py-2.5 px-3 bg-slate-900 text-white rounded-xl text-xs md:text-sm font-base hover:bg-slate-800 transition-colors flex items-center justify-center gap-1 shadow-sm"
-//                   >
-//                     Test <ExternalLink size={14} />
-//                   </Link>
-//                 </div>
-//               </div>
-//             ))}
-//           </div>
-//         )}
-//       </div>
-
-//       {/* SEO AI REPLY SECTION */}
-//       <div>
-//         <RecentReviewsManager 
-//           shopName={userBusiness.businessName || "Our Business"} 
-//           autoKeywords={userBusiness.autoKeywords} 
-//           activeLocationName={activeLocationName}
-//         />
-//       </div>
-
-//       {/* BOTTOM SECTION: Full Platform Feature Grid */}
-//       <div className="pt-6 md:pt-8 border-t border-slate-200">
-//         <h2 className="text-lg md:text-xl font-base text-slate-900 mb-5 md:mb-6 flex items-center gap-2">
-//           <Zap className="text-[#4285F4]" size={22} /> Platform Modules
-//         </h2>
-        
-//         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          
-//           {/* Feature 1: QR & NFC */}
-//           <Link 
-//             href={businessLocations.length > 0 ? `/dashboard/reviews/qr-manager?location=${businessLocations[0].id}` : "#"} 
-//             className="block p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#4285F4] hover:shadow-md transition-all group cursor-pointer relative"
-//           >
-//             <div className="w-10 h-10 bg-slate-100 text-slate-700 rounded-lg flex items-center justify-center mb-4 group-hover:bg-[#4285F4] group-hover:text-white transition-colors">
-//               <QrCode size={20} />
-//             </div>
-//             <h3 className="font-base text-slate-900 text-sm md:text-base mb-1 group-hover:text-[#4285F4] transition-colors">QR & NFC System</h3>
-//             <p className="text-xs md:text-sm text-slate-500">Tap-to-review tags and standees for instant in-store reviews.</p>
-//             <div className="mt-4 text-xs font-base text-emerald-600 flex items-center gap-1.5"><ShieldCheck size={14}/> Active Module</div>
-//             <div className="absolute top-5 right-5 text-slate-300 group-hover:text-[#4285F4] transition-colors">
-//               <ExternalLink size={16} />
-//             </div>
-//           </Link>
-
-//           {/* Feature 2: AI Writer */}
-//           <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#4285F4]/50 transition-colors group">
-//             <div className="w-10 h-10 bg-blue-50 text-[#4285F4] rounded-lg flex items-center justify-center mb-4 group-hover:bg-[#4285F4] group-hover:text-white transition-colors">
-//               <Sparkles size={20} />
-//             </div>
-//             <h3 className="font-base text-slate-900 text-sm md:text-base mb-1">AI Review Writer</h3>
-//             <p className="text-xs md:text-sm text-slate-500">Empowers customers with instant AI-generated 5-star review drafts.</p>
-//             <div className="mt-4 text-xs font-base text-emerald-600 flex items-center gap-1.5"><ShieldCheck size={14}/> Live on Gateway</div>
-//           </div>
-
-//           {/* Feature 3: Reputation Management */}
-//           <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#4285F4]/50 transition-colors group">
-//             <div className="w-10 h-10 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mb-4 group-hover:bg-red-500 group-hover:text-white transition-colors">
-//               <ShieldCheck size={20} />
-//             </div>
-//             <h3 className="font-base text-slate-900 text-sm md:text-base mb-1">Reputation Shield</h3>
-//             <p className="text-xs md:text-sm text-slate-500">Intercepts negative feedback privately before it hits Google.</p>
-//             <div className="mt-4 text-xs font-base text-emerald-600 flex items-center gap-1.5"><ShieldCheck size={14}/> Active Shield</div>
-//           </div>
-
-//           {/* Feature 4: WhatsApp */}
-//           <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#4285F4]/50 transition-colors group">
-//             <div className="w-10 h-10 bg-green-50 text-green-600 rounded-lg flex items-center justify-center mb-4 group-hover:bg-green-500 group-hover:text-white transition-colors">
-//               <MessageCircle size={20} />
-//             </div>
-//             <h3 className="font-base text-slate-900 text-sm md:text-base mb-1">WhatsApp Requests</h3>
-//             <p className="text-xs md:text-sm text-slate-500">Send automated review invitations directly via WhatsApp API.</p>
-//             <button className="mt-4 text-xs font-base text-[#4285F4] hover:underline">Connect WhatsApp →</button>
-//           </div>
-
-//         </div>
-//       </div>
-
-//     </div>
-//   );
-// }
-
-
-
-// export const dynamic = "force-dynamic";
-
-// import { db } from "@/db";
-// import { locations, businesses, reviewSignals } from "@/db/schema"; // 🔥 Added reviewSignals
-// import { eq, desc } from "drizzle-orm";
-// import { auth } from "@/auth";
-// import {
-//   MapPin, ExternalLink, MessageCircle, Zap,
-//   Sparkles, QrCode, ShieldCheck, Settings, Share2,
-//   Smartphone, ChevronRight, Bot, ReplyAll, Globe, Activity
-// } from "lucide-react";
-// import Link from "next/link";
-// import { headers } from "next/headers";
-// import ReviewInbox from "./ReviewInbox";
-// import AutoReplyRules from "./AutoReplyRules";
-// import LocationAnalytics from "./LocationAnalytics";
-
-// // 📱 1. Mobile Header
-// function MobileHeader({ title, subtitle }) {
-//   return (
-//     <div className="md:hidden top-0 bg-[#f8fafc]/80 backdrop-blur-xl z-40 pb-3 pt-3 mb-4 -mx-5 px-5 border-b border-slate-200/50">
-//       <div className="flex items-center justify-between">
-//         <div>
-//           <h1 className="text-xl font-bold text-slate-900 tracking-tight">{title}</h1>
-//           {subtitle && <p className="text-xs font-medium text-slate-500 mt-0.5">{subtitle}</p>}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-// // 🎯 2. Feature Card
-// function FeatureCard({ icon, title, description, status, href }) {
-//   const content = (
-//     <div className="bg-white p-5 rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 hover:-translate-y-1 transition-all duration-300 h-full flex flex-col relative overflow-hidden group">
-//       <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shrink-0">
-//         {icon}
-//       </div>
-//       <h3 className="font-bold text-slate-900 text-sm mb-1.5">{title}</h3>
-//       <p className="text-xs text-slate-500 mb-4 leading-relaxed flex-1">{description}</p>
-//       {status && (
-//         <div className="inline-flex items-center gap-1.5 text-[10px] text-emerald-600 font-bold uppercase tracking-wider bg-emerald-50 px-2.5 py-1 rounded-lg w-fit mt-auto border border-emerald-100">
-//           <ShieldCheck size={12} />
-//           <span>{status}</span>
-//         </div>
-//       )}
-//     </div>
-//   );
-
-//   const wrapperClass = "min-w-[260px] sm:min-w-0 w-full shrink-0 snap-center h-full";
-
-//   if (href) {
-//     return (
-//       <Link href={href} className={`block active:scale-[0.98] transition-transform ${wrapperClass}`}>
-//         {content}
-//       </Link>
-//     );
-//   }
-//   return <div className={wrapperClass}>{content}</div>;
-// }
-
-// // ✨ 3. Bio Link Banner
-// function BioLinkBanner() {
-//   return (
-//     <div className="bg-gradient-to-br from-[#4285F4] via-blue-600 to-indigo-700 rounded-3xl p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden group">
-//       <div className="absolute top-0 right-0 w-48 h-48 bg-white opacity-10 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl group-hover:scale-110 transition-transform duration-700"></div>
-//       <div className="absolute bottom-0 left-0 w-32 h-32 bg-indigo-400 opacity-20 rounded-full translate-y-1/3 -translate-x-1/4 blur-2xl"></div>
-//       <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-//         <div>
-//           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest mb-3 border border-white/20">
-//             <Share2 size={12} /> New Feature
-//           </div>
-//           <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-1.5">Smart Bio-Link</h2>
-//           <p className="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-md font-medium">Turn your social media bio into a review generation machine. Showcase ratings and collect reviews with one beautiful mobile link.</p>
-//         </div>
-//         <Link href="/dashboard/websitecard" className="shrink-0 inline-flex items-center justify-center gap-2 bg-white text-[#4285F4] px-6 py-3.5 rounded-2xl font-bold text-sm hover:scale-105 hover:shadow-xl transition-all active:scale-95">
-//           <Smartphone size={18} /> Configure Link
-//         </Link>
-//       </div>
-//     </div>
-//   );
-// }
-
-// // 🧩 4. Section Heading
-// function SectionHeading({ icon, iconBg, title, count, action }) {
-//   return (
-//     <div className="flex items-center justify-between mb-4">
-//       <h2 className="font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
-//         <div className={`p-1.5 rounded-lg ${iconBg}`}>{icon}</div>
-//         {title} {count !== undefined && count > 0 && <span className="text-slate-400 text-sm font-medium">({count})</span>}
-//       </h2>
-//       {action}
-//     </div>
-//   );
-// }
-
-// export default async function ReviewsDashboard() {
-//   const session = await auth();
-//   if (!session?.user?.id) return null;
-
-//   const [userBusiness] = await db
-//     .select()
-//     .from(businesses)
-//     .where(eq(businesses.userId, session.user.id))
-//     .limit(1);
-
-//   if (!userBusiness) {
-//     return (
-//       <div className="h-[60vh] flex items-center justify-center px-5">
-//         <div className="text-center p-8 bg-white rounded-3xl shadow-sm border border-slate-200/60 max-w-sm w-full">
-//           <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-5"><Settings size={32} className="text-[#4285F4]" /></div>
-//           <h2 className="text-xl font-bold text-slate-900 mb-2">Setup Required</h2>
-//           <p className="text-sm text-slate-500 mb-6 font-medium">Please complete your business setup first to unlock reviews.</p>
-//           <Link href="/dashboard/settings" className="w-full flex items-center justify-center gap-2 bg-[#4285F4] text-white px-6 py-3.5 rounded-xl font-bold hover:bg-blue-600 transition-colors active:scale-95">
-//             Go to Settings <ChevronRight size={18} />
-//           </Link>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   const businessLocations = await db
-//     .select()
-//     .from(locations)
-//     .where(eq(locations.businessId, userBusiness.id));
-
-//   const activeLocationName = businessLocations.length > 0 ? businessLocations[0].name : null;
-
-//   // 🔥 FETCH REAL DYNAMIC DATA FROM DATABASE
-//   const rawSignals = await db
-//     .select()
-//     .from(reviewSignals)
-//     .where(eq(reviewSignals.businessId, userBusiness.id))
-//     .orderBy(desc(reviewSignals.createdAt));
-
-//   const serializedSignals = rawSignals.map(sig => ({
-//     ...sig,
-//     createdAt: sig.createdAt?.toISOString(),
-//   }));
-
-//  // Format the signals into the structure the Inbox expects
-//   const serializedReviews = serializedSignals.map((sig) => {
-//     // 🔥 Check the database status first
-//     let currentStatus = sig.status || "pending"; 
-    
-//     if (currentStatus === "pending" && sig.starRating && sig.starRating <= 3) {
-//       currentStatus = "shielded";
-//     }
-
-//     return {
-//       id: sig.id,
-//       customerName: sig.customerName || "Anonymous",
-//       starRating: sig.starRating || 0,
-//       reviewText: sig.reviewText || "",
-//       status: currentStatus, // 🔥 Pulls saved status from DB
-//       replyText: sig.replyText || null, // 🔥 Pulls saved AI reply from DB
-//       createdAt: sig.createdAt,
-//       locationId: sig.locationId
-//     };
-//   });
-
-//   const locationsById = {};
-//   businessLocations.forEach((l) => { locationsById[l.id] = l.name; });
-
-//   const seoPhrase = userBusiness.autoKeywords ? userBusiness.autoKeywords.split(",")[0].trim() : "local business";
-//   const keywordList = userBusiness.autoKeywords ? userBusiness.autoKeywords.split(",").map((k) => k.trim()).filter(Boolean) : [];
-
-//   // Generate Review URLs for Analytics Switcher
-//   const host = (await headers()).get("host") || "localhost:3000";
-//   const baseUrl = host.includes("localhost") ? `http://${host}` : `https://${host}`;
-
-//   const mappedLocations = businessLocations.map(loc => ({
-//     id: loc.id,
-//     name: loc.name,
-//     reviewUrl: `${baseUrl}/review/${loc.id}`
-//   }));
-
-//   return (
-//     <div className="w-full max-w-6xl mx-auto px-5 sm:px-0 space-y-6 lg:space-y-8 animate-in fade-in duration-500">
-//       <MobileHeader title="Review Center" subtitle="Manage your reputation across platforms" />
-//       <BioLinkBanner />
-
-//       <section>
-//         <SectionHeading
-//           icon={<Activity size={18} />}
-//           iconBg="bg-blue-100 text-[#4285F4]"
-//           title="Live Location Tracking"
-//           count={businessLocations.length}
-//           action={<Link href="/dashboard/settings" className="text-xs font-bold text-[#4285F4] hover:text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors">Manage <ChevronRight size={14} /></Link>}
-//         />
-        
-//         {mappedLocations.length === 0 ? (
-//           <div className="bg-white border-2 border-dashed border-slate-200/80 rounded-3xl p-10 text-center hover:bg-slate-50 transition-colors">
-//             <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><MapPin size={28} className="text-slate-400" /></div>
-//             <h3 className="text-lg font-bold text-slate-900 mb-2">No Locations Yet</h3>
-//             <p className="text-sm text-slate-500 mb-6 font-medium max-w-xs mx-auto">Add your first physical branch or service area to start collecting reviews.</p>
-//             <Link href="/dashboard/settings" className="inline-flex items-center justify-center gap-2 bg-slate-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-black transition-all active:scale-95 shadow-md">Add Location <ChevronRight size={16} /></Link>
-//           </div>
-//         ) : (
-//           <LocationAnalytics locations={mappedLocations} signals={serializedSignals} />
-//         )}
-//       </section>
-
-//       <section className="space-y-4">
-//         <SectionHeading icon={<Bot size={18} />} iconBg="bg-violet-100 text-violet-600" title="Reputation Autopilot" />
-//         <AutoReplyRules enabled={userBusiness.autoReplyEnabled !== false} keywords={keywordList} shopName={userBusiness.businessName || "Our Business"} />
-//         {/* Pass real database data here */}
-//         <ReviewInbox initialReviews={serializedReviews} shopName={userBusiness.businessName || "Our Business"} seoPhrase={seoPhrase} locationsById={locationsById} activeLocationName={activeLocationName} />
-//       </section>
-
-//       <section className="pb-12 overflow-hidden">
-//         <SectionHeading icon={<Zap size={18} />} iconBg="bg-amber-100 text-amber-500" title="Power-Ups" />
-//         <div className="flex overflow-x-auto sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 -mx-5 px-5 sm:mx-0 sm:px-0 pb-4 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-//           <FeatureCard icon={<ReplyAll size={24} className="text-violet-500" />} title="AI Auto-Reply Engine" description="Automatically reply to all incoming Google Reviews using keyword-triggered AI responses." status="Active" href="/dashboard/reviews/auto-reply" />
-//           <FeatureCard icon={<QrCode size={24} className="text-[#4285F4]" />} title="QR & NFC Tags" description="Generate tap-to-review tags, printable standees, and custom QR codes for your front desk." status="Active" href={businessLocations.length > 0 ? `/dashboard/reviews/qr-manager?location=${businessLocations[0].id}` : "#"} />
-//           <FeatureCard icon={<Sparkles size={24} className="text-amber-500" />} title="AI Review Writer" description="Auto-generates perfect, keyword-rich 5-star review drafts for your customers to post." status="Live" />
-//           <FeatureCard icon={<ShieldCheck size={24} className="text-red-500" />} title="Reputation Shield" description="Intercepts negative 1-3 star feedback privately before it ever hits your public Google page." status="Active" />
-//           <FeatureCard icon={<MessageCircle size={24} className="text-emerald-500" />} title="WhatsApp Hub" description="Send automated, frictionless review requests directly via WhatsApp to recent customers." />
-//           <FeatureCard icon={<Globe size={24} className="text-cyan-500" />} title="Website Widgets" description="Embed a live stream of your best 5-star Google reviews directly onto your website." />
-//         </div>
-//       </section>
-//     </div>
-//   );
-// }
-
 "use client";
 
 /* ============================================================================
@@ -1062,8 +404,12 @@ function QrSwitcher({ locations, standTagline }) {
         <div className="relative shrink-0 group">
           <div className="absolute -inset-1.5 bg-gradient-to-br from-[#4285F4] to-indigo-500 rounded-3xl opacity-20 blur-md group-hover:opacity-40 transition-opacity duration-500"></div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={active.id} src={active.qrDataUrl} alt={`QR for ${active.name}`}
-            className="relative w-40 h-40 sm:w-44 sm:h-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg animate-fade-up" />
+<img 
+  key={active.id} 
+  src={`https://quickchart.io/qr?text=${encodeURIComponent(active.reviewUrl || `/review/${active.id}`)}&size=400&margin=1`} 
+  alt={`QR for ${active.name}`}
+  className="relative w-40 h-40 sm:w-44 sm:h-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg animate-fade-up" 
+/>
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[9px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-md whitespace-nowrap">
             {standTagline || "Scan → Review"}
           </div>
@@ -1076,14 +422,20 @@ function QrSwitcher({ locations, standTagline }) {
               className="inline-flex items-center gap-1.5 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-[11px] font-bold hover:bg-black transition-all active:scale-95">
               <Download size={14} /> Standee Studio
             </Link>
-            <a href={active.reviewUrl} target="_blank" rel="noreferrer"
+            <a href={`/review/${active.id}`} target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-1.5 bg-[#4285F4] text-white px-4 py-2.5 rounded-xl text-[11px] font-bold hover:bg-blue-600 transition-all active:scale-95">
               <ExternalLink size={14} /> Test Page
             </a>
-            <button onClick={() => { navigator.clipboard.writeText(active.reviewUrl); setCopied(true); setTimeout(() => setCopied(false), 2200); }}
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[11px] font-bold border transition-all active:scale-95 ${copied ? "bg-emerald-50 text-emerald-600 border-emerald-200" : "bg-white text-slate-600 border-slate-200 hover:border-[#4285F4]"}`}>
-              {copied ? <CheckCircle2 size={14} /> : <Copy size={14} />}{copied ? "Copied!" : "Copy Link"}
-            </button>
+           <button
+  onClick={() => {
+    navigator.clipboard.writeText(`${window.location.origin}/review/${active.id}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+  }}
+  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[11px] font-bold border transition-all active:scale-95 ${copied ? "bg-emerald-50 text-emerald-600 border-emerald-200" : "bg-white text-slate-600 border-slate-200 hover:border-[#4285F4]"}`}
+>
+  {copied ? <CheckCircle2 size={14} /> : <Copy size={14} />}{copied ? "Copied!" : "Copy Link"}
+</button>
           </div>
           <p className="text-[10px] font-medium text-slate-400 mt-4 leading-relaxed">
             4–5★ flow straight to Google · 1–3★ are captured privately by your Reputation Shield.
@@ -1159,30 +511,33 @@ const FLOW = [
   { icon: <Sparkles size={14} />, title: "Reply", sub: "AI + SEO keyword" },
 ];
 
-function AutomationCenter({ settings, keywords, shopName }) {
-  const [state, setState] = useState(settings);
+function AutomationCenter({ settings = {}, keywords = [], shopName }) {
+  // 🔥 FIX: Default to {} if settings is null/undefined
+  const [state, setState] = useState(settings || {});
+  const safeState = state || {};
   const [savingKey, setSavingKey] = useState(null);
 
   const save = async (patch, key) => {
     setSavingKey(key);
-    const prev = state;
-    setState((s) => ({ ...s, ...patch }));
+    const prev = safeState;
+    setState((s) => ({ ...(s || {}), ...patch }));
     try {
       const res = await fetch("/api/business/automation", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      setState((s) => ({ ...s, ...data.settings }));
+      setState((s) => ({ ...(s || {}), ...(data.settings || {}) }));
     } catch { setState(prev); }
     finally { setTimeout(() => setSavingKey(null), 350); }
   };
 
-  const active = RULES.filter((r) => state[r.key]).length + (state.fullAutopilot ? 1 : 0);
+  // 🔥 FIX: Read from safeState instead of state so it never crashes
+  const active = RULES.filter((r) => safeState[r.key]).length + (safeState.fullAutopilot ? 1 : 0);
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-      <div className={`p-5 sm:p-6 transition-colors duration-500 ${state.fullAutopilot ? "bg-gradient-to-br from-[#4285F4] to-indigo-700" : "bg-slate-900"}`}>
+      <div className={`p-5 sm:p-6 transition-colors duration-500 ${safeState.fullAutopilot ? "bg-gradient-to-br from-[#4285F4] to-indigo-700" : "bg-slate-900"}`}>
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/20 flex items-center justify-center text-white shrink-0 group">
@@ -1191,7 +546,7 @@ function AutomationCenter({ settings, keywords, shopName }) {
             <div className="min-w-0">
               <h3 className="font-bold text-white tracking-tight text-sm flex items-center gap-2">
                 Full Autopilot
-                {state.fullAutopilot && (
+                {safeState.fullAutopilot && (
                   <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-400/15 border border-emerald-300/30 px-2 py-0.5 rounded-md">
                     <span className="relative flex h-1.5 w-1.5">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
@@ -1201,13 +556,13 @@ function AutomationCenter({ settings, keywords, shopName }) {
                 )}
               </h3>
               <p className="text-[11px] font-medium text-white/70 mt-0.5 truncate">
-                {state.fullAutopilot ? `Replying for ${shopName} without you lifting a finger` : "Paused — reviews wait for your manual reply"}
+                {safeState.fullAutopilot ? `Replying for ${shopName} without you lifting a finger` : "Paused — reviews wait for your manual reply"}
               </p>
             </div>
           </div>
-          <button onClick={() => save({ fullAutopilot: !state.fullAutopilot }, "fullAutopilot")} aria-label="Toggle autopilot"
-            className={`relative w-14 h-8 rounded-full transition-colors duration-300 shrink-0 ${state.fullAutopilot ? "bg-emerald-400" : "bg-white/20"}`}>
-            <span className={`absolute top-1 w-6 h-6 bg-white rounded-full shadow-md transition-all duration-300 flex items-center justify-center ${state.fullAutopilot ? "left-7" : "left-1"}`}>
+          <button onClick={() => save({ fullAutopilot: !safeState.fullAutopilot }, "fullAutopilot")} aria-label="Toggle autopilot"
+            className={`relative w-14 h-8 rounded-full transition-colors duration-300 shrink-0 ${safeState.fullAutopilot ? "bg-emerald-400" : "bg-white/20"}`}>
+            <span className={`absolute top-1 w-6 h-6 bg-white rounded-full shadow-md transition-all duration-300 flex items-center justify-center ${safeState.fullAutopilot ? "left-7" : "left-1"}`}>
               {savingKey === "fullAutopilot" && <Loader2 size={12} className="animate-spin text-slate-400" />}
             </span>
           </button>
@@ -1236,9 +591,9 @@ function AutomationCenter({ settings, keywords, shopName }) {
                 <div className="text-xs font-bold tracking-tight text-slate-900">{rule.title}</div>
                 <div className="text-[10px] font-medium text-slate-400 leading-snug">{rule.desc}</div>
               </div>
-              <button onClick={() => save({ [rule.key]: !state[rule.key] }, rule.key)}
-                className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${state[rule.key] ? "bg-emerald-500" : "bg-slate-200"}`}>
-                <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all flex items-center justify-center ${state[rule.key] ? "left-[1.375rem]" : "left-0.5"}`}>
+              <button onClick={() => save({ [rule.key]: !safeState[rule.key] }, rule.key)}
+                className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${safeState[rule.key] ? "bg-emerald-500" : "bg-slate-200"}`}>
+                <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all flex items-center justify-center ${safeState[rule.key] ? "left-[1.375rem]" : "left-0.5"}`}>
                   {savingKey === rule.key && <Loader2 size={10} className="animate-spin text-slate-400" />}
                 </span>
               </button>
@@ -1249,7 +604,7 @@ function AutomationCenter({ settings, keywords, shopName }) {
         <div className="pt-4 mt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-1.5"><Languages size={11} /> Reply Language</span>
-            <select value={state.aiLanguage || "English"} onChange={(e) => save({ aiLanguage: e.target.value }, "aiLanguage")}
+            <select value={safeState.aiLanguage || "English"} onChange={(e) => save({ aiLanguage: e.target.value }, "aiLanguage")}
               className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4285F4]">
               {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
             </select>
@@ -1258,8 +613,8 @@ function AutomationCenter({ settings, keywords, shopName }) {
             <div key={f.k}>
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-1.5"><CalendarClock size={11} /> {f.label}</span>
               <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                <input type="number" min="1" value={state[f.k] ?? 30}
-                  onChange={(e) => setState((s) => ({ ...s, [f.k]: e.target.value }))}
+                <input type="number" min="1" value={safeState[f.k] ?? 30}
+                  onChange={(e) => setState((s) => ({ ...(s || {}), [f.k]: e.target.value }))}
                   onBlur={(e) => save({ [f.k]: e.target.value }, f.k)}
                   className="w-full bg-transparent text-xs font-bold text-slate-700 focus:outline-none" />
                 <span className="text-[10px] font-bold text-slate-400 shrink-0">days</span>
@@ -1268,11 +623,11 @@ function AutomationCenter({ settings, keywords, shopName }) {
           ))}
         </div>
 
-        {keywords.length > 0 && (
+        {(keywords || []).length > 0 && (
           <div className="pt-4 mt-2 border-t border-slate-100">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 block">SEO keywords injected into every reply</span>
             <div className="flex flex-wrap gap-1.5">
-              {keywords.map((k, i) => (
+              {(keywords || []).map((k, i) => (
                 <span key={i} className={`text-[11px] font-bold px-3 py-1.5 rounded-lg border ${i === 0 ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-slate-50 text-slate-600 border-slate-200"}`}>
                   {i === 0 && <Sparkles size={10} className="inline mr-1 -mt-0.5" />}{k}
                 </span>
@@ -1764,149 +1119,6 @@ function PrivateFeedbackPanel({ initialFeedback, locationsById }) {
   );
 }
 
-/* ═════════════════════════════ 8. GROWTH ENGINE ═══════════════════════════ */
-
-function GrowthPanel({ customers, insights, reviewLink, shopName }) {
-  const [sent, setSent] = useState([]);
-  const msg = (name) => encodeURIComponent(
-    `Hi ${name.split(" ")[0]}! 🙏 Thanks for visiting ${shopName}. If you enjoyed your visit, would you mind leaving us a quick Google review? It takes 10 seconds and means the world to our small team:\n\n${reviewLink}`
-  );
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5 sm:p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 group">
-            <div className="group-hover:scale-110 transition-transform duration-300"><MessageCircle size={20} /></div>
-          </div>
-          <div className="min-w-0">
-            <h3 className="font-bold text-slate-900 tracking-tight text-sm">WhatsApp Requests</h3>
-            <p className="text-[11px] font-medium text-slate-400 mt-0.5">One tap sends a personalised review invite</p>
-          </div>
-        </div>
-        {customers.length === 0 ? (
-          <div className="text-center py-8">
-            <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3"><Users size={20} className="text-slate-300" /></div>
-            <p className="text-xs font-bold text-slate-600">No customers captured yet</p>
-            <p className="text-[11px] font-medium text-slate-400 mt-1">Numbers collected at the gateway appear here.</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {customers.map((c) => {
-              const isSent = sent.includes(c.id);
-              const tags = Array.isArray(c.tags) ? c.tags : [];
-              return (
-                <div key={c.id} className="flex items-center gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50/60">
-                  <div className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[11px] font-extrabold text-slate-600 shrink-0">
-                    {c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-bold text-slate-900 truncate">{c.name}</span>
-                      {tags.map((t) => (
-                        <span key={t} className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${t === "VIP" ? "bg-amber-50 text-amber-600 border border-amber-100" : "bg-rose-50 text-rose-500 border border-rose-100"}`}>{t}</span>
-                      ))}
-                    </div>
-                    <div className="text-[10px] font-medium text-slate-400 truncate">{c.whatsappNumber} · {c.source} · {timeAgo(c.lastActive)}</div>
-                  </div>
-                  <a href={`https://wa.me/${c.whatsappNumber.replace(/[^\d]/g, "")}?text=${msg(c.name)}`} target="_blank" rel="noreferrer"
-                    onClick={() => setSent((p) => [...p, c.id])}
-                    className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[10px] font-extrabold transition-all active:scale-95 ${isSent ? "bg-emerald-50 text-emerald-600 border border-emerald-200" : "bg-emerald-500 text-white hover:bg-emerald-600"}`}>
-                    {isSent ? <><CheckCircle2 size={12} /> Sent</> : <><Send size={12} /> Ask</>}
-                  </a>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5 sm:p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 rounded-2xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center shrink-0 group">
-            <div className="group-hover:scale-110 transition-transform duration-300"><TrendingUp size={20} /></div>
-          </div>
-          <div className="min-w-0">
-            <h3 className="font-bold text-slate-900 tracking-tight text-sm">What Drives Your Reviews</h3>
-            <p className="text-[11px] font-medium text-slate-400 mt-0.5">Learned from what customers actually tap</p>
-          </div>
-        </div>
-
-        <div className="mb-5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-2"><MapPin size={11} /> Best performing standees</span>
-          {insights.placements.length === 0 ? (
-            <p className="text-[11px] font-medium text-slate-400">Add a placement tag in the Standee Studio to start tracking.</p>
-          ) : (
-            <div className="space-y-2">
-              {insights.placements.map((p, i) => (
-                <div key={p.tag}>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[11px] font-extrabold text-slate-700 flex items-center gap-1.5">{i === 0 && <span className="text-amber-500">🏆</span>}{p.tag}</span>
-                    <span className="text-[10px] font-bold text-slate-400">{p.count} scans</span>
-                  </div>
-                  <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full bg-gradient-to-r from-[#4285F4] to-indigo-500 animate-grow-bar"
-                      style={{ width: `${Math.max((p.count / insights.placements[0].count) * 100, 6)}%`, animationDelay: `${i * 100}ms` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-2"><Tag size={11} /> Most-loved about you</span>
-          {insights.chips.length === 0 ? (
-            <p className="text-[11px] font-medium text-slate-400">No tags captured yet.</p>
-          ) : (
-            <div className="flex flex-wrap gap-1.5">
-              {insights.chips.map((c, i) => (
-                <span key={c.tag} className={`text-[11px] font-bold px-2.5 py-1.5 rounded-lg border ${i === 0 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-50 text-slate-600 border-slate-200"}`}>
-                  {i === 0 && <Sparkles size={10} className="inline mr-1 -mt-0.5" />}{c.tag} <span className="opacity-50">×{c.count}</span>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {insights.chips.length > 0 && (
-          <div className="mt-5 pt-4 border-t border-slate-100 bg-slate-50/60 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 px-5 sm:px-6 py-4 rounded-b-3xl">
-            <p className="text-[11px] font-medium text-slate-500 leading-relaxed">
-              <span className="font-extrabold text-slate-800">AI tip:</span> customers mention{" "}
-              <span className="font-bold text-emerald-600">{insights.chips[0].tag.toLowerCase()}</span> most — lead with it in your marketing.
-            </p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ═══════════════════════════ 9. STATIC SECTIONS ═══════════════════════════ */
-
-function BioLinkBanner() {
-  return (
-    <div className="bg-gradient-to-br from-[#4285F4] via-blue-600 to-indigo-700 rounded-3xl p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden group hover:shadow-2xl hover:shadow-blue-500/30 hover:-translate-y-1 transition-all duration-300">
-      <div className="absolute top-0 right-0 w-48 h-48 bg-white opacity-10 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl group-hover:scale-110 transition-transform duration-700"></div>
-      <div className="absolute bottom-0 left-0 w-32 h-32 bg-indigo-400 opacity-20 rounded-full translate-y-1/3 -translate-x-1/4 blur-2xl"></div>
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest mb-3 border border-white/20">
-            <Share2 size={12} /> New Feature
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-1.5">Smart Bio-Link</h2>
-          <p className="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-md font-medium">
-            Turn your social media bio into a review generation machine. Showcase ratings and collect reviews with one beautiful mobile link.
-          </p>
-        </div>
-        <Link href="/dashboard/websitecard"
-          className="shrink-0 inline-flex items-center justify-center gap-2 bg-white text-[#4285F4] px-6 py-3.5 rounded-2xl font-bold text-sm hover:scale-105 hover:shadow-xl transition-all active:scale-95">
-          <Smartphone size={18} /> Configure Link
-        </Link>
-      </div>
-    </div>
-  );
-}
 
 function LocationCard({ loc }) {
   return (
@@ -1936,24 +1148,7 @@ function LocationCard({ loc }) {
   );
 }
 
-function FeatureCard({ icon, title, description, status, href }) {
-  const inner = (
-    <div className="bg-white p-5 rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full flex flex-col group">
-      <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shrink-0">{icon}</div>
-      <h3 className="font-bold text-slate-900 tracking-tight text-sm mb-1.5">{title}</h3>
-      <p className="text-xs text-slate-500 mb-4 leading-relaxed font-medium flex-1">{description}</p>
-      {status && (
-        <div className="inline-flex items-center gap-1.5 text-[10px] text-emerald-600 font-bold uppercase tracking-wider bg-emerald-50 px-2.5 py-1 rounded-lg w-fit mt-auto border border-emerald-100">
-          <ShieldCheck size={12} /> {status}
-        </div>
-      )}
-    </div>
-  );
-  const cls = "min-w-[260px] sm:min-w-0 w-full shrink-0 snap-center h-full";
-  return href
-    ? <Link href={href} className={`block active:scale-[0.98] transition-transform ${cls}`}>{inner}</Link>
-    : <div className={cls}>{inner}</div>;
-}
+
 
 /* ══════════════════════════════ 10. SKELETON ══════════════════════════════ */
 
@@ -2064,10 +1259,56 @@ src/app/api/dashboard/route.js
       </div>
     );
   }
+  const business    = data.business    || {};
+  const locations   = Array.isArray(data.locations)   ? data.locations   : [];
+  const locationsById = data.locationsById || {};
+  const qrLocations = Array.isArray(data.locations) ? data.locations : [];
+  const reviews     = Array.isArray(data.reviews)     ? data.reviews     : [];
+  const feedback    = Array.isArray(data.feedback)    ? data.feedback    : [];
+  const crm         = Array.isArray(data.crm)         ? data.crm         : [];
+  const events      = Array.isArray(data.events)      ? data.events      : [];
+  const keywords    = Array.isArray(data.keywords)    ? data.keywords    : [];
 
-  const { business, locations, locationsById, qrLocations, reviews, feedback, funnel, insights, crm, events, digest, keywords } = data;
-  const shopName = business.businessName || "Our Business";
-  const seoPhrase = keywords[0] || "local business";
+  const funnel = {
+    taps:      data.funnel?.taps      || { total: 0, today: 0 },
+    submitted: data.funnel?.submitted || { total: 0, today: 0 },
+    shielded:  data.funnel?.shielded  || { total: 0, today: 0 },
+  };
+
+  const insights = {
+    averageRating: data.insights?.averageRating ?? "—",
+    responseRate:  data.insights?.responseRate  ?? 0,
+    conversion:    data.insights?.conversion    ?? 0,
+    unresolved:    data.insights?.unresolved    ?? 0,
+    topSource:     data.insights?.topSource     ?? null,
+    placements:    Array.isArray(data.insights?.placements) ? data.insights.placements : [],
+    chips:         Array.isArray(data.insights?.chips)      ? data.insights.chips      : [],
+  };
+
+  // Digest must always have every field that AiInsights destructures
+  const digest = {
+    headline:       data.digest?.headline       || "Engine Ready",
+    narrative:      data.digest?.narrative      || "Autopilot is configured and ready.",
+    stats: {
+      thisWeek:     data.digest?.stats?.thisWeek     ?? 0,
+      avgNow:       data.digest?.stats?.avgNow       ?? "—",
+      ratingDelta:  data.digest?.stats?.ratingDelta  ?? 0,
+      responseRate: data.digest?.stats?.responseRate ?? 0,
+      unresolved:   data.digest?.stats?.unresolved   ?? 0,
+    },
+    sentiment: {
+      positivePct: data.digest?.sentiment?.positivePct ?? 0,
+      neutralPct:  data.digest?.sentiment?.neutralPct  ?? 0,
+      negativePct: data.digest?.sentiment?.negativePct ?? 0,
+    },
+    distribution:    Array.isArray(data.digest?.distribution)    ? data.digest.distribution    : [5,4,3,2,1].map((s) => ({ star: s, count: 0 })),
+    topics:          Array.isArray(data.digest?.topics)          ? data.digest.topics          : [],
+    trend:           Array.isArray(data.digest?.trend)           ? data.digest.trend           : ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d) => ({ date: d, count: 0 })),
+    recommendations: Array.isArray(data.digest?.recommendations) ? data.digest.recommendations : [],
+  };
+
+  const shopName    = business.businessName || "Our Business";
+  const seoPhrase   = keywords[0] || "local business";
   const pendingCount = reviews.filter((r) => r.status === "pending").length;
 
   return (
@@ -2090,47 +1331,14 @@ src/app/api/dashboard/route.js
 
       <AiInsights digest={digest} onRefresh={load} />
 
-      <BioLinkBanner />
-
-      {/* QR + funnel */}
-      {qrLocations.length > 0 && (
         <Section icon={<QrCode size={18} />} iconBg="bg-slate-900 text-white" title="Tap-to-Review QR">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
             <div className="xl:col-span-7"><QrSwitcher locations={qrLocations} standTagline={business.standTagline} /></div>
             <div className="xl:col-span-5"><ScanFunnel funnel={funnel} /></div>
           </div>
         </Section>
-      )}
 
-      {/* Locations */}
-      <Section
-        icon={<MapPin size={18} />} iconBg="bg-blue-100 text-[#4285F4]"
-        title="Active Branches" count={locations.length}
-        action={
-          <Link href="/dashboard/settings" className="text-xs font-bold text-[#4285F4] hover:text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors active:scale-95">
-            Manage <ChevronRight size={14} />
-          </Link>
-        }
-      >
-        {locations.length === 0 ? (
-          <div className="bg-white border-2 border-dashed border-slate-200/80 rounded-3xl p-10 text-center hover:bg-slate-50 transition-colors">
-            <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><MapPin size={28} className="text-slate-400" /></div>
-            <h3 className="text-lg font-bold text-slate-900 mb-2">No Locations Yet</h3>
-            <p className="text-sm text-slate-500 mb-6 font-medium max-w-xs mx-auto">Add your first branch to start collecting reviews.</p>
-            <Link href="/dashboard/settings" className="inline-flex items-center justify-center gap-2 bg-slate-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-black transition-all active:scale-95">
-              Add Location <ChevronRight size={16} />
-            </Link>
-          </div>
-        ) : (
-          <div className="flex overflow-x-auto sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 -mx-5 px-5 sm:mx-0 sm:px-0 pb-4 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            {locations.map((loc) => (
-              <div key={loc.id} className="min-w-[260px] sm:min-w-0 w-full shrink-0 snap-center h-full">
-                <LocationCard loc={loc} />
-              </div>
-            ))}
-          </div>
-        )}
-      </Section>
+
 
       {/* Autopilot */}
       <Section icon={<Bot size={18} />} iconBg="bg-violet-100 text-violet-600" title="Reputation Autopilot">
@@ -2144,27 +1352,7 @@ src/app/api/dashboard/route.js
         </div>
       </Section>
 
-      {/* Growth */}
-      <Section icon={<TrendingUp size={18} />} iconBg="bg-emerald-100 text-emerald-600" title="Growth Engine">
-        <GrowthPanel customers={crm} insights={insights} reviewLink={qrLocations[0]?.reviewUrl || data.baseUrl} shopName={shopName} />
-      </Section>
 
-      {/* Modules */}
-      <Section icon={<Zap size={18} />} iconBg="bg-amber-100 text-amber-500" title="Power-Ups">
-        <div className="flex overflow-x-auto sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 -mx-5 px-5 sm:mx-0 sm:px-0 pb-4 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          <FeatureCard icon={<QrCode size={24} className="text-[#4285F4]" />} title="QR & NFC Tags"
-            description="Print-ready standees and tap-to-review tags for your front desk." status="Active"
-            href={locations.length > 0 ? `/dashboard/reviews/qr-manager?location=${locations[0].id}` : "/dashboard/reviews/qr-manager"} />
-          <FeatureCard icon={<Sparkles size={24} className="text-amber-500" />} title="AI Review Writer"
-            description="Writes the customer's review from the tags they tap." status="Live" />
-          <FeatureCard icon={<ShieldCheck size={24} className="text-rose-500" />} title="Reputation Shield"
-            description="Intercepts 1–3★ feedback privately before it hits Google." status="Active" />
-          <FeatureCard icon={<MessageCircle size={24} className="text-emerald-500" />} title="WhatsApp Hub"
-            description="Send automated review requests directly via WhatsApp." status="Active" />
-        </div>
-      </Section>
-
-      <div className="pb-12" />
     </div>
   );
 }

@@ -444,6 +444,10 @@ export const reviewSignals = pgTable("review_signals", {
   selectedChips: text("selected_chips"), 
   reviewText: text("review_text"), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
+keywordUsed: text("keyword_used"),
+  // QR placement tracking, e.g. "table-4" from /review/:id?src=table-4
+  sourceTag: text("source_tag"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 
   // 🔥Replys TWO LINES:
   status: text("status").default("pending"), 
@@ -505,4 +509,107 @@ export const automationEvents = pgTable("automation_events", {
   detail: text("detail"),
   status: text("status").default("done"), // done | queued | skipped
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/* ================= DASHBOARD OPERATIONS ================= */
+
+export const supportTickets = pgTable("support_tickets", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  userId: text("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull(),
+  subject: varchar("subject", { length: 180 }).notNull(),
+  category: varchar("category", { length: 50 }).default("General").notNull(),
+  priority: varchar("priority", { length: 20 }).default("normal").notNull(),
+  message: text("message").notNull(),
+  status: varchar("status", { length: 30 }).default("open").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const dashboardAnnouncements = pgTable("dashboard_announcements", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 180 }).notNull(),
+  message: text("message").notNull(),
+  type: varchar("type", { length: 30 }).default("announcement").notNull(),
+  ctaLabel: varchar("cta_label", { length: 60 }),
+  ctaHref: text("cta_href"),
+  startsAt: timestamp("starts_at").defaultNow().notNull(),
+  endsAt: timestamp("ends_at"),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+
+/* ================= DIGITAL CARD / MINI WEBSITE ================= */
+
+// Theme and layout customisation for the public digital card
+export const digitalCardSettings = pgTable("digital_card_settings", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull().unique(),
+
+  // theme: "modern" | "minimal" | "bold" | "glass" | "nature"
+  theme: varchar("theme", { length: 30 }).default("modern").notNull(),
+
+  // Override colours
+  primaryColor:    varchar("primary_color",    { length: 10 }).default("#3956BC"),
+  secondaryColor:  varchar("secondary_color",  { length: 10 }).default("#0f172a"),
+  accentColor:     varchar("accent_color",     { length: 10 }).default("#f59e0b"),
+  textColor:       varchar("text_color",       { length: 10 }).default("#0f172a"),
+  bgColor:         varchar("bg_color",         { length: 10 }).default("#ffffff"),
+  headingFont:     varchar("heading_font",     { length: 50 }).default("Poppins"),
+
+  // Sections toggled on/off
+  showReviews:     boolean("show_reviews").default(true),
+  showProducts:    boolean("show_products").default(true),
+  showServices:    boolean("show_services").default(true),
+  showGallery:     boolean("show_gallery").default(true),
+  showContact:     boolean("show_contact").default(true),
+  showHours:       boolean("show_hours").default(true),
+  showMap:         boolean("show_map").default(true),
+
+  // Hero / cover section
+  heroHeadline:    text("hero_headline"),
+  heroSubline:     text("hero_subline"),
+  heroBgUrl:       text("hero_bg_url"),
+
+  // CTA button label
+  ctaLabel:        varchar("cta_label", { length: 80 }).default("Get in Touch"),
+
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Products the business sells (mini-ecommerce; order goes to WhatsApp)
+export const digitalCardProducts = pgTable("digital_card_products", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull(),
+
+  name:        text("name").notNull(),
+  description: text("description"),
+  price:       integer("price").notNull().default(0),   // paise / rupees — caller decides
+  currency:    varchar("currency", { length: 5 }).default("INR"),
+  imageUrl:    text("image_url"),
+  category:    varchar("category", { length: 100 }),
+  badge:       varchar("badge", { length: 40 }),        // e.g. "Bestseller", "New"
+  inStock:     boolean("in_stock").default(true).notNull(),
+  sortOrder:   integer("sort_order").default(0),
+  isActive:    boolean("is_active").default(true).notNull(),
+  createdAt:   timestamp("created_at").defaultNow().notNull(),
+});
+
+// Services the business offers (inquiry → WhatsApp)
+export const digitalCardServices = pgTable("digital_card_services", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull(),
+
+  name:        text("name").notNull(),
+  description: text("description"),
+  price:       integer("price"),           // null = "Call for price"
+  priceLabel:  varchar("price_label", { length: 60 }).default("Starting from"),
+  duration:    varchar("duration",    { length: 60 }), // e.g. "45 min"
+  imageUrl:    text("image_url"),
+  badge:       varchar("badge", { length: 40 }),
+  sortOrder:   integer("sort_order").default(0),
+  isActive:    boolean("is_active").default(true).notNull(),
+  createdAt:   timestamp("created_at").defaultNow().notNull(),
 });

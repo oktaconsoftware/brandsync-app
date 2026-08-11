@@ -125,7 +125,7 @@ const StandeeCanvas = forwardRef(function StandeeCanvas(
   const S = SIZES[size] || SIZES.tent;
   const T = THEMES[theme] || THEMES.light;
   const isSquare = size === "sticker";
-  const k = S.w / 420;
+  const k = S.w / 510;
   const px = (n) => `${Math.round(n * k)}px`;
   const qrBox = Math.round(isSquare ? S.w * 0.46 : S.w * 0.56);
 
@@ -140,7 +140,7 @@ const StandeeCanvas = forwardRef(function StandeeCanvas(
         justifyContent: isSquare ? "center" : "flex-start",
         padding: `${px(isSquare ? 26 : 34)} ${px(28)}`, boxSizing: "border-box",
         fontFamily: "Manrope, Inter, system-ui, sans-serif",
-        border: `1px solid ${T.line}`,
+        border: `2px solid ${T.line}`,
       }}
     >
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: px(7),
@@ -404,7 +404,7 @@ export default function StandeeStudioPage() {
     .slice(0, 5);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 md:space-y-8 pb-10 animate-in fade-in duration-500">
+    <div className="max-w-6xl mx-auto space-y-6 px-5 md:px-1 pt-2 md:pt-1 md:space-y-8 pb-10 animate-in fade-in duration-500">
       {/* Header */}
       <div>
         <Link href="/dashboard/reviews" className="inline-flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-[#3956BC] transition-colors mb-3">
@@ -413,7 +413,7 @@ export default function StandeeStudioPage() {
         <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold uppercase tracking-wider mb-2 md:mb-3 ml-0 md:ml-3">
           <QrCode size={14} /> Smart QR System
         </div>
-        <h1 className="text-xl md:text-2xl font-bold text-slate-900">Standee Studio</h1>
+        <h1 className="text-2xl md:text-2xl font-bold text-slate-900">Standee Studio</h1>
         <p className="text-sm md:text-base text-slate-500 mt-1">
           Design a print-ready Google review standee — download the <span className="font-semibold text-slate-700">whole poster</span> as PNG and stick it on your wall.
         </p>
@@ -546,17 +546,6 @@ export default function StandeeStudioPage() {
               </div>
             </div>
 
-            <div className="pt-2 space-y-2">
-              <button onClick={downloadStandee} disabled={isBusy}
-                className="w-full py-3.5 bg-[#3956BC] text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 hover:bg-[#2f489d] active:scale-[0.98] transition-all disabled:opacity-70">
-                {isBusy ? <><Loader2 size={18} className="animate-spin" /> Rendering…</> : <><Download size={18} /> Download Full Standee (PNG)</>}
-              </button>
-              <button onClick={printStandee} disabled={isBusy}
-                className="w-full py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:border-[#3956BC] hover:text-[#3956BC] active:scale-[0.98] transition-all disabled:opacity-70">
-                <Printer size={17} /> Print Now
-              </button>
-              <p className="text-[10px] text-center text-slate-400 font-medium pt-1">Exports at 3× resolution (~300dpi) — crisp on paper.</p>
-            </div>
           </div>
         </div>
 
@@ -570,8 +559,8 @@ export default function StandeeStudioPage() {
               {SIZES[size].w} × {SIZES[size].h}
             </div>
             <div className="mt-8 flex items-center justify-center w-full overflow-hidden">
-              <div style={{ transform: `scale(${size === "a4" ? 0.62 : size === "a5" ? 0.7 : 0.82})`, transformOrigin: "center" }}
-                className="shadow-2xl shadow-slate-400/30 rounded-[28px] transition-transform duration-300">
+              <div 
+                className=" rounded-[28px] transition-transform duration-300">
                 <StandeeCanvas
                   ref={standeeRef}
                   size={size} theme={theme} accent={accent}
@@ -582,6 +571,17 @@ export default function StandeeStudioPage() {
                   showBadge={showBadge}
                 />
               </div>
+              
+            </div>
+            
+            <div className="pt-2 space-y-2">
+              <button onClick={downloadStandee} disabled={isBusy}
+                className="w-full py-3.5 bg-[#3956BC] text-white rounded-xl
+                 font-bold text-sm flex items-center justify-center gap-2  hover:bg-[#2f489d] active:scale-[0.98] transition-all disabled:opacity-70">
+                {isBusy ? <><Loader2 size={18} className="animate-spin" /> Rendering…</> : <><Download size={18} /> Download Full Standee (PNG)</>}
+              </button>
+            
+              <p className="text-[10px] pt-3 md:pt-2 text-center text-slate-400 font-medium pt-1">Exports at 3× resolution (~300dpi) — crisp on paper.</p>
             </div>
           </div>
         </div>
