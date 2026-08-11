@@ -1,7 +1,6 @@
 import { db } from "@/db";
 import { businesses, users, plans } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import {
   Search,
@@ -20,56 +19,9 @@ import {
   Shield,
 } from "lucide-react";
 import { PlansSection } from "./PlansSection";
-import {AdminSettingsSection} from "./AdminSettingsSection";
-import  MarketersSection  from "./MarketersSection";
+import { AdminSettingsSection } from "./AdminSettingsSection";
+import MarketersSection from "./MarketersSection";
 export const dynamic = "force-dynamic";
-
-// ── SERVER ACTION FOR UPDATING PLAN PRICE ──
-async function updatePlanPriceAction(formData) {
-  "use server";
-  const planId = Number(formData.get("planId"));
-  const interval = formData.get("interval");
-
-  if (!planId) return;
-
-  if (interval === "monthly") {
-    const monthlyPrice = Number(formData.get("monthlyPrice"));
-    const quarterlyPrice = Number(formData.get("quarterlyPrice"));
-    const halfyearlyPrice = Number(formData.get("halfyearlyPrice"));
-    const yearlyPrice = Number(formData.get("yearlyPrice"));
-
-    await db
-      .update(plans)
-      .set({
-        monthlyPrice,
-        quarterlyPrice,
-        halfyearlyPrice,
-        yearlyPrice,
-        updatedAt: new Date(),
-      })
-      .where(eq(plans.id, planId));
-  } else {
-    const newPrice = Number(formData.get("price"));
-    const fieldMap = {
-      quarterly: "quarterlyPrice",
-      halfyearly: "halfyearlyPrice",
-      yearly: "yearlyPrice",
-    };
-
-    const field = fieldMap[interval];
-    if (field && !isNaN(newPrice)) {
-      await db
-        .update(plans)
-        .set({
-          [field]: newPrice,
-          updatedAt: new Date(),
-        })
-        .where(eq(plans.id, planId));
-    }
-  }
-
-  revalidatePath("/admin");
-}
 
 export default async function AdminDashboard({ searchParams }) {
   const resolvedParams = await searchParams;
@@ -278,81 +230,14 @@ export default async function AdminDashboard({ searchParams }) {
         {tab === "plans" && (
           <PlansSection
             planRecord={planRecord}
-            updateAction={updatePlanPriceAction}
           />
         )}
 
         {/* ── TAB 3: MARKETING TEAM ── */}
         {tab === "marketers" && <MarketersSection />}
 
-        
         {/* ── TAB 4: ADMIN SETTINGS ── */}
-        {tab === "settings" && (
-          <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-xl">
-            <div className="mb-6">
-              <h2 className="text-lg font-bold text-slate-800">
-                Admin Security
-              </h2>
-              <p className="text-sm text-slate-500">
-                Update your super admin credentials.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
-              <div className="flex items-center gap-3 mb-6 pb-6 border-b border-slate-100">
-                <div className="p-3 bg-red-50 text-red-600 rounded-xl">
-                  <Shield size={24} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900">Change Password</h3>
-                  <p className="text-xs text-slate-500">
-                    Ensure you use a strong, unique password.
-                  </p>
-                </div>
-              </div>
-
-              <form className="space-y-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-900 mb-1 block">
-                    Current Password
-                  </label>
-                  <input
-                    type="password"
-                    placeholder="••••••••"
-                    className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm focus:border-blue-500 outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-slate-900 mb-1 block">
-                    New Password
-                  </label>
-                  <input
-                    type="password"
-                    placeholder="••••••••"
-                    className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm focus:border-blue-500 outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-slate-900 mb-1 block">
-                    Confirm New Password
-                  </label>
-                  <input
-                    type="password"
-                    placeholder="••••••••"
-                    className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm focus:border-blue-500 outline-none"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  className="w-full mt-2 bg-slate-900 text-white h-10 rounded-lg text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  Update Password
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
+        {tab === "settings" && <AdminSettingsSection />}
       </main>
     </div>
   );
