@@ -216,8 +216,8 @@ export default function MarketersSection({ initialMarketers = [] }) {
                   onChange={handleChange}
                   className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white"
                 >
-                  <option value="marketing">MARKETING</option>
-                  <option value="admin">ADMIN</option>
+                  <option value="MARKETER">MARKETER</option>
+                  <option value="ADMIN">ADMIN</option>
                 </select>
               </div>
             </div>

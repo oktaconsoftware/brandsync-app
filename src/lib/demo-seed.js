@@ -1,4 +1,4 @@
-import { db } from "@/db";
+import { db } from "../db";
 import {
   businesses,
   locations,
@@ -6,7 +6,7 @@ import {
   shieldedFeedback,
   customers,
   plans,
-} from "@/db/schema";
+} from "../db/schema";
 import { eq, sql } from "drizzle-orm";
 
 const day = 24 * 60 * 60 * 1000;
@@ -242,4 +242,23 @@ export async function ensureDemoData(userId) {
   }
 
   return business;
+}
+
+// --- Add this at the very bottom of src/lib/demo-seed.js ---
+import { fileURLToPath } from 'url';
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // Provide a test/admin user ID to seed data for
+  const targetUserId = process.argv[2] || "default-user-id";
+  
+  console.log(`Running demo seed for user: ${targetUserId}...`);
+  ensureDemoData(targetUserId)
+    .then(() => {
+      console.log("✅ Seeding completed successfully!");
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error("❌ Seeding failed:", err);
+      process.exit(1);
+    });
 }
