@@ -25,7 +25,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
     password: "",
     profitSharingPercentage: "0",
     profilePicture: "",
-    role: "MARKETER",
+    role: "marketing",
   });
 
   // Fetch marketers on component mount to ensure table stays updated
@@ -79,7 +79,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
         password: "",
         profitSharingPercentage: "0",
         profilePicture: "",
-        role: "MARKETER",
+        role: "marketing",
       });
       setView("list");
     } catch (err) {
@@ -206,20 +206,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
                 </p>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Role
-                </label>
-                <select
-                  name="role"
-                  value={formData.role}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white"
-                >
-                  <option value="MARKETER">MARKETER</option>
-                  <option value="ADMIN">ADMIN</option>
-                </select>
-              </div>
+            
             </div>
 
             <div>
