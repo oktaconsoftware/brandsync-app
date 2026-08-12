@@ -1,12 +1,16 @@
-
 "use client";
 
 /*
  * DIGITAL CARD EDITOR — Dashboard
  * ─────────────────────────────────────────────────────────────────────────────
- * Tabs: Preview · Theme · Products · Services
- * All data comes from /api/digital-card  (GET = load, POST = save)
+ * Tabs: Theme · Products · Services · Preview | Enquiries
+ * Uses user's stored design (settings) and business type to adapt layout.
+ * Root page: /dashboard/websitecard
+ * ├─ Products tab  → for Product Based / Both businesses
+ * ├─ Services tab  → for Service Based / Both businesses
+ * └─ Enquiries tab → shows WhatsApp orders/enquiries
  * Public card lives at /p/[slug]
+ * API: /api/digital-card
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -14,23 +18,19 @@ import { useState, useEffect, useCallback } from "react";
 import {
   Copy, CheckCircle2, ExternalLink, RefreshCw, AlertTriangle, Loader2,
   Plus, Trash2, Edit2, Save, X, Eye, Palette, ShoppingBag, Zap,
-  Globe, Smartphone, Share2, ChevronRight, Link as LinkIcon,
-  Star, MessageCircle, MapPin, Clock, Check, Package
+  Globe, Share2, ChevronRight, Inbox, Package, Star, MessageCircle,
+  Clock, Check, Link as LinkIcon, Filter, Box,
 } from "lucide-react";
 
-/* ─── Helpers ────────────────────────────────────────────────────────────── */
-
 const THEMES = [
-  { id: "modern",  label: "Modern",  emoji: "✨", desc: "Gradient hero, rounded cards" },
-  { id: "minimal", label: "Minimal", emoji: "🪶", desc: "Clean white, subtle shadows" },
-  { id: "bold",    label: "Bold",    emoji: "⚡", desc: "High contrast, impact style" },
-  { id: "glass",   label: "Glass",   emoji: "💎", desc: "Glassmorphism aesthetic" },
-  { id: "nature",  label: "Nature",  emoji: "🌿", desc: "Forest green palette" },
+  { id: "modern",  label: "Modern",  emoji: "✨", desc: "Rounded cards" },
+  { id: "minimal", label: "Minimal", emoji: "🪶", desc: "Clean + subtle" },
+  { id: "bold",    label: "Bold",    emoji: "⚡", desc: "High contrast" },
+  { id: "glass",   label: "Glass",   emoji: "💎", desc: "Glassmorphism" },
+  { id: "nature",  label: "Nature",  emoji: "🌿", desc: "Forest green" },
 ];
 
-const FONTS = [
-  "Poppins", "Inter", "Sora", "Roboto", "Lato", "Montserrat", "Nunito", "DM Sans",
-];
+const FONTS = ["Poppins","Inter","Sora","Roboto","Lato","Montserrat","Nunito","DM Sans"];
 
 function Section({ title, children }) {
   return (
@@ -61,6 +61,61 @@ function Toggle({ label, value, onChange }) {
       <button onClick={() => onChange(!value)} className={`relative w-10 h-[22px] rounded-full transition-colors ${value ? "bg-emerald-500" : "bg-slate-200"}`}>
         <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${value ? "left-[22px]" : "left-0.5"}`} />
       </button>
+    </div>
+  );
+}
+
+/* ─── Live Preview Panel (reused by Theme & Preview tabs) ──────────────────
+   Shows the actual public site in an iframe. Captures live settings/theme
+   changes and refreshes so colour/font updates appear instantly. ────────── */
+function LivePreviewPanel({ publicUrl, settings, previewKey, onRefresh, externalRef }) {
+  if (!publicUrl) return (
+    <div className="bg-slate-50 rounded-2xl border border-dashed border-slate-200 grid place-items-center p-10 text-center text-xs text-slate-400">
+      Set a business slug in Settings to preview.
+    </div>
+  );
+
+  const params = new URLSearchParams({
+    theme: settings?.theme || "modern",
+    p: settings?.primaryColor || "#3956BC",
+    a: settings?.accentColor || "#f59e0b",
+    bg: settings?.bgColor || "#ffffff",
+    t: settings?.textColor || "#0f172a",
+    r: previewKey || 0,
+  });
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden relative flex flex-col shadow-sm" style={{ height: "100%", minHeight: "520px" }}>
+      {/* Toolbar */}
+      <div className="flex items-center gap-2 bg-slate-50 border-b border-slate-200 px-3 py-2">
+        <div className="flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded-full bg-rose-400" />
+          <span className="w-3 h-3 rounded-full bg-amber-400" />
+          <span className="w-3 h-3 rounded-full bg-emerald-400" />
+        </div>
+        <div className="flex-1 mx-2 text-center text-[10px] font-semibold text-slate-400 truncate">{publicUrl}</div>
+        <button onClick={onRefresh}
+          className="inline-flex items-center gap-1 text-[10px] font-bold text-[#3956BC] bg-blue-50 hover:bg-blue-100 rounded-lg px-2.5 py-1.5 transition-all active:scale-95">
+          <RefreshCw size={11} /> Refresh
+        </button>
+        <a href={`${publicUrl}?live=1`} target="_blank" rel="noreferrer"
+          className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 bg-slate-50 hover:bg-slate-100 rounded-lg px-2.5 py-1.5 transition-all active:scale-95">
+          <ExternalLink size={11} /> Open
+        </a>
+      </div>
+
+      {/* Full-width responsive preview — acts like viewing the real site in a browser. */}
+      <div className="flex-1 bg-slate-100 p-3 sm:p-4 overflow-hidden">
+        <div className="w-full h-full rounded-lg overflow-hidden border border-slate-200 shadow-inner bg-white" style={{ minHeight: "480px" }}>
+          <iframe
+            key={params.toString()}
+            src={`${publicUrl}?live=1`}
+            title="Live Preview"
+            className="w-full h-full border-0"
+            style={{ width: "100%", height: "100%", minHeight: "480px" }}
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -126,7 +181,7 @@ function ItemModal({ mode, item, onSave, onClose, itemType }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1 block">
-                Price {!isProduct && "(leave blank = call for price)"}
+                Price {!isProduct && "(blank = call for price)"}
               </label>
               <input value={form.price} onChange={(e) => setForm(f => ({ ...f, price: e.target.value }))}
                 type="number" placeholder="e.g. 999"
@@ -155,6 +210,7 @@ function ItemModal({ mode, item, onSave, onClose, itemType }) {
             <input value={form.imageUrl} onChange={(e) => setForm(f => ({ ...f, imageUrl: e.target.value }))}
               placeholder="https://example.com/image.jpg"
               className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#3956BC]/30" />
+            {form.imageUrl && <img src={form.imageUrl} alt="" className="mt-2 h-24 w-full object-cover rounded-xl" onError={(e)=>e.target.style.display='none'} />}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -206,23 +262,26 @@ export default function WebsiteCardEditor() {
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [livePreviewKey, setLivePreviewKey] = useState(0);
 
   const [tab, setTab] = useState("theme");
   const [modal, setModal] = useState(null); // { mode: "add"|"edit", type: "product"|"service", item? }
 
-  // Theme state (local, saved to server on click)
   const [settings, setSettings] = useState(null);
+  const [bizType, setBizType] = useState("Service Based");
 
   const notify = (m) => { setToast(m); setTimeout(() => setToast(null), 2800); };
 
   const load = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const res = await fetch("/api/digital-card", { credentials: "same-origin", cache: "no-store" });
       const d = await res.json();
-      if (!res.ok) throw new Error(d.error);
+      if (!res.ok) throw new Error(d.error || "Failed to load");
       setData(d);
       setSettings(d.settings);
+      setBizType(d.business?.businessType || "Service Based");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -246,13 +305,43 @@ export default function WebsiteCardEditor() {
     finally { setSaving(false); }
   };
 
-  const doItemAction = async (type, body) => {
+  const saveBusiness = async () => {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/digital-card", {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+        body: JSON.stringify({ type: "SAVE_BUSINESS", businessType: bizType }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      await load();
+      notify("Business type saved ✓");
+    } catch { notify("Could not save — try again"); }
+    finally { setSaving(false); }
+  };
+
+  const doItemAction = async (type, payload) => {
     const res = await fetch("/api/digital-card", {
       method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-      body: JSON.stringify(body),
+      body: JSON.stringify({ type, ...payload }),
     });
     if (!res.ok) throw new Error("Failed");
     await load();
+  };
+
+  const saveItem = async (itemType, item) => {
+    const type = itemType === "product" ? "UPSERT_PRODUCT" : "UPSERT_SERVICE";
+    const key = itemType === "product" ? "product" : "service";
+    await doItemAction(type, { [key]: item });
+    notify(`${itemType === "product" ? "Product" : "Service"} ${item.id ? "updated" : "added"} ✓`);
+  };
+
+  const deleteItem = async (itemType, id) => {
+    await doItemAction(itemType === "product" ? "DELETE_PRODUCT" : "DELETE_SERVICE", { id });
+    notify(`${itemType === "product" ? "Product" : "Service"} deleted`);
+  };
+
+  const markSeen = async (id) => {
+    await doItemAction("MARK_ENQUIRY", { id, status: "seen" });
   };
 
   const publicUrl = data?.business?.slug
@@ -291,18 +380,23 @@ export default function WebsiteCardEditor() {
   const biz = data?.business || {};
   const products = data?.products || [];
   const services = data?.services || [];
+  const enquiries = data?.enquiries || [];
+  const newEnquiries = enquiries.filter((e) => e.status === "new").length;
+
+  // Business-type-driven layout
+  const isServiceActive = ["Service Based", "Both"].includes(biz.businessType);
+  const isProductActive = ["Product Based", "Both"].includes(biz.businessType);
 
   const TABS = [
-    { id: "theme",    label: "Theme",    icon: Palette,      badge: null },
-    { id: "products", label: "Products", icon: ShoppingBag,  badge: products.length || null },
-    { id: "services", label: "Services", icon: Zap,          badge: services.length || null },
-    { id: "preview",  label: "Preview",  icon: Eye,          badge: null },
+    { id: "theme",     label: "Theme",    icon: Palette },
+    ...(isProductActive ? [{ id: "products", label: "Products", icon: ShoppingBag, count: products.length }] : []),
+    ...(isServiceActive ? [{ id: "services", label: "Services", icon: Zap, count: services.length }] : []),
+    { id: "preview",   label: "Preview",  icon: Eye },
+    { id: "enquiries", label: `Enquiries${newEnquiries ? ` (${newEnquiries})` : ""}`, icon: Inbox },
   ];
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-5 animate-in fade-in duration-300">
-
-      {/* Toast */}
+    <div className="max-w-8xl mx-auto px-4 sm:px-6 pb-16 space-y-5 animate-in fade-in duration-300">
       {toast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[300] bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-in slide-in-from-top-4">
           <CheckCircle2 size={13} className="text-emerald-400" /> {toast}
@@ -310,21 +404,13 @@ export default function WebsiteCardEditor() {
         </div>
       )}
 
-      {/* Modal */}
-      {modal && (
+      {modal && (   
         <ItemModal
           mode={modal.mode}
           item={modal.item}
           itemType={modal.type}
           onClose={() => setModal(null)}
-          onSave={async (payload) => {
-            const isProduct = modal.type === "product";
-            const type = payload.id
-              ? (isProduct ? "UPSERT_PRODUCT" : "UPSERT_SERVICE")
-              : (isProduct ? "UPSERT_PRODUCT" : "UPSERT_SERVICE");
-            await doItemAction(type, { type, [isProduct ? "product" : "service"]: payload });
-            notify(`${isProduct ? "Product" : "Service"} ${payload.id ? "updated" : "added"} ✓`);
-          }}
+          onSave={(payload) => saveItem(modal.type, payload)}
         />
       )}
 
@@ -338,8 +424,16 @@ export default function WebsiteCardEditor() {
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Your Mini Business Website</h1>
             <p className="text-[13px] text-blue-100 font-medium mt-1.5 max-w-lg">
-              Add products, services &amp; reviews. Copy the link and paste it in your Instagram bio, WhatsApp status or anywhere.
+              {biz.businessType === "Product Based"
+                ? "Mini e-commerce store — customers browse products and order via WhatsApp."
+                : biz.businessType === "Both"
+                ? "Products + Services in one — order products and enquire about services via WhatsApp."
+                : "Showcase your services — customers send enquiries straight to WhatsApp."}
             </p>
+            <div className="inline-flex items-center gap-1.5 mt-3 text-[10px] font-bold bg-white/10 border border-white/15 rounded-full px-3 py-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Business type:
+              <span className="text-amber-300">{biz.businessType || "Service Based"}</span>
+            </div>
           </div>
 
           {/* Live link copy */}
@@ -356,8 +450,7 @@ export default function WebsiteCardEditor() {
                 className="flex-1 flex items-center justify-center gap-2 bg-amber-400 text-slate-900 rounded-xl py-2.5 text-[11px] font-extrabold hover:bg-amber-300 transition-all active:scale-95">
                 <Eye size={13} /> Preview
               </a>
-              <button onClick={copyLink}
-                className="flex-1 flex items-center justify-center gap-2 bg-white/15 border border-white/20 text-white rounded-xl py-2.5 text-[11px] font-bold hover:bg-white/25 transition-all active:scale-95">
+              <button onClick={copyLink} className="flex-1 flex items-center justify-center gap-2 bg-white/15 border border-white/20 text-white rounded-xl py-2.5 text-[11px] font-bold hover:bg-white/25 transition-all active:scale-95">
                 {copied ? <CheckCircle2 size={13} className="text-emerald-300" /> : <Share2 size={13} />}
                 {copied ? "Copied" : "Copy Link"}
               </button>
@@ -366,33 +459,31 @@ export default function WebsiteCardEditor() {
         </div>
 
         {/* Stats */}
-        {data?.stats && (
-          <div className="relative mt-4 flex flex-wrap gap-3">
-            {[
-              { label: "Products", value: products.length, icon: "🛍️" },
-              { label: "Services", value: services.length, icon: "⚡" },
-              { label: "Reviews shown", value: (data?.reviews?.length || 0), icon: "⭐" },
-              { label: "Avg rating", value: data.stats.avgRating, icon: "📊" },
-            ].map((s) => (
-              <div key={s.label} className="bg-white/10 border border-white/10 rounded-xl px-3 py-2 flex items-center gap-2">
-                <span>{s.icon}</span>
-                <span className="text-[11px] font-bold text-white">{s.value}</span>
-                <span className="text-[10px] text-white/60">{s.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        <div className="relative mt-4 flex flex-wrap gap-3">
+          {[
+            { label: "Products", value: products.length, icon: "🛍️", show: isProductActive },
+            { label: "Services", value: services.length, icon: "⚡", show: isServiceActive },
+            { label: "Reviews", value: data?.reviews?.length || 0, icon: "⭐", show: true },
+            { label: "New enquiries", value: newEnquiries, icon: "🔔", show: true },
+          ].filter((s) => s.show).map((s) => (
+            <div key={s.label} className="bg-white/10 border border-white/10 rounded-xl px-3 py-2 flex items-center gap-2">
+              <span>{s.icon}</span>
+              <span className="text-[11px] font-bold text-white">{s.value}</span>
+              <span className="text-[10px] text-white/60">{s.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* ─── TABS ─────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-slate-200/60 shadow-sm p-1.5 flex gap-1">
-        {TABS.map(({ id, label, icon: Icon, badge }) => (
+      <div className="bg-white rounded-2xl border border-slate-200/60 shadow-sm p-1.5 flex gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {TABS.map(({ id, label, icon: Icon, count }) => (
           <button key={id} onClick={() => setTab(id)}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[11px] font-extrabold transition-all ${tab === id ? "bg-slate-900 text-white shadow-md" : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"}`}>
+            className={`shrink-0 flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[11px] font-extrabold transition-all ${tab === id ? "bg-slate-900 text-white shadow-md" : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"}`}>
             <Icon size={14} />
             <span className="hidden sm:inline">{label}</span>
-            {badge > 0 && (
-              <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${tab === id ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>{badge}</span>
+            {typeof count === "number" && count > 0 && (
+              <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${tab === id ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>{count}</span>
             )}
           </button>
         ))}
@@ -400,7 +491,9 @@ export default function WebsiteCardEditor() {
 
       {/* ─── TAB: THEME ──────────────────────────────────────────────── */}
       {tab === "theme" && settings && (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+          {/* LEFT: Playground / controls */}
+          <div className="space-y-4">
           <Section title="🎨 Theme Style">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {THEMES.map((t) => (
@@ -484,11 +577,49 @@ export default function WebsiteCardEditor() {
             </div>
           </Section>
 
+          <Section title="🏢 Business Type">
+            <p className="text-[11px] font-medium text-slate-500 -mt-1 leading-relaxed">
+              Determines what the website focuses on. Service → services + enquire. Product → products + buy. Both → both included.
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: "Service Based", emoji: "🛠️", desc: "Services + enquire" },
+                { id: "Product Based", emoji: "🛍️", desc: "Products + buy" },
+                { id: "Both", emoji: "🧩", desc: "Products + services" },
+              ].map((t) => (
+                <button key={t.id} onClick={() => { setBizType(t.id); setSettings((s) => ({ ...s, _pendingBizType: t.id })); }}
+                  className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border text-center transition-all ${bizType === t.id ? "border-[#3956BC] bg-blue-50 text-[#3956BC] shadow-sm" : "border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                  <span className="text-xl">{t.emoji}</span>
+                  <span className="text-[10px] font-extrabold">{t.id}</span>
+                  <span className="text-[8px] text-slate-400 leading-tight">{t.desc}</span>
+                </button>
+              ))}
+            </div>
+            <button onClick={saveBusiness} disabled={saving || bizType === data?.business?.businessType}
+              className="mt-3 w-full flex items-center justify-center gap-2 bg-slate-900 text-white py-3 rounded-2xl font-extrabold hover:bg-black transition-all active:scale-95 disabled:opacity-40">
+              <Save size={14} /> {bizType === data?.business?.businessType ? "Current type saved ✓" : "Save Business Type"}
+            </button>
+          </Section>
+
           <button onClick={saveSettings} disabled={saving}
             className="w-full flex items-center justify-center gap-2 bg-[#3956BC] text-white py-4 rounded-2xl font-extrabold hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-50 shadow-lg shadow-blue-500/20">
             {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
             {saving ? "Saving…" : "Save Theme"}
           </button>
+          </div>
+
+          {/* RIGHT: Live preview (sticky on desktop, below on mobile) */}
+          <div className="lg:sticky lg:top-4 h-fit">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5 px-1">
+              <Eye size={11} /> Live preview — changes apply instantly
+            </p>
+            <LivePreviewPanel
+              publicUrl={publicUrl}
+              settings={settings}
+              previewKey={livePreviewKey}
+              onRefresh={() => setLivePreviewKey((k) => k + 1)}
+            />
+          </div>
         </div>
       )}
 
@@ -520,12 +651,7 @@ export default function WebsiteCardEditor() {
             <div className="space-y-3">
               {products.map((p) => (
                 <div key={p.id} className="bg-white rounded-2xl border border-slate-200/60 shadow-sm p-4 flex items-center gap-4">
-                  {p.imageUrl ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={p.imageUrl} alt={p.name} className="w-14 h-14 rounded-xl object-cover shrink-0" />
-                  ) : (
-                    <div className="w-14 h-14 rounded-xl bg-slate-50 flex items-center justify-center text-2xl shrink-0">🛍️</div>
-                  )}
+                  {p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="w-14 h-14 rounded-xl object-cover shrink-0" /> : <div className="w-14 h-14 rounded-xl bg-slate-50 flex items-center justify-center text-2xl shrink-0">🛍️</div>}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="font-extrabold text-sm text-slate-900 truncate">{p.name}</p>
@@ -536,14 +662,8 @@ export default function WebsiteCardEditor() {
                     <p className="text-sm font-extrabold text-[#3956BC] mt-1">₹{Number(p.price || 0).toLocaleString("en-IN")}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <button onClick={() => setModal({ mode: "edit", type: "product", item: p })}
-                      className="p-2 text-slate-400 hover:text-[#3956BC] transition-colors">
-                      <Edit2 size={15} />
-                    </button>
-                    <button onClick={async () => { await doItemAction("DELETE_PRODUCT", { type: "DELETE_PRODUCT", id: p.id }); notify("Product deleted"); }}
-                      className="p-2 text-slate-400 hover:text-rose-500 transition-colors">
-                      <Trash2 size={15} />
-                    </button>
+                    <button onClick={() => setModal({ mode: "edit", type: "product", item: p })} className="p-2 text-slate-400 hover:text-[#3956BC] transition-colors"><Edit2 size={15} /></button>
+                    <button onClick={() => deleteItem("product", p.id)} className="p-2 text-slate-400 hover:text-rose-500 transition-colors"><Trash2 size={15} /></button>
                   </div>
                 </div>
               ))}
@@ -580,12 +700,7 @@ export default function WebsiteCardEditor() {
             <div className="space-y-3">
               {services.map((s) => (
                 <div key={s.id} className="bg-white rounded-2xl border border-slate-200/60 shadow-sm p-4 flex items-center gap-4">
-                  {s.imageUrl ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={s.imageUrl} alt={s.name} className="w-14 h-14 rounded-xl object-cover shrink-0" />
-                  ) : (
-                    <div className="w-14 h-14 rounded-xl bg-violet-50 flex items-center justify-center text-2xl shrink-0">⚡</div>
-                  )}
+                  {s.imageUrl ? <img src={s.imageUrl} alt={s.name} className="w-14 h-14 rounded-xl object-cover shrink-0" /> : <div className="w-14 h-14 rounded-xl bg-violet-50 flex items-center justify-center text-2xl shrink-0">⚡</div>}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="font-extrabold text-sm text-slate-900 truncate">{s.name}</p>
@@ -598,21 +713,13 @@ export default function WebsiteCardEditor() {
                           <span className="text-[10px] font-semibold text-slate-400 mr-1">{s.priceLabel}</span>
                           ₹{Number(s.price).toLocaleString("en-IN")}
                         </p>
-                      ) : (
-                        <p className="text-[11px] text-slate-400 font-semibold">Call for price</p>
-                      )}
+                      ) : <p className="text-[11px] text-slate-400 font-semibold">Call for price</p>}
                       {s.duration && <span className="text-[10px] text-slate-400">· {s.duration}</span>}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <button onClick={() => setModal({ mode: "edit", type: "service", item: s })}
-                      className="p-2 text-slate-400 hover:text-[#3956BC] transition-colors">
-                      <Edit2 size={15} />
-                    </button>
-                    <button onClick={async () => { await doItemAction("DELETE_SERVICE", { type: "DELETE_SERVICE", id: s.id }); notify("Service deleted"); }}
-                      className="p-2 text-slate-400 hover:text-rose-500 transition-colors">
-                      <Trash2 size={15} />
-                    </button>
+                    <button onClick={() => setModal({ mode: "edit", type: "service", item: s })} className="p-2 text-slate-400 hover:text-[#3956BC] transition-colors"><Edit2 size={15} /></button>
+                    <button onClick={() => deleteItem("service", s.id)} className="p-2 text-slate-400 hover:text-rose-500 transition-colors"><Trash2 size={15} /></button>
                   </div>
                 </div>
               ))}
@@ -623,56 +730,102 @@ export default function WebsiteCardEditor() {
 
       {/* ─── TAB: PREVIEW ─────────────────────────────────────────────── */}
       {tab === "preview" && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="font-extrabold text-slate-900">Live preview</h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">Your digital card is live at this URL</p>
-              </div>
-              <a href={publicUrl} target="_blank" rel="noreferrer"
-                className="flex items-center gap-2 bg-[#3956BC] text-white px-4 py-2.5 rounded-xl text-xs font-extrabold hover:bg-blue-700 transition-all active:scale-95">
-                <ExternalLink size={13} /> Open Live
-              </a>
-            </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+          {/* LEFT: quick playground (instant preview of theme changes) */}
+          <div className="space-y-4">
+            <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5">
+              <h3 className="font-extrabold text-slate-900 mb-1">Preview playground</h3>
+              <p className="text-[11px] text-slate-500 mb-4">Adjust these and watch the preview on the right update instantly</p>
 
-            {/* Inline iframe preview */}
-            {publicUrl && (
-              <div className="relative w-full rounded-2xl overflow-hidden border border-slate-200 shadow-inner bg-slate-100" style={{ height: "600px" }}>
-                <iframe src={publicUrl} title="Digital Card Preview" className="w-full h-full border-0 rounded-2xl" />
-              </div>
-            )}
-          </div>
+              <div className="space-y-4">
+                <Section title="🎨 Colours (live)">
+                  <div className="space-y-3">
+                    <ColorInput label="Primary" value={settings?.primaryColor || "#3956BC"} onChange={(v) => setSettings((s) => ({ ...s, primaryColor: v }))} />
+                    <ColorInput label="Accent" value={settings?.accentColor || "#f59e0b"} onChange={(v) => setSettings((s) => ({ ...s, accentColor: v }))} />
+                    <ColorInput label="Background" value={settings?.bgColor || "#ffffff"} onChange={(v) => setSettings((s) => ({ ...s, bgColor: v }))} />
+                  </div>
+                </Section>
 
-          {/* Share links section */}
-          <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-5 text-white border border-slate-700">
-            <h3 className="font-extrabold mb-1">Share this link</h3>
-            <p className="text-[11px] text-slate-400 mb-4">Paste it in your Instagram bio, send it on WhatsApp or add to any platform</p>
+                <Section title="🖼️ Theme">
+                  <div className="grid grid-cols-3 gap-2">
+                    {THEMES.map((t) => (
+                      <button key={t.id} onClick={() => setSettings((s) => ({ ...s, theme: t.id }))}
+                        className={`flex flex-col items-center gap-1 p-2.5 rounded-xl border text-center transition-all ${settings?.theme === t.id ? "border-[#3956BC] bg-blue-50 text-[#3956BC]" : "border-slate-200 text-slate-600"}`}>
+                        <span className="text-lg">{t.emoji}</span>
+                        <span className="text-[9px] font-extrabold">{t.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </Section>
 
-            <div className="flex items-center gap-2 bg-white/10 border border-white/10 rounded-2xl px-4 py-3 mb-4">
-              <Globe size={14} className="text-blue-300 shrink-0" />
-              <span className="text-[12px] font-bold text-white flex-1 truncate">{publicUrl}</span>
-              <button onClick={copyLink} className="shrink-0 text-white/60 hover:text-white transition-colors">
-                {copied ? <Check size={15} className="text-emerald-300" /> : <Copy size={15} />}
-              </button>
-            </div>
+                <Section title="📝 Text (live)">
+                  <input value={settings?.heroHeadline || ""} onChange={(e) => setSettings((s) => ({ ...s, heroHeadline: e.target.value }))}
+                    placeholder={biz.businessName} className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none" />
+                </Section>
 
-            <div className="grid grid-cols-3 gap-3">
-              {[
-                { label: "WhatsApp Bio", icon: MessageCircle, color: "bg-emerald-500", url: `https://wa.me/?text=${encodeURIComponent(`Hi! Visit my business page: ${publicUrl}`)}` },
-                { label: "Instagram Bio", icon: Globe, color: "bg-gradient-to-r from-pink-500 to-rose-500", action: copyLink, note: "Copy first →" },
-                { label: "Share link", icon: Share2, color: "bg-violet-500", action: () => navigator.share?.({ url: publicUrl }) },
-              ].map(({ label, icon: Icon, color, url, action, note }) => (
-                <button key={label}
-                  onClick={url ? () => window.open(url, "_blank") : action}
-                  className={`${color} flex flex-col items-center gap-1.5 py-3 rounded-2xl text-white text-[10px] font-extrabold shadow-lg hover:opacity-90 transition-all active:scale-95`}>
-                  <Icon size={18} />
-                  {label}
-                  {note && <span className="text-[8px] opacity-70">{note}</span>}
+                <button onClick={saveSettings} disabled={saving}
+                  className="w-full flex items-center justify-center gap-2 bg-slate-900 text-white py-3.5 rounded-2xl font-extrabold hover:bg-black transition-all active:scale-95 disabled:opacity-50">
+                  {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save
                 </button>
-              ))}
+              </div>
             </div>
           </div>
+
+          {/* RIGHT: Live preview */}
+          <div className="lg:sticky lg:top-4 h-fit">
+            <LivePreviewPanel
+              publicUrl={publicUrl}
+              settings={settings}
+              previewKey={livePreviewKey}
+              onRefresh={() => setLivePreviewKey((k) => k + 1)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ─── TAB: ENQUIRIES ───────────────────────────────────────────── */}
+      {tab === "enquiries" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-extrabold text-slate-900">Customer Enquiries &amp; Orders</h2>
+              <p className="text-[11px] text-slate-500 mt-0.5">All go straight to your WhatsApp too</p>
+            </div>
+            {newEnquiries > 0 && <span className="text-[10px] font-black bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1 rounded-full">{newEnquiries} new</span>}
+          </div>
+          {enquiries.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-dashed border-slate-200 p-10 text-center">
+              <Inbox size={32} className="mx-auto text-slate-300 mb-3" />
+              <p className="font-bold text-slate-700 mb-1">No enquiries yet</p>
+              <p className="text-[11px] text-slate-400">When customers contact you via your digital card, their messages appear here.</p>
+            </div>
+          ) : (
+            enquiries.map((e) => (
+              <div key={e.id} className={`rounded-2xl p-4 border transition-all ${e.status === "new" ? "border-amber-200 bg-amber-50/60" : "border-slate-100 bg-slate-50/60"}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className={`text-[8px] font-black px-2 py-0.5 rounded-full uppercase ${e.type === "order" ? "bg-blue-100 text-blue-700" : "bg-violet-100 text-violet-700"}`}>{e.type}</span>
+                      <span className="text-xs font-extrabold text-slate-900">{e.itemName}</span>
+                      {e.status === "new" && <span className="text-[8px] font-black bg-rose-100 text-rose-600 rounded-full px-2 py-0.5">NEW</span>}
+                    </div>
+                    <p className="text-[11px] font-medium text-slate-500 mt-1">{e.customerName} · {e.customerPhone}</p>
+                    {e.message && <p className="text-[12px] text-slate-600 mt-1.5 leading-relaxed">{e.message}</p>}
+                  </div>
+                  <div className="flex flex-col gap-1.5 shrink-0">
+                    <a href={`https://wa.me/${e.customerPhone.replace(/[^\d]/g, "")}`} target="_blank" rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 bg-emerald-500 text-white px-3 py-2 rounded-xl text-[10px] font-bold hover:bg-emerald-600 transition-all active:scale-95">
+                      Reply
+                    </a>
+                    {e.status === "new" && (
+                      <button onClick={() => markSeen(e.id)} className="text-[9px] font-bold text-slate-400 hover:text-slate-600 transition-colors">Mark seen</button>
+                    )}
+                  </div>
+                </div>
+                <p className="text-[9px] text-slate-300 font-bold mt-2">{new Date(e.createdAt).toLocaleString()}</p>
+              </div>
+            ))
+          )}
         </div>
       )}
     </div>

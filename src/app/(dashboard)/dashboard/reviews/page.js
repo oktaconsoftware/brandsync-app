@@ -1120,33 +1120,6 @@ function PrivateFeedbackPanel({ initialFeedback, locationsById }) {
 }
 
 
-function LocationCard({ loc }) {
-  return (
-    <div className="bg-white p-5 rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
-      <div className="flex items-start gap-3 mb-5">
-        <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
-          <MapPin size={18} className="text-[#4285F4]" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-bold text-slate-900 tracking-tight text-sm truncate">{loc.name}</h3>
-          <p className="text-[11px] font-medium text-slate-400 truncate mt-0.5">
-            {loc.googleReviewLink ? "Google Link Connected" : "No link connected"}
-          </p>
-        </div>
-      </div>
-      <div className="flex gap-1.5">
-        <Link href={`/dashboard/reviews/qr-manager?location=${loc.id}`}
-          className="flex-1 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-[#4285F4] hover:border-[#4285F4] hover:text-white transition-all active:scale-95 flex items-center justify-center gap-1.5">
-          <QrCode size={14} /> Get QR
-        </Link>
-        <Link href={`/review/${loc.id}`} target="_blank"
-          className="py-2.5 px-4 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-black transition-all active:scale-95 flex items-center justify-center gap-1.5">
-          Test <ExternalLink size={14} />
-        </Link>
-      </div>
-    </div>
-  );
-}
 
 
 
@@ -1154,7 +1127,7 @@ function LocationCard({ loc }) {
 
 function Skeleton() {
   return (
-    <div className="w-full max-w-6xl mx-auto px-5 sm:px-0 space-y-6 animate-pulse font-['Poppins',sans-serif]">
+    <div className="w-full max-w-8xl mx-auto px-5 sm:px-0 space-y-6 animate-pulse font-['Poppins',sans-serif]">
       <div className="h-12 bg-white rounded-2xl border border-slate-200" />
       <div className="h-64 bg-white rounded-3xl border border-slate-200" />
       <div className="h-36 bg-slate-200/70 rounded-3xl" />
@@ -1224,7 +1197,7 @@ export default function ReviewsDashboard() {
                 returned a 404. Create this file and reload:
               </p>
               <pre className="mt-3 bg-slate-900 text-slate-100 text-[11px] font-mono px-4 py-3 rounded-xl overflow-x-auto">
-src/app/api/dashboard/route.js
+
               </pre>
               <p className="text-[11px] text-slate-400 font-medium mt-3 leading-relaxed">
                 It&apos;s the only file this dashboard needs besides itself — it returns the business, locations,
@@ -1312,7 +1285,7 @@ src/app/api/dashboard/route.js
   const pendingCount = reviews.filter((r) => r.status === "pending").length;
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-5 sm:px-0 space-y-6 lg:space-y-8 animate-in fade-in duration-500 font-['Poppins',sans-serif]">
+    <div className="w-full max-w-7xl mx-auto px-5 sm:px-0 space-y-6 lg:space-y-8 animate-in fade-in duration-500 font-['Poppins',sans-serif]">
 
       {/* Toast */}
       {toast && (

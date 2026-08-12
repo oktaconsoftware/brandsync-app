@@ -2,11 +2,10 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import {
   businesses, locations, reviewSignals,
-  digitalCardSettings, digitalCardProducts, digitalCardServices,
+  digitalCardSettings, digitalCardProducts, digitalCardServices, cardEnquiries,
 } from "@/db/schema";
 import { auth } from "@/auth";
-import { eq, desc, and, ne, avg, count } from "drizzle-orm";
-import { sql } from "drizzle-orm";
+import { eq, desc, and, ne, sql, count } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -25,20 +24,19 @@ export async function loadCardData(businessId) {
     .select()
     .from(digitalCardProducts)
     .where(and(eq(digitalCardProducts.businessId, businessId), eq(digitalCardProducts.isActive, true)))
-    .orderBy(digitalCardProducts.sortOrder, digitalCardProducts.createdAt);
+    .orderBy(sql`${digitalCardProducts.sortOrder} ASC, ${digitalCardProducts.createdAt} ASC`);
 
   const services = await db
     .select()
     .from(digitalCardServices)
     .where(and(eq(digitalCardServices.businessId, businessId), eq(digitalCardServices.isActive, true)))
-    .orderBy(digitalCardServices.sortOrder, digitalCardServices.createdAt);
+    .orderBy(sql`${digitalCardServices.sortOrder} ASC, ${digitalCardServices.createdAt} ASC`);
 
   const bizLocations = await db
     .select()
     .from(locations)
     .where(eq(locations.businessId, businessId));
 
-  // Published reviews (replied / on Google, rating >= 4, have review text)
   const publicReviews = await db
     .select()
     .from(reviewSignals)
@@ -56,11 +54,11 @@ export async function loadCardData(businessId) {
   const ratedReviews = publicReviews.filter((r) => (r.starRating || 0) >= 4 && r.reviewText);
 
   // Aggregate rating
-  const ratingResult = await db.execute(
-    sql`SELECT AVG(star_rating) AS avg, COUNT(*) AS total FROM review_signals WHERE business_id = ${businessId} AND star_rating IS NOT NULL AND star_rating > 0 AND status != 'shielded' AND status != 'event'`
+  const ratingRows = await db.execute(
+    sql`SELECT AVG(star_rating) AS avg, COUNT(*) AS total FROM review_signals WHERE business_id = ${businessId} AND star_rating IS NOT NULL AND star_rating > 0 AND status NOT IN ('shielded','event')`
   );
-  const avgRating = Number(ratingResult.rows[0]?.avg || 0).toFixed(1);
-  const totalReviews = Number(ratingResult.rows[0]?.total || 0);
+  const avgRating = Number(ratingRows.rows[0]?.avg || 0).toFixed(1);
+  const totalReviews = Number(ratingRows.rows[0]?.total || 0);
 
   return {
     business: {
@@ -71,7 +69,7 @@ export async function loadCardData(businessId) {
       description: biz.description || "",
       logoUrl: biz.logoUrl || null,
       category: biz.category || "",
-      businessType: biz.businessType || "",
+      businessType: biz.businessType || "Service Based",
       city: biz.city || "",
       state: biz.state || "",
       shippingAddress: biz.shippingAddress || "",
@@ -138,6 +136,12 @@ export async function GET() {
     if (!biz) return NextResponse.json({ error: "Business not found" }, { status: 404 });
 
     const data = await loadCardData(biz.id);
+
+    // Also load enquiries for the dashboard
+    const enquiries = await db.select().from(cardEnquiries).where(eq(cardEnquiries.businessId, biz.id)).orderBy(desc(cardEnquiries.createdAt)).limit(20);
+    data.enquiries = enquiries.map((e) => ({ ...e, createdAt: e.createdAt?.toISOString() || null }));
+    data.cardUrl = `/p/${data.business.slug}`;
+
     return NextResponse.json(data);
   } catch (err) {
     console.error("[GET /api/digital-card]", err);
@@ -199,6 +203,17 @@ export async function POST(req) {
       return NextResponse.json({ ok: true });
     }
 
+    /* ── Save business type (Service / Product / Both) ── */
+    if (body.type === "SAVE_BUSINESS") {
+      const bt = String(body.businessType || "").trim();
+      const allowed = ["Service Based", "Product Based", "Both"];
+      if (!allowed.includes(bt)) {
+        return NextResponse.json({ error: "Invalid business type" }, { status: 400 });
+      }
+      await db.update(businesses).set({ businessType: bt, updatedAt: new Date() }).where(eq(businesses.id, biz.id));
+      return NextResponse.json({ ok: true });
+    }
+
     if (body.type === "UPSERT_PRODUCT") {
       const p = body.product || {};
       const row = {
@@ -255,6 +270,11 @@ export async function POST(req) {
 
     if (body.type === "DELETE_SERVICE") {
       await db.delete(digitalCardServices).where(and(eq(digitalCardServices.id, body.id), eq(digitalCardServices.businessId, biz.id)));
+      return NextResponse.json({ ok: true });
+    }
+
+    if (body.type === "MARK_ENQUIRY") {
+      await db.update(cardEnquiries).set({ status: body.status || "seen" }).where(and(eq(cardEnquiries.id, body.id), eq(cardEnquiries.businessId, biz.id)));
       return NextResponse.json({ ok: true });
     }
 

@@ -1,331 +1,409 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
-  Phone, Mail, Globe, MapPin, Clock, Star, ShoppingCart,
-  MessageCircle, Share2, Copy, CheckCircle2, ExternalLink,
-  ChevronRight, Tag, Zap, BadgeCheck, Send, X
+  Phone, MessageCircle, Globe, Mail, MapPin, Clock, Star, ShieldCheck,
+  Share2, Copy, Check, ExternalLink, ShoppingCart, Zap, X, CheckCircle2,
+  Home, Package, Wrench, Quote, Info, Camera, Users, Gift, HelpCircle,
 } from "lucide-react";
 
-const IgIcon = ({ size = 18, className = "" }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+const IgIcon = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <rect x="2" y="2" width="20" height="20" rx="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
   </svg>
 );
-const FbIcon = ({ size = 18, className = "" }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+const WaIcon = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" />
   </svg>
 );
 
-function Stars({ rating = 5, size = 14 }) {
+function Stars({ count = 5, size = 12 }) {
   return (
     <div className="flex gap-0.5">
-      {[1,2,3,4,5].map((i) => (
-        <Star key={i} size={size} className={i <= Math.round(rating) ? "fill-amber-400 text-amber-400" : "fill-slate-200 text-slate-200"} />
-      ))}
+      {[1,2,3,4,5].map((i) => <Star key={i} size={size} className={i <= count ? "text-amber-400 fill-amber-400" : "text-slate-300 fill-slate-300"} />)}
     </div>
   );
 }
 
-function initials(name) {
-  return (name || "?").split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-}
-
-function formatPrice(price, currency = "INR") {
-  if (price == null) return null;
-  return `${currency === "INR" ? "₹" : currency}${Number(price).toLocaleString("en-IN")}`;
-}
-
-/* ── WhatsApp enquiry helper ─────────────────────────────────────────────── */
-function waLink(whatsapp, msg) {
-  const num = (whatsapp || "").replace(/[^\d]/g, "");
-  return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
-}
-
-/* ── Enquiry modal (reused for product orders + service enquiries) ─────────── */
-function EnquiryModal({ item, type, business, st, onClose }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-
-  const send = () => {
-    const prefix = type === "product" ? "🛒 Order Request" : "📋 Service Enquiry";
-    const text = `${prefix}\n\nHi! I am ${name || "a customer"} (${phone}).\n\nI am interested in:\n*${item.name}*${item.price != null ? `\nPrice: ${formatPrice(item.price, item.currency)}` : ""}\n\nPlease share more details.`;
-    window.open(waLink(business.whatsappNumber, text), "_blank");
-    onClose();
-  };
-
-  return (
-    <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl animate-in slide-in-from-bottom-4" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-extrabold text-slate-900">{type === "product" ? "Order via WhatsApp" : "Send Enquiry"}</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
-        </div>
-        <div className="bg-slate-50 rounded-2xl p-3 mb-4 flex items-center gap-3">
-          {item.imageUrl ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={item.imageUrl} alt={item.name} className="w-12 h-12 rounded-xl object-cover" />
-          ) : (
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl" style={{ background: st.primaryColor + "18" }}>
-              {type === "product" ? "🛍️" : "⚡"}
-            </div>
-          )}
-          <div>
-            <p className="text-sm font-bold text-slate-900">{item.name}</p>
-            {item.price != null && <p className="text-xs font-semibold" style={{ color: st.primaryColor }}>{formatPrice(item.price, item.currency)}</p>}
-          </div>
-        </div>
-        <div className="space-y-3">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name (optional)"
-            className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Your phone (optional)" type="tel"
-            className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-        </div>
-        <button onClick={send}
-          className="mt-4 w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3.5 rounded-2xl transition-all active:scale-95 shadow-lg shadow-emerald-500/25">
-          <Send size={16} /> {type === "product" ? "Send Order on WhatsApp" : "Send Enquiry on WhatsApp"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ════════════════════════════ MAIN COMPONENT ═══════════════════════════════ */
-export default function PublicDigitalCard({ data }) {
-  const { business: biz, settings: rawSt, products, services, reviews, stats, locations } = data;
-
-  // Merge defaults
-  const st = {
-    theme: "modern",
-    primaryColor: biz.brandColor || "#3956BC",
-    secondaryColor: "#0f172a",
-    accentColor: "#f59e0b",
-    textColor: "#0f172a",
-    bgColor: "#ffffff",
-    headingFont: "Poppins",
-    showReviews: true,
-    showProducts: true,
-    showServices: true,
-    showContact: true,
-    showHours: true,
-    showMap: true,
-    heroHeadline: biz.businessName,
-    heroSubline: biz.description,
-    ctaLabel: "Get in Touch",
-    ...rawSt,
-  };
-
+export default function PublicDigitalCard({ business, settings, products, services, reviews, stats }) {
+  const [activeTab, setActiveTab] = useState("home");
+  const [modal, setModal] = useState(null); // { item, isOrder }
+  const [form, setForm] = useState({ name: "", phone: "", message: "" });
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [enquiry, setEnquiry] = useState(null); // { item, type }
-  const [activeTab, setActiveTab] = useState(products.length ? "products" : "services");
 
-  const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+  const isServiceActive = ["Service Based", "Both"].includes(business.businessType);
+  const isProductActive = ["Product Based", "Both"].includes(business.businessType);
+
+  const p = settings.primaryColor || business.brandColor || "#3956BC";
+  const sec = settings.secondaryColor || "#0f172a";
+  const accent = settings.accentColor || "#f59e0b";
+  const text = settings.textColor || "#0f172a";
+  const bg = settings.bgColor || "#ffffff";
+  const theme = settings.theme || "modern";
+  const font = `'${settings.headingFont || "Poppins"}', sans-serif`;
+
+  const publicUrl = typeof window !== "undefined" ? window.location.origin + "/p/" + business.slug : "";
 
   const copyLink = () => {
-    navigator.clipboard.writeText(shareUrl).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    });
+    navigator.clipboard.writeText(publicUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
-  const mainCta = () => {
-    const text = `Hi ${biz.businessName}! I found your profile online and would like to know more.`;
-    window.open(waLink(biz.whatsappNumber, text), "_blank");
+  /* ─── THEME PLATFORMS ──────────────────────────────────────────────────
+      Each theme drastically changes the site layout: spacing, hero style,
+      nav style, card radii, fonts, and general feel. */
+  const themeStyle = {
+    modern: { radius: "1.25rem", heroRadius: "1.5rem", navStyle: "pill", elev: "shadow-lg", font: `'${settings.headingFont || "Poppins"}', sans-serif` },
+    minimal: { radius: "0.75rem", heroRadius: "0.75rem", navStyle: "underline", elev: "shadow-sm", font: `'${settings.headingFont || "Inter"}', sans-serif` },
+    bold: { radius: "0.5rem", heroRadius: "0.5rem", navStyle: "solid", elev: "shadow-lg", font: `'${settings.headingFont || "Montserrat"}', sans-serif` },
+    glass: { radius: "1.5rem", heroRadius: "2rem", navStyle: "pill", elev: "shadow-md", font: `'${settings.headingFont || "Sora"}', sans-serif`, glass: true },
+    nature: { radius: "1rem", heroRadius: "1.25rem", navStyle: "pill", elev: "shadow-md", font: `'${settings.headingFont || "Nunito"}', sans-serif`, nature: true },
+  }[theme] || { radius: "1.25rem", heroRadius: "1.5rem", navStyle: "pill", elev: "shadow-lg", font: `'${settings.headingFont || "Poppins"}', sans-serif` };
+
+  const containerCls = themeStyle.glass
+    ? "bg-white/70 backdrop-blur-xl border border-white/40"
+    : themeStyle.nature
+    ? `bg-[${bg}]`
+    : bg;
+
+  const bodyText = themeStyle.bold
+    ? "uppercase tracking-tight font-extrabold"
+    : themeStyle.minimal
+    ? "font-medium"
+    : "font-sans";
+
+  const heroBg = settings.heroBgUrl
+    ? `url(${settings.heroBgUrl}) center/cover`
+    : themeStyle.bold
+    ? `${sec}`
+    : themeStyle.nature
+    ? "linear-gradient(135deg, #166534 0%, #14532d 100%)"
+    : `linear-gradient(135deg, ${p} 0%, ${sec} 100%)`;
+
+  const headline = settings.heroHeadline || business.businessName;
+  const subline = settings.heroSubline || business.description || "";
+  const avgRating = stats?.avgRating || (reviews.reduce((s, r) => s + r.rating, 0) / Math.max(reviews.length, 1)).toFixed(1) || "5.0";
+
+  const buildWaUrl = (item, isOrder) => {
+    const lines = isOrder
+      ? [`Hi ${business.businessName}! I'd like to order:`, `*${item.name}*`, item.price != null ? `Price: ₹${Number(item.price).toLocaleString('en-IN')}` : ""]
+      : [`Hi ${business.businessName}! I'm enquiring about:`, `*${item.name}*`, item.price != null ? `Price: ₹${Number(item.price).toLocaleString('en-IN')}` : ""];
+    lines.push("", `Name: ${form.name}`, `Phone: ${form.phone}`);
+    if (form.message) lines.push(`Note: ${form.message}`);
+    return `https://wa.me/${(business.whatsappNumber || "").replace(/[^\d]/g, "")}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
   };
 
-  // Font variable
-  const fontStyle = { fontFamily: `'${st.headingFont}', 'Inter', system-ui, sans-serif` };
-
-  /* ── theme: gradient map ── */
-  const HERO_GRADIENTS = {
-    modern:  `linear-gradient(135deg, ${st.primaryColor} 0%, ${st.secondaryColor} 100%)`,
-    minimal: `linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)`,
-    bold:    `linear-gradient(135deg, ${st.primaryColor} 0%, ${st.accentColor} 100%)`,
-    glass:   `linear-gradient(135deg, ${st.primaryColor}cc 0%, ${st.secondaryColor}cc 100%)`,
-    nature:  `linear-gradient(135deg, #16a34a 0%, #166534 100%)`,
+  const submit = async (item, isOrder) => {
+    if (!form.name.trim() || !form.phone.trim()) return;
+    setSending(true);
+    try {
+      await fetch("/api/digital-card/public", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: business.slug, itemType: item._type === "service" ? "service" : "product",
+          itemName: item.name, customerName: form.name, customerPhone: form.phone,
+          message: form.message, type: isOrder ? "order" : "enquiry",
+        }),
+      });
+      window.open(buildWaUrl(item, isOrder), "_blank");
+      setSent(true);
+      setTimeout(() => { setSent(false); setModal(null); setForm({ name:"", phone:"", message:"" }); }, 3000);
+    } finally { setSending(false); }
   };
-  const heroBg = st.heroBgUrl
-    ? { backgroundImage: `linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)), url(${st.heroBgUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
-    : { background: HERO_GRADIENTS[st.theme] || HERO_GRADIENTS.modern };
 
-  const isLightHero = st.theme === "minimal";
-  const heroTextColor = isLightHero ? st.textColor : "#ffffff";
+  // Bottom-nav style for mobile (all themes)
+  const navItems = [
+    { id: "home", label: "Home", icon: Home },
+    ...(isProductActive && settings.showProducts && products.length ? [{ id: "products", label: "Products", icon: Package }] : []),
+    ...(isServiceActive && settings.showServices && services.length ? [{ id: "services", label: "Services", icon: Wrench }] : []),
+    ...(settings.showReviews && reviews.length ? [{ id: "reviews", label: "Reviews", icon: Star }] : []),
+    ...(settings.showContact ? [{ id: "contact", label: "Contact", icon: Phone }] : []),
+  ];
 
-  /* ── open time helper ── */
-  function isOpen() {
-    const now = new Date();
-    const [oh, om] = (biz.openTime || "10:00").split(":").map(Number);
-    const [ch, cm] = (biz.closeTime || "21:00").split(":").map(Number);
-    const cur = now.getHours() * 60 + now.getMinutes();
-    return cur >= oh * 60 + om && cur <= ch * 60 + cm;
-  }
+  const navBtnCls = (active) =>
+    themeStyle.navStyle === "underline"
+      ? `pb-1 ${active ? "font-extrabold text-white border-b-2" : "opacity-70 border-b-2 border-transparent"}` : "";
+  const activeNavBg = active => active ? { background: p, color: "#fff" } : { color: text + "ee" };
 
   return (
-    <div className="min-h-screen" style={{ background: st.bgColor, color: st.textColor, ...fontStyle }}>
-      {/* ── Enquiry modal ── */}
-      {enquiry && (
-        <EnquiryModal item={enquiry.item} type={enquiry.type} business={biz} st={st} onClose={() => setEnquiry(null)} />
-      )}
-
-      {/* ─────── HERO ────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden" style={heroBg}>
-        {/* Share + Copy bar */}
-        <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
-          <button onClick={copyLink}
-            className="flex items-center gap-1.5 bg-white/20 backdrop-blur-sm border border-white/25 rounded-full px-3 py-1.5 text-[10px] font-bold text-white hover:bg-white/30 transition-all active:scale-95">
-            {copied ? <CheckCircle2 size={12} /> : <Copy size={12} />}
-            {copied ? "Copied!" : "Copy Link"}
-          </button>
-          <button onClick={() => navigator.share?.({ url: shareUrl, title: biz.businessName })}
-            className="bg-white/20 backdrop-blur-sm border border-white/25 rounded-full p-1.5 text-white hover:bg-white/30 transition-all active:scale-95">
-            <Share2 size={14} />
-          </button>
-        </div>
-
-        <div className="max-w-2xl mx-auto px-5 pt-12 pb-16 text-center">
-          {/* Logo */}
-          {biz.logoUrl ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={biz.logoUrl} alt={biz.businessName} className="w-24 h-24 rounded-3xl object-cover mx-auto mb-4 shadow-2xl border-2 border-white/30" />
-          ) : (
-            <div className="w-24 h-24 rounded-3xl mx-auto mb-4 shadow-2xl flex items-center justify-center text-3xl font-extrabold border-2 border-white/30"
-              style={{ background: "rgba(255,255,255,0.2)", color: heroTextColor, backdropFilter: "blur(10px)" }}>
-              {(biz.businessName || "B").charAt(0)}
-            </div>
-          )}
-
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2" style={{ color: heroTextColor }}>
-            {st.heroHeadline || biz.businessName}
-          </h1>
-
-          {/* Category + verified */}
-          <div className="flex items-center justify-center gap-2 mb-3">
-            {biz.category && (
-              <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white border border-white/20">
-                {biz.category}
-              </span>
-            )}
-            {biz.city && (
-              <span className="flex items-center gap-1 text-[11px] font-bold text-white/80">
-                <MapPin size={11} /> {biz.city}
-              </span>
+    <div className="min-h-screen" style={{ background: bg, color: text, fontFamily: themeStyle.font }}>
+   {/* TOP NAV − DESKTOP / themes, BOTTOM NAV on mobile */}
+      <nav 
+        className="sticky top-0 z-50 backdrop-blur-2xl border-b shadow-sm transition-all duration-300" 
+        style={{ backgroundColor: (themeStyle.glass ? "rgba(255,255,255,0.75)" : bg) + "e6", borderColor: p + "15" }}
+      >
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+          
+          {/* Left: Brand Logo Only */}
+          <div className="flex items-center cursor-pointer hover:opacity-80 transition-opacity shrink-0" onClick={() => setActiveTab(navItems[0]?.id)}>
+            {business.logoUrl ? (
+              <img 
+                src={business.logoUrl} 
+                className="h-8 sm:h-10 w-auto max-w-[150px] object-contain drop-shadow-sm" 
+                alt={business.businessName || "Logo"} 
+              />
+            ) : (
+              <div 
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center text-sm sm:text-base font-black shadow-sm" 
+                style={{ background: `linear-gradient(135deg, ${p}, ${p}cc)`, color: "#fff" }}
+              >
+                {business.businessName?.[0] || "B"}
+              </div>
             )}
           </div>
 
-          {st.heroSubline && (
-            <p className="text-sm font-medium leading-relaxed mb-4 max-w-md mx-auto" style={{ color: isLightHero ? st.textColor + "cc" : "rgba(255,255,255,0.85)" }}>
-              {st.heroSubline}
-            </p>
-          )}
+          {/* Center: Desktop Nav Links (Hidden on Mobile) */}
+          <div className="hidden sm:flex items-center gap-1 p-1 rounded-2xl" style={{ backgroundColor: themeStyle.glass ? "rgba(0,0,0,0.03)" : "transparent" }}>
+            {navItems.map((n) => {
+              const Icon = n.icon;
+              const isActive = activeTab === n.id;
+              return (
+                <button 
+                  key={n.id} 
+                  onClick={() => setActiveTab(n.id)}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12px] font-bold transition-all duration-300 ${isActive ? "shadow-sm scale-100" : "hover:opacity-70 hover:scale-95"}`}
+                  style={{ 
+                    backgroundColor: isActive ? p : "transparent",
+                    color: isActive ? "#fff" : text 
+                  }}
+                >
+                  {Icon && <Icon size={14} className={isActive ? "opacity-100" : "opacity-50"} />}
+                  {n.label}
+                </button>
+              );
+            })}
+          </div>
 
-          {/* Rating bar */}
-          {stats.totalReviews > 0 && (
-            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-2 mb-5">
-              <Stars rating={stats.avgRating} size={14} />
-              <span className="font-extrabold text-sm text-white">{stats.avgRating}</span>
-              <span className="text-white/70 text-[11px] font-semibold">({stats.totalReviews} reviews)</span>
+          {/* Right: Actions & Call to Action */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            
+            {/* Grouped Action Icons */}
+            <div className="flex items-center gap-0.5 sm:gap-1 bg-black/5 rounded-full p-1 border border-black/5">
+              <button 
+                onClick={copyLink} 
+                className="p-1.5 sm:p-2 rounded-full hover:bg-white transition-colors shadow-sm"
+                style={{ color: text }} 
+                title="Copy link"
+              >
+                {copied ? <Check size={14} className="text-emerald-500" /> : <Share2 size={14} />}
+              </button>
+              {business.googleReviewUrl && (
+                <a 
+                  href={business.googleReviewUrl} 
+                  target="_blank" 
+                  rel="noreferrer" 
+                  className="p-1.5 sm:p-2 rounded-full hover:bg-white transition-colors shadow-sm" 
+                  title="Write a Review"
+                >
+                  <Star size={14} className="text-amber-500 fill-amber-500" />
+                </a>
+              )}
             </div>
-          )}
-
-          {/* Main CTA */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button onClick={mainCta}
-              className="flex items-center gap-2 px-8 py-4 rounded-2xl text-sm font-extrabold shadow-2xl transition-all active:scale-95 hover:scale-[1.02]"
-              style={{ background: st.accentColor, color: "#0f172a" }}>
-              <MessageCircle size={18} /> {st.ctaLabel}
-            </button>
-            {biz.businessPhone && (
-              <a href={`tel:${biz.businessPhone}`}
-                className="flex items-center gap-2 px-6 py-4 rounded-2xl text-sm font-bold bg-white/15 backdrop-blur-sm border border-white/25 hover:bg-white/25 transition-all active:scale-95"
-                style={{ color: heroTextColor }}>
-                <Phone size={16} /> Call Us
+            
+            {/* CTA Button (Hidden on tiny screens, shows on desktop/tablets) */}
+            {business.whatsappNumber && (
+              <a 
+                href={`https://wa.me/${business.whatsappNumber.replace(/[^\d]/g, "")}`} 
+                target="_blank" 
+                rel="noreferrer"
+                className="hidden md:flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-[11px] font-extrabold shadow-md hover:-translate-y-0.5 transition-transform"
+                style={{ background: p, color: "#fff" }}
+              >
+                Message Us
               </a>
             )}
           </div>
         </div>
-      </section>
+      </nav>
 
-      {/* ─────── QUICK LINKS ─────────────────────────────────────────── */}
-      <div className="max-w-2xl mx-auto px-4 -mt-5 relative z-10">
-        <div className="grid grid-cols-4 gap-3">
-          {[
-            { label: "WhatsApp", icon: MessageCircle, color: "bg-emerald-500", action: () => window.open(waLink(biz.whatsappNumber, `Hi ${biz.businessName}!`), "_blank") },
-            { label: "Call", icon: Phone, color: "bg-blue-500", action: () => window.open(`tel:${biz.businessPhone || biz.whatsappNumber}`) },
-            { label: "Location", icon: MapPin, color: "bg-rose-500", action: () => biz.googleMapsUrl && window.open(biz.googleMapsUrl, "_blank") },
-            { label: "Share", icon: Share2, color: "bg-violet-500", action: copyLink },
-          ].map(({ label, icon: Icon, color, action }) => (
-            <button key={label} onClick={action}
-              className={`${color} text-white rounded-2xl py-3.5 flex flex-col items-center gap-1.5 shadow-lg shadow-black/10 hover:opacity-90 transition-all active:scale-95`}>
-              <Icon size={20} />
-              <span className="text-[10px] font-extrabold">{label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ─────── PRODUCTS & SERVICES TABS ────────────────────────────── */}
-      {(products.length > 0 || services.length > 0) && (
-        <section className="max-w-2xl mx-auto px-4 mt-8">
-          {/* Tabs */}
-          {products.length > 0 && services.length > 0 && (
-            <div className="flex gap-2 mb-5 border-b border-slate-200 pb-0">
-              {products.length > 0 && (
-                <button onClick={() => setActiveTab("products")}
-                  className={`flex items-center gap-2 pb-3 px-1 text-sm font-extrabold border-b-2 transition-all ${activeTab === "products" ? "border-current" : "border-transparent text-slate-400"}`}
-                  style={{ color: activeTab === "products" ? st.primaryColor : undefined }}>
-                  🛍️ Products ({products.length})
-                </button>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-24 sm:pb-8">
+        {/* ─── HERO ─── */}
+        <section className={`relative overflow-hidden my-4 ${themeStyle.elev} p-6 sm:p-10 flex items-center`} style={{ background: heroBg, borderRadius: themeStyle.heroRadius, minHeight: themeStyle.bold ? "180px" : "240px" }}>
+          <div className="absolute inset-0 bg-black/35" style={{ display: themeStyle.bold ? "none" : "" }} />
+         <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-center gap-5 sm:gap-6 w-full">
+            
+            {/* Logo Wrapper: No borders, no background, full image */}
+            <div className="w-24 sm:w-36 shrink-0 flex items-center justify-center sm:justify-start">
+              {business.logoUrl ? (
+                <img 
+                  src={business.logoUrl} 
+                  className="w-full h-auto max-h-[100px] sm:max-h-[120px] object-contain drop-shadow-md" 
+                  alt={business.businessName || "Logo"} 
+                />
+              ) : (
+                <span className="text-5xl sm:text-6xl font-black text-white drop-shadow-md">
+                  {business.businessName?.[0] || "B"}
+                </span>
               )}
-              {services.length > 0 && (
-                <button onClick={() => setActiveTab("services")}
-                  className={`flex items-center gap-2 pb-3 px-1 text-sm font-extrabold border-b-2 transition-all ${activeTab === "services" ? "border-current" : "border-transparent text-slate-400"}`}
-                  style={{ color: activeTab === "services" ? st.primaryColor : undefined }}>
-                  ⚡ Services ({services.length})
-                </button>
+            </div>
+
+            {/* Text Information */}
+            <div className="text-center sm:text-left flex-1 min-w-0">
+              <h1 className="text-white font-black tracking-tight text-xl sm:text-3xl drop-shadow-lg leading-tight">
+                {headline}
+              </h1>
+              
+              <p className="text-white/90 font-bold text-xs sm:text-sm mt-1.5 drop-shadow-sm">
+                {business.category}
+                {business.city ? ` · ${business.city}` : ""}
+                {business.openTime ? ` · ${business.openTime}–${business.closeTime}` : ""}
+              </p>
+              
+              {subline && (
+                <p className="text-white/80 font-medium text-xs sm:text-[13px] mt-2 leading-relaxed max-w-xl drop-shadow-sm">
+                  {subline}
+                </p>
+              )}
+              
+              {settings.showReviews && reviews.length > 0 && (
+                <div className="inline-flex items-center gap-2 mt-3.5 bg-black/30 border border-white/10 rounded-full px-3.5 py-1.5 backdrop-blur-md shadow-sm">
+                  <Stars count={Math.round(Number(avgRating))} size={12} />
+                  <div className="w-px h-3 bg-white/20"></div>
+                  <span className="text-white text-[11px] font-bold">{avgRating}</span>
+                </div>
+              )}
+            </div>
+            
+          </div>
+        </section>
+
+        {/* ─── CONTENT BY ACTIVE TAB ──────────────────────────────────── */}
+        <main className="space-y-4">
+
+          {activeTab === "home" && (
+            <div className="space-y-4">
+              {/* CTA */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <a href={`https://wa.me/${(business.whatsappNumber || "").replace(/[^\d]/g, "")}?text=${encodeURIComponent(`Hi ${business.businessName}! I found you via your digital card.`)}`} target="_blank" rel="noreferrer"
+                  className="flex-1 flex items-center justify-center gap-2 py-3.5 sm:py-4 rounded-2xl text-sm font-black text-white shadow-lg transition-all active:scale-95" style={{ background: "#25d366" }}>
+                  <WaIcon size={16} /> {settings.ctaLabel || "Get in Touch"}
+                </a>
+                {business.businessPhone && (
+                  <a href={`tel:${business.businessPhone}`} className="flex items-center justify-center gap-2 px-5 py-3 sm:py-4 rounded-2xl text-sm font-black text-white shadow-lg transition-all active:scale-95" style={{ background: p }}>
+                    <Phone size={15} /> Call
+                  </a>
+                )}
+              </div>
+
+              {/* Quick actions */}
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                {business.whatsappNumber && (
+                  <a href={`https://wa.me/${business.whatsappNumber.replace(/[^\d]/g, "")}`} target="_blank" rel="noreferrer"
+                    className="flex flex-col items-center gap-1.5 py-3 sm:py-4 rounded-2xl border transition-all active:scale-95" style={{ borderColor: p+"30", background: p+"08" }}>
+                    <WaIcon size={16} /><span className="text-[10px] sm:text-[11px] font-bold">WhatsApp</span>
+                  </a>
+                )}
+                {business.instagramUrl && (
+                  <a href={business.instagramUrl} target="_blank" rel="noreferrer"
+                    className="flex flex-col items-center gap-1.5 py-3 sm:py-4 rounded-2xl border transition-all active:scale-95" style={{ borderColor: p+"30", background: p+"08" }}>
+                    <IgIcon size={16} /><span className="text-[10px] sm:text-[11px] font-bold">Instagram</span>
+                  </a>
+                )}
+                {business.googleReviewUrl && (
+                  <a href={business.googleReviewUrl} target="_blank" rel="noreferrer"
+                    className="flex flex-col items-center gap-1.5 py-3 sm:py-4 rounded-2xl border transition-all active:scale-95" style={{ borderColor: p+"30", background: p+"08" }}>
+                    <Star size={16} /><span className="text-[10px] sm:text-[11px] font-bold">Review</span>
+                  </a>
+                )}
+              </div>
+
+              {/* About */}
+              {business.description && (
+                <div className="p-4 sm:p-5 rounded-2xl border" style={{ borderColor: p+"25", background: p+"08", borderRadius: themeStyle.radius }}>
+                  <h2 className="text-sm sm:text-base font-black mb-2 flex items-center gap-2" style={{ color: p }}><Info size={15} /> About</h2>
+                  <p className="text-xs sm:text-[13px] leading-relaxed opacity-80">{business.description}</p>
+                </div>
+              )}
+
+              {/* Products preview */}
+              {isProductActive && settings.showProducts && products.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <h2 className="text-sm sm:text-base font-black flex items-center gap-2" style={{ color: p }}><Package size={15} /> Products</h2>
+                    <button onClick={() => setActiveTab("products")} className="text-[11px] font-bold opacity-60">View all →</button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                    {products.slice(0,4).map((item) => (
+                      <div key={item.id} className="rounded-2xl overflow-hidden border text-left hover:shadow transition-all active:scale-95" style={{ borderColor: p+"25", background: bg, borderRadius: themeStyle.radius }}>
+                        {item.imageUrl ? <img src={item.imageUrl} className="w-full h-24 sm:h-28 object-cover" alt={item.name} /> : <div className="h-24 bg-slate-100 flex items-center justify-center"><Package size={20} className="text-slate-400" /></div>}
+                        <div className="p-2.5 sm:p-3">
+                          {item.badge && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full mb-1 inline-block" style={{ background: accent, color: "#fff" }}>{item.badge}</span>}
+                          <p className="text-[11px] sm:text-xs font-bold leading-tight">{item.name}</p>
+                          <p className="text-[11px] sm:text-xs font-black mt-0.5" style={{ color: p }}>₹{Number(item.price||0).toLocaleString('en-IN')}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Services preview */}
+              {isServiceActive && settings.showServices && services.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <h2 className="text-sm sm:text-base font-black flex items-center gap-2" style={{ color: p }}><Wrench size={15} /> Services</h2>
+                    <button onClick={() => setActiveTab("services")} className="text-[11px] font-bold opacity-60">View all →</button>
+                  </div>
+                  <div className="space-y-2">
+                    {services.slice(0,3).map((s) => (
+                      <div key={s.id} className="p-3.5 sm:p-4 rounded-2xl border flex items-center justify-between" style={{ borderColor: p+"25", background: p+"08", borderRadius: themeStyle.radius }}>
+                        <div>
+                          <p className="text-xs sm:text-sm font-bold">{s.name}</p>
+                          {s.duration && <p className="text-[10px] sm:text-[11px] opacity-60 mt-0.5">{s.duration}</p>}
+                        </div>
+                        <div className="text-right">
+                          {s.price != null ? <p className="text-[11px] sm:text-sm font-black" style={{ color: p }}>₹{Number(s.price).toLocaleString('en-IN')}</p> : <p className="text-[10px] opacity-50">Call for price</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Reviews */}
+              {settings.showReviews && reviews.length > 0 && (
+                <div>
+                  <h2 className="text-sm sm:text-base font-black mb-2 flex items-center gap-2" style={{ color: p }}><Quote size={14} /> Reviews</h2>
+                  <div className="space-y-2">
+                    {reviews.slice(0,2).map((r) => (
+                      <div key={r.id} className="p-3.5 rounded-2xl border" style={{ borderColor: p+"25", background: p+"08", borderRadius: themeStyle.radius }}>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[11px] sm:text-xs font-bold">{r.reviewerName}</span>
+                          <Stars count={r.rating} size={10} />
+                        </div>
+                        <p className="text-[11px] sm:text-xs leading-relaxed opacity-80">{r.content}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           )}
 
-          {/* Products */}
-          {(activeTab === "products" || services.length === 0) && products.length > 0 && (
+          {/* PRODUCTS */}
+          {activeTab === "products" && (
             <div>
-              {products.length === 1 || services.length === 0 ? (
-                <h2 className="text-lg font-extrabold mb-4 flex items-center gap-2">
-                  🛍️ Our Products
-                </h2>
-              ) : null}
-              <div className="grid grid-cols-2 gap-3">
-                {products.map((p) => (
-                  <div key={p.id} className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-all group">
-                    {p.imageUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={p.imageUrl} alt={p.name} className="w-full h-36 object-cover group-hover:scale-[1.03] transition-transform duration-500" />
-                    ) : (
-                      <div className="w-full h-36 flex items-center justify-center text-4xl" style={{ background: st.primaryColor + "12" }}>🛍️</div>
-                    )}
-                    <div className="p-3.5">
-                      {p.badge && (
-                        <span className="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1.5 inline-block"
-                          style={{ background: st.accentColor + "25", color: st.accentColor }}>
-                          {p.badge}
-                        </span>
-                      )}
-                      <h4 className="font-extrabold text-sm text-slate-900 line-clamp-2 leading-tight">{p.name}</h4>
-                      {p.description && <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">{p.description}</p>}
-                      <div className="flex items-center justify-between mt-3">
-                        <span className="font-extrabold text-sm" style={{ color: st.primaryColor }}>
-                          {formatPrice(p.price, p.currency)}
-                        </span>
-                        {!p.inStock && <span className="text-[9px] font-bold text-slate-400">Out of stock</span>}
+              <h2 className="text-base sm:text-lg font-black mb-1">Products</h2>
+              <p className="text-[11px] sm:text-xs opacity-60 mb-4 flex items-center gap-1"><ShoppingCart size={12} /> Tap "Buy Now" — your order goes directly to our WhatsApp</p>
+              <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                {products.map((item) => (
+                  <div key={item.id} className="rounded-2xl border overflow-hidden text-left" style={{ borderColor: p+"25", background: bg, borderRadius: themeStyle.radius }}>
+                    {item.imageUrl ? <img src={item.imageUrl} className="w-full h-28 sm:h-36 object-cover" alt={item.name} /> : <div className="h-28 sm:h-36 bg-slate-100 flex items-center justify-center"><Package size={24} className="text-slate-400" /></div>}
+                    <div className="p-2.5 sm:p-3">
+                      {item.badge && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full mb-1 inline-block" style={{ background: accent, color: "#fff" }}>{item.badge}</span>}
+                      <p className="text-xs sm:text-sm font-bold">{item.name}</p>
+                      {item.description && <p className="text-[10px] sm:text-[11px] opacity-60 mt-1 leading-snug">{item.description}</p>}
+                      <div className="flex items-center justify-between mt-1.5">
+                        <span className="text-sm sm:text-base font-black" style={{ color: p }}>₹{Number(item.price||0).toLocaleString('en-IN')}</span>
+                        {!item.inStock && <span className="text-[9px] font-bold text-rose-500">Out</span>}
                       </div>
-                      <button
-                        onClick={() => setEnquiry({ item: p, type: "product" })}
-                        disabled={!p.inStock}
-                        className="mt-3 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[11px] font-extrabold text-white transition-all active:scale-95 disabled:opacity-40"
-                        style={{ background: st.primaryColor }}>
-                        <ShoppingCart size={13} /> Buy Now
+                      <button onClick={() => { setModal({ item: { _type: "product", ...item }, isOrder: true }); setSent(false); }} disabled={!item.inStock}
+                        className="mt-2 w-full py-2.5 sm:py-3 rounded-xl text-[10px] sm:text-[11px] font-black text-white flex items-center justify-center gap-1.5 transition-all active:scale-95 disabled:opacity-40" style={{ background: "#25d366", borderRadius: themeStyle.radius }}>
+                        <ShoppingCart size={12} /> Buy Now
                       </button>
                     </div>
                   </div>
@@ -334,190 +412,167 @@ export default function PublicDigitalCard({ data }) {
             </div>
           )}
 
-          {/* Services */}
-          {(activeTab === "services" || products.length === 0) && services.length > 0 && (
+          {/* SERVICES */}
+          {activeTab === "services" && (
             <div>
-              {services.length === 1 || products.length === 0 ? (
-                <h2 className="text-lg font-extrabold mb-4">⚡ Our Services</h2>
-              ) : null}
-              <div className="space-y-3">
+              <h2 className="text-base sm:text-lg font-black mb-1">Services</h2>
+              <p className="text-[11px] sm:text-xs opacity-60 mb-4 flex items-center gap-1"><MessageCircle size={12} /> Tap "Enquire" — your enquiry goes directly to our WhatsApp</p>
+              <div className="space-y-2 sm:space-y-3">
                 {services.map((s) => (
-                  <div key={s.id} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-4 flex gap-4 hover:shadow-md transition-all">
-                    {s.imageUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={s.imageUrl} alt={s.name} className="w-20 h-20 rounded-2xl object-cover shrink-0" />
-                    ) : (
-                      <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-3xl shrink-0 font-bold" style={{ background: st.primaryColor + "12", color: st.primaryColor }}>⚡</div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-extrabold text-sm text-slate-900 leading-tight">{s.name}</h4>
-                        {s.badge && (
-                          <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full shrink-0"
-                            style={{ background: st.accentColor + "25", color: st.accentColor }}>{s.badge}</span>
-                        )}
-                      </div>
-                      {s.description && <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">{s.description}</p>}
-                      <div className="flex items-center justify-between mt-2.5">
-                        <div>
-                          {s.price != null ? (
-                            <span className="font-extrabold text-sm" style={{ color: st.primaryColor }}>
-                              {s.priceLabel && <span className="text-[10px] font-semibold text-slate-400 mr-1">{s.priceLabel}</span>}
-                              {formatPrice(s.price)}
-                            </span>
-                          ) : (
-                            <span className="text-[11px] font-semibold text-slate-400">Call for price</span>
-                          )}
-                          {s.duration && <span className="ml-2 text-[10px] text-slate-400 font-semibold">· {s.duration}</span>}
+                  <div key={s.id} className="rounded-2xl border overflow-hidden" style={{ borderColor: p+"25", background: p+"08", borderRadius: themeStyle.radius }}>
+                    {s.imageUrl && <img src={s.imageUrl} className="w-full h-32 sm:h-40 object-cover" alt={s.name} />}
+                    <div className="p-3.5 sm:p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1">
+                          {s.badge && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full mb-1 inline-block" style={{ background: accent, color: "#fff" }}>{s.badge}</span>}
+                          <h3 className="text-sm sm:text-base font-black">{s.name}</h3>
+                          {s.description && <p className="text-xs opacity-70 mt-1 leading-relaxed">{s.description}</p>}
+                          <div className="flex items-center gap-2 mt-2">
+                            {s.price != null ? <span className="text-sm font-black" style={{ color: p }}><span className="text-[10px] font-semibold opacity-60 mr-1">{s.priceLabel||"Starting from"}</span>₹{Number(s.price).toLocaleString('en-IN')}</span> : <span className="text-[11px] opacity-50 font-semibold">Call for price</span>}
+                            {s.duration && <span className="text-[10px] opacity-50">· {s.duration}</span>}
+                          </div>
                         </div>
-                        <button
-                          onClick={() => setEnquiry({ item: s, type: "service" })}
-                          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-extrabold text-white transition-all active:scale-95"
-                          style={{ background: st.primaryColor }}>
-                          <MessageCircle size={12} /> Enquire
-                        </button>
                       </div>
+                      <button onClick={() => { setModal({ item: { _type: "service", ...s }, isOrder: false }); setSent(false); }}
+                        className="mt-3 w-full py-3 rounded-xl text-xs font-black text-white flex items-center justify-center gap-2 transition-all active:scale-95" style={{ background: p, borderRadius: themeStyle.radius }}>
+                        <MessageCircle size={14} /> Enquire Now
+                      </button>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           )}
-        </section>
-      )}
 
-      {/* ─────── REVIEWS ─────────────────────────────────────────────── */}
-      {st.showReviews && reviews.length > 0 && (
-        <section className="max-w-2xl mx-auto px-4 mt-8">
-          <div className="flex items-center justify-between mb-4">
+          {/* REVIEWS */}
+          {activeTab === "reviews" && (
             <div>
-              <h2 className="text-lg font-extrabold">⭐ Customer Reviews</h2>
-              <p className="text-[11px] text-slate-500 font-medium mt-0.5">{stats.avgRating} average · {stats.totalReviews} total</p>
-            </div>
-            {biz.googleReviewUrl && (
-              <a href={biz.googleReviewUrl} target="_blank" rel="noreferrer"
-                className="flex items-center gap-1 text-[11px] font-bold px-3 py-2 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 transition-all">
-                <ExternalLink size={12} /> Leave a review
-              </a>
-            )}
-          </div>
-          <div className="space-y-3">
-            {reviews.slice(0, 6).map((r) => (
-              <div key={r.id} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-4">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-9 h-9 rounded-full text-white text-xs font-extrabold flex items-center justify-center shadow-sm shrink-0"
-                    style={{ background: st.primaryColor }}>
-                    {initials(r.reviewerName)}
+              <div className="text-center mb-5">
+                <div className="text-3xl sm:text-4xl font-black" style={{ color: p }}>{avgRating}</div>
+                <Stars count={Math.round(Number(avgRating))} size={14} />
+                <p className="text-[11px] opacity-50 mt-1">{stats?.totalReviews || reviews.length} verified reviews</p>
+              </div>
+              <div className="space-y-2 sm:space-y-3">
+                {reviews.map((r) => (
+                  <div key={r.id} className="p-4 sm:p-5 rounded-2xl border" style={{ borderColor: p+"25", background: bg, borderRadius: themeStyle.radius }}>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-black" style={{ background: p, color: "#fff" }}>{r.reviewerName?.[0] || "C"}</div>
+                        <span className="text-xs font-bold">{r.reviewerName}</span>
+                      </div>
+                      <Stars count={r.rating} size={11} />
+                    </div>
+                    <p className="text-xs sm:text-[13px] leading-relaxed opacity-80">{r.content}</p>
                   </div>
+                ))}
+              </div>
+              {business.googleReviewUrl && (
+                <a href={business.googleReviewUrl} target="_blank" rel="noreferrer" className="mt-5 flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl font-black text-sm text-white shadow-lg transition-all active:scale-95" style={{ background: p, borderRadius: themeStyle.radius }}>
+                  <Star size={15} /> Write a Review on Google
+                </a>
+              )}
+            </div>
+          )}
+
+          {/* CONTACT */}
+          {activeTab === "contact" && (
+            <div className="space-y-2 sm:space-y-3">
+              <h2 className="text-base sm:text-lg font-black mb-1">Contact Us</h2>
+              {business.whatsappNumber && (
+                <a href={`https://wa.me/${business.whatsappNumber.replace(/[^\d]/g, "")}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all active:scale-95" style={{ borderColor: p+"30", background: p+"08", borderRadius: themeStyle.radius }}>
+                  <WaIcon size={18} /><div><p className="text-xs font-black">WhatsApp</p><p className="text-[11px] opacity-60">{business.whatsappNumber}</p></div><ExternalLink size={13} className="ml-auto opacity-40" />
+                </a>
+              )}
+              {business.businessPhone && (
+                <a href={`tel:${business.businessPhone}`} className="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all active:scale-95" style={{ borderColor: p+"30", background: p+"08", borderRadius: themeStyle.radius }}>
+                  <Phone size={18} /><div><p className="text-xs font-black">Phone</p><p className="text-[11px] opacity-60">{business.businessPhone}</p></div><ExternalLink size={13} className="ml-auto opacity-40" />
+                </a>
+              )}
+              {business.emailAddress && (
+                <a href={`mailto:${business.emailAddress}`} className="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all active:scale-95" style={{ borderColor: p+"30", background: p+"08", borderRadius: themeStyle.radius }}>
+                  <Mail size={18} /><div><p className="text-xs font-black">Email</p><p className="text-[11px] opacity-60">{business.emailAddress}</p></div><ExternalLink size={13} className="ml-auto opacity-40" />
+                </a>
+              )}
+              {business.shippingAddress && (
+                <div className="flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl border" style={{ borderColor: p+"30", background: p+"08", borderRadius: themeStyle.radius }}>
+                  <MapPin size={18} className="shrink-0 mt-0.5" /><div><p className="text-xs font-black">Address</p><p className="text-[11px] opacity-60 leading-relaxed">{business.shippingAddress}</p></div>
+                </div>
+              )}
+              {settings.showMap && business.googleMapsUrl && (
+                <a href={business.googleMapsUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 py-3.5 rounded-2xl font-black text-sm text-white" style={{ background: "#4285F4", borderRadius: themeStyle.radius }}>
+                  <Globe size={15} /> Open in Google Maps
+                </a>
+              )}
+              {settings.showHours && business.openTime && (
+                <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl border" style={{ borderColor: p+"30", background: p+"08", borderRadius: themeStyle.radius }}>
+                  <Clock size={18} /><div><p className="text-xs font-black">Business Hours</p><p className="text-[11px] opacity-60">{business.openTime} – {business.closeTime}</p></div>
+                </div>
+              )}
+              {business.instagramUrl && (
+                <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 py-3.5 rounded-2xl font-black text-sm text-white" style={{ background: "#e1306c", borderRadius: themeStyle.radius }}><IgIcon size={15} /> Follow on Instagram</a>
+              )}
+              {business.facebookUrl && (
+                <a href={business.facebookUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 py-3.5 rounded-2xl font-black text-sm text-white" style={{ background: "#1877f2", borderRadius: themeStyle.radius }}><ExternalLink size={15} /> Visit Facebook Page</a>
+              )}
+            </div>
+          )}
+        </main>
+
+        <div className="text-center mt-6 mb-2 opacity-40 text-[9px] sm:text-[10px] font-bold">Powered by BrandSync · {business.businessName}</div>
+      </div>
+
+      {/* ─── BOTTOM NAV (Mobile) ─────────────────────────────────────── */}
+      <nav className="fixed bottom-0 inset-x-0 z-50 sm:hidden backdrop-blur-xl border-t" style={{ backgroundColor: (themeStyle.glass ? "rgba(255,255,255,.8)" : bg) + "f7", borderColor: p + "30" }}>
+        <div className="grid grid-cols-5 h-14">
+          {navItems.map((n) => {
+            const Icon = n.icon;
+            const active = activeTab === n.id;
+            return (
+              <button key={n.id} onClick={() => setActiveTab(n.id)}
+                className="flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95">
+                <div className={active ? "px-3 py-1 rounded-full transition-all" : "px-2 py-1"} style={active ? { background: p, color: "#fff" } : {}}>
+                  <Icon size={16} strokeWidth={active ? 2.5 : 2} />
+                </div>
+                <span className="text-[9px] font-bold" style={{ color: active ? p : text + "99" }}>{n.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* ─── MODAL ─────────────────────────────────────────────────────── */}
+      {modal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] flex items-end sm:items-center justify-center p-4" onClick={() => setModal(null)}>
+          <div className="w-full max-w-md rounded-[2rem] p-5 sm:p-6 shadow-2xl animate-in slide-in-from-bottom-4" style={{ background: bg, color: text, borderRadius: themeStyle.radius }} onClick={(e) => e.stopPropagation()}>
+            {sent ? (
+              <div className="text-center py-6">
+                <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center" style={{ background: "#25d36620" }}><CheckCircle2 size={28} className="text-emerald-500" /></div>
+                <h3 className="text-base sm:text-lg font-black">Sent on WhatsApp!</h3>
+                <p className="text-xs sm:text-sm opacity-70 mt-2">{modal.isOrder ? "Your order" : "Your enquiry"} was sent to {business.businessName}.</p>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-start justify-between mb-4">
                   <div>
-                    <p className="text-xs font-extrabold text-slate-900">{r.reviewerName}</p>
-                    <Stars rating={r.rating} size={12} />
+                    <p className="text-[10px] font-black uppercase tracking-wider opacity-50">{modal.isOrder ? "Order" : "Enquiry"}</p>
+                    <h3 className="text-sm sm:text-base font-black mt-0.5">{modal.item.name}</h3>
+                    {modal.item.price != null && <p className="text-sm font-black mt-0.5" style={{ color: p }}>₹{Number(modal.item.price).toLocaleString('en-IN')}</p>}
                   </div>
+                  <button onClick={() => setModal(null)} className="opacity-40 hover:opacity-100"><X size={18} /></button>
                 </div>
-                <p className="text-[12px] text-slate-600 leading-relaxed">{r.content}</p>
-                {r.chips.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {r.chips.map((c, i) => (
-                      <span key={i} className="text-[9px] font-bold px-1.5 py-0.5 rounded"
-                        style={{ background: st.primaryColor + "12", color: st.primaryColor }}>#{c}</span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ─────── CONTACT ─────────────────────────────────────────────── */}
-      {st.showContact && (
-        <section className="max-w-2xl mx-auto px-4 mt-8">
-          <h2 className="text-lg font-extrabold mb-4">📍 Contact & Info</h2>
-          <div className="bg-white rounded-3xl border border-slate-100 shadow-sm divide-y divide-slate-100">
-            {biz.whatsappNumber && (
-              <a href={waLink(biz.whatsappNumber, `Hi ${biz.businessName}!`)} target="_blank" rel="noreferrer"
-                className="flex items-center gap-3 p-4 hover:bg-slate-50 transition-colors active:scale-[0.98]">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0"><MessageCircle size={18} className="text-emerald-600" /></div>
-                <div><p className="text-xs font-extrabold text-slate-900">WhatsApp</p><p className="text-[11px] text-slate-500">{biz.whatsappNumber}</p></div>
-                <ChevronRight size={16} className="ml-auto text-slate-300" />
-              </a>
-            )}
-            {biz.emailAddress && (
-              <a href={`mailto:${biz.emailAddress}`}
-                className="flex items-center gap-3 p-4 hover:bg-slate-50 transition-colors active:scale-[0.98]">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0"><Mail size={18} className="text-blue-600" /></div>
-                <div><p className="text-xs font-extrabold text-slate-900">Email</p><p className="text-[11px] text-slate-500">{biz.emailAddress}</p></div>
-                <ChevronRight size={16} className="ml-auto text-slate-300" />
-              </a>
-            )}
-            {biz.shippingAddress && (
-              <div className="flex items-center gap-3 p-4">
-                <div className="w-10 h-10 rounded-2xl bg-rose-50 flex items-center justify-center shrink-0"><MapPin size={18} className="text-rose-600" /></div>
-                <div><p className="text-xs font-extrabold text-slate-900">Address</p><p className="text-[11px] text-slate-500 leading-relaxed">{biz.shippingAddress}{biz.city ? `, ${biz.city}` : ""}</p></div>
-              </div>
-            )}
-            {biz.openTime && st.showHours && (
-              <div className="flex items-center gap-3 p-4">
-                <div className="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0"><Clock size={18} className="text-amber-600" /></div>
-                <div className="flex-1">
-                  <p className="text-xs font-extrabold text-slate-900">Hours</p>
-                  <p className="text-[11px] text-slate-500">{biz.openTime} – {biz.closeTime}</p>
+                <div className="space-y-3">
+                  <input type="text" placeholder="Your name *" value={form.name} onChange={(e) => setForm(f => ({...f, name:e.target.value}))} className="w-full px-4 py-3 rounded-xl text-sm font-semibold focus:outline-none" style={{ background: p+"10", border:`1px solid ${p}35`, color:text }} />
+                  <input type="tel" placeholder="WhatsApp number *" value={form.phone} onChange={(e) => setForm(f => ({...f, phone:e.target.value}))} className="w-full px-4 py-3 rounded-xl text-sm font-semibold focus:outline-none" style={{ background: p+"10", border:`1px solid ${p}35`, color:text }} />
+                  <textarea placeholder="Any special requirements? (optional)" value={form.message} onChange={(e) => setForm(f => ({...f, message:e.target.value}))} rows={2} className="w-full px-4 py-3 rounded-xl text-sm font-semibold focus:outline-none resize-none" style={{ background: p+"10", border:`1px solid ${p}35`, color:text }} />
+                  <button onClick={() => submit(modal.item, modal.isOrder)} disabled={sending || !form.name.trim() || !form.phone.trim()} className="w-full py-3.5 rounded-xl font-black text-sm text-white flex items-center justify-center gap-2 disabled:opacity-50 transition-all active:scale-95" style={{ background: "#25d366" }}>
+                    {sending ? "Sending…" : <><WaIcon size={15} /> {modal.isOrder ? "Order via WhatsApp" : "Send Enquiry"}</>}
+                  </button>
                 </div>
-                <span className={`text-[10px] font-extrabold px-2 py-1 rounded-full ${isOpen() ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-600"}`}>
-                  {isOpen() ? "Open now" : "Closed"}
-                </span>
-              </div>
+              </>
             )}
           </div>
-
-          {/* Social links */}
-          {(biz.instagramUrl || biz.facebookUrl || biz.websiteUrl) && (
-            <div className="flex gap-3 mt-3">
-              {biz.instagramUrl && (
-                <a href={biz.instagramUrl} target="_blank" rel="noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 p-3 bg-white border border-slate-100 rounded-2xl text-[11px] font-bold text-slate-700 hover:border-slate-200 transition-all active:scale-95 shadow-sm">
-                  <IgIcon size={16} className="text-pink-500" /> Instagram
-                </a>
-              )}
-              {biz.facebookUrl && (
-                <a href={biz.facebookUrl} target="_blank" rel="noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 p-3 bg-white border border-slate-100 rounded-2xl text-[11px] font-bold text-slate-700 hover:border-slate-200 transition-all active:scale-95 shadow-sm">
-                  <FbIcon size={16} className="text-blue-600" /> Facebook
-                </a>
-              )}
-              {biz.websiteUrl && (
-                <a href={biz.websiteUrl} target="_blank" rel="noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 p-3 bg-white border border-slate-100 rounded-2xl text-[11px] font-bold text-slate-700 hover:border-slate-200 transition-all active:scale-95 shadow-sm">
-                  <Globe size={16} className="text-slate-500" /> Website
-                </a>
-              )}
-            </div>
-          )}
-
-          {/* Google Maps embed */}
-          {st.showMap && biz.googleMapsUrl && (
-            <a href={biz.googleMapsUrl} target="_blank" rel="noreferrer"
-              className="mt-3 flex items-center justify-center gap-2 p-4 bg-white border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 hover:border-slate-200 transition-all active:scale-95 shadow-sm w-full">
-              <MapPin size={16} className="text-rose-500" /> View on Google Maps
-            </a>
-          )}
-        </section>
+        </div>
       )}
-
-      {/* ─────── FOOTER ──────────────────────────────────────────────── */}
-      <footer className="max-w-2xl mx-auto px-4 mt-10 pb-12 text-center">
-        <div className="h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent mb-6" />
-        <p className="text-[11px] text-slate-400 font-medium">
-          Powered by <span className="font-extrabold" style={{ color: st.primaryColor }}>BrandSync</span> · Smart Review & Digital Presence Platform
-        </p>
-        {biz.googleReviewUrl && (
-          <a href={biz.googleReviewUrl} target="_blank" rel="noreferrer"
-            className="mt-3 inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-extrabold text-white shadow-lg transition-all active:scale-95 hover:opacity-90"
-            style={{ background: st.primaryColor }}>
-            ⭐ Leave a Google Review
-          </a>
-        )}
-      </footer>
     </div>
   );
 }
