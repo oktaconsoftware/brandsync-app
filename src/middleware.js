@@ -52,7 +52,7 @@ export default auth((req) => {
   }
 
   // 3. Protect routes
-  const isProtected = ["/dashboard", "/onboarding", "/checkout"].some(path => 
+  const isProtected = ["/dashboard", "/onboarding", "/checkout", "/admin",].some(path => 
     nextUrl.pathname.startsWith(path)
   );
 
@@ -65,5 +65,5 @@ export default auth((req) => {
 
 export const config = {
   // Protects the dashboard, but explicitly ALLOWS /onboarding and /auth
-  matcher: ["/dashboard/:path*", "/api/protected/:path*"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/api/protected/:path*"],
 };

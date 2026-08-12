@@ -13,6 +13,8 @@ import {
   Users,
   CreditCard,
   Lock,
+  Megaphone,
+  Headset,
   Plus,
   Edit,
   Trash2,
@@ -77,6 +79,18 @@ export default async function AdminDashboard({ searchParams }) {
             name="marketers"
             label="Marketing Team"
             icon={<Users size={18} />}
+          />
+          <SidebarLink
+            currentTab={tab}
+            name="announcements"
+            label="Announcements"
+            icon={<Megaphone size={18} />}
+          />
+          <SidebarLink
+            currentTab={tab}
+            name="support"
+            label="Support"
+            icon={<Headset size={18} />}
           />
           <SidebarLink
             currentTab={tab}
@@ -241,8 +255,15 @@ export default async function AdminDashboard({ searchParams }) {
         {/* ── TAB 3: MARKETING TEAM ── */}
         {tab === "marketers" && <MarketersSection />}
 
-        {/* ── TAB 4: ADMIN SETTINGS ── */}
+        {/* ── TAB 4: Announcements SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
+
+        {/* ── TAB 5: Support Team SETTINGS ── */}
+        {tab === "settings" && <AdminSettingsSection />}
+
+        {/* ── TAB 6: ADMIN SETTINGS ── */}
+        {tab === "settings" && <AdminSettingsSection />}
+
       </main>
     </div>
   );

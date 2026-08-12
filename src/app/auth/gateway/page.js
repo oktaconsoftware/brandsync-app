@@ -20,9 +20,9 @@ export default async function GatewayPage() {
     // Admins go directly to admin panel
     redirect("/admin");
   } 
-  else if (role === "marketing") {
-    // Marketers go to marketing hub
-    redirect("/marketing-dashboard");
+  else if (role === "marketing" || role === "m manager") {
+    // Marketers and managers go to marketing hub
+    redirect("/marketing");
   } 
   else if (!onboarded) {
     // If they logged in with Google but HAVEN'T attached a business yet
