@@ -1,0 +1,12824 @@
+[
+ {
+   "A": "bus stop"
+ },
+ {
+   "A": "doctor"
+ },
+ {
+   "A": "dentist"
+ },
+ {
+   "A": "insurance agency"
+ },
+ {
+   "A": "atm"
+ },
+ {
+   "A": "attorney"
+ },
+ {
+   "A": "real estate agency"
+ },
+ {
+   "A": "real estate agent"
+ },
+ {
+   "A": "church"
+ },
+ {
+   "A": "building"
+ },
+ {
+   "A": "restaurant"
+ },
+ {
+   "A": "beauty salon"
+ },
+ {
+   "A": "auto repair shop"
+ },
+ {
+   "A": "corporate office"
+ },
+ {
+   "A": "medical clinic"
+ },
+ {
+   "A": "family practice physician"
+ },
+ {
+   "A": "pharmacy"
+ },
+ {
+   "A": "counselor"
+ },
+ {
+   "A": "internist"
+ },
+ {
+   "A": "general contractor"
+ },
+ {
+   "A": "chiropractor"
+ },
+ {
+   "A": "non-profit organization"
+ },
+ {
+   "A": "convenience store"
+ },
+ {
+   "A": "construction company"
+ },
+ {
+   "A": "park"
+ },
+ {
+   "A": "physical therapist"
+ },
+ {
+   "A": "hair salon"
+ },
+ {
+   "A": "association or organization"
+ },
+ {
+   "A": "apartment building"
+ },
+ {
+   "A": "gas station"
+ },
+ {
+   "A": "manufacturer"
+ },
+ {
+   "A": "river"
+ },
+ {
+   "A": "school"
+ },
+ {
+   "A": "consultant"
+ },
+ {
+   "A": "financial planner"
+ },
+ {
+   "A": "psychologist"
+ },
+ {
+   "A": "software company"
+ },
+ {
+   "A": "contractor"
+ },
+ {
+   "A": "money transfer service"
+ },
+ {
+   "A": "business management consultant"
+ },
+ {
+   "A": "farm"
+ },
+ {
+   "A": "pediatrician"
+ },
+ {
+   "A": "mortgage lender"
+ },
+ {
+   "A": "clothing store"
+ },
+ {
+   "A": "optometrist"
+ },
+ {
+   "A": "obstetrician-gynecologist"
+ },
+ {
+   "A": "accountant"
+ },
+ {
+   "A": "landscaper"
+ },
+ {
+   "A": "massage therapist"
+ },
+ {
+   "A": "roofing contractor"
+ },
+ {
+   "A": "nurse practitioner"
+ },
+ {
+   "A": "cemetery"
+ },
+ {
+   "A": "lake"
+ },
+ {
+   "A": "bank"
+ },
+ {
+   "A": "grocery store"
+ },
+ {
+   "A": "nail salon"
+ },
+ {
+   "A": "trucking company"
+ },
+ {
+   "A": "electrician"
+ },
+ {
+   "A": "store"
+ },
+ {
+   "A": "barber shop"
+ },
+ {
+   "A": "orthopedic surgeon"
+ },
+ {
+   "A": "bar"
+ },
+ {
+   "A": "hotel"
+ },
+ {
+   "A": "plumber"
+ },
+ {
+   "A": "gym"
+ },
+ {
+   "A": "home health care service"
+ },
+ {
+   "A": "investment service"
+ },
+ {
+   "A": "tax preparation service"
+ },
+ {
+   "A": "mexican restaurant"
+ },
+ {
+   "A": "city government office"
+ },
+ {
+   "A": "photographer"
+ },
+ {
+   "A": "coffee shop"
+ },
+ {
+   "A": "home builder"
+ },
+ {
+   "A": "day care center"
+ },
+ {
+   "A": "used car dealer"
+ },
+ {
+   "A": "psychiatrist"
+ },
+ {
+   "A": "pizza restaurant"
+ },
+ {
+   "A": "baptist church"
+ },
+ {
+   "A": "cell phone store"
+ },
+ {
+   "A": "fast food restaurant"
+ },
+ {
+   "A": "mailing service"
+ },
+ {
+   "A": "apartment complex"
+ },
+ {
+   "A": "social worker"
+ },
+ {
+   "A": "parking lot"
+ },
+ {
+   "A": "auto parts store"
+ },
+ {
+   "A": "cardiologist"
+ },
+ {
+   "A": "bakery"
+ },
+ {
+   "A": "website designer"
+ },
+ {
+   "A": "county government office"
+ },
+ {
+   "A": "painter"
+ },
+ {
+   "A": "property management company"
+ },
+ {
+   "A": "marketing agency"
+ },
+ {
+   "A": "auto body shop"
+ },
+ {
+   "A": "social services organization"
+ },
+ {
+   "A": "transport interchange"
+ },
+ {
+   "A": "law firm"
+ },
+ {
+   "A": "gift shop"
+ },
+ {
+   "A": "historical landmark"
+ },
+ {
+   "A": "furniture store"
+ },
+ {
+   "A": "fire station"
+ },
+ {
+   "A": "hvac contractor"
+ },
+ {
+   "A": "caterer"
+ },
+ {
+   "A": "podiatrist"
+ },
+ {
+   "A": "employment agency"
+ },
+ {
+   "A": "elementary school"
+ },
+ {
+   "A": "self-storage facility"
+ },
+ {
+   "A": "loan agency"
+ },
+ {
+   "A": "veterinarian"
+ },
+ {
+   "A": "financial consultant"
+ },
+ {
+   "A": "tire shop"
+ },
+ {
+   "A": "car dealer"
+ },
+ {
+   "A": "ophthalmologist"
+ },
+ {
+   "A": "house cleaning service"
+ },
+ {
+   "A": "surgeon"
+ },
+ {
+   "A": "car wash"
+ },
+ {
+   "A": "tourist attraction"
+ },
+ {
+   "A": "architect"
+ },
+ {
+   "A": "interior designer"
+ },
+ {
+   "A": "mental health service"
+ },
+ {
+   "A": "legal services"
+ },
+ {
+   "A": "mountain peak"
+ },
+ {
+   "A": "american restaurant"
+ },
+ {
+   "A": "florist"
+ },
+ {
+   "A": "tree service"
+ },
+ {
+   "A": "transportation service"
+ },
+ {
+   "A": "emergency care physician"
+ },
+ {
+   "A": "art gallery"
+ },
+ {
+   "A": "general practitioner"
+ },
+ {
+   "A": "concrete contractor"
+ },
+ {
+   "A": "shopping mall"
+ },
+ {
+   "A": "travel agency"
+ },
+ {
+   "A": "lawn care service"
+ },
+ {
+   "A": "warehouse"
+ },
+ {
+   "A": "speech pathologist"
+ },
+ {
+   "A": "pet groomer"
+ },
+ {
+   "A": "preschool"
+ },
+ {
+   "A": "electric vehicle charging station"
+ },
+ {
+   "A": "condominium complex"
+ },
+ {
+   "A": "dermatologist"
+ },
+ {
+   "A": "occupational therapist"
+ },
+ {
+   "A": "air conditioning contractor"
+ },
+ {
+   "A": "car detailing service"
+ },
+ {
+   "A": "shipping and mailing service"
+ },
+ {
+   "A": "tobacco shop"
+ },
+ {
+   "A": "radiologist"
+ },
+ {
+   "A": "postal code"
+ },
+ {
+   "A": "movie rental kiosk"
+ },
+ {
+   "A": "assisted living facility"
+ },
+ {
+   "A": "pest control service"
+ },
+ {
+   "A": "carpet cleaning service"
+ },
+ {
+   "A": "chinese restaurant"
+ },
+ {
+   "A": "physician assistant"
+ },
+ {
+   "A": "event venue"
+ },
+ {
+   "A": "cafe"
+ },
+ {
+   "A": "liquor store"
+ },
+ {
+   "A": "women's clothing store"
+ },
+ {
+   "A": "physical therapy clinic"
+ },
+ {
+   "A": "ravine"
+ },
+ {
+   "A": "towing service"
+ },
+ {
+   "A": "personal injury attorney"
+ },
+ {
+   "A": "jewelry store"
+ },
+ {
+   "A": "excavating contractor"
+ },
+ {
+   "A": "home goods store"
+ },
+ {
+   "A": "mortgage broker"
+ },
+ {
+   "A": "computer repair service"
+ },
+ {
+   "A": "post office"
+ },
+ {
+   "A": "neurologist"
+ },
+ {
+   "A": "nursing agency"
+ },
+ {
+   "A": "machine shop"
+ },
+ {
+   "A": "marketing consultant"
+ },
+ {
+   "A": "video production service"
+ },
+ {
+   "A": "wholesaler"
+ },
+ {
+   "A": "ice cream shop"
+ },
+ {
+   "A": "engineering consultant"
+ },
+ {
+   "A": "hiking area"
+ },
+ {
+   "A": "real estate consultant"
+ },
+ {
+   "A": "psychotherapist"
+ },
+ {
+   "A": "truck rental agency"
+ },
+ {
+   "A": "anesthesiologist"
+ },
+ {
+   "A": "sandwich shop"
+ },
+ {
+   "A": "gastroenterologist"
+ },
+ {
+   "A": "religious organization"
+ },
+ {
+   "A": "graphic designer"
+ },
+ {
+   "A": "internet marketing service"
+ },
+ {
+   "A": "campground"
+ },
+ {
+   "A": "dry cleaner"
+ },
+ {
+   "A": "personal trainer"
+ },
+ {
+   "A": "shoe store"
+ },
+ {
+   "A": "advertising agency"
+ },
+ {
+   "A": "business center"
+ },
+ {
+   "A": "medical spa"
+ },
+ {
+   "A": "martial arts school"
+ },
+ {
+   "A": "high school"
+ },
+ {
+   "A": "oncologist"
+ },
+ {
+   "A": "urologist"
+ },
+ {
+   "A": "funeral home"
+ },
+ {
+   "A": "housing development"
+ },
+ {
+   "A": "bar & grill"
+ },
+ {
+   "A": "nutritionist"
+ },
+ {
+   "A": "dollar store"
+ },
+ {
+   "A": "real estate developer"
+ },
+ {
+   "A": "boutique"
+ },
+ {
+   "A": "food bank"
+ },
+ {
+   "A": "antique store"
+ },
+ {
+   "A": "health consultant"
+ },
+ {
+   "A": "government office"
+ },
+ {
+   "A": "marriage or relationship counselor"
+ },
+ {
+   "A": "lodging"
+ },
+ {
+   "A": "laundromat"
+ },
+ {
+   "A": "distribution service"
+ },
+ {
+   "A": "dance school"
+ },
+ {
+   "A": "computer consultant"
+ },
+ {
+   "A": "electronics store"
+ },
+ {
+   "A": "home inspector"
+ },
+ {
+   "A": "museum"
+ },
+ {
+   "A": "title company"
+ },
+ {
+   "A": "university"
+ },
+ {
+   "A": "spa"
+ },
+ {
+   "A": "car rental agency"
+ },
+ {
+   "A": "lawyer"
+ },
+ {
+   "A": "medical center"
+ },
+ {
+   "A": "hardware store"
+ },
+ {
+   "A": "orthodontist"
+ },
+ {
+   "A": "storage facility"
+ },
+ {
+   "A": "sign shop"
+ },
+ {
+   "A": "medical laboratory"
+ },
+ {
+   "A": "community center"
+ },
+ {
+   "A": "radio broadcaster"
+ },
+ {
+   "A": "pain management physician"
+ },
+ {
+   "A": "physical fitness program"
+ },
+ {
+   "A": "tattoo shop"
+ },
+ {
+   "A": "kitchen remodeler"
+ },
+ {
+   "A": "otolaryngologist"
+ },
+ {
+   "A": "welder"
+ },
+ {
+   "A": "auto insurance agency"
+ },
+ {
+   "A": "thrift store"
+ },
+ {
+   "A": "garage door supplier"
+ },
+ {
+   "A": "nephrologist"
+ },
+ {
+   "A": "cabinet maker"
+ },
+ {
+   "A": "artist"
+ },
+ {
+   "A": "engineer"
+ },
+ {
+   "A": "appliance repair service"
+ },
+ {
+   "A": "recording studio"
+ },
+ {
+   "A": "hospital"
+ },
+ {
+   "A": "flooring store"
+ },
+ {
+   "A": "beauty supply store"
+ },
+ {
+   "A": "pulmonologist"
+ },
+ {
+   "A": "tutoring service"
+ },
+ {
+   "A": "medical supply store"
+ },
+ {
+   "A": "vacation home rental agency"
+ },
+ {
+   "A": "audiologist"
+ },
+ {
+   "A": "ranch"
+ },
+ {
+   "A": "fitness center"
+ },
+ {
+   "A": "mover"
+ },
+ {
+   "A": "deli"
+ },
+ {
+   "A": "handyman/handywoman/handyperson"
+ },
+ {
+   "A": "painting"
+ },
+ {
+   "A": "yoga studio"
+ },
+ {
+   "A": "italian restaurant"
+ },
+ {
+   "A": "state government office"
+ },
+ {
+   "A": "vitamin & supplements store"
+ },
+ {
+   "A": "wedding photographer"
+ },
+ {
+   "A": "plastic surgeon"
+ },
+ {
+   "A": "middle school"
+ },
+ {
+   "A": "sporting goods store"
+ },
+ {
+   "A": "bus station"
+ },
+ {
+   "A": "alternative medicine practitioner"
+ },
+ {
+   "A": "publisher"
+ },
+ {
+   "A": "housing complex"
+ },
+ {
+   "A": "family counselor"
+ },
+ {
+   "A": "heating contractor"
+ },
+ {
+   "A": "water damage restoration service"
+ },
+ {
+   "A": "portable toilet supplier"
+ },
+ {
+   "A": "car repair and maintenance service"
+ },
+ {
+   "A": "paving contractor"
+ },
+ {
+   "A": "addiction treatment center"
+ },
+ {
+   "A": "skin care clinic"
+ },
+ {
+   "A": "recycling center"
+ },
+ {
+   "A": "fence contractor"
+ },
+ {
+   "A": "mental health clinic"
+ },
+ {
+   "A": "health insurance agency"
+ },
+ {
+   "A": "weight loss service"
+ },
+ {
+   "A": "natural feature"
+ },
+ {
+   "A": "garbage collection service"
+ },
+ {
+   "A": "acupuncture clinic"
+ },
+ {
+   "A": "truck repair shop"
+ },
+ {
+   "A": "cannabis store"
+ },
+ {
+   "A": "vaporizer store"
+ },
+ {
+   "A": "seafood restaurant"
+ },
+ {
+   "A": "catholic church"
+ },
+ {
+   "A": "certified public accountant"
+ },
+ {
+   "A": "computer service"
+ },
+ {
+   "A": "commercial printer"
+ },
+ {
+   "A": "motel"
+ },
+ {
+   "A": "pet supply store"
+ },
+ {
+   "A": "locksmith"
+ },
+ {
+   "A": "nursing home"
+ },
+ {
+   "A": "water utility company"
+ },
+ {
+   "A": "registered general nurse"
+ },
+ {
+   "A": "wellness center"
+ },
+ {
+   "A": "jeweler"
+ },
+ {
+   "A": "massage spa"
+ },
+ {
+   "A": "event planner"
+ },
+ {
+   "A": "garden center"
+ },
+ {
+   "A": "barbecue restaurant"
+ },
+ {
+   "A": "bathroom remodeler"
+ },
+ {
+   "A": "dental clinic"
+ },
+ {
+   "A": "mobile home park"
+ },
+ {
+   "A": "auto glass shop"
+ },
+ {
+   "A": "pressure washing service"
+ },
+ {
+   "A": "gun shop"
+ },
+ {
+   "A": "notary public"
+ },
+ {
+   "A": "parking garage"
+ },
+ {
+   "A": "waste management service"
+ },
+ {
+   "A": "dog trainer"
+ },
+ {
+   "A": "police department"
+ },
+ {
+   "A": "landscape designer"
+ },
+ {
+   "A": "cosmetics store"
+ },
+ {
+   "A": "public library"
+ },
+ {
+   "A": "department store"
+ },
+ {
+   "A": "chicken restaurant"
+ },
+ {
+   "A": "apartment rental agency"
+ },
+ {
+   "A": "print shop"
+ },
+ {
+   "A": "industrial equipment supplier"
+ },
+ {
+   "A": "christian church"
+ },
+ {
+   "A": "book store"
+ },
+ {
+   "A": "mattress store"
+ },
+ {
+   "A": "janitorial service"
+ },
+ {
+   "A": "fraternal organization"
+ },
+ {
+   "A": "university department"
+ },
+ {
+   "A": "urgent care center"
+ },
+ {
+   "A": "swimming pool contractor"
+ },
+ {
+   "A": "flooring contractor"
+ },
+ {
+   "A": "night club"
+ },
+ {
+   "A": "supermarket"
+ },
+ {
+   "A": "training centre"
+ },
+ {
+   "A": "business to business service"
+ },
+ {
+   "A": "tax preparation"
+ },
+ {
+   "A": "drug store"
+ },
+ {
+   "A": "masonry contractor"
+ },
+ {
+   "A": "health and beauty shop"
+ },
+ {
+   "A": "playground"
+ },
+ {
+   "A": "college"
+ },
+ {
+   "A": "professional services"
+ },
+ {
+   "A": "metal fabricator"
+ },
+ {
+   "A": "bed & breakfast"
+ },
+ {
+   "A": "commercial real estate agency"
+ },
+ {
+   "A": "computer support and services"
+ },
+ {
+   "A": "financial institution"
+ },
+ {
+   "A": "pediatric dentist"
+ },
+ {
+   "A": "cleaning service"
+ },
+ {
+   "A": "logistics service"
+ },
+ {
+   "A": "environmental consultant"
+ },
+ {
+   "A": "child care agency"
+ },
+ {
+   "A": "surgical center"
+ },
+ {
+   "A": "criminal justice attorney"
+ },
+ {
+   "A": "party equipment rental service"
+ },
+ {
+   "A": "internet service provider"
+ },
+ {
+   "A": "spring"
+ },
+ {
+   "A": "e-commerce service"
+ },
+ {
+   "A": "pathologist"
+ },
+ {
+   "A": "safety equipment supplier"
+ },
+ {
+   "A": "security system supplier"
+ },
+ {
+   "A": "dry wall contractor"
+ },
+ {
+   "A": "acupuncturist"
+ },
+ {
+   "A": "passport photo processor"
+ },
+ {
+   "A": "private investigator"
+ },
+ {
+   "A": "midwife"
+ },
+ {
+   "A": "eye care center"
+ },
+ {
+   "A": "credit union"
+ },
+ {
+   "A": "airport"
+ },
+ {
+   "A": "equipment rental agency"
+ },
+ {
+   "A": "mechanic"
+ },
+ {
+   "A": "methodist church"
+ },
+ {
+   "A": "window tinting service"
+ },
+ {
+   "A": "freight forwarding service"
+ },
+ {
+   "A": "school district office"
+ },
+ {
+   "A": "boat ramp"
+ },
+ {
+   "A": "commercial cleaning service"
+ },
+ {
+   "A": "religious institution"
+ },
+ {
+   "A": "photography service"
+ },
+ {
+   "A": "home improvement store"
+ },
+ {
+   "A": "educational consultant"
+ },
+ {
+   "A": "pizza delivery"
+ },
+ {
+   "A": "hamburger restaurant"
+ },
+ {
+   "A": "neurosurgeon"
+ },
+ {
+   "A": "telecommunications service provider"
+ },
+ {
+   "A": "rv park"
+ },
+ {
+   "A": "dog breeder"
+ },
+ {
+   "A": "insulation contractor"
+ },
+ {
+   "A": "fishing charter"
+ },
+ {
+   "A": "handyman"
+ },
+ {
+   "A": "united methodist church"
+ },
+ {
+   "A": "place of worship"
+ },
+ {
+   "A": "cleaners"
+ },
+ {
+   "A": "electric utility company"
+ },
+ {
+   "A": "custom home builder"
+ },
+ {
+   "A": "baseball field"
+ },
+ {
+   "A": "land surveyor"
+ },
+ {
+   "A": "life coach"
+ },
+ {
+   "A": "bail bonds service"
+ },
+ {
+   "A": "breakfast restaurant"
+ },
+ {
+   "A": "window treatment store"
+ },
+ {
+   "A": "repair service"
+ },
+ {
+   "A": "rehabilitation center"
+ },
+ {
+   "A": "medical group"
+ },
+ {
+   "A": "craft store"
+ },
+ {
+   "A": "real estate appraiser"
+ },
+ {
+   "A": "laboratory"
+ },
+ {
+   "A": "gas company"
+ },
+ {
+   "A": "endocrinologist"
+ },
+ {
+   "A": "woodworker"
+ },
+ {
+   "A": "youth organization"
+ },
+ {
+   "A": "recreation center"
+ },
+ {
+   "A": "medical school"
+ },
+ {
+   "A": "family law attorney"
+ },
+ {
+   "A": "building materials supplier"
+ },
+ {
+   "A": "computer store"
+ },
+ {
+   "A": "canal"
+ },
+ {
+   "A": "fireworks store"
+ },
+ {
+   "A": "real estate agents"
+ },
+ {
+   "A": "japanese restaurant"
+ },
+ {
+   "A": "veterans organization"
+ },
+ {
+   "A": "optician"
+ },
+ {
+   "A": "winery"
+ },
+ {
+   "A": "plant nursery"
+ },
+ {
+   "A": "sports medicine physician"
+ },
+ {
+   "A": "pet sitter"
+ },
+ {
+   "A": "waxing hair removal service"
+ },
+ {
+   "A": "wedding venue"
+ },
+ {
+   "A": "senior citizen center"
+ },
+ {
+   "A": "club"
+ },
+ {
+   "A": "infectious disease physician"
+ },
+ {
+   "A": "limousine service"
+ },
+ {
+   "A": "education center"
+ },
+ {
+   "A": "public bathroom"
+ },
+ {
+   "A": "pet store"
+ },
+ {
+   "A": "accounting firm"
+ },
+ {
+   "A": "newspaper publisher"
+ },
+ {
+   "A": "tile contractor"
+ },
+ {
+   "A": "music instructor"
+ },
+ {
+   "A": "tanning salon"
+ },
+ {
+   "A": "photography studio"
+ },
+ {
+   "A": "wine store"
+ },
+ {
+   "A": "insurance broker"
+ },
+ {
+   "A": "oil change service"
+ },
+ {
+   "A": "bookkeeping service"
+ },
+ {
+   "A": "nature preserve"
+ },
+ {
+   "A": "driving school"
+ },
+ {
+   "A": "solar energy equipment supplier"
+ },
+ {
+   "A": "labor union"
+ },
+ {
+   "A": "oral surgeon"
+ },
+ {
+   "A": "paint store"
+ },
+ {
+   "A": "security guard service"
+ },
+ {
+   "A": "hearing aid store"
+ },
+ {
+   "A": "sports club"
+ },
+ {
+   "A": "chimney sweep"
+ },
+ {
+   "A": "juice shop"
+ },
+ {
+   "A": "vascular surgeon"
+ },
+ {
+   "A": "performing arts theater"
+ },
+ {
+   "A": "credit counseling service"
+ },
+ {
+   "A": "appliance store"
+ },
+ {
+   "A": "portrait studio"
+ },
+ {
+   "A": "auction house"
+ },
+ {
+   "A": "presbyterian church"
+ },
+ {
+   "A": "butcher shop"
+ },
+ {
+   "A": "consignment shop"
+ },
+ {
+   "A": "agricultural service"
+ },
+ {
+   "A": "rheumatologist"
+ },
+ {
+   "A": "donut shop"
+ },
+ {
+   "A": "dental laboratory"
+ },
+ {
+   "A": "day spa"
+ },
+ {
+   "A": "promotional products supplier"
+ },
+ {
+   "A": "discount store"
+ },
+ {
+   "A": "children's clothing store"
+ },
+ {
+   "A": "psychic"
+ },
+ {
+   "A": "music school"
+ },
+ {
+   "A": "remodeler"
+ },
+ {
+   "A": "allergist"
+ },
+ {
+   "A": "food products supplier"
+ },
+ {
+   "A": "gutter cleaning service"
+ },
+ {
+   "A": "men's clothing store"
+ },
+ {
+   "A": "upholstery shop"
+ },
+ {
+   "A": "educational institution"
+ },
+ {
+   "A": "media company"
+ },
+ {
+   "A": "church of christ"
+ },
+ {
+   "A": "lumber store"
+ },
+ {
+   "A": "entertainment agency"
+ },
+ {
+   "A": "brewery"
+ },
+ {
+   "A": "door supplier"
+ },
+ {
+   "A": "window cleaning service"
+ },
+ {
+   "A": "medical office"
+ },
+ {
+   "A": "window installation service"
+ },
+ {
+   "A": "business development service"
+ },
+ {
+   "A": "mobile phone repair shop"
+ },
+ {
+   "A": "fashion accessories store"
+ },
+ {
+   "A": "permanent make-up clinic"
+ },
+ {
+   "A": "toy store"
+ },
+ {
+   "A": "plastic fabrication company"
+ },
+ {
+   "A": "farm equipment supplier"
+ },
+ {
+   "A": "transit station"
+ },
+ {
+   "A": "thai restaurant"
+ },
+ {
+   "A": "charity"
+ },
+ {
+   "A": "lutheran church"
+ },
+ {
+   "A": "ambulance service"
+ },
+ {
+   "A": "air duct cleaning service"
+ },
+ {
+   "A": "electrical supply store"
+ },
+ {
+   "A": "vending machine supplier"
+ },
+ {
+   "A": "screen printer"
+ },
+ {
+   "A": "sports complex"
+ },
+ {
+   "A": "hospice"
+ },
+ {
+   "A": "medical diagnostic imaging center"
+ },
+ {
+   "A": "golf course"
+ },
+ {
+   "A": "sushi restaurant"
+ },
+ {
+   "A": "insurance company"
+ },
+ {
+   "A": "chicken wings restaurant"
+ },
+ {
+   "A": "dialysis center"
+ },
+ {
+   "A": "pawn shop"
+ },
+ {
+   "A": "building materials store"
+ },
+ {
+   "A": "estate planning attorney"
+ },
+ {
+   "A": "facial spa"
+ },
+ {
+   "A": "bicycle shop"
+ },
+ {
+   "A": "shipping company"
+ },
+ {
+   "A": "foundation"
+ },
+ {
+   "A": "hairdresser"
+ },
+ {
+   "A": "solar energy company"
+ },
+ {
+   "A": "military recruiting office"
+ },
+ {
+   "A": "dj service"
+ },
+ {
+   "A": "moving and storage service"
+ },
+ {
+   "A": "embroidery shop"
+ },
+ {
+   "A": "office supply store"
+ },
+ {
+   "A": "eyelash salon"
+ },
+ {
+   "A": "well drilling contractor"
+ },
+ {
+   "A": "learning center"
+ },
+ {
+   "A": "custom t-shirt store"
+ },
+ {
+   "A": "bridal shop"
+ },
+ {
+   "A": "tennis court"
+ },
+ {
+   "A": "library"
+ },
+ {
+   "A": "community health centre"
+ },
+ {
+   "A": "farmers' market"
+ },
+ {
+   "A": "stadium"
+ },
+ {
+   "A": "city hall"
+ },
+ {
+   "A": "bridge"
+ },
+ {
+   "A": "lodge"
+ },
+ {
+   "A": "women's health clinic"
+ },
+ {
+   "A": "live music venue"
+ },
+ {
+   "A": "plumbing supply store"
+ },
+ {
+   "A": "island"
+ },
+ {
+   "A": "diner"
+ },
+ {
+   "A": "carpenter"
+ },
+ {
+   "A": "taco restaurant"
+ },
+ {
+   "A": "medical equipment supplier"
+ },
+ {
+   "A": "art studio"
+ },
+ {
+   "A": "air conditioning repair service"
+ },
+ {
+   "A": "health food store"
+ },
+ {
+   "A": "boat repair shop"
+ },
+ {
+   "A": "endodontist"
+ },
+ {
+   "A": "asphalt contractor"
+ },
+ {
+   "A": "ready mix concrete supplier"
+ },
+ {
+   "A": "taxi service"
+ },
+ {
+   "A": "movie theater"
+ },
+ {
+   "A": "carpet store"
+ },
+ {
+   "A": "propane supplier"
+ },
+ {
+   "A": "housing authority"
+ },
+ {
+   "A": "septic system service"
+ },
+ {
+   "A": "bankruptcy attorney"
+ },
+ {
+   "A": "transmission shop"
+ },
+ {
+   "A": "picture frame shop"
+ },
+ {
+   "A": "family restaurant"
+ },
+ {
+   "A": "lighting store"
+ },
+ {
+   "A": "research institute"
+ },
+ {
+   "A": "entertainer"
+ },
+ {
+   "A": "pharmaceutical company"
+ },
+ {
+   "A": "jewelry designer"
+ },
+ {
+   "A": "indian restaurant"
+ },
+ {
+   "A": "chamber of commerce"
+ },
+ {
+   "A": "dairy farm"
+ },
+ {
+   "A": "motor vehicle dealer"
+ },
+ {
+   "A": "steak house"
+ },
+ {
+   "A": "crypto atm"
+ },
+ {
+   "A": "pilates studio"
+ },
+ {
+   "A": "garden"
+ },
+ {
+   "A": "check cashing service"
+ },
+ {
+   "A": "coworking space"
+ },
+ {
+   "A": "recruiter"
+ },
+ {
+   "A": "construction equipment supplier"
+ },
+ {
+   "A": "life insurance agency"
+ },
+ {
+   "A": "musician"
+ },
+ {
+   "A": "resort hotel"
+ },
+ {
+   "A": "divorce lawyer"
+ },
+ {
+   "A": "hematologist"
+ },
+ {
+   "A": "student dormitory"
+ },
+ {
+   "A": "medical billing service"
+ },
+ {
+   "A": "private educational institution"
+ },
+ {
+   "A": "animal hospital"
+ },
+ {
+   "A": "lawn sprinkler system contractor"
+ },
+ {
+   "A": "dessert shop"
+ },
+ {
+   "A": "shredding service"
+ },
+ {
+   "A": "public health department"
+ },
+ {
+   "A": "non-denominational church"
+ },
+ {
+   "A": "indoor lodging"
+ },
+ {
+   "A": "bike sharing station"
+ },
+ {
+   "A": "tailor"
+ },
+ {
+   "A": "appraiser"
+ },
+ {
+   "A": "mechanical contractor"
+ },
+ {
+   "A": "siding contractor"
+ },
+ {
+   "A": "tax consultant"
+ },
+ {
+   "A": "wedding service"
+ },
+ {
+   "A": "clothing alteration service"
+ },
+ {
+   "A": "motorcycle repair shop"
+ },
+ {
+   "A": "holistic medicine practitioner"
+ },
+ {
+   "A": "orthopedic clinic"
+ },
+ {
+   "A": "office space rental agency"
+ },
+ {
+   "A": "investment company"
+ },
+ {
+   "A": "horse boarding stable"
+ },
+ {
+   "A": "temp agency"
+ },
+ {
+   "A": "public relations firm"
+ },
+ {
+   "A": "dental implants periodontist"
+ },
+ {
+   "A": "marina"
+ },
+ {
+   "A": "exporter"
+ },
+ {
+   "A": "wellness program"
+ },
+ {
+   "A": "federal government office"
+ },
+ {
+   "A": "real estate attorney"
+ },
+ {
+   "A": "housing society"
+ },
+ {
+   "A": "cabinet store"
+ },
+ {
+   "A": "retirement community"
+ },
+ {
+   "A": "book publisher"
+ },
+ {
+   "A": "video game store"
+ },
+ {
+   "A": "make-up artist"
+ },
+ {
+   "A": "medical specialist"
+ },
+ {
+   "A": "banquet hall"
+ },
+ {
+   "A": "design agency"
+ },
+ {
+   "A": "establishment"
+ },
+ {
+   "A": "soccer field"
+ },
+ {
+   "A": "electronics repair shop"
+ },
+ {
+   "A": "civil engineer"
+ },
+ {
+   "A": "immigration attorney"
+ },
+ {
+   "A": "hypnotherapy service"
+ },
+ {
+   "A": "produce market"
+ },
+ {
+   "A": "oil & natural gas company"
+ },
+ {
+   "A": "conservation department"
+ },
+ {
+   "A": "vietnamese restaurant"
+ },
+ {
+   "A": "candle store"
+ },
+ {
+   "A": "bottled water supplier"
+ },
+ {
+   "A": "department of transportation"
+ },
+ {
+   "A": "photo shop"
+ },
+ {
+   "A": "mediterranean restaurant"
+ },
+ {
+   "A": "frozen yogurt shop"
+ },
+ {
+   "A": "key duplication service"
+ },
+ {
+   "A": "peninsula"
+ },
+ {
+   "A": "musical instrument store"
+ },
+ {
+   "A": "beauty product supplier"
+ },
+ {
+   "A": "boat rental service"
+ },
+ {
+   "A": "home help service agency"
+ },
+ {
+   "A": "orthotics & prosthetics service"
+ },
+ {
+   "A": "wedding planner"
+ },
+ {
+   "A": "boat dealer"
+ },
+ {
+   "A": "court reporter"
+ },
+ {
+   "A": "game store"
+ },
+ {
+   "A": "biotechnology company"
+ },
+ {
+   "A": "event management company"
+ },
+ {
+   "A": "candy store"
+ },
+ {
+   "A": "market"
+ },
+ {
+   "A": "countertop store"
+ },
+ {
+   "A": "railroad company"
+ },
+ {
+   "A": "shipping service"
+ },
+ {
+   "A": "family service center"
+ },
+ {
+   "A": "basketball court"
+ },
+ {
+   "A": "neonatal physician"
+ },
+ {
+   "A": "fishing store"
+ },
+ {
+   "A": "lounge"
+ },
+ {
+   "A": "sports bar"
+ },
+ {
+   "A": "security service"
+ },
+ {
+   "A": "health food restaurant"
+ },
+ {
+   "A": "furniture maker"
+ },
+ {
+   "A": "pool cleaning service"
+ },
+ {
+   "A": "gynecologist"
+ },
+ {
+   "A": "cancer treatment center"
+ },
+ {
+   "A": "animal feed store"
+ },
+ {
+   "A": "electronics manufacturer"
+ },
+ {
+   "A": "adult day care center"
+ },
+ {
+   "A": "gymnastics center"
+ },
+ {
+   "A": "landscaping supply store"
+ },
+ {
+   "A": "electronic parts supplier"
+ },
+ {
+   "A": "lawn mower store"
+ },
+ {
+   "A": "music store"
+ },
+ {
+   "A": "amusement center"
+ },
+ {
+   "A": "weigh station"
+ },
+ {
+   "A": "geriatrician"
+ },
+ {
+   "A": "local government office"
+ },
+ {
+   "A": "asian restaurant"
+ },
+ {
+   "A": "children's camp"
+ },
+ {
+   "A": "hobby store"
+ },
+ {
+   "A": "photo lab"
+ },
+ {
+   "A": "television station"
+ },
+ {
+   "A": "tourist information center"
+ },
+ {
+   "A": "alcoholism treatment program"
+ },
+ {
+   "A": "home cinema installation"
+ },
+ {
+   "A": "arts organization"
+ },
+ {
+   "A": "bubble tea store"
+ },
+ {
+   "A": "fabric store"
+ },
+ {
+   "A": "episcopal church"
+ },
+ {
+   "A": "pentecostal church"
+ },
+ {
+   "A": "general store"
+ },
+ {
+   "A": "uniform store"
+ },
+ {
+   "A": "general practice attorney"
+ },
+ {
+   "A": "swimming pool"
+ },
+ {
+   "A": "pet boarding service"
+ },
+ {
+   "A": "glass repair service"
+ },
+ {
+   "A": "taxidermist"
+ },
+ {
+   "A": "packaging supply store"
+ },
+ {
+   "A": "computer security service"
+ },
+ {
+   "A": "city tax office"
+ },
+ {
+   "A": "pediatric cardiologist"
+ },
+ {
+   "A": "seventh-day adventist church"
+ },
+ {
+   "A": "area"
+ },
+ {
+   "A": "health"
+ },
+ {
+   "A": "steel fabricator"
+ },
+ {
+   "A": "corporate campus"
+ },
+ {
+   "A": "translator"
+ },
+ {
+   "A": "fireplace store"
+ },
+ {
+   "A": "after school program"
+ },
+ {
+   "A": "city park"
+ },
+ {
+   "A": "sheet metal contractor"
+ },
+ {
+   "A": "group home"
+ },
+ {
+   "A": "fire protection service"
+ },
+ {
+   "A": "variety store"
+ },
+ {
+   "A": "county court"
+ },
+ {
+   "A": "granite supplier"
+ },
+ {
+   "A": "art school"
+ },
+ {
+   "A": "truck accessories store"
+ },
+ {
+   "A": "athletic field"
+ },
+ {
+   "A": "stock broker"
+ },
+ {
+   "A": "bay"
+ },
+ {
+   "A": "heating equipment supplier"
+ },
+ {
+   "A": "courier service"
+ },
+ {
+   "A": "cardiovascular and thoracic surgeon"
+ },
+ {
+   "A": "dog day care center"
+ },
+ {
+   "A": "ridge"
+ },
+ {
+   "A": "telecommunications contractor"
+ },
+ {
+   "A": "department of motor vehicles"
+ },
+ {
+   "A": "military base"
+ },
+ {
+   "A": "glass & mirror shop"
+ },
+ {
+   "A": "trailer rental service"
+ },
+ {
+   "A": "architecture firm"
+ },
+ {
+   "A": "grain elevator"
+ },
+ {
+   "A": "human resource consulting"
+ },
+ {
+   "A": "physiatrist"
+ },
+ {
+   "A": "van rental agency"
+ },
+ {
+   "A": "diagnostic center"
+ },
+ {
+   "A": "retirement home"
+ },
+ {
+   "A": "insurance attorney"
+ },
+ {
+   "A": "party store"
+ },
+ {
+   "A": "golf club"
+ },
+ {
+   "A": "car stereo store"
+ },
+ {
+   "A": "holding company"
+ },
+ {
+   "A": "emergency room"
+ },
+ {
+   "A": "film production company"
+ },
+ {
+   "A": "auto wrecker"
+ },
+ {
+   "A": "wetland"
+ },
+ {
+   "A": "stable"
+ },
+ {
+   "A": "sheriff's department"
+ },
+ {
+   "A": "motorcycle dealer"
+ },
+ {
+   "A": "structural engineer"
+ },
+ {
+   "A": "tour operator"
+ },
+ {
+   "A": "deck builder"
+ },
+ {
+   "A": "diesel engine repair service"
+ },
+ {
+   "A": "auto restoration service"
+ },
+ {
+   "A": "townhouse complex"
+ },
+ {
+   "A": "real estate rental agency"
+ },
+ {
+   "A": "pain control clinic"
+ },
+ {
+   "A": "monument maker"
+ },
+ {
+   "A": "art center"
+ },
+ {
+   "A": "bowling alley"
+ },
+ {
+   "A": "family day care service"
+ },
+ {
+   "A": "aerospace company"
+ },
+ {
+   "A": "information services"
+ },
+ {
+   "A": "reiki therapist"
+ },
+ {
+   "A": "demolition contractor"
+ },
+ {
+   "A": "truck stop"
+ },
+ {
+   "A": "cocktail bar"
+ },
+ {
+   "A": "cosmetic dentist"
+ },
+ {
+   "A": "prison"
+ },
+ {
+   "A": "lingerie store"
+ },
+ {
+   "A": "air conditioning system supplier"
+ },
+ {
+   "A": "sportswear store"
+ },
+ {
+   "A": "kennel"
+ },
+ {
+   "A": "telecommunications equipment supplier"
+ },
+ {
+   "A": "towing equipment provider"
+ },
+ {
+   "A": "auto broker"
+ },
+ {
+   "A": "electrical installation service"
+ },
+ {
+   "A": "truck dealer"
+ },
+ {
+   "A": "heliport"
+ },
+ {
+   "A": "delivery service"
+ },
+ {
+   "A": "bagel shop"
+ },
+ {
+   "A": "tax department"
+ },
+ {
+   "A": "employment center"
+ },
+ {
+   "A": "sculpture"
+ },
+ {
+   "A": "water softening equipment supplier"
+ },
+ {
+   "A": "homeowners' association"
+ },
+ {
+   "A": "rv repair shop"
+ },
+ {
+   "A": "flea market"
+ },
+ {
+   "A": "restaurant supply store"
+ },
+ {
+   "A": "electrical substation"
+ },
+ {
+   "A": "dog park"
+ },
+ {
+   "A": "jehovah's witness kingdom hall"
+ },
+ {
+   "A": "soccer club"
+ },
+ {
+   "A": "food manufacturer"
+ },
+ {
+   "A": "seafood market"
+ },
+ {
+   "A": "rv dealer"
+ },
+ {
+   "A": "homestay"
+ },
+ {
+   "A": "self service car wash"
+ },
+ {
+   "A": "laundry service"
+ },
+ {
+   "A": "swimming pool supply store"
+ },
+ {
+   "A": "web hosting company"
+ },
+ {
+   "A": "sleep clinic"
+ },
+ {
+   "A": "takeout restaurant"
+ },
+ {
+   "A": "pipe supplier"
+ },
+ {
+   "A": "oilfield"
+ },
+ {
+   "A": "window supplier"
+ },
+ {
+   "A": "airline"
+ },
+ {
+   "A": "trailer dealer"
+ },
+ {
+   "A": "produce wholesaler"
+ },
+ {
+   "A": "fashion designer"
+ },
+ {
+   "A": "currency exchange service"
+ },
+ {
+   "A": "landscape architect"
+ },
+ {
+   "A": "church of jesus christ of latter-day saints"
+ },
+ {
+   "A": "property investment"
+ },
+ {
+   "A": "kiosk"
+ },
+ {
+   "A": "sand & gravel supplier"
+ },
+ {
+   "A": "festival"
+ },
+ {
+   "A": "piano instructor"
+ },
+ {
+   "A": "cabin rental agency"
+ },
+ {
+   "A": "city courthouse"
+ },
+ {
+   "A": "dance company"
+ },
+ {
+   "A": "cake shop"
+ },
+ {
+   "A": "carpet installer"
+ },
+ {
+   "A": "public swimming pool"
+ },
+ {
+   "A": "electronics vending machine"
+ },
+ {
+   "A": "tattoo and piercing shop"
+ },
+ {
+   "A": "fire damage restoration service"
+ },
+ {
+   "A": "audio visual equipment supplier"
+ },
+ {
+   "A": "chocolate shop"
+ },
+ {
+   "A": "hair removal service"
+ },
+ {
+   "A": "state park"
+ },
+ {
+   "A": "equipment supplier"
+ },
+ {
+   "A": "investment bank"
+ },
+ {
+   "A": "roofing supply store"
+ },
+ {
+   "A": "business park"
+ },
+ {
+   "A": "collectibles store"
+ },
+ {
+   "A": "pottery store"
+ },
+ {
+   "A": "packaging company"
+ },
+ {
+   "A": "screen printing shop"
+ },
+ {
+   "A": "horse riding school"
+ },
+ {
+   "A": "marine supply store"
+ },
+ {
+   "A": "trophy shop"
+ },
+ {
+   "A": "shooting range"
+ },
+ {
+   "A": "audio visual consultant"
+ },
+ {
+   "A": "costume store"
+ },
+ {
+   "A": "swimming pool repair service"
+ },
+ {
+   "A": "wine bar"
+ },
+ {
+   "A": "historical place"
+ },
+ {
+   "A": "korean restaurant"
+ },
+ {
+   "A": "kitchen supply store"
+ },
+ {
+   "A": "auto machine shop"
+ },
+ {
+   "A": "greenhouse"
+ },
+ {
+   "A": "mountain pass"
+ },
+ {
+   "A": "cable company"
+ },
+ {
+   "A": "water treatment plant"
+ },
+ {
+   "A": "market researcher"
+ },
+ {
+   "A": "health spa"
+ },
+ {
+   "A": "rv storage facility"
+ },
+ {
+   "A": "hospital department"
+ },
+ {
+   "A": "powder coating service"
+ },
+ {
+   "A": "small engine repair service"
+ },
+ {
+   "A": "delivery restaurant"
+ },
+ {
+   "A": "welding supply store"
+ },
+ {
+   "A": "metaphysical supply store"
+ },
+ {
+   "A": "security system installer"
+ },
+ {
+   "A": "trial attorney"
+ },
+ {
+   "A": "property maintenance"
+ },
+ {
+   "A": "environmental program"
+ },
+ {
+   "A": "machining manufacturer"
+ },
+ {
+   "A": "tax attorney"
+ },
+ {
+   "A": "flight school"
+ },
+ {
+   "A": "baby store"
+ },
+ {
+   "A": "music producer"
+ },
+ {
+   "A": "shoe repair shop"
+ },
+ {
+   "A": "tour agency"
+ },
+ {
+   "A": "furniture wholesaler"
+ },
+ {
+   "A": "federal credit union"
+ },
+ {
+   "A": "scenic spot"
+ },
+ {
+   "A": "oil field equipment supplier"
+ },
+ {
+   "A": "catering food and drink supplier"
+ },
+ {
+   "A": "probation office"
+ },
+ {
+   "A": "video arcade"
+ },
+ {
+   "A": "golf cart dealer"
+ },
+ {
+   "A": "auto dent removal service"
+ },
+ {
+   "A": "bus charter"
+ },
+ {
+   "A": "donations center"
+ },
+ {
+   "A": "rug store"
+ },
+ {
+   "A": "tea house"
+ },
+ {
+   "A": "snow removal service"
+ },
+ {
+   "A": "bicycle rack"
+ },
+ {
+   "A": "fastener supplier"
+ },
+ {
+   "A": "horse trainer"
+ },
+ {
+   "A": "fire protection equipment supplier"
+ },
+ {
+   "A": "buffet restaurant"
+ },
+ {
+   "A": "beach"
+ },
+ {
+   "A": "animal shelter"
+ },
+ {
+   "A": "mosque"
+ },
+ {
+   "A": "data recovery service"
+ },
+ {
+   "A": "pub"
+ },
+ {
+   "A": "drafting service"
+ },
+ {
+   "A": "naturopathic practitioner"
+ },
+ {
+   "A": "equestrian facility"
+ },
+ {
+   "A": "picnic ground"
+ },
+ {
+   "A": "elevated"
+ },
+ {
+   "A": "government"
+ },
+ {
+   "A": "attorney referral service"
+ },
+ {
+   "A": "stone supplier"
+ },
+ {
+   "A": "emergency care service"
+ },
+ {
+   "A": "auditorium"
+ },
+ {
+   "A": "horse breeder"
+ },
+ {
+   "A": "tool store"
+ },
+ {
+   "A": "food producer"
+ },
+ {
+   "A": "employment attorney"
+ },
+ {
+   "A": "hair replacement service"
+ },
+ {
+   "A": "cookie shop"
+ },
+ {
+   "A": "assemblies of god church"
+ },
+ {
+   "A": "coin dealer"
+ },
+ {
+   "A": "building restoration service"
+ },
+ {
+   "A": "quilt shop"
+ },
+ {
+   "A": "process server"
+ },
+ {
+   "A": "junkyard"
+ },
+ {
+   "A": "country club"
+ },
+ {
+   "A": "memorial park"
+ },
+ {
+   "A": "health counselor"
+ },
+ {
+   "A": "child psychologist"
+ },
+ {
+   "A": "mediation service"
+ },
+ {
+   "A": "community college"
+ },
+ {
+   "A": "ice supplier"
+ },
+ {
+   "A": "party planner"
+ },
+ {
+   "A": "bait shop"
+ },
+ {
+   "A": "auto electrical service"
+ },
+ {
+   "A": "vintage clothing store"
+ },
+ {
+   "A": "leather goods store"
+ },
+ {
+   "A": "home insurance agency"
+ },
+ {
+   "A": "summer camp"
+ },
+ {
+   "A": "mobile home dealer"
+ },
+ {
+   "A": "veterinary care"
+ },
+ {
+   "A": "office furniture store"
+ },
+ {
+   "A": "skateboard park"
+ },
+ {
+   "A": "beverage distributor"
+ },
+ {
+   "A": "sunglasses store"
+ },
+ {
+   "A": "animal control service"
+ },
+ {
+   "A": "football field"
+ },
+ {
+   "A": "beauty school"
+ },
+ {
+   "A": "kindergarten"
+ },
+ {
+   "A": "tile store"
+ },
+ {
+   "A": "debris removal service"
+ },
+ {
+   "A": "disc golf course"
+ },
+ {
+   "A": "used tire shop"
+ },
+ {
+   "A": "christmas tree farm"
+ },
+ {
+   "A": "bus company"
+ },
+ {
+   "A": "wholesale plant nursery"
+ },
+ {
+   "A": "laser hair removal service"
+ },
+ {
+   "A": "casino"
+ },
+ {
+   "A": "outdoor sports store"
+ },
+ {
+   "A": "sports medicine clinic"
+ },
+ {
+   "A": "dvd store"
+ },
+ {
+   "A": "vacuum cleaner store"
+ },
+ {
+   "A": "church of the nazarene"
+ },
+ {
+   "A": "muffler shop"
+ },
+ {
+   "A": "softball field"
+ },
+ {
+   "A": "herb shop"
+ },
+ {
+   "A": "office equipment supplier"
+ },
+ {
+   "A": "retreat center"
+ },
+ {
+   "A": "utility contractor"
+ },
+ {
+   "A": "business administration service"
+ },
+ {
+   "A": "public works department"
+ },
+ {
+   "A": "language school"
+ },
+ {
+   "A": "gourmet grocery store"
+ },
+ {
+   "A": "business broker"
+ },
+ {
+   "A": "beer store"
+ },
+ {
+   "A": "dog walker"
+ },
+ {
+   "A": "computer training school"
+ },
+ {
+   "A": "cigar shop"
+ },
+ {
+   "A": "therapists"
+ },
+ {
+   "A": "walk-in clinic"
+ },
+ {
+   "A": "perfume store"
+ },
+ {
+   "A": "animal rescue service"
+ },
+ {
+   "A": "osteopath"
+ },
+ {
+   "A": "gift basket store"
+ },
+ {
+   "A": "solar energy contractor"
+ },
+ {
+   "A": "aviation consultant"
+ },
+ {
+   "A": "boat tour agency"
+ },
+ {
+   "A": "charter school"
+ },
+ {
+   "A": "political party office"
+ },
+ {
+   "A": "extended stay hotel"
+ },
+ {
+   "A": "aircraft supply store"
+ },
+ {
+   "A": "adult entertainment club"
+ },
+ {
+   "A": "video store"
+ },
+ {
+   "A": "saw mill"
+ },
+ {
+   "A": "business networking company"
+ },
+ {
+   "A": "drug testing service"
+ },
+ {
+   "A": "ford dealer"
+ },
+ {
+   "A": "pallet supplier"
+ },
+ {
+   "A": "photo booth"
+ },
+ {
+   "A": "pregnancy care center"
+ },
+ {
+   "A": "phone repair service"
+ },
+ {
+   "A": "proctologist"
+ },
+ {
+   "A": "coaching center"
+ },
+ {
+   "A": "wig shop"
+ },
+ {
+   "A": "furniture repair shop"
+ },
+ {
+   "A": "lawn mower repair service"
+ },
+ {
+   "A": "elevator service"
+ },
+ {
+   "A": "volunteer organization"
+ },
+ {
+   "A": "meat wholesaler"
+ },
+ {
+   "A": "wholesale bakery"
+ },
+ {
+   "A": "hair extensions supplier"
+ },
+ {
+   "A": "conference center"
+ },
+ {
+   "A": "intensivist"
+ },
+ {
+   "A": "trade school"
+ },
+ {
+   "A": "adult education school"
+ },
+ {
+   "A": "steel distributor"
+ },
+ {
+   "A": "hydraulic repair service"
+ },
+ {
+   "A": "occupational health service"
+ },
+ {
+   "A": "awning supplier"
+ },
+ {
+   "A": "forestry service"
+ },
+ {
+   "A": "smog inspection station"
+ },
+ {
+   "A": "boxing gym"
+ },
+ {
+   "A": "seafood wholesaler"
+ },
+ {
+   "A": "golf shop"
+ },
+ {
+   "A": "soul food restaurant"
+ },
+ {
+   "A": "used auto parts store"
+ },
+ {
+   "A": "outdoor furniture store"
+ },
+ {
+   "A": "chevrolet dealer"
+ },
+ {
+   "A": "t-shirt store"
+ },
+ {
+   "A": "greek restaurant"
+ },
+ {
+   "A": "vegan restaurant"
+ },
+ {
+   "A": "auto upholsterer"
+ },
+ {
+   "A": "synagogue"
+ },
+ {
+   "A": "aerial photographer"
+ },
+ {
+   "A": "urban planning department"
+ },
+ {
+   "A": "shed builder"
+ },
+ {
+   "A": "importer"
+ },
+ {
+   "A": "visitor center"
+ },
+ {
+   "A": "holiday apartment rental"
+ },
+ {
+   "A": "sports school"
+ },
+ {
+   "A": "civil engineering company"
+ },
+ {
+   "A": "sandblasting service"
+ },
+ {
+   "A": "watch store"
+ },
+ {
+   "A": "physician"
+ },
+ {
+   "A": "mechanical engineer"
+ },
+ {
+   "A": "firewood supplier"
+ },
+ {
+   "A": "motorcycle shop"
+ },
+ {
+   "A": "news service"
+ },
+ {
+   "A": "airport shuttle service"
+ },
+ {
+   "A": "boat storage facility"
+ },
+ {
+   "A": "student housing center"
+ },
+ {
+   "A": "commercial photographer"
+ },
+ {
+   "A": "food court"
+ },
+ {
+   "A": "adult entertainment store"
+ },
+ {
+   "A": "fishing pond"
+ },
+ {
+   "A": "hat shop"
+ },
+ {
+   "A": "professional organizer"
+ },
+ {
+   "A": "tractor dealer"
+ },
+ {
+   "A": "credit reporting agency"
+ },
+ {
+   "A": "montessori school"
+ },
+ {
+   "A": "mobile caterer"
+ },
+ {
+   "A": "catholic school"
+ },
+ {
+   "A": "automation company"
+ },
+ {
+   "A": "coffee roasters"
+ },
+ {
+   "A": "material handling equipment supplier"
+ },
+ {
+   "A": "sharpening service"
+ },
+ {
+   "A": "karate school"
+ },
+ {
+   "A": "money order service"
+ },
+ {
+   "A": "car racing track"
+ },
+ {
+   "A": "payroll service"
+ },
+ {
+   "A": "reef"
+ },
+ {
+   "A": "special education school"
+ },
+ {
+   "A": "crane service"
+ },
+ {
+   "A": "cruise agency"
+ },
+ {
+   "A": "embroidery service"
+ },
+ {
+   "A": "school bus service"
+ },
+ {
+   "A": "occupational medical physician"
+ },
+ {
+   "A": "research and product development"
+ },
+ {
+   "A": "horseback riding service"
+ },
+ {
+   "A": "copy shop"
+ },
+ {
+   "A": "portable building manufacturer"
+ },
+ {
+   "A": "economic development agency"
+ },
+ {
+   "A": "baseball"
+ },
+ {
+   "A": "community garden"
+ },
+ {
+   "A": "hookah bar"
+ },
+ {
+   "A": "yarn store"
+ },
+ {
+   "A": "inn"
+ },
+ {
+   "A": "chauffeur service"
+ },
+ {
+   "A": "social club"
+ },
+ {
+   "A": "asian grocery store"
+ },
+ {
+   "A": "drilling contractor"
+ },
+ {
+   "A": "comic book store"
+ },
+ {
+   "A": "sports massage therapist"
+ },
+ {
+   "A": "car repair and maintenance"
+ },
+ {
+   "A": "architectural designer"
+ },
+ {
+   "A": "camping cabin"
+ },
+ {
+   "A": "asian fusion restaurant"
+ },
+ {
+   "A": "used book store"
+ },
+ {
+   "A": "swimming lake"
+ },
+ {
+   "A": "child psychiatrist"
+ },
+ {
+   "A": "technical service"
+ },
+ {
+   "A": "garbage dump service"
+ },
+ {
+   "A": "courthouse"
+ },
+ {
+   "A": "firearms academy"
+ },
+ {
+   "A": "orchard"
+ },
+ {
+   "A": "media consultant"
+ },
+ {
+   "A": "motorcycle parts store"
+ },
+ {
+   "A": "seed supplier"
+ },
+ {
+   "A": "public safety office"
+ },
+ {
+   "A": "new american restaurant"
+ },
+ {
+   "A": "mexican grocery store"
+ },
+ {
+   "A": "music management and promotion"
+ },
+ {
+   "A": "golf instructor"
+ },
+ {
+   "A": "satellite communication service"
+ },
+ {
+   "A": "home theater store"
+ },
+ {
+   "A": "metal supplier"
+ },
+ {
+   "A": "laundry"
+ },
+ {
+   "A": "hot tub store"
+ },
+ {
+   "A": "cleaning products supplier"
+ },
+ {
+   "A": "tea store"
+ },
+ {
+   "A": "park & ride"
+ },
+ {
+   "A": "honey farm"
+ },
+ {
+   "A": "mountain cabin"
+ },
+ {
+   "A": "apostolic church"
+ },
+ {
+   "A": "hunting club"
+ },
+ {
+   "A": "greeting card shop"
+ },
+ {
+   "A": "bicycle repair shop"
+ },
+ {
+   "A": "car accessories store"
+ },
+ {
+   "A": "engraver"
+ },
+ {
+   "A": "furniture rental service"
+ },
+ {
+   "A": "outdoor swimming pool"
+ },
+ {
+   "A": "commercial agent"
+ },
+ {
+   "A": "livestock breeder"
+ },
+ {
+   "A": "public educational institution"
+ },
+ {
+   "A": "agricultural production"
+ },
+ {
+   "A": "technical school"
+ },
+ {
+   "A": "talent agency"
+ },
+ {
+   "A": "hunting area"
+ },
+ {
+   "A": "cattle farm"
+ },
+ {
+   "A": "wildlife refuge"
+ },
+ {
+   "A": "finance broker"
+ },
+ {
+   "A": "plastic surgery clinic"
+ },
+ {
+   "A": "fairground"
+ },
+ {
+   "A": "bicycle rental service"
+ },
+ {
+   "A": "religious goods store"
+ },
+ {
+   "A": "chemical plant"
+ },
+ {
+   "A": "pediatric gastroenterologist"
+ },
+ {
+   "A": "quarry"
+ },
+ {
+   "A": "clothing supplier"
+ },
+ {
+   "A": "dumpster rental service"
+ },
+ {
+   "A": "guest house"
+ },
+ {
+   "A": "amusement park ride"
+ },
+ {
+   "A": "outlet store"
+ },
+ {
+   "A": "art handcraft"
+ },
+ {
+   "A": "waterproofing company"
+ },
+ {
+   "A": "pizza takeout"
+ },
+ {
+   "A": "meat processor"
+ },
+ {
+   "A": "poultry farm"
+ },
+ {
+   "A": "strait"
+ },
+ {
+   "A": "garbage dump"
+ },
+ {
+   "A": "lasik surgeon"
+ },
+ {
+   "A": "teeth whitening service"
+ },
+ {
+   "A": "guitar instructor"
+ },
+ {
+   "A": "stained glass studio"
+ },
+ {
+   "A": "resume service"
+ },
+ {
+   "A": "aircraft rental service"
+ },
+ {
+   "A": "jamaican restaurant"
+ },
+ {
+   "A": "yoga instructor"
+ },
+ {
+   "A": "western apparel store"
+ },
+ {
+   "A": "brake shop"
+ },
+ {
+   "A": "aged care"
+ },
+ {
+   "A": "antique furniture store"
+ },
+ {
+   "A": "digital printing service"
+ },
+ {
+   "A": "car inspection station"
+ },
+ {
+   "A": "construction"
+ },
+ {
+   "A": "neurophysiologist"
+ },
+ {
+   "A": "latin american restaurant"
+ },
+ {
+   "A": "performing arts group"
+ },
+ {
+   "A": "auto body parts supplier"
+ },
+ {
+   "A": "records storage facility"
+ },
+ {
+   "A": "hot dog restaurant"
+ },
+ {
+   "A": "telephone company"
+ },
+ {
+   "A": "paralegal services provider"
+ },
+ {
+   "A": "wholesale grocer"
+ },
+ {
+   "A": "power station"
+ },
+ {
+   "A": "rest stop"
+ },
+ {
+   "A": "record store"
+ },
+ {
+   "A": "training school"
+ },
+ {
+   "A": "logging contractor"
+ },
+ {
+   "A": "estate liquidator"
+ },
+ {
+   "A": "prosthodontist"
+ },
+ {
+   "A": "truck parts supplier"
+ },
+ {
+   "A": "distillery"
+ },
+ {
+   "A": "musical instrument repair shop"
+ },
+ {
+   "A": "buddhist temple"
+ },
+ {
+   "A": "camp"
+ },
+ {
+   "A": "iron works"
+ },
+ {
+   "A": "electrical engineer"
+ },
+ {
+   "A": "salvadoran restaurant"
+ },
+ {
+   "A": "escape room center"
+ },
+ {
+   "A": "piano tuning service"
+ },
+ {
+   "A": "used furniture store"
+ },
+ {
+   "A": "bistro"
+ },
+ {
+   "A": "pediatric endocrinologist"
+ },
+ {
+   "A": "fertility clinic"
+ },
+ {
+   "A": "civil law attorney"
+ },
+ {
+   "A": "concrete product supplier"
+ },
+ {
+   "A": "atv repair shop"
+ },
+ {
+   "A": "mining company"
+ },
+ {
+   "A": "villa"
+ },
+ {
+   "A": "brewpub"
+ },
+ {
+   "A": "trailer supply store"
+ },
+ {
+   "A": "wood floor installation service"
+ },
+ {
+   "A": "public wheelchair-accessible bathroom"
+ },
+ {
+   "A": "otolaryngology clinic"
+ },
+ {
+   "A": "home automation company"
+ },
+ {
+   "A": "children's hospital"
+ },
+ {
+   "A": "floor refinishing service"
+ },
+ {
+   "A": "urology clinic"
+ },
+ {
+   "A": "bathroom supply store"
+ },
+ {
+   "A": "elder law attorney"
+ },
+ {
+   "A": "aircraft maintenance company"
+ },
+ {
+   "A": "used clothing store"
+ },
+ {
+   "A": "trailer repair shop"
+ },
+ {
+   "A": "gold dealer"
+ },
+ {
+   "A": "medical equipment manufacturer"
+ },
+ {
+   "A": "tool manufacturer"
+ },
+ {
+   "A": "cliff"
+ },
+ {
+   "A": "tennis club"
+ },
+ {
+   "A": "homeless shelter"
+ },
+ {
+   "A": "fuel supplier"
+ },
+ {
+   "A": "hand surgeon"
+ },
+ {
+   "A": "farm shop"
+ },
+ {
+   "A": "fertilizer supplier"
+ },
+ {
+   "A": "university library"
+ },
+ {
+   "A": "canoe & kayak rental service"
+ },
+ {
+   "A": "audiovisual equipment rental service"
+ },
+ {
+   "A": "swim club"
+ },
+ {
+   "A": "adoption agency"
+ },
+ {
+   "A": "real estate school"
+ },
+ {
+   "A": "surf shop"
+ },
+ {
+   "A": "call center"
+ },
+ {
+   "A": "eyebrow bar"
+ },
+ {
+   "A": "disability services and support organization"
+ },
+ {
+   "A": "salvage yard"
+ },
+ {
+   "A": "real estate"
+ },
+ {
+   "A": "evangelical church"
+ },
+ {
+   "A": "car battery store"
+ },
+ {
+   "A": "band"
+ },
+ {
+   "A": "channel"
+ },
+ {
+   "A": "ramen restaurant"
+ },
+ {
+   "A": "loss adjuster"
+ },
+ {
+   "A": "fingerprinting service"
+ },
+ {
+   "A": "meditation center"
+ },
+ {
+   "A": "vehicle shipping agent"
+ },
+ {
+   "A": "haunted house"
+ },
+ {
+   "A": "cultural landmark"
+ },
+ {
+   "A": "emergency dental service"
+ },
+ {
+   "A": "environmental health service"
+ },
+ {
+   "A": "stationery store"
+ },
+ {
+   "A": "tack shop"
+ },
+ {
+   "A": "sewing shop"
+ },
+ {
+   "A": "clothes market"
+ },
+ {
+   "A": "waterfall"
+ },
+ {
+   "A": "religious destination"
+ },
+ {
+   "A": "snack bar"
+ },
+ {
+   "A": "movie studio"
+ },
+ {
+   "A": "fine dining restaurant"
+ },
+ {
+   "A": "southern restaurant (us)"
+ },
+ {
+   "A": "immigration & naturalization service"
+ },
+ {
+   "A": "patent attorney"
+ },
+ {
+   "A": "record company"
+ },
+ {
+   "A": "telephone answering service"
+ },
+ {
+   "A": "novelty store"
+ },
+ {
+   "A": "home help"
+ },
+ {
+   "A": "caribbean restaurant"
+ },
+ {
+   "A": "blood donation center"
+ },
+ {
+   "A": "visa and passport office"
+ },
+ {
+   "A": "janitorial equipment supplier"
+ },
+ {
+   "A": "beer distributor"
+ },
+ {
+   "A": "watch repair service"
+ },
+ {
+   "A": "beautician"
+ },
+ {
+   "A": "arena"
+ },
+ {
+   "A": "wedding store"
+ },
+ {
+   "A": "spring supplier"
+ },
+ {
+   "A": "grocery delivery service"
+ },
+ {
+   "A": "construction and maintenance office"
+ },
+ {
+   "A": "import export company"
+ },
+ {
+   "A": "gardener"
+ },
+ {
+   "A": "e commerce agency"
+ },
+ {
+   "A": "art supply store"
+ },
+ {
+   "A": "forklift dealer"
+ },
+ {
+   "A": "pool hall"
+ },
+ {
+   "A": "historical society"
+ },
+ {
+   "A": "atv dealer"
+ },
+ {
+   "A": "hawaiian restaurant"
+ },
+ {
+   "A": "oral and maxillofacial surgeon"
+ },
+ {
+   "A": "protestant church"
+ },
+ {
+   "A": "stucco contractor"
+ },
+ {
+   "A": "baseball club"
+ },
+ {
+   "A": "natural goods store"
+ },
+ {
+   "A": "surgical oncologist"
+ },
+ {
+   "A": "basketball club"
+ },
+ {
+   "A": "furnished apartment building"
+ },
+ {
+   "A": "television repair service"
+ },
+ {
+   "A": "united church of christ"
+ },
+ {
+   "A": "pediatric surgeon"
+ },
+ {
+   "A": "pediatric neurologist"
+ },
+ {
+   "A": "jewelry buyer"
+ },
+ {
+   "A": "general hospital"
+ },
+ {
+   "A": "fishing pier"
+ },
+ {
+   "A": "pond"
+ },
+ {
+   "A": "moving supply store"
+ },
+ {
+   "A": "dental hygienist"
+ },
+ {
+   "A": "exercise equipment store"
+ },
+ {
+   "A": "modeling agency"
+ },
+ {
+   "A": "batting cage center"
+ },
+ {
+   "A": "ophthalmology clinic"
+ },
+ {
+   "A": "painting studio"
+ },
+ {
+   "A": "theater company"
+ },
+ {
+   "A": "glass shop"
+ },
+ {
+   "A": "self defense school"
+ },
+ {
+   "A": "heating oil supplier"
+ },
+ {
+   "A": "furniture manufacturer"
+ },
+ {
+   "A": "escrow service"
+ },
+ {
+   "A": "sod supplier"
+ },
+ {
+   "A": "herbal medicine store"
+ },
+ {
+   "A": "french restaurant"
+ },
+ {
+   "A": "physical examination center"
+ },
+ {
+   "A": "jewelry repair service"
+ },
+ {
+   "A": "swimming school"
+ },
+ {
+   "A": "christmas store"
+ },
+ {
+   "A": "hydroponics equipment supplier"
+ },
+ {
+   "A": "peruvian restaurant"
+ },
+ {
+   "A": "convention center"
+ },
+ {
+   "A": "electronics company"
+ },
+ {
+   "A": "gated community"
+ },
+ {
+   "A": "company"
+ },
+ {
+   "A": "periodontist"
+ },
+ {
+   "A": "second hand store"
+ },
+ {
+   "A": "event ticket seller"
+ },
+ {
+   "A": "auto parts manufacturer"
+ },
+ {
+   "A": "cremation service"
+ },
+ {
+   "A": "religious school"
+ },
+ {
+   "A": "archery store"
+ },
+ {
+   "A": "sports nutrition store"
+ },
+ {
+   "A": "newsstand"
+ },
+ {
+   "A": "clothing wholesaler"
+ },
+ {
+   "A": "liquidator"
+ },
+ {
+   "A": "brunch restaurant"
+ },
+ {
+   "A": "pediatric oncologist"
+ },
+ {
+   "A": "gun club"
+ },
+ {
+   "A": "orthodox synagogue"
+ },
+ {
+   "A": "swimming instructor"
+ },
+ {
+   "A": "agricultural cooperative"
+ },
+ {
+   "A": "racing car parts store"
+ },
+ {
+   "A": "small appliance repair service"
+ },
+ {
+   "A": "vineyard"
+ },
+ {
+   "A": "train station"
+ },
+ {
+   "A": "mulch supplier"
+ },
+ {
+   "A": "comedy club"
+ },
+ {
+   "A": "energy equipment and solutions"
+ },
+ {
+   "A": "pet adoption service"
+ },
+ {
+   "A": "research foundation"
+ },
+ {
+   "A": "handicapped transportation service"
+ },
+ {
+   "A": "wedding chapel"
+ },
+ {
+   "A": "home audio store"
+ },
+ {
+   "A": "hair extension technician"
+ },
+ {
+   "A": "motorsports store"
+ },
+ {
+   "A": "wine wholesaler and importer"
+ },
+ {
+   "A": "pediatric orthopedic surgeon"
+ },
+ {
+   "A": "hydraulic equipment supplier"
+ },
+ {
+   "A": "boat club"
+ },
+ {
+   "A": "sports card store"
+ },
+ {
+   "A": "head start center"
+ },
+ {
+   "A": "tex-mex restaurant"
+ },
+ {
+   "A": "gastropub"
+ },
+ {
+   "A": "social security attorney"
+ },
+ {
+   "A": "animal protection organization"
+ },
+ {
+   "A": "nursing school"
+ },
+ {
+   "A": "wholesale florist"
+ },
+ {
+   "A": "cell phone accessory store"
+ },
+ {
+   "A": "baby clothing store"
+ },
+ {
+   "A": "internet cafe"
+ },
+ {
+   "A": "emergency training"
+ },
+ {
+   "A": "tattoo artist"
+ },
+ {
+   "A": "tool rental service"
+ },
+ {
+   "A": "chemical manufacturer"
+ },
+ {
+   "A": "pediatric pulmonologist"
+ },
+ {
+   "A": "organic farm"
+ },
+ {
+   "A": "swimwear store"
+ },
+ {
+   "A": "hostel"
+ },
+ {
+   "A": "holiday home"
+ },
+ {
+   "A": "children's party service"
+ },
+ {
+   "A": "oil refinery"
+ },
+ {
+   "A": "light rail station"
+ },
+ {
+   "A": "halal restaurant"
+ },
+ {
+   "A": "food and beverage consultant"
+ },
+ {
+   "A": "landscape lighting designer"
+ },
+ {
+   "A": "executive suite rental agency"
+ },
+ {
+   "A": "beauty products wholesaler"
+ },
+ {
+   "A": "cold storage facility"
+ },
+ {
+   "A": "antique furniture restoration service"
+ },
+ {
+   "A": "cajun restaurant"
+ },
+ {
+   "A": "cosmetic surgeon"
+ },
+ {
+   "A": "cuban restaurant"
+ },
+ {
+   "A": "diesel fuel supplier"
+ },
+ {
+   "A": "scrap metal dealer"
+ },
+ {
+   "A": "x-ray lab"
+ },
+ {
+   "A": "indian grocery store"
+ },
+ {
+   "A": "tire repair shop"
+ },
+ {
+   "A": "air filter supplier"
+ },
+ {
+   "A": "video editing service"
+ },
+ {
+   "A": "miniature golf course"
+ },
+ {
+   "A": "meat products store"
+ },
+ {
+   "A": "primary school"
+ },
+ {
+   "A": "dance store"
+ },
+ {
+   "A": "playground equipment supplier"
+ },
+ {
+   "A": "ice skating rink"
+ },
+ {
+   "A": "woods"
+ },
+ {
+   "A": "printer repair service"
+ },
+ {
+   "A": "golf driving range"
+ },
+ {
+   "A": "recreational vehicle rental agency"
+ },
+ {
+   "A": "digital printer"
+ },
+ {
+   "A": "dock builder"
+ },
+ {
+   "A": "luggage store"
+ },
+ {
+   "A": "car leasing service"
+ },
+ {
+   "A": "foster care service"
+ },
+ {
+   "A": "customs broker"
+ },
+ {
+   "A": "cosmetics industry"
+ },
+ {
+   "A": "invitation printing service"
+ },
+ {
+   "A": "water park"
+ },
+ {
+   "A": "tree farm"
+ },
+ {
+   "A": "city clerk's office"
+ },
+ {
+   "A": "auto auction"
+ },
+ {
+   "A": "irrigation equipment supplier"
+ },
+ {
+   "A": "pet cemetery"
+ },
+ {
+   "A": "laboratory equipment supplier"
+ },
+ {
+   "A": "astrologer"
+ },
+ {
+   "A": "dental supply store"
+ },
+ {
+   "A": "tuxedo shop"
+ },
+ {
+   "A": "volleyball court"
+ },
+ {
+   "A": "water sports equipment rental service"
+ },
+ {
+   "A": "oil and gas exploration service"
+ },
+ {
+   "A": "children's amusement center"
+ },
+ {
+   "A": "fence supply store"
+ },
+ {
+   "A": "historical place museum"
+ },
+ {
+   "A": "cheese shop"
+ },
+ {
+   "A": "popcorn store"
+ },
+ {
+   "A": "specialized clinic"
+ },
+ {
+   "A": "salad shop"
+ },
+ {
+   "A": "flower designer"
+ },
+ {
+   "A": "electric motor repair shop"
+ },
+ {
+   "A": "plus size clothing store"
+ },
+ {
+   "A": "business related"
+ },
+ {
+   "A": "auto radiator repair service"
+ },
+ {
+   "A": "skateboard shop"
+ },
+ {
+   "A": "sightseeing tour agency"
+ },
+ {
+   "A": "upholstery cleaning service"
+ },
+ {
+   "A": "cafeteria"
+ },
+ {
+   "A": "federal courthouse"
+ },
+ {
+   "A": "surveyor"
+ },
+ {
+   "A": "middle eastern restaurant"
+ },
+ {
+   "A": "plating service"
+ },
+ {
+   "A": "child health care centre"
+ },
+ {
+   "A": "guitar store"
+ },
+ {
+   "A": "short term apartment rental agency"
+ },
+ {
+   "A": "water purification company"
+ },
+ {
+   "A": "executive search firm"
+ },
+ {
+   "A": "public parking space"
+ },
+ {
+   "A": "education"
+ },
+ {
+   "A": "hunting preserve"
+ },
+ {
+   "A": "bearing supplier"
+ },
+ {
+   "A": "cosmetics and perfumes supplier"
+ },
+ {
+   "A": "sanitation service"
+ },
+ {
+   "A": "cultural center"
+ },
+ {
+   "A": "blacksmith"
+ },
+ {
+   "A": "millwork shop"
+ },
+ {
+   "A": "yacht broker"
+ },
+ {
+   "A": "youth center"
+ },
+ {
+   "A": "engine rebuilding service"
+ },
+ {
+   "A": "meeting planning service"
+ },
+ {
+   "A": "plastic injection molding service"
+ },
+ {
+   "A": "cottage"
+ },
+ {
+   "A": "non-governmental organization"
+ },
+ {
+   "A": "boat cover supplier"
+ },
+ {
+   "A": "used appliance store"
+ },
+ {
+   "A": "handicraft"
+ },
+ {
+   "A": "piano store"
+ },
+ {
+   "A": "sewage treatment plant"
+ },
+ {
+   "A": "irish pub"
+ },
+ {
+   "A": "laser cutting service"
+ },
+ {
+   "A": "maternity store"
+ },
+ {
+   "A": "used truck dealer"
+ },
+ {
+   "A": "vocational school"
+ },
+ {
+   "A": "rock shop"
+ },
+ {
+   "A": "air conditioning store"
+ },
+ {
+   "A": "army facility"
+ },
+ {
+   "A": "reflexologist"
+ },
+ {
+   "A": "log home builder"
+ },
+ {
+   "A": "screen repair service"
+ },
+ {
+   "A": "indoor playground"
+ },
+ {
+   "A": "spice store"
+ },
+ {
+   "A": "social security office"
+ },
+ {
+   "A": "metal finisher"
+ },
+ {
+   "A": "amusement park"
+ },
+ {
+   "A": "tent rental service"
+ },
+ {
+   "A": "yacht club"
+ },
+ {
+   "A": "event technology service"
+ },
+ {
+   "A": "wedding bakery"
+ },
+ {
+   "A": "auto market"
+ },
+ {
+   "A": "appliance parts supplier"
+ },
+ {
+   "A": "water treatment supplier"
+ },
+ {
+   "A": "jeep dealer"
+ },
+ {
+   "A": "scuba instructor"
+ },
+ {
+   "A": "shower door shop"
+ },
+ {
+   "A": "washer & dryer repair service"
+ },
+ {
+   "A": "interior construction contractor"
+ },
+ {
+   "A": "serviced apartment"
+ },
+ {
+   "A": "fruit and vegetable store"
+ },
+ {
+   "A": "paintball center"
+ },
+ {
+   "A": "boat builders"
+ },
+ {
+   "A": "debt collection agency"
+ },
+ {
+   "A": "bingo hall"
+ },
+ {
+   "A": "cottage rental"
+ },
+ {
+   "A": "wood floor refinishing service"
+ },
+ {
+   "A": "reservoir"
+ },
+ {
+   "A": "public university"
+ },
+ {
+   "A": "free parking lot"
+ },
+ {
+   "A": "dominican restaurant"
+ },
+ {
+   "A": "career guidance service"
+ },
+ {
+   "A": "construction material wholesaler"
+ },
+ {
+   "A": "hindu temple"
+ },
+ {
+   "A": "coffee store"
+ },
+ {
+   "A": "industrial gas supplier"
+ },
+ {
+   "A": "garage builder"
+ },
+ {
+   "A": "custom label printer"
+ },
+ {
+   "A": "zoo"
+ },
+ {
+   "A": "dating service"
+ },
+ {
+   "A": "trailer manufacturer"
+ },
+ {
+   "A": "art museum"
+ },
+ {
+   "A": "heritage building"
+ },
+ {
+   "A": "coffee stand"
+ },
+ {
+   "A": "chimney services"
+ },
+ {
+   "A": "internet shop"
+ },
+ {
+   "A": "paper distributor"
+ },
+ {
+   "A": "valet parking service"
+ },
+ {
+   "A": "building consultant"
+ },
+ {
+   "A": "scooter rental service"
+ },
+ {
+   "A": "warehouse store"
+ },
+ {
+   "A": "beach pavillion"
+ },
+ {
+   "A": "woodworking supply store"
+ },
+ {
+   "A": "psychiatric hospital"
+ },
+ {
+   "A": "fish farm"
+ },
+ {
+   "A": "turf supplier"
+ },
+ {
+   "A": "pediatric ophthalmologist"
+ },
+ {
+   "A": "tropical fish store"
+ },
+ {
+   "A": "lighting manufacturer"
+ },
+ {
+   "A": "toner cartridge supplier"
+ },
+ {
+   "A": "veterans affairs department"
+ },
+ {
+   "A": "hot dog stand"
+ },
+ {
+   "A": "road construction company"
+ },
+ {
+   "A": "spa and health club"
+ },
+ {
+   "A": "public golf course"
+ },
+ {
+   "A": "wholesale jeweler"
+ },
+ {
+   "A": "body piercing shop"
+ },
+ {
+   "A": "roller skating rink"
+ },
+ {
+   "A": "food processing company"
+ },
+ {
+   "A": "private university"
+ },
+ {
+   "A": "private equity firm"
+ },
+ {
+   "A": "pump supplier"
+ },
+ {
+   "A": "fire protection consultant"
+ },
+ {
+   "A": "copier repair service"
+ },
+ {
+   "A": "souvenir store"
+ },
+ {
+   "A": "state liquor store"
+ },
+ {
+   "A": "arborist and tree surgeon"
+ },
+ {
+   "A": "filipino restaurant"
+ },
+ {
+   "A": "holiday apartment"
+ },
+ {
+   "A": "medical transcription service"
+ },
+ {
+   "A": "ballet school"
+ },
+ {
+   "A": "wood stove shop"
+ },
+ {
+   "A": "pretzel store"
+ },
+ {
+   "A": "electrolysis hair removal service"
+ },
+ {
+   "A": "outdoor clothing and equipment shop"
+ },
+ {
+   "A": "divorce service"
+ },
+ {
+   "A": "organic shop"
+ },
+ {
+   "A": "orthodox church"
+ },
+ {
+   "A": "t-shirt company"
+ },
+ {
+   "A": "history museum"
+ },
+ {
+   "A": "wheel store"
+ },
+ {
+   "A": "sewing company"
+ },
+ {
+   "A": "cheesesteak restaurant"
+ },
+ {
+   "A": "amphitheater"
+ },
+ {
+   "A": "auto tag agency"
+ },
+ {
+   "A": "asbestos testing service"
+ },
+ {
+   "A": "foundry"
+ },
+ {
+   "A": "youth social services organization"
+ },
+ {
+   "A": "auto bodywork mechanic"
+ },
+ {
+   "A": "generator shop"
+ },
+ {
+   "A": "masonic center"
+ },
+ {
+   "A": "movie rental"
+ },
+ {
+   "A": "racecourse"
+ },
+ {
+   "A": "movie rental store"
+ },
+ {
+   "A": "building design company"
+ },
+ {
+   "A": "scouting"
+ },
+ {
+   "A": "bariatric surgeon"
+ },
+ {
+   "A": "mobility equipment supplier"
+ },
+ {
+   "A": "water filter supplier"
+ },
+ {
+   "A": "serviced accommodation"
+ },
+ {
+   "A": "low income housing program"
+ },
+ {
+   "A": "dive shop"
+ },
+ {
+   "A": "commercial refrigeration"
+ },
+ {
+   "A": "services"
+ },
+ {
+   "A": "energy supplier"
+ },
+ {
+   "A": "auto tune up service"
+ },
+ {
+   "A": "construction machine rental service"
+ },
+ {
+   "A": "magician"
+ },
+ {
+   "A": "mri center"
+ },
+ {
+   "A": "marble contractor"
+ },
+ {
+   "A": "international trade consultant"
+ },
+ {
+   "A": "fertility physician"
+ },
+ {
+   "A": "interior decorator"
+ },
+ {
+   "A": "linens store"
+ },
+ {
+   "A": "exhibit"
+ },
+ {
+   "A": "school administrator"
+ },
+ {
+   "A": "log cabins"
+ },
+ {
+   "A": "venture capital company"
+ },
+ {
+   "A": "boot store"
+ },
+ {
+   "A": "environmental organization"
+ },
+ {
+   "A": "plaza"
+ },
+ {
+   "A": "christian book store"
+ },
+ {
+   "A": "off roading area"
+ },
+ {
+   "A": "apartments"
+ },
+ {
+   "A": "spiritist center"
+ },
+ {
+   "A": "doula"
+ },
+ {
+   "A": "diabetes center"
+ },
+ {
+   "A": "transcription service"
+ },
+ {
+   "A": "drama school"
+ },
+ {
+   "A": "skin care products vending machine"
+ },
+ {
+   "A": "off-road race track"
+ },
+ {
+   "A": "lighting contractor"
+ },
+ {
+   "A": "toll booth"
+ },
+ {
+   "A": "honda dealer"
+ },
+ {
+   "A": "administrative attorney"
+ },
+ {
+   "A": "airline ticket agency"
+ },
+ {
+   "A": "database management company"
+ },
+ {
+   "A": "chapel"
+ },
+ {
+   "A": "foreign consulate"
+ },
+ {
+   "A": "image consultant"
+ },
+ {
+   "A": "colombian restaurant"
+ },
+ {
+   "A": "art dealer"
+ },
+ {
+   "A": "toyota dealer"
+ },
+ {
+   "A": "auto accessories wholesaler"
+ },
+ {
+   "A": "volleyball club"
+ },
+ {
+   "A": "taekwondo school"
+ },
+ {
+   "A": "scaffolding rental service"
+ },
+ {
+   "A": "mennonite church"
+ },
+ {
+   "A": "wood supplier"
+ },
+ {
+   "A": "environmental engineer"
+ },
+ {
+   "A": "football club"
+ },
+ {
+   "A": "concert hall"
+ },
+ {
+   "A": "trading card store"
+ },
+ {
+   "A": "pediatric nephrologist"
+ },
+ {
+   "A": "athletic club"
+ },
+ {
+   "A": "ear piercing service"
+ },
+ {
+   "A": "nissan dealer"
+ },
+ {
+   "A": "private tutor"
+ },
+ {
+   "A": "mission"
+ },
+ {
+   "A": "music publisher"
+ },
+ {
+   "A": "alternative fuel station"
+ },
+ {
+   "A": "birth center"
+ },
+ {
+   "A": "flower delivery"
+ },
+ {
+   "A": "bottle & can redemption center"
+ },
+ {
+   "A": "childrens store"
+ },
+ {
+   "A": "condominium rental agency"
+ },
+ {
+   "A": "martial arts club"
+ },
+ {
+   "A": "aggregate supplier"
+ },
+ {
+   "A": "food store"
+ },
+ {
+   "A": "balloon artist"
+ },
+ {
+   "A": "ski resort"
+ },
+ {
+   "A": "diamond dealer"
+ },
+ {
+   "A": "puerto rican restaurant"
+ },
+ {
+   "A": "topsoil supplier"
+ },
+ {
+   "A": "food broker"
+ },
+ {
+   "A": "pumpkin patch"
+ },
+ {
+   "A": "amusement machine supplier"
+ },
+ {
+   "A": "educational testing service"
+ },
+ {
+   "A": "dental school"
+ },
+ {
+   "A": "sewing machine repair service"
+ },
+ {
+   "A": "car finance and loan company"
+ },
+ {
+   "A": "transplant surgeon"
+ },
+ {
+   "A": "military cemetery"
+ },
+ {
+   "A": "logistics"
+ },
+ {
+   "A": "spanish restaurant"
+ },
+ {
+   "A": "homeless service"
+ },
+ {
+   "A": "mine"
+ },
+ {
+   "A": "bead store"
+ },
+ {
+   "A": "smoke shop"
+ },
+ {
+   "A": "warehouse club"
+ },
+ {
+   "A": "african goods store"
+ },
+ {
+   "A": "public beach"
+ },
+ {
+   "A": "tennis instructor"
+ },
+ {
+   "A": "aquarium shop"
+ },
+ {
+   "A": "agricultural product wholesaler"
+ },
+ {
+   "A": "bowling supply shop"
+ },
+ {
+   "A": "pediatric urologist"
+ },
+ {
+   "A": "cosmetic products manufacturer"
+ },
+ {
+   "A": "petroleum products company"
+ },
+ {
+   "A": "oil store"
+ },
+ {
+   "A": "chemical industry"
+ },
+ {
+   "A": "council"
+ },
+ {
+   "A": "pastry shop"
+ },
+ {
+   "A": "dress store"
+ },
+ {
+   "A": "driver's license office"
+ },
+ {
+   "A": "fire department equipment supplier"
+ },
+ {
+   "A": "dessert restaurant"
+ },
+ {
+   "A": "meditation instructor"
+ },
+ {
+   "A": "occupational safety and health"
+ },
+ {
+   "A": "surplus store"
+ },
+ {
+   "A": "rubber products supplier"
+ },
+ {
+   "A": "retail space rental agency"
+ },
+ {
+   "A": "weather forecast service"
+ },
+ {
+   "A": "archery range"
+ },
+ {
+   "A": "auto parts market"
+ },
+ {
+   "A": "emergency veterinarian service"
+ },
+ {
+   "A": "3d printing service"
+ },
+ {
+   "A": "aluminum supplier"
+ },
+ {
+   "A": "solar photovoltaic power plant"
+ },
+ {
+   "A": "veterans center"
+ },
+ {
+   "A": "grill"
+ },
+ {
+   "A": "emergency training school"
+ },
+ {
+   "A": "anglican church"
+ },
+ {
+   "A": "running store"
+ },
+ {
+   "A": "food and drink"
+ },
+ {
+   "A": "computer software store"
+ },
+ {
+   "A": "outdoor activity organiser"
+ },
+ {
+   "A": "automobile storage facility"
+ },
+ {
+   "A": "custom tailor"
+ },
+ {
+   "A": "gambling house"
+ },
+ {
+   "A": "camera store"
+ },
+ {
+   "A": "industrial consultant"
+ },
+ {
+   "A": "athletic track"
+ },
+ {
+   "A": "heart hospital"
+ },
+ {
+   "A": "camping store"
+ },
+ {
+   "A": "korean barbecue restaurant"
+ },
+ {
+   "A": "karaoke bar"
+ },
+ {
+   "A": "air compressor supplier"
+ },
+ {
+   "A": "storage"
+ },
+ {
+   "A": "sports memorabilia store"
+ },
+ {
+   "A": "halfway house"
+ },
+ {
+   "A": "water works equipment supplier"
+ },
+ {
+   "A": "thai massage therapist"
+ },
+ {
+   "A": "fishing camp"
+ },
+ {
+   "A": "culinary school"
+ },
+ {
+   "A": "residents association"
+ },
+ {
+   "A": "communications tower"
+ },
+ {
+   "A": "army & navy surplus shop"
+ },
+ {
+   "A": "agricultural organization"
+ },
+ {
+   "A": "ski shop"
+ },
+ {
+   "A": "animation studio"
+ },
+ {
+   "A": "disability services & support organisation"
+ },
+ {
+   "A": "grill store"
+ },
+ {
+   "A": "crane rental agency"
+ },
+ {
+   "A": "formal wear store"
+ },
+ {
+   "A": "tool & die shop"
+ },
+ {
+   "A": "tattoo removal service"
+ },
+ {
+   "A": "fabric wholesaler"
+ },
+ {
+   "A": "board of education"
+ },
+ {
+   "A": "brewing supply store"
+ },
+ {
+   "A": "carpet wholesaler"
+ },
+ {
+   "A": "travel clinic"
+ },
+ {
+   "A": "state department of transportation"
+ },
+ {
+   "A": "mammography service"
+ },
+ {
+   "A": "license bureau"
+ },
+ {
+   "A": "clock repair service"
+ },
+ {
+   "A": "car sharing location"
+ },
+ {
+   "A": "foreclosure service"
+ },
+ {
+   "A": "trucking school"
+ },
+ {
+   "A": "harbor"
+ },
+ {
+   "A": "electrical equipment supplier"
+ },
+ {
+   "A": "artistic handicrafts"
+ },
+ {
+   "A": "livestock auction house"
+ },
+ {
+   "A": "intersection"
+ },
+ {
+   "A": "cupcake shop"
+ },
+ {
+   "A": "fire alarm supplier"
+ },
+ {
+   "A": "scrapbooking store"
+ },
+ {
+   "A": "refrigerator repair service"
+ },
+ {
+   "A": "wallpaper store"
+ },
+ {
+   "A": "drainage service"
+ },
+ {
+   "A": "rodeo"
+ },
+ {
+   "A": "junk dealer"
+ },
+ {
+   "A": "bedding store"
+ },
+ {
+   "A": "blinds shop"
+ },
+ {
+   "A": "homeopath"
+ },
+ {
+   "A": "herbalist"
+ },
+ {
+   "A": "family planning center"
+ },
+ {
+   "A": "reformed church"
+ },
+ {
+   "A": "flower market"
+ },
+ {
+   "A": "pediatric hematologist"
+ },
+ {
+   "A": "orchestra"
+ },
+ {
+   "A": "food"
+ },
+ {
+   "A": "genealogist"
+ },
+ {
+   "A": "wildlife park"
+ },
+ {
+   "A": "fitness equipment wholesaler"
+ },
+ {
+   "A": "immunologist"
+ },
+ {
+   "A": "acoustical consultant"
+ },
+ {
+   "A": "building lots sales agency"
+ },
+ {
+   "A": "water testing service"
+ },
+ {
+   "A": "burglar alarm store"
+ },
+ {
+   "A": "gmc dealer"
+ },
+ {
+   "A": "national forest"
+ },
+ {
+   "A": "hose supplier"
+ },
+ {
+   "A": "educational supply store"
+ },
+ {
+   "A": "bouncy castle hire"
+ },
+ {
+   "A": "office"
+ },
+ {
+   "A": "unitarian universalist church"
+ },
+ {
+   "A": "contact lenses supplier"
+ },
+ {
+   "A": "oxygen equipment supplier"
+ },
+ {
+   "A": "building firm"
+ },
+ {
+   "A": "aviation"
+ },
+ {
+   "A": "computer networking service"
+ },
+ {
+   "A": "vacuum cleaner repair shop"
+ },
+ {
+   "A": "housing association"
+ },
+ {
+   "A": "subway station"
+ },
+ {
+   "A": "adult foster care service"
+ },
+ {
+   "A": "corporate entertainment service"
+ },
+ {
+   "A": "vehicle wrapping service"
+ },
+ {
+   "A": "pet care service"
+ },
+ {
+   "A": "shrine"
+ },
+ {
+   "A": "english language school"
+ },
+ {
+   "A": "psychoanalyst"
+ },
+ {
+   "A": "billiards supply store"
+ },
+ {
+   "A": "balloon store"
+ },
+ {
+   "A": "livestock producer"
+ },
+ {
+   "A": "water works"
+ },
+ {
+   "A": "buick dealer"
+ },
+ {
+   "A": "ballroom dance instructor"
+ },
+ {
+   "A": "passport office"
+ },
+ {
+   "A": "car service"
+ },
+ {
+   "A": "costume jewelry shop"
+ },
+ {
+   "A": "advertising service"
+ },
+ {
+   "A": "oil wholesaler"
+ },
+ {
+   "A": "artificial plant supplier"
+ },
+ {
+   "A": "brazilian restaurant"
+ },
+ {
+   "A": "medical technology manufacturer"
+ },
+ {
+   "A": "std testing service"
+ },
+ {
+   "A": "wheel alignment service"
+ },
+ {
+   "A": "farm equipment repair service"
+ },
+ {
+   "A": "luggage storage facility"
+ },
+ {
+   "A": "battery store"
+ },
+ {
+   "A": "stylist"
+ },
+ {
+   "A": "fire protection system supplier"
+ },
+ {
+   "A": "livestock dealer"
+ },
+ {
+   "A": "lighting consultant"
+ },
+ {
+   "A": "paper mill"
+ },
+ {
+   "A": "oriental rug store"
+ },
+ {
+   "A": "indoor golf course"
+ },
+ {
+   "A": "medical examiner"
+ },
+ {
+   "A": "barber supply store"
+ },
+ {
+   "A": "barrel supplier"
+ },
+ {
+   "A": "kosher restaurant"
+ },
+ {
+   "A": "art restoration service"
+ },
+ {
+   "A": "district attorney"
+ },
+ {
+   "A": "countertop contractor"
+ },
+ {
+   "A": "paving materials supplier"
+ },
+ {
+   "A": "wholesale market"
+ },
+ {
+   "A": "raft trip outfitter"
+ },
+ {
+   "A": "tuning automobile"
+ },
+ {
+   "A": "accounting software company"
+ },
+ {
+   "A": "design engineer"
+ },
+ {
+   "A": "calvary chapel church"
+ },
+ {
+   "A": "civic center"
+ },
+ {
+   "A": "business school"
+ },
+ {
+   "A": "rock climbing"
+ },
+ {
+   "A": "asphalt mixing plant"
+ },
+ {
+   "A": "theater production"
+ },
+ {
+   "A": "soft drinks shop"
+ },
+ {
+   "A": "pen store"
+ },
+ {
+   "A": "hyundai dealer"
+ },
+ {
+   "A": "lottery retailer"
+ },
+ {
+   "A": "local history museum"
+ },
+ {
+   "A": "dance hall"
+ },
+ {
+   "A": "seminary"
+ },
+ {
+   "A": "handbags shop"
+ },
+ {
+   "A": "vegetarian restaurant"
+ },
+ {
+   "A": "shelter"
+ },
+ {
+   "A": "adventure sports"
+ },
+ {
+   "A": "typing service"
+ },
+ {
+   "A": "forensic consultant"
+ },
+ {
+   "A": "industrial real estate agency"
+ },
+ {
+   "A": "hydroelectric power plant"
+ },
+ {
+   "A": "leasing service"
+ },
+ {
+   "A": "patio enclosure supplier"
+ },
+ {
+   "A": "bankruptcy service"
+ },
+ {
+   "A": "kia dealer"
+ },
+ {
+   "A": "botanical garden"
+ },
+ {
+   "A": "wool store"
+ },
+ {
+   "A": "glass blower"
+ },
+ {
+   "A": "coin cashing machine"
+ },
+ {
+   "A": "local medical services"
+ },
+ {
+   "A": "sports activity location"
+ },
+ {
+   "A": "tractor repair shop"
+ },
+ {
+   "A": "youth club"
+ },
+ {
+   "A": "lighting wholesaler"
+ },
+ {
+   "A": "entertainment"
+ },
+ {
+   "A": "regional airport"
+ },
+ {
+   "A": "department of public safety"
+ },
+ {
+   "A": "women's organization"
+ },
+ {
+   "A": "aquarium"
+ },
+ {
+   "A": "newspaper advertising department"
+ },
+ {
+   "A": "furnace repair service"
+ },
+ {
+   "A": "denture care center"
+ },
+ {
+   "A": "hispanic church"
+ },
+ {
+   "A": "korean church"
+ },
+ {
+   "A": "beer garden"
+ },
+ {
+   "A": "metal construction company"
+ },
+ {
+   "A": "aromatherapy service"
+ },
+ {
+   "A": "craniosacral therapy"
+ },
+ {
+   "A": "hay supplier"
+ },
+ {
+   "A": "accounting"
+ },
+ {
+   "A": "fishing club"
+ },
+ {
+   "A": "bbq area"
+ },
+ {
+   "A": "mapping service"
+ },
+ {
+   "A": "pet trainer"
+ },
+ {
+   "A": "self-catering accommodation"
+ },
+ {
+   "A": "printing equipment and supplies"
+ },
+ {
+   "A": "cooking class"
+ },
+ {
+   "A": "mobile home supply store"
+ },
+ {
+   "A": "car alarm supplier"
+ },
+ {
+   "A": "tax collector's office"
+ },
+ {
+   "A": "full gospel church"
+ },
+ {
+   "A": "hepatologist"
+ },
+ {
+   "A": "furnace store"
+ },
+ {
+   "A": "tax assessor"
+ },
+ {
+   "A": "chemical wholesaler"
+ },
+ {
+   "A": "bus and coach company"
+ },
+ {
+   "A": "used computer store"
+ },
+ {
+   "A": "african restaurant"
+ },
+ {
+   "A": "cars"
+ },
+ {
+   "A": "massage school"
+ },
+ {
+   "A": "bedroom furniture store"
+ },
+ {
+   "A": "sewing machine store"
+ },
+ {
+   "A": "banner store"
+ },
+ {
+   "A": "state police"
+ },
+ {
+   "A": "friends church"
+ },
+ {
+   "A": "children's furniture store"
+ },
+ {
+   "A": "computer hardware manufacturer"
+ },
+ {
+   "A": "household goods wholesaler"
+ },
+ {
+   "A": "vinyl sign shop"
+ },
+ {
+   "A": "gps supplier"
+ },
+ {
+   "A": "professional and hobby associations"
+ },
+ {
+   "A": "police supply store"
+ },
+ {
+   "A": "industrial design company"
+ },
+ {
+   "A": "work clothes store"
+ },
+ {
+   "A": "parking lot for bicycles"
+ },
+ {
+   "A": "wesleyan church"
+ },
+ {
+   "A": "school center"
+ },
+ {
+   "A": "auto painting"
+ },
+ {
+   "A": "nursery school"
+ },
+ {
+   "A": "motor scooter dealer"
+ },
+ {
+   "A": "container supplier"
+ },
+ {
+   "A": "kitchen furniture store"
+ },
+ {
+   "A": "feed manufacturer"
+ },
+ {
+   "A": "district justice"
+ },
+ {
+   "A": "department of social services"
+ },
+ {
+   "A": "gay bar"
+ },
+ {
+   "A": "fish store"
+ },
+ {
+   "A": "machine repair service"
+ },
+ {
+   "A": "venezuelan restaurant"
+ },
+ {
+   "A": "stair contractor"
+ },
+ {
+   "A": "mill"
+ },
+ {
+   "A": "musical instrument manufacturer"
+ },
+ {
+   "A": "pediatric clinic"
+ },
+ {
+   "A": "mexican goods store"
+ },
+ {
+   "A": "modular home builder"
+ },
+ {
+   "A": "flag store"
+ },
+ {
+   "A": "door warehouse"
+ },
+ {
+   "A": "masonry supply store"
+ },
+ {
+   "A": "chess club"
+ },
+ {
+   "A": "soccer store"
+ },
+ {
+   "A": "espresso bar"
+ },
+ {
+   "A": "do-it-yourself shop"
+ },
+ {
+   "A": "bookbinder"
+ },
+ {
+   "A": "natural stone supplier"
+ },
+ {
+   "A": "traditional american restaurant"
+ },
+ {
+   "A": "skate shop"
+ },
+ {
+   "A": "leather goods manufacturer"
+ },
+ {
+   "A": "stage lighting equipment supplier"
+ },
+ {
+   "A": "dairy supplier"
+ },
+ {
+   "A": "physician referral service"
+ },
+ {
+   "A": "lincoln dealer"
+ },
+ {
+   "A": "reptile store"
+ },
+ {
+   "A": "boarding house"
+ },
+ {
+   "A": "building inspector"
+ },
+ {
+   "A": "airstrip"
+ },
+ {
+   "A": "ferry service"
+ },
+ {
+   "A": "canoe & kayak tour agency"
+ },
+ {
+   "A": "dance club"
+ },
+ {
+   "A": "stage"
+ },
+ {
+   "A": "pottery classes"
+ },
+ {
+   "A": "honduran restaurant"
+ },
+ {
+   "A": "rv supply store"
+ },
+ {
+   "A": "landmark"
+ },
+ {
+   "A": "hot tub repair service"
+ },
+ {
+   "A": "surf school"
+ },
+ {
+   "A": "cattery"
+ },
+ {
+   "A": "cadillac dealer"
+ },
+ {
+   "A": "motorcycle rental agency"
+ },
+ {
+   "A": "atv rental service"
+ },
+ {
+   "A": "burrito restaurant"
+ },
+ {
+   "A": "fabrication engineer"
+ },
+ {
+   "A": "orthopedic shoe store"
+ },
+ {
+   "A": "software training institute"
+ },
+ {
+   "A": "agrochemicals supplier"
+ },
+ {
+   "A": "barber school"
+ },
+ {
+   "A": "chocolate artisan"
+ },
+ {
+   "A": "modular home dealer"
+ },
+ {
+   "A": "hunting and fishing store"
+ },
+ {
+   "A": "police station"
+ },
+ {
+   "A": "care services"
+ },
+ {
+   "A": "rustic furniture store"
+ },
+ {
+   "A": "telemarketing service"
+ },
+ {
+   "A": "laser equipment supplier"
+ },
+ {
+   "A": "civil police"
+ },
+ {
+   "A": "pond contractor"
+ },
+ {
+   "A": "observatory"
+ },
+ {
+   "A": "preparatory school"
+ },
+ {
+   "A": "blood testing service"
+ },
+ {
+   "A": "jewelry manufacturer"
+ },
+ {
+   "A": "renter's insurance agency"
+ },
+ {
+   "A": "recycling drop-off location"
+ },
+ {
+   "A": "dressmaker"
+ },
+ {
+   "A": "soup kitchen"
+ },
+ {
+   "A": "marble supplier"
+ },
+ {
+   "A": "machinery parts manufacturer"
+ },
+ {
+   "A": "violin shop"
+ },
+ {
+   "A": "jujitsu school"
+ },
+ {
+   "A": "flavours fragrances and aroma supplier"
+ },
+ {
+   "A": "transportation escort service"
+ },
+ {
+   "A": "decal supplier"
+ },
+ {
+   "A": "banking and finance"
+ },
+ {
+   "A": "doll store"
+ },
+ {
+   "A": "district government office"
+ },
+ {
+   "A": "indoor cycling"
+ },
+ {
+   "A": "tool repair shop"
+ },
+ {
+   "A": "go-kart track"
+ },
+ {
+   "A": "clothes and fabric manufacturer"
+ },
+ {
+   "A": "helicopter tour agency"
+ },
+ {
+   "A": "race car dealer"
+ },
+ {
+   "A": "housing cooperative"
+ },
+ {
+   "A": "hunting store"
+ },
+ {
+   "A": "tennis store"
+ },
+ {
+   "A": "electric motor store"
+ },
+ {
+   "A": "hair transplantation clinic"
+ },
+ {
+   "A": "fried chicken takeaway"
+ },
+ {
+   "A": "nut store"
+ },
+ {
+   "A": "gospel church"
+ },
+ {
+   "A": "poke bar"
+ },
+ {
+   "A": "interior plant service"
+ },
+ {
+   "A": "video duplication service"
+ },
+ {
+   "A": "part time daycare"
+ },
+ {
+   "A": "statuary"
+ },
+ {
+   "A": "foursquare church"
+ },
+ {
+   "A": "harley-davidson dealer"
+ },
+ {
+   "A": "softball club"
+ },
+ {
+   "A": "dietitian"
+ },
+ {
+   "A": "plasterer"
+ },
+ {
+   "A": "coffee wholesaler"
+ },
+ {
+   "A": "vocal instructor"
+ },
+ {
+   "A": "bird watching area"
+ },
+ {
+   "A": "reproductive health clinic"
+ },
+ {
+   "A": "monument"
+ },
+ {
+   "A": "steel construction company"
+ },
+ {
+   "A": "neon sign shop"
+ },
+ {
+   "A": "direct mail advertising"
+ },
+ {
+   "A": "municipal administration office"
+ },
+ {
+   "A": "paternity testing service"
+ },
+ {
+   "A": "wrestling school"
+ },
+ {
+   "A": "kickboxing school"
+ },
+ {
+   "A": "house clearance service"
+ },
+ {
+   "A": "glass industry"
+ },
+ {
+   "A": "japanese steakhouse"
+ },
+ {
+   "A": "egg supplier"
+ },
+ {
+   "A": "pediatric rheumatologist"
+ },
+ {
+   "A": "soccer practice"
+ },
+ {
+   "A": "mailbox rental service"
+ },
+ {
+   "A": "monogramming service"
+ },
+ {
+   "A": "hockey club"
+ },
+ {
+   "A": "air compressor repair service"
+ },
+ {
+   "A": "ski rental service"
+ },
+ {
+   "A": "reform synagogue"
+ },
+ {
+   "A": "wood and laminate flooring supplier"
+ },
+ {
+   "A": "drinking water fountain"
+ },
+ {
+   "A": "bird shop"
+ },
+ {
+   "A": "hot pot restaurant"
+ },
+ {
+   "A": "ethiopian restaurant"
+ },
+ {
+   "A": "volkswagen dealer"
+ },
+ {
+   "A": "electrical repair shop"
+ },
+ {
+   "A": "shipyard"
+ },
+ {
+   "A": "vacuum cleaning system supplier"
+ },
+ {
+   "A": "mobile hairdresser"
+ },
+ {
+   "A": "subaru dealer"
+ },
+ {
+   "A": "furnace parts supplier"
+ },
+ {
+   "A": "railroad contractor"
+ },
+ {
+   "A": "truss manufacturer"
+ },
+ {
+   "A": "surgical supply store"
+ },
+ {
+   "A": "government economic program"
+ },
+ {
+   "A": "insulation materials store"
+ },
+ {
+   "A": "rapids"
+ },
+ {
+   "A": "laser tag center"
+ },
+ {
+   "A": "farmstay"
+ },
+ {
+   "A": "bag shop"
+ },
+ {
+   "A": "student union"
+ },
+ {
+   "A": "mazda dealer"
+ },
+ {
+   "A": "law school"
+ },
+ {
+   "A": "visa consultant"
+ },
+ {
+   "A": "german restaurant"
+ },
+ {
+   "A": "childbirth class"
+ },
+ {
+   "A": "business banking service"
+ },
+ {
+   "A": "media house"
+ },
+ {
+   "A": "muay thai boxing gym"
+ },
+ {
+   "A": "hookah store"
+ },
+ {
+   "A": "catering"
+ },
+ {
+   "A": "tower communication service"
+ },
+ {
+   "A": "saw sharpening service"
+ },
+ {
+   "A": "turkish restaurant"
+ },
+ {
+   "A": "lebanese restaurant"
+ },
+ {
+   "A": "organic restaurant"
+ },
+ {
+   "A": "barrister"
+ },
+ {
+   "A": "aluminum welder"
+ },
+ {
+   "A": "environment renewable natural resources"
+ },
+ {
+   "A": "psychoneurological specialized clinic"
+ },
+ {
+   "A": "tribal headquarters"
+ },
+ {
+   "A": "shipping and mailing"
+ },
+ {
+   "A": "metal polishing service"
+ },
+ {
+   "A": "private golf course"
+ },
+ {
+   "A": "multimedia and electronic book publisher"
+ },
+ {
+   "A": "ammunition supplier"
+ },
+ {
+   "A": "skydiving center"
+ },
+ {
+   "A": "community school"
+ },
+ {
+   "A": "airplane"
+ },
+ {
+   "A": "aromatherapy supply store"
+ },
+ {
+   "A": "corporate gift supplier"
+ },
+ {
+   "A": "food and beverage exporter"
+ },
+ {
+   "A": "live music bar"
+ },
+ {
+   "A": "justice of the peace"
+ },
+ {
+   "A": "paint manufacturer"
+ },
+ {
+   "A": "aviation training institute"
+ },
+ {
+   "A": "boat accessories supplier"
+ },
+ {
+   "A": "eating disorder treatment center"
+ },
+ {
+   "A": "house sitter"
+ },
+ {
+   "A": "river port"
+ },
+ {
+   "A": "class"
+ },
+ {
+   "A": "income tax help association"
+ },
+ {
+   "A": "wheelchair store"
+ },
+ {
+   "A": "sunroom contractor"
+ },
+ {
+   "A": "railing contractor"
+ },
+ {
+   "A": "information bureau"
+ },
+ {
+   "A": "musical club"
+ },
+ {
+   "A": "wholesale food store"
+ },
+ {
+   "A": "swimming facility"
+ },
+ {
+   "A": "rock climbing gym"
+ },
+ {
+   "A": "public defender's office"
+ },
+ {
+   "A": "biofeedback therapist"
+ },
+ {
+   "A": "gymnastics club"
+ },
+ {
+   "A": "athletic park"
+ },
+ {
+   "A": "electrical wholesaler"
+ },
+ {
+   "A": "electronics wholesaler"
+ },
+ {
+   "A": "scuba tour agency"
+ },
+ {
+   "A": "machine maintenance"
+ },
+ {
+   "A": "beach volleyball court"
+ },
+ {
+   "A": "leather repair service"
+ },
+ {
+   "A": "trucking"
+ },
+ {
+   "A": "geotechnical engineer"
+ },
+ {
+   "A": "bank or atm"
+ },
+ {
+   "A": "glass manufacturer"
+ },
+ {
+   "A": "pick your own farm produce"
+ },
+ {
+   "A": "employment consultant"
+ },
+ {
+   "A": "pakistani restaurant"
+ },
+ {
+   "A": "emergency locksmith service"
+ },
+ {
+   "A": "roller coaster"
+ },
+ {
+   "A": "bpo company"
+ },
+ {
+   "A": "marketing"
+ },
+ {
+   "A": "gastrointestinal surgeon"
+ },
+ {
+   "A": "optical products manufacturer"
+ },
+ {
+   "A": "drive-in movie theater"
+ },
+ {
+   "A": "auto glass repair service"
+ },
+ {
+   "A": "airbrushing service"
+ },
+ {
+   "A": "classified ads newspaper publisher"
+ },
+ {
+   "A": "sports accessories wholesaler"
+ },
+ {
+   "A": "workers' club"
+ },
+ {
+   "A": "photo restoration service"
+ },
+ {
+   "A": "toy and game manufacturer"
+ },
+ {
+   "A": "first aid station"
+ },
+ {
+   "A": "graduate school"
+ },
+ {
+   "A": "technology park"
+ },
+ {
+   "A": "tai chi school"
+ },
+ {
+   "A": "scale supplier"
+ },
+ {
+   "A": "construction machine dealer"
+ },
+ {
+   "A": "metal workshop"
+ },
+ {
+   "A": "bus ticket agency"
+ },
+ {
+   "A": "wildlife rescue service"
+ },
+ {
+   "A": "bird control service"
+ },
+ {
+   "A": "plastic products supplier"
+ },
+ {
+   "A": "restaurant or cafe"
+ },
+ {
+   "A": "blast cleaning service"
+ },
+ {
+   "A": "meat packer"
+ },
+ {
+   "A": "jewelry appraiser"
+ },
+ {
+   "A": "train depot"
+ },
+ {
+   "A": "school supply store"
+ },
+ {
+   "A": "lunch restaurant"
+ },
+ {
+   "A": "free clinic"
+ },
+ {
+   "A": "metal stamping service"
+ },
+ {
+   "A": "polygraph service"
+ },
+ {
+   "A": "observation deck"
+ },
+ {
+   "A": "furniture accessories"
+ },
+ {
+   "A": "pho restaurant"
+ },
+ {
+   "A": "chicken hatchery"
+ },
+ {
+   "A": "metal heat treating service"
+ },
+ {
+   "A": "choir"
+ },
+ {
+   "A": "canoeing area"
+ },
+ {
+   "A": "vehicle inspection"
+ },
+ {
+   "A": "fencing school"
+ },
+ {
+   "A": "light bulb supplier"
+ },
+ {
+   "A": "bartending school"
+ },
+ {
+   "A": "green energy supplier"
+ },
+ {
+   "A": "screen printing supply store"
+ },
+ {
+   "A": "marine surveyor"
+ },
+ {
+   "A": "residential college"
+ },
+ {
+   "A": "food manufacturing supply"
+ },
+ {
+   "A": "fabric product manufacturer"
+ },
+ {
+   "A": "ghost town"
+ },
+ {
+   "A": "perinatal center"
+ },
+ {
+   "A": "police academy"
+ },
+ {
+   "A": "floor sanding and polishing service"
+ },
+ {
+   "A": "west african restaurant"
+ },
+ {
+   "A": "crime victim service"
+ },
+ {
+   "A": "women's personal trainer"
+ },
+ {
+   "A": "snowmobile dealer"
+ },
+ {
+   "A": "painting lessons"
+ },
+ {
+   "A": "meeting room"
+ },
+ {
+   "A": "resort"
+ },
+ {
+   "A": "theme park"
+ },
+ {
+   "A": "fresh food market"
+ },
+ {
+   "A": "organic food store"
+ },
+ {
+   "A": "haitian restaurant"
+ },
+ {
+   "A": "dinner theater"
+ },
+ {
+   "A": "internal medicine ward"
+ },
+ {
+   "A": "sailing school"
+ },
+ {
+   "A": "model design company"
+ },
+ {
+   "A": "monastery"
+ },
+ {
+   "A": "creperie"
+ },
+ {
+   "A": "outlet mall"
+ },
+ {
+   "A": "little league field"
+ },
+ {
+   "A": "water pump supplier"
+ },
+ {
+   "A": "auditor"
+ },
+ {
+   "A": "voter registration office"
+ },
+ {
+   "A": "archive"
+ },
+ {
+   "A": "pie shop"
+ },
+ {
+   "A": "saddlery"
+ },
+ {
+   "A": "alcoholic beverage wholesaler"
+ },
+ {
+   "A": "registration office"
+ },
+ {
+   "A": "gay & lesbian organization"
+ },
+ {
+   "A": "açaí shop"
+ },
+ {
+   "A": "hockey rink"
+ },
+ {
+   "A": "food service"
+ },
+ {
+   "A": "public housing"
+ },
+ {
+   "A": "architectural salvage store"
+ },
+ {
+   "A": "door manufacturer"
+ },
+ {
+   "A": "cutlery store"
+ },
+ {
+   "A": "horse riding field"
+ },
+ {
+   "A": "carriage ride service"
+ },
+ {
+   "A": "piano repair service"
+ },
+ {
+   "A": "certification agency"
+ },
+ {
+   "A": "wind farm"
+ },
+ {
+   "A": "abrasives supplier"
+ },
+ {
+   "A": "persian restaurant"
+ },
+ {
+   "A": "health care facility"
+ },
+ {
+   "A": "train yard"
+ },
+ {
+   "A": "justice department"
+ },
+ {
+   "A": "gyro restaurant"
+ },
+ {
+   "A": "needlework shop"
+ },
+ {
+   "A": "photography"
+ },
+ {
+   "A": "insurance"
+ },
+ {
+   "A": "greek orthodox church"
+ },
+ {
+   "A": "vista point"
+ },
+ {
+   "A": "district office"
+ },
+ {
+   "A": "makerspace"
+ },
+ {
+   "A": "hyperbaric medicine physician"
+ },
+ {
+   "A": "beach clothing store"
+ },
+ {
+   "A": "rental"
+ },
+ {
+   "A": "knife store"
+ },
+ {
+   "A": "indoor swimming pool"
+ },
+ {
+   "A": "magazine store"
+ },
+ {
+   "A": "juvenile detention center"
+ },
+ {
+   "A": "garden building supplier"
+ },
+ {
+   "A": "blood bank"
+ },
+ {
+   "A": "bus tour agency"
+ },
+ {
+   "A": "parish"
+ },
+ {
+   "A": "agricultural association"
+ },
+ {
+   "A": "conservative synagogue"
+ },
+ {
+   "A": "sauna"
+ },
+ {
+   "A": "auto window tinting service"
+ },
+ {
+   "A": "fish & chips restaurant"
+ },
+ {
+   "A": "airsoft supply store"
+ },
+ {
+   "A": "native american goods store"
+ },
+ {
+   "A": "literacy program"
+ },
+ {
+   "A": "alliance church"
+ },
+ {
+   "A": "shared-use commercial kitchen"
+ },
+ {
+   "A": "soil testing service"
+ },
+ {
+   "A": "textile mill"
+ },
+ {
+   "A": "vineyard church"
+ },
+ {
+   "A": "semi conductor supplier"
+ },
+ {
+   "A": "veterans hospital"
+ },
+ {
+   "A": "commercial refrigerator supplier"
+ },
+ {
+   "A": "taiwanese restaurant"
+ },
+ {
+   "A": "sculptor"
+ },
+ {
+   "A": "economic consultant"
+ },
+ {
+   "A": "military residence"
+ },
+ {
+   "A": "lawn irrigation equipment supplier"
+ },
+ {
+   "A": "used office furniture store"
+ },
+ {
+   "A": "store equipment supplier"
+ },
+ {
+   "A": "canoe & kayak store"
+ },
+ {
+   "A": "correctional services department"
+ },
+ {
+   "A": "pharmaceutical products wholesaler"
+ },
+ {
+   "A": "sticker manufacturer"
+ },
+ {
+   "A": "medical certificate service"
+ },
+ {
+   "A": "water"
+ },
+ {
+   "A": "kung fu school"
+ },
+ {
+   "A": "environmental protection organization"
+ },
+ {
+   "A": "coin operated laundry equipment supplier"
+ },
+ {
+   "A": "mercedes-benz dealer"
+ },
+ {
+   "A": "little league club"
+ },
+ {
+   "A": "argentinian restaurant"
+ },
+ {
+   "A": "pet funeral service"
+ },
+ {
+   "A": "telecommunications"
+ },
+ {
+   "A": "law library"
+ },
+ {
+   "A": "dairy"
+ },
+ {
+   "A": "battery wholesaler"
+ },
+ {
+   "A": "piano moving service"
+ },
+ {
+   "A": "function room facility"
+ },
+ {
+   "A": "embassy"
+ },
+ {
+   "A": "butcher shop deli"
+ },
+ {
+   "A": "carport and pergola builder"
+ },
+ {
+   "A": "fixed-base operator"
+ },
+ {
+   "A": "scientific equipment supplier"
+ },
+ {
+   "A": "metal working shop"
+ },
+ {
+   "A": "agricultural machinery manufacturer"
+ },
+ {
+   "A": "italian grocery store"
+ },
+ {
+   "A": "metal industry suppliers"
+ },
+ {
+   "A": "chinese takeaway"
+ },
+ {
+   "A": "pediatric dermatologist"
+ },
+ {
+   "A": "war memorial"
+ },
+ {
+   "A": "safe & vault shop"
+ },
+ {
+   "A": "ram dealer"
+ },
+ {
+   "A": "martial arts supply store"
+ },
+ {
+   "A": "air force base"
+ },
+ {
+   "A": "archery club"
+ },
+ {
+   "A": "crushed stone supplier"
+ },
+ {
+   "A": "massage"
+ },
+ {
+   "A": "village hall"
+ },
+ {
+   "A": "fishing area"
+ },
+ {
+   "A": "mitsubishi dealer"
+ },
+ {
+   "A": "baking supply store"
+ },
+ {
+   "A": "dental implants provider"
+ },
+ {
+   "A": "concrete factory"
+ },
+ {
+   "A": "cosmetics wholesaler"
+ },
+ {
+   "A": "auto air conditioning service"
+ },
+ {
+   "A": "frozen dessert supplier"
+ },
+ {
+   "A": "molding supplier"
+ },
+ {
+   "A": "city administration"
+ },
+ {
+   "A": "swimming basin"
+ },
+ {
+   "A": "sushi takeaway"
+ },
+ {
+   "A": "chrysler dealer"
+ },
+ {
+   "A": "karaoke"
+ },
+ {
+   "A": "dairy store"
+ },
+ {
+   "A": "bmw dealer"
+ },
+ {
+   "A": "boxing club"
+ },
+ {
+   "A": "fiberglass repair service"
+ },
+ {
+   "A": "yeshiva"
+ },
+ {
+   "A": "ceramic manufacturer"
+ },
+ {
+   "A": "industrial engineer"
+ },
+ {
+   "A": "school house"
+ },
+ {
+   "A": "entertainment and recreation"
+ },
+ {
+   "A": "coffee machine supplier"
+ },
+ {
+   "A": "smart shop"
+ },
+ {
+   "A": "hockey supply store"
+ },
+ {
+   "A": "balloon ride tour agency"
+ },
+ {
+   "A": "metal processing company"
+ },
+ {
+   "A": "bicycle store"
+ },
+ {
+   "A": "water jet cutting service"
+ },
+ {
+   "A": "equestrian store"
+ },
+ {
+   "A": "electronics accessories wholesaler"
+ },
+ {
+   "A": "land surveying office"
+ },
+ {
+   "A": "stores and shopping"
+ },
+ {
+   "A": "communications central"
+ },
+ {
+   "A": "printing equipment supplier"
+ },
+ {
+   "A": "beauty"
+ },
+ {
+   "A": "guatemalan restaurant"
+ },
+ {
+   "A": "casket service"
+ },
+ {
+   "A": "vending machine"
+ },
+ {
+   "A": "gurudwara"
+ },
+ {
+   "A": "sewage disposal service"
+ },
+ {
+   "A": "belt shop"
+ },
+ {
+   "A": "dental"
+ },
+ {
+   "A": "alternator supplier"
+ },
+ {
+   "A": "aquaculture farm"
+ },
+ {
+   "A": "plastic bag supplier"
+ },
+ {
+   "A": "car factory"
+ },
+ {
+   "A": "ecuadorian restaurant"
+ },
+ {
+   "A": "aquatic centre"
+ },
+ {
+   "A": "ferry terminal"
+ },
+ {
+   "A": "suburban train line"
+ },
+ {
+   "A": "fiberglass supplier"
+ },
+ {
+   "A": "power plant equipment supplier"
+ },
+ {
+   "A": "science academy"
+ },
+ {
+   "A": "commercial real estate inspector"
+ },
+ {
+   "A": "dry ice supplier"
+ },
+ {
+   "A": "car manufacturer"
+ },
+ {
+   "A": "european restaurant"
+ },
+ {
+   "A": "hall"
+ },
+ {
+   "A": "food seasoning manufacturer"
+ },
+ {
+   "A": "home hairdresser"
+ },
+ {
+   "A": "glazier"
+ },
+ {
+   "A": "convent"
+ },
+ {
+   "A": "noodle shop"
+ },
+ {
+   "A": "x-ray equipment supplier"
+ },
+ {
+   "A": "leather wholesaler"
+ },
+ {
+   "A": "eastern orthodox church"
+ },
+ {
+   "A": "power plant consultant"
+ },
+ {
+   "A": "knit shop"
+ },
+ {
+   "A": "small claims assistance service"
+ },
+ {
+   "A": "earth works company"
+ },
+ {
+   "A": "camping farm"
+ },
+ {
+   "A": "real estate auctioneer"
+ },
+ {
+   "A": "railroad equipment supplier"
+ },
+ {
+   "A": "machine workshop"
+ },
+ {
+   "A": "lymph drainage therapist"
+ },
+ {
+   "A": "boot camp"
+ },
+ {
+   "A": "charcuterie"
+ },
+ {
+   "A": "private college"
+ },
+ {
+   "A": "salvage dealer"
+ },
+ {
+   "A": "diesel engine dealer"
+ },
+ {
+   "A": "plywood supplier"
+ },
+ {
+   "A": "city department of public safety"
+ },
+ {
+   "A": "toy manufacturer"
+ },
+ {
+   "A": "tamale shop"
+ },
+ {
+   "A": "timeshare agency"
+ },
+ {
+   "A": "bead wholesaler"
+ },
+ {
+   "A": "scale repair service"
+ },
+ {
+   "A": "musical instrument rental service"
+ },
+ {
+   "A": "transportation infrastructure"
+ },
+ {
+   "A": "castle"
+ },
+ {
+   "A": "ballroom"
+ },
+ {
+   "A": "foot care"
+ },
+ {
+   "A": "door shop"
+ },
+ {
+   "A": "domestic abuse treatment center"
+ },
+ {
+   "A": "sand plant"
+ },
+ {
+   "A": "water mill"
+ },
+ {
+   "A": "battery manufacturer"
+ },
+ {
+   "A": "packaging machinery"
+ },
+ {
+   "A": "container service"
+ },
+ {
+   "A": "children's museum"
+ },
+ {
+   "A": "aircraft manufacturer"
+ },
+ {
+   "A": "marine engineer"
+ },
+ {
+   "A": "heritage museum"
+ },
+ {
+   "A": "motorcycle driving school"
+ },
+ {
+   "A": "wi-fi spot"
+ },
+ {
+   "A": "travel lounge"
+ },
+ {
+   "A": "haute couture fashion house"
+ },
+ {
+   "A": "circus"
+ },
+ {
+   "A": "country park"
+ },
+ {
+   "A": "snowboard shop"
+ },
+ {
+   "A": "tobacco supplier"
+ },
+ {
+   "A": "audi dealer"
+ },
+ {
+   "A": "wine storage facility"
+ },
+ {
+   "A": "gymnasium school"
+ },
+ {
+   "A": "cultural association"
+ },
+ {
+   "A": "amish furniture store"
+ },
+ {
+   "A": "feng shui consultant"
+ },
+ {
+   "A": "rowing club"
+ },
+ {
+   "A": "computer wholesaler"
+ },
+ {
+   "A": "pickleball court"
+ },
+ {
+   "A": "art cafe"
+ },
+ {
+   "A": "metal machinery supplier"
+ },
+ {
+   "A": "dry wall supply store"
+ },
+ {
+   "A": "diabetologist"
+ },
+ {
+   "A": "land allotment"
+ },
+ {
+   "A": "knife manufacturing"
+ },
+ {
+   "A": "golf course builder"
+ },
+ {
+   "A": "country house"
+ },
+ {
+   "A": "mailbox supplier"
+ },
+ {
+   "A": "measuring instruments supplier"
+ },
+ {
+   "A": "handicrafts wholesaler"
+ },
+ {
+   "A": "shelving store"
+ },
+ {
+   "A": "industrial chemicals wholesaler"
+ },
+ {
+   "A": "financial advisor"
+ },
+ {
+   "A": "international airport"
+ },
+ {
+   "A": "medical lawyer"
+ },
+ {
+   "A": "fur service"
+ },
+ {
+   "A": "tapas restaurant"
+ },
+ {
+   "A": "gravel pit"
+ },
+ {
+   "A": "ds automobiles dealer"
+ },
+ {
+   "A": "video conferencing service"
+ },
+ {
+   "A": "californian restaurant"
+ },
+ {
+   "A": "arboretum"
+ },
+ {
+   "A": "cd store"
+ },
+ {
+   "A": "boating instructor"
+ },
+ {
+   "A": "fax service"
+ },
+ {
+   "A": "dog cafe"
+ },
+ {
+   "A": "electronics"
+ },
+ {
+   "A": "pasta shop"
+ },
+ {
+   "A": "fishing lake"
+ },
+ {
+   "A": "recreation"
+ },
+ {
+   "A": "cheese manufacturer"
+ },
+ {
+   "A": "refrigerated transport service"
+ },
+ {
+   "A": "chicken shop"
+ },
+ {
+   "A": "adventure sports center"
+ },
+ {
+   "A": "newspaper distribution"
+ },
+ {
+   "A": "kite shop"
+ },
+ {
+   "A": "manufactured home transporter"
+ },
+ {
+   "A": "dirt supplier"
+ },
+ {
+   "A": "builder"
+ },
+ {
+   "A": "clothing wholesale market place"
+ },
+ {
+   "A": "ice"
+ },
+ {
+   "A": "dental insurance agency"
+ },
+ {
+   "A": "rail museum"
+ },
+ {
+   "A": "model train store"
+ },
+ {
+   "A": "massage supply store"
+ },
+ {
+   "A": "real estate fair"
+ },
+ {
+   "A": "agricultural"
+ },
+ {
+   "A": "archaeological site"
+ },
+ {
+   "A": "adult dvd store"
+ },
+ {
+   "A": "bicycle club"
+ },
+ {
+   "A": "rubber stamp store"
+ },
+ {
+   "A": "blueprint service"
+ },
+ {
+   "A": "welding gas supplier"
+ },
+ {
+   "A": "sports equipment rental service"
+ },
+ {
+   "A": "bmx track"
+ },
+ {
+   "A": "childrens club"
+ },
+ {
+   "A": "height works"
+ },
+ {
+   "A": "equestrian club"
+ },
+ {
+   "A": "estate appraiser"
+ },
+ {
+   "A": "board game club"
+ },
+ {
+   "A": "mongolian barbecue restaurant"
+ },
+ {
+   "A": "rescue squad"
+ },
+ {
+   "A": "youth group"
+ },
+ {
+   "A": "crop grower"
+ },
+ {
+   "A": "unity church"
+ },
+ {
+   "A": "industrial vacuum equipment supplier"
+ },
+ {
+   "A": "christian college"
+ },
+ {
+   "A": "volvo dealer"
+ },
+ {
+   "A": "border crossing station"
+ },
+ {
+   "A": "acura dealer"
+ },
+ {
+   "A": "funeral director"
+ },
+ {
+   "A": "country food restaurant"
+ },
+ {
+   "A": "drama theater"
+ },
+ {
+   "A": "gluten-free restaurant"
+ },
+ {
+   "A": "cider bar"
+ },
+ {
+   "A": "gay night club"
+ },
+ {
+   "A": "authentic japanese restaurant"
+ },
+ {
+   "A": "hiv testing center"
+ },
+ {
+   "A": "audio visual equipment repair service"
+ },
+ {
+   "A": "confectionery"
+ },
+ {
+   "A": "optical wholesaler"
+ },
+ {
+   "A": "magic store"
+ },
+ {
+   "A": "beach entertainment shop"
+ },
+ {
+   "A": "university hospital"
+ },
+ {
+   "A": "coast guard station"
+ },
+ {
+   "A": "clergyman"
+ },
+ {
+   "A": "legal aid office"
+ },
+ {
+   "A": "dude ranch"
+ },
+ {
+   "A": "pottery manufacturer"
+ },
+ {
+   "A": "seasonal goods store"
+ },
+ {
+   "A": "tool grinding service"
+ },
+ {
+   "A": "camera repair shop"
+ },
+ {
+   "A": "statue"
+ },
+ {
+   "A": "music"
+ },
+ {
+   "A": "diving contractor"
+ },
+ {
+   "A": "oyster bar restaurant"
+ },
+ {
+   "A": "nepalese restaurant"
+ },
+ {
+   "A": "afghan restaurant"
+ },
+ {
+   "A": "jazz club"
+ },
+ {
+   "A": "christmas market"
+ },
+ {
+   "A": "fusion restaurant"
+ },
+ {
+   "A": "soup restaurant"
+ },
+ {
+   "A": "video game rental service"
+ },
+ {
+   "A": "love hotel"
+ },
+ {
+   "A": "crane dealer"
+ },
+ {
+   "A": "science museum"
+ },
+ {
+   "A": "stone carving"
+ },
+ {
+   "A": "portuguese restaurant"
+ },
+ {
+   "A": "bookmaker"
+ },
+ {
+   "A": "skylight contractor"
+ },
+ {
+   "A": "disciples of christ church"
+ },
+ {
+   "A": "stamp shop"
+ },
+ {
+   "A": "drivers license training school"
+ },
+ {
+   "A": "animals"
+ },
+ {
+   "A": "eclectic restaurant"
+ },
+ {
+   "A": "fire fighters academy"
+ },
+ {
+   "A": "discount supermarket"
+ },
+ {
+   "A": "mining equipment"
+ },
+ {
+   "A": "telecommunications engineer"
+ },
+ {
+   "A": "steel erector"
+ },
+ {
+   "A": "detention center"
+ },
+ {
+   "A": "screen store"
+ },
+ {
+   "A": "factory equipment supplier"
+ },
+ {
+   "A": "fountain"
+ },
+ {
+   "A": "pumping equipment and service"
+ },
+ {
+   "A": "insulator supplier"
+ },
+ {
+   "A": "aikido school"
+ },
+ {
+   "A": "tofu restaurant"
+ },
+ {
+   "A": "marriage celebrant"
+ },
+ {
+   "A": "municipal corporation"
+ },
+ {
+   "A": "frozen food manufacturer"
+ },
+ {
+   "A": "creole restaurant"
+ },
+ {
+   "A": "sexologist"
+ },
+ {
+   "A": "building materials market"
+ },
+ {
+   "A": "water cooler supplier"
+ },
+ {
+   "A": "dumpling restaurant"
+ },
+ {
+   "A": "down home cooking restaurant"
+ },
+ {
+   "A": "childrens book store"
+ },
+ {
+   "A": "sweets and dessert buffet"
+ },
+ {
+   "A": "sailing club"
+ },
+ {
+   "A": "bed shop"
+ },
+ {
+   "A": "childrens home"
+ },
+ {
+   "A": "ski club"
+ },
+ {
+   "A": "photo agency"
+ },
+ {
+   "A": "genesis dealer"
+ },
+ {
+   "A": "mortuary"
+ },
+ {
+   "A": "road safety town"
+ },
+ {
+   "A": "customs warehouse"
+ },
+ {
+   "A": "childminder"
+ },
+ {
+   "A": "beer hall"
+ },
+ {
+   "A": "hospital equipment and supplies"
+ },
+ {
+   "A": "insurance school"
+ },
+ {
+   "A": "yoga retreat center"
+ },
+ {
+   "A": "dim sum restaurant"
+ },
+ {
+   "A": "map store"
+ },
+ {
+   "A": "repairs"
+ },
+ {
+   "A": "call shop"
+ },
+ {
+   "A": "company registry"
+ },
+ {
+   "A": "radiator shop"
+ },
+ {
+   "A": "desktop publishing service"
+ },
+ {
+   "A": "bus depot"
+ },
+ {
+   "A": "telephone exchange"
+ },
+ {
+   "A": "pony ride service"
+ },
+ {
+   "A": "radiator repair service"
+ },
+ {
+   "A": "fiber optic products supplier"
+ },
+ {
+   "A": "machine construction"
+ },
+ {
+   "A": "duty free store"
+ },
+ {
+   "A": "distance learning center"
+ },
+ {
+   "A": "property administrator"
+ },
+ {
+   "A": "poster store"
+ },
+ {
+   "A": "korean grocery store"
+ },
+ {
+   "A": "gas engineer"
+ },
+ {
+   "A": "city department of transportation"
+ },
+ {
+   "A": "tennis court construction company"
+ },
+ {
+   "A": "tool wholesaler"
+ },
+ {
+   "A": "employment search service"
+ },
+ {
+   "A": "gift wrap store"
+ },
+ {
+   "A": "railway services"
+ },
+ {
+   "A": "animal park"
+ },
+ {
+   "A": "boiler supplier"
+ },
+ {
+   "A": "sailmaker"
+ },
+ {
+   "A": "health resort"
+ },
+ {
+   "A": "pantry"
+ },
+ {
+   "A": "metal detecting equipment supplier"
+ },
+ {
+   "A": "data entry service"
+ },
+ {
+   "A": "fireworks supplier"
+ },
+ {
+   "A": "exhibition and trade centre"
+ },
+ {
+   "A": "ministry of education"
+ },
+ {
+   "A": "highway patrol"
+ },
+ {
+   "A": "ecological park"
+ },
+ {
+   "A": "wicker store"
+ },
+ {
+   "A": "meal delivery"
+ },
+ {
+   "A": "tram stop"
+ },
+ {
+   "A": "kosher grocery store"
+ },
+ {
+   "A": "display stand manufacturer"
+ },
+ {
+   "A": "fortune telling services"
+ },
+ {
+   "A": "transit depot"
+ },
+ {
+   "A": "lexus dealer"
+ },
+ {
+   "A": "scooter repair shop"
+ },
+ {
+   "A": "hearing aid repair service"
+ },
+ {
+   "A": "tile manufacturer"
+ },
+ {
+   "A": "package locker"
+ },
+ {
+   "A": "hot water system supplier"
+ },
+ {
+   "A": "wood working class"
+ },
+ {
+   "A": "computer accessories store"
+ },
+ {
+   "A": "kinesiologist"
+ },
+ {
+   "A": "utility trailer dealer"
+ },
+ {
+   "A": "planetarium"
+ },
+ {
+   "A": "pond supply store"
+ },
+ {
+   "A": "chinese noodle restaurant"
+ },
+ {
+   "A": "basket supplier"
+ },
+ {
+   "A": "sheltered housing"
+ },
+ {
+   "A": "cat breeder"
+ },
+ {
+   "A": "opera company"
+ },
+ {
+   "A": "plastic resin manufacturer"
+ },
+ {
+   "A": "furniture accessories supplier"
+ },
+ {
+   "A": "lawyers association"
+ },
+ {
+   "A": "fair"
+ },
+ {
+   "A": "virtual office rental"
+ },
+ {
+   "A": "military school"
+ },
+ {
+   "A": "pharmaceutical lab"
+ },
+ {
+   "A": "american football field"
+ },
+ {
+   "A": "students support association"
+ },
+ {
+   "A": "federal police"
+ },
+ {
+   "A": "foot massage parlor"
+ },
+ {
+   "A": "rice restaurant"
+ },
+ {
+   "A": "lawn equipment rental service"
+ },
+ {
+   "A": "mobile home rental agency"
+ },
+ {
+   "A": "shoe factory"
+ },
+ {
+   "A": "chinese medicine clinic"
+ },
+ {
+   "A": "chocolate factory"
+ },
+ {
+   "A": "condiments supplier"
+ },
+ {
+   "A": "cell phone charging station"
+ },
+ {
+   "A": "cotton mill"
+ },
+ {
+   "A": "parking"
+ },
+ {
+   "A": "porsche dealer"
+ },
+ {
+   "A": "religious book store"
+ },
+ {
+   "A": "glass etching service"
+ },
+ {
+   "A": "bridge club"
+ },
+ {
+   "A": "body shaping class"
+ },
+ {
+   "A": "southwestern restaurant (us)"
+ },
+ {
+   "A": "footwear wholesaler"
+ },
+ {
+   "A": "cricket ground"
+ },
+ {
+   "A": "sichuan restaurant"
+ },
+ {
+   "A": "food processing equipment"
+ },
+ {
+   "A": "mechanical plant"
+ },
+ {
+   "A": "sports"
+ },
+ {
+   "A": "port authority"
+ },
+ {
+   "A": "wine club"
+ },
+ {
+   "A": "dried flower shop"
+ },
+ {
+   "A": "art"
+ },
+ {
+   "A": "curtain and upholstery cleaning service"
+ },
+ {
+   "A": "trust bank"
+ },
+ {
+   "A": "agriculture"
+ },
+ {
+   "A": "helpline"
+ },
+ {
+   "A": "drum school"
+ },
+ {
+   "A": "financial audit"
+ },
+ {
+   "A": "brick manufacturer"
+ },
+ {
+   "A": "alcohol manufacturer"
+ },
+ {
+   "A": "student career counseling office"
+ },
+ {
+   "A": "traffic officer"
+ },
+ {
+   "A": "youth clothing store"
+ },
+ {
+   "A": "sportwear manufacturer"
+ },
+ {
+   "A": "infiniti dealer"
+ },
+ {
+   "A": "tapas bar"
+ },
+ {
+   "A": "elevator manufacturer"
+ },
+ {
+   "A": "deaf service"
+ },
+ {
+   "A": "convention information bureau"
+ },
+ {
+   "A": "diamond buyer"
+ },
+ {
+   "A": "musician and composer"
+ },
+ {
+   "A": "pool billard club"
+ },
+ {
+   "A": "rare book store"
+ },
+ {
+   "A": "bakery equipment"
+ },
+ {
+   "A": "pan-asian restaurant"
+ },
+ {
+   "A": "photocopiers supplier"
+ },
+ {
+   "A": "electrical equipment manufacturer"
+ },
+ {
+   "A": "cycling park"
+ },
+ {
+   "A": "home and construction"
+ },
+ {
+   "A": "naval base"
+ },
+ {
+   "A": "costume rental service"
+ },
+ {
+   "A": "mountain range"
+ },
+ {
+   "A": "skeet shooting range"
+ },
+ {
+   "A": "coal supplier"
+ },
+ {
+   "A": "national reserve"
+ },
+ {
+   "A": "horseshoe smith"
+ },
+ {
+   "A": "pancake restaurant"
+ },
+ {
+   "A": "jaguar dealer"
+ },
+ {
+   "A": "beauty products vending machine"
+ },
+ {
+   "A": "washer & dryer store"
+ },
+ {
+   "A": "plastic wholesaler"
+ },
+ {
+   "A": "dodge dealer"
+ },
+ {
+   "A": "quaker church"
+ },
+ {
+   "A": "retaining wall supplier"
+ },
+ {
+   "A": "driveshaft shop"
+ },
+ {
+   "A": "cooking school"
+ },
+ {
+   "A": "eye care"
+ },
+ {
+   "A": "ceramics wholesaler"
+ },
+ {
+   "A": "poultry store"
+ },
+ {
+   "A": "hotel supply store"
+ },
+ {
+   "A": "parasailing ride service"
+ },
+ {
+   "A": "forestry office"
+ },
+ {
+   "A": "stationery wholesaler"
+ },
+ {
+   "A": "consumer advice center"
+ },
+ {
+   "A": "paint stripping service"
+ },
+ {
+   "A": "drilling equipment supplier"
+ },
+ {
+   "A": "study at home school"
+ },
+ {
+   "A": "cement manufacturer"
+ },
+ {
+   "A": "russian orthodox church"
+ },
+ {
+   "A": "labor relations attorney"
+ },
+ {
+   "A": "office equipment rental service"
+ },
+ {
+   "A": "self service restaurant"
+ },
+ {
+   "A": "appliances customer service"
+ },
+ {
+   "A": "helicopter charter"
+ },
+ {
+   "A": "golf"
+ },
+ {
+   "A": "rectory"
+ },
+ {
+   "A": "sugar shack"
+ },
+ {
+   "A": "sports injury clinic"
+ },
+ {
+   "A": "interior architect office"
+ },
+ {
+   "A": "prosthetics"
+ },
+ {
+   "A": "ventilating equipment manufacturer"
+ },
+ {
+   "A": "land rover dealer"
+ },
+ {
+   "A": "cantonese restaurant"
+ },
+ {
+   "A": "mining consultant"
+ },
+ {
+   "A": "modern indian restaurant"
+ },
+ {
+   "A": "protective clothing supplier"
+ },
+ {
+   "A": "shoe shining service"
+ },
+ {
+   "A": "used motorcycle dealer"
+ },
+ {
+   "A": "gay sauna"
+ },
+ {
+   "A": "polish restaurant"
+ },
+ {
+   "A": "coalfield"
+ },
+ {
+   "A": "architectural and engineering model maker"
+ },
+ {
+   "A": "winemaking supply store"
+ },
+ {
+   "A": "engineering school"
+ },
+ {
+   "A": "horse rental service"
+ },
+ {
+   "A": "cruise line company"
+ },
+ {
+   "A": "video camera repair service"
+ },
+ {
+   "A": "registry office"
+ },
+ {
+   "A": "jewelry equipment supplier"
+ },
+ {
+   "A": "mirror shop"
+ },
+ {
+   "A": "irish restaurant"
+ },
+ {
+   "A": "chinaware store"
+ },
+ {
+   "A": "fruit wholesaler"
+ },
+ {
+   "A": "district court"
+ },
+ {
+   "A": "motoring club"
+ },
+ {
+   "A": "books wholesaler"
+ },
+ {
+   "A": "social welfare center"
+ },
+ {
+   "A": "modeling school"
+ },
+ {
+   "A": "crab house"
+ },
+ {
+   "A": "outdoor equestrian facility"
+ },
+ {
+   "A": "office supply wholesaler"
+ },
+ {
+   "A": "diabetes equipment supplier"
+ },
+ {
+   "A": "dump truck dealer"
+ },
+ {
+   "A": "transit stop"
+ },
+ {
+   "A": "bazar"
+ },
+ {
+   "A": "bicycle wholesaler"
+ },
+ {
+   "A": "dam"
+ },
+ {
+   "A": "abortion clinic"
+ },
+ {
+   "A": "forklift rental service"
+ },
+ {
+   "A": "mobile network operator"
+ },
+ {
+   "A": "nuevo latino restaurant"
+ },
+ {
+   "A": "off track betting shop"
+ },
+ {
+   "A": "carpet manufacturer"
+ },
+ {
+   "A": "propeller shop"
+ },
+ {
+   "A": "farm bureau"
+ },
+ {
+   "A": "parking lot for motorcycles"
+ },
+ {
+   "A": "whale watching tour agency"
+ },
+ {
+   "A": "ice hockey club"
+ },
+ {
+   "A": "metropolitan train company"
+ },
+ {
+   "A": "japanese grocery store"
+ },
+ {
+   "A": "curtain store"
+ },
+ {
+   "A": "food machinery supplier"
+ },
+ {
+   "A": "foreign trade consultant"
+ },
+ {
+   "A": "futon store"
+ },
+ {
+   "A": "luggage wholesaler"
+ },
+ {
+   "A": "department of education"
+ },
+ {
+   "A": "drone shop"
+ },
+ {
+   "A": "debt collecting"
+ },
+ {
+   "A": "textiles"
+ },
+ {
+   "A": "kebab shop"
+ },
+ {
+   "A": "heritage preservation"
+ },
+ {
+   "A": "memorial estate"
+ },
+ {
+   "A": "fruit parlor"
+ },
+ {
+   "A": "childrens theater"
+ },
+ {
+   "A": "tea manufacturer"
+ },
+ {
+   "A": "manor house"
+ },
+ {
+   "A": "refrigerator store"
+ },
+ {
+   "A": "curtain supplier and maker"
+ },
+ {
+   "A": "cruise terminal"
+ },
+ {
+   "A": "fish processing"
+ },
+ {
+   "A": "wholesaler household appliances"
+ },
+ {
+   "A": "unfinished furniture store"
+ },
+ {
+   "A": "used bicycle shop"
+ },
+ {
+   "A": "chess instructor"
+ },
+ {
+   "A": "catholic cathedral"
+ },
+ {
+   "A": "geological service"
+ },
+ {
+   "A": "amusement ride supplier"
+ },
+ {
+   "A": "drum store"
+ },
+ {
+   "A": "congregation"
+ },
+ {
+   "A": "lamination service"
+ },
+ {
+   "A": "regional government office"
+ },
+ {
+   "A": "veterinary pharmacy"
+ },
+ {
+   "A": "foam rubber supplier"
+ },
+ {
+   "A": "oyster supplier"
+ },
+ {
+   "A": "rafting"
+ },
+ {
+   "A": "cement supplier"
+ },
+ {
+   "A": "group accommodation"
+ },
+ {
+   "A": "orphanage"
+ },
+ {
+   "A": "church supply store"
+ },
+ {
+   "A": "powersports vehicle dealer"
+ },
+ {
+   "A": "scale model club"
+ },
+ {
+   "A": "driver and vehicle licensing agency"
+ },
+ {
+   "A": "holiday park"
+ },
+ {
+   "A": "snowmobile rental service"
+ },
+ {
+   "A": "exhibition planner"
+ },
+ {
+   "A": "disability services"
+ },
+ {
+   "A": "specialized hospital"
+ },
+ {
+   "A": "northern italian restaurant"
+ },
+ {
+   "A": "film and photograph library"
+ },
+ {
+   "A": "marines facility"
+ },
+ {
+   "A": "envelope supplier"
+ },
+ {
+   "A": "traditional restaurant"
+ },
+ {
+   "A": "fruit and vegetable processing"
+ },
+ {
+   "A": "canoe and kayak club"
+ },
+ {
+   "A": "airport parking lot"
+ },
+ {
+   "A": "jewelry engraver"
+ },
+ {
+   "A": "fireplace manufacturer"
+ },
+ {
+   "A": "glass merchant"
+ },
+ {
+   "A": "clothes and fabric wholesaler"
+ },
+ {
+   "A": "wax supplier"
+ },
+ {
+   "A": "computer club"
+ },
+ {
+   "A": "road cycling"
+ },
+ {
+   "A": "city or town hall"
+ },
+ {
+   "A": "lamp repair service"
+ },
+ {
+   "A": "diaper service"
+ },
+ {
+   "A": "driving test center"
+ },
+ {
+   "A": "emergency services"
+ },
+ {
+   "A": "agriculture cooperative"
+ },
+ {
+   "A": "ballet theater"
+ },
+ {
+   "A": "senior high school"
+ },
+ {
+   "A": "men's health physician"
+ },
+ {
+   "A": "fountain contractor"
+ },
+ {
+   "A": "shipbuilding and repair company"
+ },
+ {
+   "A": "endoscopist"
+ },
+ {
+   "A": "childrens library"
+ },
+ {
+   "A": "apprenticeship center"
+ },
+ {
+   "A": "homes"
+ },
+ {
+   "A": "fruit and vegetable wholesaler"
+ },
+ {
+   "A": "unemployment office"
+ },
+ {
+   "A": "research engineer"
+ },
+ {
+   "A": "hair care"
+ },
+ {
+   "A": "pedestrian zone"
+ },
+ {
+   "A": "incense supplier"
+ },
+ {
+   "A": "moving company"
+ },
+ {
+   "A": "cider mill"
+ },
+ {
+   "A": "homeopathic pharmacy"
+ },
+ {
+   "A": "travellers lodge"
+ },
+ {
+   "A": "industrial door supplier"
+ },
+ {
+   "A": "silversmith"
+ },
+ {
+   "A": "chinese language school"
+ },
+ {
+   "A": "judo school"
+ },
+ {
+   "A": "indian takeaway"
+ },
+ {
+   "A": "flooring"
+ },
+ {
+   "A": "domestic airport"
+ },
+ {
+   "A": "confectionery wholesaler"
+ },
+ {
+   "A": "flour mill"
+ },
+ {
+   "A": "patients support association"
+ },
+ {
+   "A": "institute of technology"
+ },
+ {
+   "A": "fondue restaurant"
+ },
+ {
+   "A": "electronics engineer"
+ },
+ {
+   "A": "public medical center"
+ },
+ {
+   "A": "resident registration office"
+ },
+ {
+   "A": "national park"
+ },
+ {
+   "A": "crater"
+ },
+ {
+   "A": "moroccan restaurant"
+ },
+ {
+   "A": "electronic engineer"
+ },
+ {
+   "A": "leagues club"
+ },
+ {
+   "A": "central american restaurant"
+ },
+ {
+   "A": "burmese restaurant"
+ },
+ {
+   "A": "boarding school"
+ },
+ {
+   "A": "appliance rental service"
+ },
+ {
+   "A": "pinball machine supplier"
+ },
+ {
+   "A": "auto spring shop"
+ },
+ {
+   "A": "frozen food store"
+ },
+ {
+   "A": "inlet"
+ },
+ {
+   "A": "alfa romeo dealer"
+ },
+ {
+   "A": "leather goods wholesaler"
+ },
+ {
+   "A": "horse trailer dealer"
+ },
+ {
+   "A": "shooting event area"
+ },
+ {
+   "A": "outboard motor store"
+ },
+ {
+   "A": "chinese bakery"
+ },
+ {
+   "A": "wine cellar"
+ },
+ {
+   "A": "office accessories wholesaler"
+ },
+ {
+   "A": "vocational college"
+ },
+ {
+   "A": "east african restaurant"
+ },
+ {
+   "A": "marriage license bureau"
+ },
+ {
+   "A": "box lunch supplier"
+ },
+ {
+   "A": "bricklayer"
+ },
+ {
+   "A": "gazebo builder"
+ },
+ {
+   "A": "aerobics instructor"
+ },
+ {
+   "A": "faculty of science"
+ },
+ {
+   "A": "closed circuit television"
+ },
+ {
+   "A": "polo club"
+ },
+ {
+   "A": "building designer"
+ },
+ {
+   "A": "private hospital"
+ },
+ {
+   "A": "bonsai plant supplier"
+ },
+ {
+   "A": "psychosomatic medical practitioner"
+ },
+ {
+   "A": "container terminal"
+ },
+ {
+   "A": "play school"
+ },
+ {
+   "A": "junk store"
+ },
+ {
+   "A": "music conservatory"
+ },
+ {
+   "A": "milk delivery service"
+ },
+ {
+   "A": "wheelchair repair service"
+ },
+ {
+   "A": "maternity hospital"
+ },
+ {
+   "A": "rugby club"
+ },
+ {
+   "A": "spice wholesaler"
+ },
+ {
+   "A": "lapidary"
+ },
+ {
+   "A": "superfund site"
+ },
+ {
+   "A": "hawaiian goods store"
+ },
+ {
+   "A": "mandarin restaurant"
+ },
+ {
+   "A": "shipping equipment industry"
+ },
+ {
+   "A": "glass block supplier"
+ },
+ {
+   "A": "soapland"
+ },
+ {
+   "A": "photography class"
+ },
+ {
+   "A": "goldsmith"
+ },
+ {
+   "A": "gasket manufacturer"
+ },
+ {
+   "A": "hip hop dance class"
+ },
+ {
+   "A": "mold maker"
+ },
+ {
+   "A": "typewriter repair service"
+ },
+ {
+   "A": "pond fish supplier"
+ },
+ {
+   "A": "ice skating club"
+ },
+ {
+   "A": "farm school"
+ },
+ {
+   "A": "dairy farm equipment supplier"
+ },
+ {
+   "A": "patisserie"
+ },
+ {
+   "A": "laotian restaurant"
+ },
+ {
+   "A": "seaplane base"
+ },
+ {
+   "A": "biking trail"
+ },
+ {
+   "A": "stone cutter"
+ },
+ {
+   "A": "fishing"
+ },
+ {
+   "A": "nicaraguan restaurant"
+ },
+ {
+   "A": "aeroclub"
+ },
+ {
+   "A": "southeast asian restaurant"
+ },
+ {
+   "A": "crêperie"
+ },
+ {
+   "A": "holiday accommodation service"
+ },
+ {
+   "A": "display home centre"
+ },
+ {
+   "A": "olive oil manufacturer"
+ },
+ {
+   "A": "outdoor movie theater"
+ },
+ {
+   "A": "design institute"
+ },
+ {
+   "A": "underwear store"
+ },
+ {
+   "A": "audio visual equipment rental service"
+ },
+ {
+   "A": "airbrushing supply store"
+ },
+ {
+   "A": "mexican torta restaurant"
+ },
+ {
+   "A": "fund management company"
+ },
+ {
+   "A": "studying center"
+ },
+ {
+   "A": "personal repair service"
+ },
+ {
+   "A": "southern italian restaurant"
+ },
+ {
+   "A": "paintings store"
+ },
+ {
+   "A": "slaughterhouse"
+ },
+ {
+   "A": "cash and carry wholesaler"
+ },
+ {
+   "A": "model shop"
+ },
+ {
+   "A": "tunnel"
+ },
+ {
+   "A": "pet care"
+ },
+ {
+   "A": "textile exporter"
+ },
+ {
+   "A": "delivery chinese restaurant"
+ },
+ {
+   "A": "gas shop"
+ },
+ {
+   "A": "oriental goods store"
+ },
+ {
+   "A": "watch manufacturer"
+ },
+ {
+   "A": "containers supplier"
+ },
+ {
+   "A": "mathematics school"
+ },
+ {
+   "A": "diving center"
+ },
+ {
+   "A": "pvc windows supplier"
+ },
+ {
+   "A": "gas installation service"
+ },
+ {
+   "A": "cake decorating equipment shop"
+ },
+ {
+   "A": "steelwork design company"
+ },
+ {
+   "A": "dart supply store"
+ },
+ {
+   "A": "pet moving service"
+ },
+ {
+   "A": "city department of environment"
+ },
+ {
+   "A": "used musical instrument store"
+ },
+ {
+   "A": "interior decoration"
+ },
+ {
+   "A": "soccer"
+ },
+ {
+   "A": "horsestable studfarm"
+ },
+ {
+   "A": "cattle market"
+ },
+ {
+   "A": "town square"
+ },
+ {
+   "A": "notions store"
+ },
+ {
+   "A": "leather goods supplier"
+ },
+ {
+   "A": "office equipment repair service"
+ },
+ {
+   "A": "karate club"
+ },
+ {
+   "A": "malaysian restaurant"
+ },
+ {
+   "A": "piano bar"
+ },
+ {
+   "A": "mountain cable car"
+ },
+ {
+   "A": "train ticket office"
+ },
+ {
+   "A": "tiki bar"
+ },
+ {
+   "A": "western restaurant"
+ },
+ {
+   "A": "acrylic store"
+ },
+ {
+   "A": "rock climbing instructor"
+ },
+ {
+   "A": "chemistry lab"
+ },
+ {
+   "A": "asian household goods store"
+ },
+ {
+   "A": "fashion design school"
+ },
+ {
+   "A": "dj supply store"
+ },
+ {
+   "A": "pig farm"
+ },
+ {
+   "A": "leather cleaning service"
+ },
+ {
+   "A": "double glazing installer"
+ },
+ {
+   "A": "road construction machine repair service"
+ },
+ {
+   "A": "cambodian restaurant"
+ },
+ {
+   "A": "barbecue area"
+ },
+ {
+   "A": "beverages"
+ },
+ {
+   "A": "bahá'í house of worship"
+ },
+ {
+   "A": "school for the deaf"
+ },
+ {
+   "A": "mailing machine supplier"
+ },
+ {
+   "A": "nuclear power plant"
+ },
+ {
+   "A": "children policlinic"
+ },
+ {
+   "A": "vegetable wholesaler"
+ },
+ {
+   "A": "glassware store"
+ },
+ {
+   "A": "orthoptist"
+ },
+ {
+   "A": "orchid grower"
+ },
+ {
+   "A": "gemologist"
+ },
+ {
+   "A": "lagoon"
+ },
+ {
+   "A": "iron steel contractor"
+ },
+ {
+   "A": "conveyor belt sushi restaurant"
+ },
+ {
+   "A": "line marking service"
+ },
+ {
+   "A": "sauna store"
+ },
+ {
+   "A": "teppanyaki restaurant"
+ },
+ {
+   "A": "metalware dealer"
+ },
+ {
+   "A": "traffic police station"
+ },
+ {
+   "A": "architecture school"
+ },
+ {
+   "A": "miniatures store"
+ },
+ {
+   "A": "glacier"
+ },
+ {
+   "A": "customs consultant"
+ },
+ {
+   "A": "textile engineer"
+ },
+ {
+   "A": "nanotechnology engineer"
+ },
+ {
+   "A": "notaries association"
+ },
+ {
+   "A": "messianic synagogue"
+ },
+ {
+   "A": "organic drug store"
+ },
+ {
+   "A": "magistrates' court"
+ },
+ {
+   "A": "english language instructor"
+ },
+ {
+   "A": "building society"
+ },
+ {
+   "A": "used store fixture supplier"
+ },
+ {
+   "A": "dog care"
+ },
+ {
+   "A": "wholesale drugstore"
+ },
+ {
+   "A": "table tennis facility"
+ },
+ {
+   "A": "ice cream equipment supplier"
+ },
+ {
+   "A": "polymer supplier"
+ },
+ {
+   "A": "pizza takeaway"
+ },
+ {
+   "A": "boat trailer dealer"
+ },
+ {
+   "A": "wok restaurant"
+ },
+ {
+   "A": "teacher college"
+ },
+ {
+   "A": "natural stone wholesaler"
+ },
+ {
+   "A": "technology museum"
+ },
+ {
+   "A": "chalet"
+ },
+ {
+   "A": "court executive officer"
+ },
+ {
+   "A": "finishing materials supplier"
+ },
+ {
+   "A": "radiotherapist"
+ },
+ {
+   "A": "compressed natural gas station"
+ },
+ {
+   "A": "indonesian restaurant"
+ },
+ {
+   "A": "non smoking holiday home"
+ },
+ {
+   "A": "youth care"
+ },
+ {
+   "A": "office of vital records"
+ },
+ {
+   "A": "farm household tour"
+ },
+ {
+   "A": "novelties wholesaler"
+ },
+ {
+   "A": "accounting school"
+ },
+ {
+   "A": "sport tour agency"
+ },
+ {
+   "A": "income protection insurance agency"
+ },
+ {
+   "A": "antenna service"
+ },
+ {
+   "A": "ski school"
+ },
+ {
+   "A": "fiat dealer"
+ },
+ {
+   "A": "paper store"
+ },
+ {
+   "A": "std clinic"
+ },
+ {
+   "A": "computer networking center"
+ },
+ {
+   "A": "stereo repair service"
+ },
+ {
+   "A": "aerial sports center"
+ },
+ {
+   "A": "natural history museum"
+ },
+ {
+   "A": "savings bank"
+ },
+ {
+   "A": "trade fair construction company"
+ },
+ {
+   "A": "new england restaurant"
+ },
+ {
+   "A": "bocce ball court"
+ },
+ {
+   "A": "smart car dealer"
+ },
+ {
+   "A": "jain temple"
+ },
+ {
+   "A": "conservatory construction contractor"
+ },
+ {
+   "A": "health and beauty"
+ },
+ {
+   "A": "customs department"
+ },
+ {
+   "A": "playgroup"
+ },
+ {
+   "A": "vastu consultant"
+ },
+ {
+   "A": "pacific northwest restaurant (us)"
+ },
+ {
+   "A": "hypermarket"
+ },
+ {
+   "A": "gold mining company"
+ },
+ {
+   "A": "saab dealer"
+ },
+ {
+   "A": "falafel restaurant"
+ },
+ {
+   "A": "soup shop"
+ },
+ {
+   "A": "solid waste engineer"
+ },
+ {
+   "A": "rugby field"
+ },
+ {
+   "A": "geologist"
+ },
+ {
+   "A": "sculpture museum"
+ },
+ {
+   "A": "open air museum"
+ },
+ {
+   "A": "aircraft dealer"
+ },
+ {
+   "A": "self service health station"
+ },
+ {
+   "A": "ham shop"
+ },
+ {
+   "A": "surgical products wholesaler"
+ },
+ {
+   "A": "scout hall"
+ },
+ {
+   "A": "human resources"
+ },
+ {
+   "A": "fish spa"
+ },
+ {
+   "A": "land planning authority"
+ },
+ {
+   "A": "prefabricated house companies"
+ },
+ {
+   "A": "port operating company"
+ },
+ {
+   "A": "oriental medical clinic"
+ },
+ {
+   "A": "pension office"
+ },
+ {
+   "A": "toll road rest stop"
+ },
+ {
+   "A": "transportation"
+ },
+ {
+   "A": "mehndi designer"
+ },
+ {
+   "A": "bowling club"
+ },
+ {
+   "A": "music box store"
+ },
+ {
+   "A": "social services"
+ },
+ {
+   "A": "fruits wholesaler"
+ },
+ {
+   "A": "leisure centre"
+ },
+ {
+   "A": "lamp shade supplier"
+ },
+ {
+   "A": "bangladeshi restaurant"
+ },
+ {
+   "A": "garden furniture shop"
+ },
+ {
+   "A": "knitting instructor"
+ },
+ {
+   "A": "jeans shop"
+ },
+ {
+   "A": "table tennis club"
+ },
+ {
+   "A": "mini dealer"
+ },
+ {
+   "A": "tea wholesaler"
+ },
+ {
+   "A": "women's shelter"
+ },
+ {
+   "A": "disability equipment supplier"
+ },
+ {
+   "A": "acupuncture school"
+ },
+ {
+   "A": "port"
+ },
+ {
+   "A": "photography school"
+ },
+ {
+   "A": "tortilla shop"
+ },
+ {
+   "A": "emergency call booth"
+ },
+ {
+   "A": "girls' high school"
+ },
+ {
+   "A": "mercantile development"
+ },
+ {
+   "A": "singles organization"
+ },
+ {
+   "A": "handball court"
+ },
+ {
+   "A": "chemical engineer"
+ },
+ {
+   "A": "gas cylinders supplier"
+ },
+ {
+   "A": "sheet music store"
+ },
+ {
+   "A": "car security system installer"
+ },
+ {
+   "A": "archaeological museum"
+ },
+ {
+   "A": "olive oil bottling company"
+ },
+ {
+   "A": "vehicle exporter"
+ },
+ {
+   "A": "metallurgy company"
+ },
+ {
+   "A": "stainless steel plant"
+ },
+ {
+   "A": "military hospital"
+ },
+ {
+   "A": "faculty of pharmacy"
+ },
+ {
+   "A": "vegetation"
+ },
+ {
+   "A": "baseball goods store"
+ },
+ {
+   "A": "moravian church"
+ },
+ {
+   "A": "sugar factory"
+ },
+ {
+   "A": "stationery manufacturer"
+ },
+ {
+   "A": "machine knife supplier"
+ },
+ {
+   "A": "wax museum"
+ },
+ {
+   "A": "memorial"
+ },
+ {
+   "A": "silk plant shop"
+ },
+ {
+   "A": "abbey"
+ },
+ {
+   "A": "interior door shop"
+ },
+ {
+   "A": "hoagie restaurant"
+ },
+ {
+   "A": "coffee vending machine"
+ },
+ {
+   "A": "cathedral"
+ },
+ {
+   "A": "paintball store"
+ },
+ {
+   "A": "basketball court contractor"
+ },
+ {
+   "A": "french language school"
+ },
+ {
+   "A": "meat products"
+ },
+ {
+   "A": "water ski shop"
+ },
+ {
+   "A": "tofu shop"
+ },
+ {
+   "A": "chocolate cafe"
+ },
+ {
+   "A": "opera house"
+ },
+ {
+   "A": "amateur theater"
+ },
+ {
+   "A": "fur coat shop"
+ },
+ {
+   "A": "cannery"
+ },
+ {
+   "A": "moped dealer"
+ },
+ {
+   "A": "payphone"
+ },
+ {
+   "A": "south american restaurant"
+ },
+ {
+   "A": "industry"
+ },
+ {
+   "A": "train ticket agency"
+ },
+ {
+   "A": "travel services"
+ },
+ {
+   "A": "tannery"
+ },
+ {
+   "A": "cricket club"
+ },
+ {
+   "A": "instrumentation engineer"
+ },
+ {
+   "A": "modern french restaurant"
+ },
+ {
+   "A": "management school"
+ },
+ {
+   "A": "graffiti removal service"
+ },
+ {
+   "A": "russian restaurant"
+ },
+ {
+   "A": "lava field"
+ },
+ {
+   "A": "emergency management ministry"
+ },
+ {
+   "A": "horse riding"
+ },
+ {
+   "A": "jewelry exporter"
+ },
+ {
+   "A": "nursing association"
+ },
+ {
+   "A": "belgian restaurant"
+ },
+ {
+   "A": "betting agency"
+ },
+ {
+   "A": "architects association"
+ },
+ {
+   "A": "dye store"
+ },
+ {
+   "A": "piñatas supplier"
+ },
+ {
+   "A": "bar restaurant furniture store"
+ },
+ {
+   "A": "high ropes course"
+ },
+ {
+   "A": "auto sunroof shop"
+ },
+ {
+   "A": "shabu-shabu restaurant"
+ },
+ {
+   "A": "media and information sciences faculty"
+ },
+ {
+   "A": "government hospital"
+ },
+ {
+   "A": "disco club"
+ },
+ {
+   "A": "biochemical supplier"
+ },
+ {
+   "A": "state employment department"
+ },
+ {
+   "A": "department of finance"
+ },
+ {
+   "A": "eastern european restaurant"
+ },
+ {
+   "A": "boot repair shop"
+ },
+ {
+   "A": "agricultural engineer"
+ },
+ {
+   "A": "salsa classes"
+ },
+ {
+   "A": "weightlifting area"
+ },
+ {
+   "A": "notable street"
+ },
+ {
+   "A": "video conferencing equipment supplier"
+ },
+ {
+   "A": "dress and tuxedo rental service"
+ },
+ {
+   "A": "biotechnology engineer"
+ },
+ {
+   "A": "house sitter agency"
+ },
+ {
+   "A": "modern european restaurant"
+ },
+ {
+   "A": "toiletries store"
+ },
+ {
+   "A": "dance pavillion"
+ },
+ {
+   "A": "rehearsal studio"
+ },
+ {
+   "A": "irish goods store"
+ },
+ {
+   "A": "alternative medicine"
+ },
+ {
+   "A": "biochemistry lab"
+ },
+ {
+   "A": "small plates restaurant"
+ },
+ {
+   "A": "video game rental store"
+ },
+ {
+   "A": "market operator"
+ },
+ {
+   "A": "international school"
+ },
+ {
+   "A": "information centers"
+ },
+ {
+   "A": "cable car station"
+ },
+ {
+   "A": "singing telegram service"
+ },
+ {
+   "A": "izakaya restaurant"
+ },
+ {
+   "A": "maserati dealer"
+ },
+ {
+   "A": "mens tailor"
+ },
+ {
+   "A": "dance conservatory"
+ },
+ {
+   "A": "national health foundation"
+ },
+ {
+   "A": "anime club"
+ },
+ {
+   "A": "handicraft fair"
+ },
+ {
+   "A": "school lunch center"
+ },
+ {
+   "A": "automotive"
+ },
+ {
+   "A": "garment exporter"
+ },
+ {
+   "A": "british restaurant"
+ },
+ {
+   "A": "furniture"
+ },
+ {
+   "A": "priest"
+ },
+ {
+   "A": "ceiling supplier"
+ },
+ {
+   "A": "auto chemistry shop"
+ },
+ {
+   "A": "reclamation centre"
+ },
+ {
+   "A": "boiler manufacturer"
+ },
+ {
+   "A": "office of a fair trade organization"
+ },
+ {
+   "A": "judo club"
+ },
+ {
+   "A": "music college"
+ },
+ {
+   "A": "motorcycle insurance agency"
+ },
+ {
+   "A": "traditional market"
+ },
+ {
+   "A": "legally defined lodging"
+ },
+ {
+   "A": "service establishment"
+ },
+ {
+   "A": "beach volleyball club"
+ },
+ {
+   "A": "sailing event area"
+ },
+ {
+   "A": "churreria"
+ },
+ {
+   "A": "tesla showroom"
+ },
+ {
+   "A": "couture store"
+ },
+ {
+   "A": "wildlife and safari park"
+ },
+ {
+   "A": "festival hall"
+ },
+ {
+   "A": "geyser"
+ },
+ {
+   "A": "public utility"
+ },
+ {
+   "A": "faculty of sports"
+ },
+ {
+   "A": "cottage village"
+ },
+ {
+   "A": "dive club"
+ },
+ {
+   "A": "pneumatic tools supplier"
+ },
+ {
+   "A": "sperm bank"
+ },
+ {
+   "A": "beach cleaning service"
+ },
+ {
+   "A": "scaffolder"
+ },
+ {
+   "A": "thermal power plant"
+ },
+ {
+   "A": "shop supermarket furniture store"
+ },
+ {
+   "A": "lottery shop"
+ },
+ {
+   "A": "handicraft school"
+ },
+ {
+   "A": "military barracks"
+ },
+ {
+   "A": "homekill service"
+ },
+ {
+   "A": "water skiing instructor"
+ },
+ {
+   "A": "museum of space history"
+ },
+ {
+   "A": "armenian restaurant"
+ },
+ {
+   "A": "music instruction"
+ },
+ {
+   "A": "armenian church"
+ },
+ {
+   "A": "maritime museum"
+ },
+ {
+   "A": "american grocery store"
+ },
+ {
+   "A": "electric vehicle charging station contractor"
+ },
+ {
+   "A": "intellectual property registry"
+ },
+ {
+   "A": "sofa store"
+ },
+ {
+   "A": "geography and history faculty"
+ },
+ {
+   "A": "night market"
+ },
+ {
+   "A": "state department of environment"
+ },
+ {
+   "A": "disposable tableware supplier"
+ },
+ {
+   "A": "alcohol retail monopoly"
+ },
+ {
+   "A": "public bath"
+ },
+ {
+   "A": "vegetarian cafe and deli"
+ },
+ {
+   "A": "plant and machinery hire"
+ },
+ {
+   "A": "wood frame supplier"
+ },
+ {
+   "A": "taxicab stand"
+ },
+ {
+   "A": "gambling instructor"
+ },
+ {
+   "A": "fortress"
+ },
+ {
+   "A": "pvc industry"
+ },
+ {
+   "A": "customs office"
+ },
+ {
+   "A": "environment office"
+ },
+ {
+   "A": "anodizing service"
+ },
+ {
+   "A": "municipal hall"
+ },
+ {
+   "A": "public female bathroom"
+ },
+ {
+   "A": "chartered accountant"
+ },
+ {
+   "A": "microwave oven repair service"
+ },
+ {
+   "A": "ayurvedic clinic"
+ },
+ {
+   "A": "hub cap supplier"
+ },
+ {
+   "A": "curling club"
+ },
+ {
+   "A": "israeli restaurant"
+ },
+ {
+   "A": "concrete metal framework supplier"
+ },
+ {
+   "A": "ice skating instructor"
+ },
+ {
+   "A": "model portfolio studio"
+ },
+ {
+   "A": "uzbeki restaurant"
+ },
+ {
+   "A": "household chemicals supplier"
+ },
+ {
+   "A": "futsal court"
+ },
+ {
+   "A": "clothing"
+ },
+ {
+   "A": "weir"
+ },
+ {
+   "A": "coppersmith"
+ },
+ {
+   "A": "outerwear store"
+ },
+ {
+   "A": "wheelchair rental service"
+ },
+ {
+   "A": "horse transport supplier"
+ },
+ {
+   "A": "hospitality and tourism school"
+ },
+ {
+   "A": "war museum"
+ },
+ {
+   "A": "cat boarding service"
+ },
+ {
+   "A": "handicraft museum"
+ },
+ {
+   "A": "modern art museum"
+ },
+ {
+   "A": "mfr"
+ },
+ {
+   "A": "bikram yoga studio"
+ },
+ {
+   "A": "parkour spot"
+ },
+ {
+   "A": "aluminum frames supplier"
+ },
+ {
+   "A": "foreign languages program school"
+ },
+ {
+   "A": "glass cutting service"
+ },
+ {
+   "A": "camper shell supplier"
+ },
+ {
+   "A": "hakka restaurant"
+ },
+ {
+   "A": "calligraphy lesson"
+ },
+ {
+   "A": "rainwater tank supplier"
+ },
+ {
+   "A": "chinese supermarket"
+ },
+ {
+   "A": "smart dealer"
+ },
+ {
+   "A": "dogsled ride service"
+ },
+ {
+   "A": "cinema equipment supplier"
+ },
+ {
+   "A": "roommate referral service"
+ },
+ {
+   "A": "houseboat rental service"
+ },
+ {
+   "A": "technical university"
+ },
+ {
+   "A": "clock watch maker"
+ },
+ {
+   "A": "airport terminal"
+ },
+ {
+   "A": "culture"
+ },
+ {
+   "A": "georgian restaurant"
+ },
+ {
+   "A": "foreign exchange students organization"
+ },
+ {
+   "A": "continental restaurant"
+ },
+ {
+   "A": "shanghainese restaurant"
+ },
+ {
+   "A": "bmx park"
+ },
+ {
+   "A": "students parents association"
+ },
+ {
+   "A": "deaf church"
+ },
+ {
+   "A": "australian restaurant"
+ },
+ {
+   "A": "new age church"
+ },
+ {
+   "A": "yamaha motorcycle dealer"
+ },
+ {
+   "A": "ski repair service"
+ },
+ {
+   "A": "chinese medicine store"
+ },
+ {
+   "A": "badminton club"
+ },
+ {
+   "A": "skate sharpening service"
+ },
+ {
+   "A": "stove builder"
+ },
+ {
+   "A": "wellness hotel"
+ },
+ {
+   "A": "travel"
+ },
+ {
+   "A": "aluminum window"
+ },
+ {
+   "A": "oriental medicine clinic"
+ },
+ {
+   "A": "wallpaper installer"
+ },
+ {
+   "A": "theatrical costume supplier"
+ },
+ {
+   "A": "bilingual school"
+ },
+ {
+   "A": "japanese curry restaurant"
+ },
+ {
+   "A": "wind turbine builder"
+ },
+ {
+   "A": "hydraulic engineer"
+ },
+ {
+   "A": "printer ink refill store"
+ },
+ {
+   "A": "equipment exporter"
+ },
+ {
+   "A": "gas logs supplier"
+ },
+ {
+   "A": "terminal point"
+ },
+ {
+   "A": "design"
+ },
+ {
+   "A": "organ donation and tissue bank"
+ },
+ {
+   "A": "chemical exporter"
+ },
+ {
+   "A": "bmw motorcycle dealer"
+ },
+ {
+   "A": "agricultural service supply agency"
+ },
+ {
+   "A": "municipal department of tourism"
+ },
+ {
+   "A": "computers"
+ },
+ {
+   "A": "public male bathroom"
+ },
+ {
+   "A": "shawarma restaurant"
+ },
+ {
+   "A": "kawasaki motorcycle dealer"
+ },
+ {
+   "A": "sundae restaurant"
+ },
+ {
+   "A": "hunan restaurant"
+ },
+ {
+   "A": "passport agent"
+ },
+ {
+   "A": "car rental"
+ },
+ {
+   "A": "mobile money agent"
+ },
+ {
+   "A": "parochial school"
+ },
+ {
+   "A": "police"
+ },
+ {
+   "A": "egyptian restaurant"
+ },
+ {
+   "A": "electrical appliance wholesaler"
+ },
+ {
+   "A": "fuel station"
+ },
+ {
+   "A": "rack"
+ },
+ {
+   "A": "roller skating club"
+ },
+ {
+   "A": "thread supplier"
+ },
+ {
+   "A": "ladder supplier"
+ },
+ {
+   "A": "glass engraver"
+ },
+ {
+   "A": "aeronautical engineer"
+ },
+ {
+   "A": "family planning counselor"
+ },
+ {
+   "A": "vista"
+ },
+ {
+   "A": "vegetable wholesale market"
+ },
+ {
+   "A": "water skiing club"
+ },
+ {
+   "A": "greengrocer"
+ },
+ {
+   "A": "tea market place"
+ },
+ {
+   "A": "livery company"
+ },
+ {
+   "A": "college of agriculture"
+ },
+ {
+   "A": "numerologist"
+ },
+ {
+   "A": "locks supplier"
+ },
+ {
+   "A": "army museum"
+ },
+ {
+   "A": "squash club"
+ },
+ {
+   "A": "hong kong style fast food restaurant"
+ },
+ {
+   "A": "slope"
+ },
+ {
+   "A": "tax"
+ },
+ {
+   "A": "nudist park"
+ },
+ {
+   "A": "carpool"
+ },
+ {
+   "A": "po’ boys restaurant"
+ },
+ {
+   "A": "truck topper supplier"
+ },
+ {
+   "A": "terrain"
+ },
+ {
+   "A": "fitted furniture supplier"
+ },
+ {
+   "A": "hang gliding center"
+ },
+ {
+   "A": "fmcg goods wholesaler"
+ },
+ {
+   "A": "knitwear manufacturer"
+ },
+ {
+   "A": "city district office"
+ },
+ {
+   "A": "seal shop"
+ },
+ {
+   "A": "hockey field"
+ },
+ {
+   "A": "food production"
+ },
+ {
+   "A": "tag agency"
+ },
+ {
+   "A": "paper shredding machine supplier"
+ },
+ {
+   "A": "laminating equipment supplier"
+ },
+ {
+   "A": "minibus taxi service"
+ },
+ {
+   "A": "precision engineer"
+ },
+ {
+   "A": "interior fitting contractor"
+ },
+ {
+   "A": "geological research company"
+ },
+ {
+   "A": "microbiologist"
+ },
+ {
+   "A": "pet friendly accommodation"
+ },
+ {
+   "A": "ashram"
+ },
+ {
+   "A": "public prosecutors office"
+ },
+ {
+   "A": "civil defense"
+ },
+ {
+   "A": "martial arts"
+ },
+ {
+   "A": "puppet theater"
+ },
+ {
+   "A": "water tank cleaning service"
+ },
+ {
+   "A": "luggage repair service"
+ },
+ {
+   "A": "air taxi"
+ },
+ {
+   "A": "train repairing center"
+ },
+ {
+   "A": "patent office"
+ },
+ {
+   "A": "computer desk store"
+ },
+ {
+   "A": "truck farmer"
+ },
+ {
+   "A": "video game rental kiosk"
+ },
+ {
+   "A": "chophouse restaurant"
+ },
+ {
+   "A": "squash court"
+ },
+ {
+   "A": "pagoda"
+ },
+ {
+   "A": "rugby"
+ },
+ {
+   "A": "seafood"
+ },
+ {
+   "A": "bark supplier"
+ },
+ {
+   "A": "racquetball club"
+ },
+ {
+   "A": "telescope store"
+ },
+ {
+   "A": "crisis center"
+ },
+ {
+   "A": "assembly room"
+ },
+ {
+   "A": "wedding dress rental service"
+ },
+ {
+   "A": "volcano"
+ },
+ {
+   "A": "motor scooter repair shop"
+ },
+ {
+   "A": "cotton supplier"
+ },
+ {
+   "A": "office refurbishment service"
+ },
+ {
+   "A": "cooperative"
+ },
+ {
+   "A": "doll restoration service"
+ },
+ {
+   "A": "castilian restaurant"
+ },
+ {
+   "A": "brasserie"
+ },
+ {
+   "A": "hotel management school"
+ },
+ {
+   "A": "private school"
+ },
+ {
+   "A": "water skiing service"
+ },
+ {
+   "A": "carnival club"
+ },
+ {
+   "A": "leather coats store"
+ },
+ {
+   "A": "steel drum supplier"
+ },
+ {
+   "A": "tuscan restaurant"
+ },
+ {
+   "A": "glassware manufacturer"
+ },
+ {
+   "A": "toolroom"
+ },
+ {
+   "A": "equipment importer"
+ },
+ {
+   "A": "swedish restaurant"
+ },
+ {
+   "A": "faculty of psychology"
+ },
+ {
+   "A": "general register office"
+ },
+ {
+   "A": "suppon restaurant"
+ },
+ {
+   "A": "government school"
+ },
+ {
+   "A": "meat dish restaurant"
+ },
+ {
+   "A": "children hall"
+ },
+ {
+   "A": "embossing service"
+ },
+ {
+   "A": "employment services"
+ },
+ {
+   "A": "native american restaurant"
+ },
+ {
+   "A": "shinto shrine"
+ },
+ {
+   "A": "suzuki dealer"
+ },
+ {
+   "A": "roads ports and canals engineers association"
+ },
+ {
+   "A": "shopfitter"
+ },
+ {
+   "A": "cabaret club"
+ },
+ {
+   "A": "jewellery manufacturer"
+ },
+ {
+   "A": "public school"
+ },
+ {
+   "A": "industrial supermarket"
+ },
+ {
+   "A": "abundant life church"
+ },
+ {
+   "A": "mobile disco"
+ },
+ {
+   "A": "tyre manufacturer"
+ },
+ {
+   "A": "bar stool supplier"
+ },
+ {
+   "A": "souvenir manufacturer"
+ },
+ {
+   "A": "south indian restaurant"
+ },
+ {
+   "A": "oaxacan restaurant"
+ },
+ {
+   "A": "windsurfing store"
+ },
+ {
+   "A": "womens personal trainer"
+ },
+ {
+   "A": "military archive"
+ },
+ {
+   "A": "childrens cafe"
+ },
+ {
+   "A": "birth certificate service"
+ },
+ {
+   "A": "law book store"
+ },
+ {
+   "A": "agricultural high school"
+ },
+ {
+   "A": "industrial framework supplier"
+ },
+ {
+   "A": "citizen information bureau"
+ },
+ {
+   "A": "space of remembrance"
+ },
+ {
+   "A": "badminton court"
+ },
+ {
+   "A": "reenactment site"
+ },
+ {
+   "A": "aikido club"
+ },
+ {
+   "A": "north indian restaurant"
+ },
+ {
+   "A": "secondary school"
+ },
+ {
+   "A": "seafood farm"
+ },
+ {
+   "A": "pilgrimage place"
+ },
+ {
+   "A": "kitchen"
+ },
+ {
+   "A": "stringed instrument maker"
+ },
+ {
+   "A": "executor"
+ },
+ {
+   "A": "video equipment repair service"
+ },
+ {
+   "A": "dry fruit store"
+ },
+ {
+   "A": "paper exporter"
+ },
+ {
+   "A": "studio"
+ },
+ {
+   "A": "swiss restaurant"
+ },
+ {
+   "A": "funeral celebrant service"
+ },
+ {
+   "A": "museum of zoology"
+ },
+ {
+   "A": "contemporary louisiana restaurant"
+ },
+ {
+   "A": "animal watering hole"
+ },
+ {
+   "A": "public amenity house"
+ },
+ {
+   "A": "bmx club"
+ },
+ {
+   "A": "instruction"
+ },
+ {
+   "A": "aero dance class"
+ },
+ {
+   "A": "tenant ownership"
+ },
+ {
+   "A": "toy museum"
+ },
+ {
+   "A": "basque restaurant"
+ },
+ {
+   "A": "dyeworks"
+ },
+ {
+   "A": "german language school"
+ },
+ {
+   "A": "regional council"
+ },
+ {
+   "A": "performing arts"
+ },
+ {
+   "A": "tourism"
+ },
+ {
+   "A": "government college"
+ },
+ {
+   "A": "voting location"
+ },
+ {
+   "A": "freestyle wrestling"
+ },
+ {
+   "A": "cricket shop"
+ },
+ {
+   "A": "electronics exporter"
+ },
+ {
+   "A": "physiotherapy equipment supplier"
+ },
+ {
+   "A": "military airport"
+ },
+ {
+   "A": "dental radiology"
+ },
+ {
+   "A": "bpo placement agency"
+ },
+ {
+   "A": "railroad ties supplier"
+ },
+ {
+   "A": "federal reserve bank"
+ },
+ {
+   "A": "bar pmu"
+ },
+ {
+   "A": "public services"
+ },
+ {
+   "A": "real estate surveyor"
+ },
+ {
+   "A": "working womens hostel"
+ },
+ {
+   "A": "russian grocery store"
+ },
+ {
+   "A": "license plate frames supplier"
+ },
+ {
+   "A": "seaport"
+ },
+ {
+   "A": "capoeira school"
+ },
+ {
+   "A": "estate agent"
+ },
+ {
+   "A": "lost property office"
+ },
+ {
+   "A": "outdoor bath"
+ },
+ {
+   "A": "fish and chips takeaway"
+ },
+ {
+   "A": "rice mill"
+ },
+ {
+   "A": "plastic bags wholesaler"
+ },
+ {
+   "A": "orchid farm"
+ },
+ {
+   "A": "filtration plant"
+ },
+ {
+   "A": "medicine exporter"
+ },
+ {
+   "A": "chilean restaurant"
+ },
+ {
+   "A": "surf lifesaving club"
+ },
+ {
+   "A": "soy sauce maker"
+ },
+ {
+   "A": "raw food restaurant"
+ },
+ {
+   "A": "pan-latin restaurant"
+ },
+ {
+   "A": "bungee jumping center"
+ },
+ {
+   "A": "nudist club"
+ },
+ {
+   "A": "joiner"
+ },
+ {
+   "A": "conservative club"
+ },
+ {
+   "A": "open university"
+ },
+ {
+   "A": "boys' high school"
+ },
+ {
+   "A": "ferris wheel"
+ },
+ {
+   "A": "sanitary inspection"
+ },
+ {
+   "A": "stock exchange building"
+ },
+ {
+   "A": "promenade"
+ },
+ {
+   "A": "state department of agricultural development"
+ },
+ {
+   "A": "oxygen cocktail spot"
+ },
+ {
+   "A": "showroom"
+ },
+ {
+   "A": "drawing lessons"
+ },
+ {
+   "A": "building equipment hire service"
+ },
+ {
+   "A": "psychopedagogy clinic"
+ },
+ {
+   "A": "used game store"
+ },
+ {
+   "A": "seasonal lake"
+ },
+ {
+   "A": "custom confiscated goods store"
+ },
+ {
+   "A": "full dress rental service"
+ },
+ {
+   "A": "armed forces association"
+ },
+ {
+   "A": "eatery"
+ },
+ {
+   "A": "spa town"
+ },
+ {
+   "A": "taoist temple"
+ },
+ {
+   "A": "motorcycles"
+ },
+ {
+   "A": "silk store"
+ },
+ {
+   "A": "volleyball instructor"
+ },
+ {
+   "A": "steelwork manufacturer"
+ },
+ {
+   "A": "learner driver training area"
+ },
+ {
+   "A": "jewish restaurant"
+ },
+ {
+   "A": "hot spring"
+ },
+ {
+   "A": "veterans"
+ },
+ {
+   "A": "blues club"
+ },
+ {
+   "A": "steel framework contractor"
+ },
+ {
+   "A": "rock"
+ },
+ {
+   "A": "adult entertainment"
+ },
+ {
+   "A": "yemeni restaurant"
+ },
+ {
+   "A": "threads and yarns wholesaler"
+ },
+ {
+   "A": "ferrari dealer"
+ },
+ {
+   "A": "public webcam"
+ },
+ {
+   "A": "dynamometer supplier"
+ },
+ {
+   "A": "public transport"
+ },
+ {
+   "A": "stand bar"
+ },
+ {
+   "A": "press advisory"
+ },
+ {
+   "A": "office services"
+ },
+ {
+   "A": "yakiniku restaurant"
+ },
+ {
+   "A": "udon noodle restaurant"
+ },
+ {
+   "A": "sri lankan restaurant"
+ },
+ {
+   "A": "skating instructor"
+ },
+ {
+   "A": "trail head"
+ },
+ {
+   "A": "department of housing"
+ },
+ {
+   "A": "internet"
+ },
+ {
+   "A": "lawn bowls club"
+ },
+ {
+   "A": "pony club"
+ },
+ {
+   "A": "faculty of arts"
+ },
+ {
+   "A": "liquor wholesaler"
+ },
+ {
+   "A": "paper bag supplier"
+ },
+ {
+   "A": "rolled metal products supplier"
+ },
+ {
+   "A": "baby swimming school"
+ },
+ {
+   "A": "gas and automotive"
+ },
+ {
+   "A": "mineral water company"
+ },
+ {
+   "A": "eritrean restaurant"
+ },
+ {
+   "A": "yakitori restaurant"
+ },
+ {
+   "A": "markmens clubhouse"
+ },
+ {
+   "A": "association or organisation"
+ },
+ {
+   "A": "hygiene articles wholesaler"
+ },
+ {
+   "A": "nuclear power company"
+ },
+ {
+   "A": "technical education academy"
+ },
+ {
+   "A": "spa garden"
+ },
+ {
+   "A": "copying supply store"
+ },
+ {
+   "A": "weaving mill"
+ },
+ {
+   "A": "swimming"
+ },
+ {
+   "A": "cosmetics"
+ },
+ {
+   "A": "figurine shop"
+ },
+ {
+   "A": "pile driving service"
+ },
+ {
+   "A": "cooling plant"
+ },
+ {
+   "A": "fur manufacturer"
+ },
+ {
+   "A": "linoleum store"
+ },
+ {
+   "A": "solar hot water system supplier"
+ },
+ {
+   "A": "scout home"
+ },
+ {
+   "A": "karaoke equipment rental service"
+ },
+ {
+   "A": "ukrainian restaurant"
+ },
+ {
+   "A": "gardening products and services"
+ },
+ {
+   "A": "aboriginal art gallery"
+ },
+ {
+   "A": "district council"
+ },
+ {
+   "A": "blind school"
+ },
+ {
+   "A": "assembly hall"
+ },
+ {
+   "A": "cosplay cafe"
+ },
+ {
+   "A": "foot bath"
+ },
+ {
+   "A": "fmcg manufacturer"
+ },
+ {
+   "A": "mid-atlantic restaurant (us)"
+ },
+ {
+   "A": "toy library"
+ },
+ {
+   "A": "lingerie wholesaler"
+ },
+ {
+   "A": "shrimp farm"
+ },
+ {
+   "A": "foam rubber producer"
+ },
+ {
+   "A": "helium gas supplier"
+ },
+ {
+   "A": "girl bar"
+ },
+ {
+   "A": "glassware wholesaler"
+ },
+ {
+   "A": "cave"
+ },
+ {
+   "A": "theater supply store"
+ },
+ {
+   "A": "supreme court"
+ },
+ {
+   "A": "missing persons organization"
+ },
+ {
+   "A": "capsule hotel"
+ },
+ {
+   "A": "fish restaurant"
+ },
+ {
+   "A": "comic cafe"
+ },
+ {
+   "A": "sheepskin and wool products supplier"
+ },
+ {
+   "A": "tobacco exporter"
+ },
+ {
+   "A": "padel club"
+ },
+ {
+   "A": "mental health"
+ },
+ {
+   "A": "counsellor"
+ },
+ {
+   "A": "children's farm"
+ },
+ {
+   "A": "hammam"
+ },
+ {
+   "A": "immigration detention centre"
+ },
+ {
+   "A": "paint stripping company"
+ },
+ {
+   "A": "legal affairs bureau"
+ },
+ {
+   "A": "fencing salon"
+ },
+ {
+   "A": "floating market"
+ },
+ {
+   "A": "dept of city treasure"
+ },
+ {
+   "A": "coal exporter"
+ },
+ {
+   "A": "real estate rental"
+ },
+ {
+   "A": "municipal department housing and urban development"
+ },
+ {
+   "A": "hindu priest"
+ },
+ {
+   "A": "higher secondary school"
+ },
+ {
+   "A": "printed music publisher"
+ },
+ {
+   "A": "polythene and plastic sheeting supplier"
+ },
+ {
+   "A": "national museum"
+ },
+ {
+   "A": "austrian restaurant"
+ },
+ {
+   "A": "gondola lift station"
+ },
+ {
+   "A": "border guard"
+ },
+ {
+   "A": "electronics hire shop"
+ },
+ {
+   "A": "gravel plant"
+ },
+ {
+   "A": "petrochemical engineer"
+ },
+ {
+   "A": "lpg conversion"
+ },
+ {
+   "A": "cramming school"
+ },
+ {
+   "A": "imax theater"
+ },
+ {
+   "A": "housing utility company"
+ },
+ {
+   "A": "higher education"
+ },
+ {
+   "A": "medical book store"
+ },
+ {
+   "A": "costa rican restaurant"
+ },
+ {
+   "A": "lamborghini dealer"
+ },
+ {
+   "A": "private sector bank"
+ },
+ {
+   "A": "lido"
+ },
+ {
+   "A": "support group"
+ },
+ {
+   "A": "quantity surveyor"
+ },
+ {
+   "A": "haberdashery"
+ },
+ {
+   "A": "weddings"
+ },
+ {
+   "A": "waldorf school"
+ },
+ {
+   "A": "hot spring hotel"
+ },
+ {
+   "A": "tibetan restaurant"
+ },
+ {
+   "A": "model car play area"
+ },
+ {
+   "A": "buddhist supplies store"
+ },
+ {
+   "A": "hygiene station"
+ },
+ {
+   "A": "sicilian restaurant"
+ },
+ {
+   "A": "polynesian restaurant"
+ },
+ {
+   "A": "ground self defense force"
+ },
+ {
+   "A": "bentley dealer"
+ },
+ {
+   "A": "syrian restaurant"
+ },
+ {
+   "A": "basilica"
+ },
+ {
+   "A": "neapolitan restaurant"
+ },
+ {
+   "A": "stamp collectors club"
+ },
+ {
+   "A": "handicraft exporter"
+ },
+ {
+   "A": "chess and card club"
+ },
+ {
+   "A": "seafood store"
+ },
+ {
+   "A": "waterbed store"
+ },
+ {
+   "A": "heating"
+ },
+ {
+   "A": "lingerie manufacturer"
+ },
+ {
+   "A": "junior college"
+ },
+ {
+   "A": "main customs office"
+ },
+ {
+   "A": "drafting equipment supplier"
+ },
+ {
+   "A": "triumph motorcycle dealer"
+ },
+ {
+   "A": "rock music club"
+ },
+ {
+   "A": "netball club"
+ },
+ {
+   "A": "federal agency for technical relief"
+ },
+ {
+   "A": "staple food package"
+ },
+ {
+   "A": "french steakhouse restaurant"
+ },
+ {
+   "A": "aromatherapy class"
+ },
+ {
+   "A": "conservatory supply & installation"
+ },
+ {
+   "A": "feng shui shop"
+ },
+ {
+   "A": "dart bar"
+ },
+ {
+   "A": "training provider"
+ },
+ {
+   "A": "yemenite restaurant"
+ },
+ {
+   "A": "kilt shop and hire"
+ },
+ {
+   "A": "single sex secondary school"
+ },
+ {
+   "A": "industrial technical engineers association"
+ },
+ {
+   "A": "south asian restaurant"
+ },
+ {
+   "A": "seafood donburi restaurant"
+ },
+ {
+   "A": "municipal health department"
+ },
+ {
+   "A": "womens protection service"
+ },
+ {
+   "A": "distributary"
+ },
+ {
+   "A": "food delivery"
+ },
+ {
+   "A": "stitching class"
+ },
+ {
+   "A": "webcam location"
+ },
+ {
+   "A": "department for regional development"
+ },
+ {
+   "A": "dutch restaurant"
+ },
+ {
+   "A": "university lab room"
+ },
+ {
+   "A": "superannuation consultant"
+ },
+ {
+   "A": "spices wholesalers"
+ },
+ {
+   "A": "chinese tea house"
+ },
+ {
+   "A": "pacific rim restaurant"
+ },
+ {
+   "A": "military town"
+ },
+ {
+   "A": "steamed bun shop"
+ },
+ {
+   "A": "training courses"
+ },
+ {
+   "A": "detective"
+ },
+ {
+   "A": "gypsum product supplier"
+ },
+ {
+   "A": "video"
+ },
+ {
+   "A": "hawker stall"
+ },
+ {
+   "A": "bar tabac"
+ },
+ {
+   "A": "bonesetting house"
+ },
+ {
+   "A": "japanese confectionery shop"
+ },
+ {
+   "A": "creche"
+ },
+ {
+   "A": "co-ed school"
+ },
+ {
+   "A": "favela"
+ },
+ {
+   "A": "bike wash"
+ },
+ {
+   "A": "sfiha restaurant"
+ },
+ {
+   "A": "copper supplier"
+ },
+ {
+   "A": "city pillar shrine"
+ },
+ {
+   "A": "wedding souvenir shop"
+ },
+ {
+   "A": "karma dealer"
+ },
+ {
+   "A": "mountaineering class"
+ },
+ {
+   "A": "hungarian restaurant"
+ },
+ {
+   "A": "disabled sports center"
+ },
+ {
+   "A": "multi-unit residential building"
+ },
+ {
+   "A": "south african restaurant"
+ },
+ {
+   "A": "metalware producer"
+ },
+ {
+   "A": "used cd store"
+ },
+ {
+   "A": "croquet club"
+ },
+ {
+   "A": "state office of education"
+ },
+ {
+   "A": "state department science technology"
+ },
+ {
+   "A": "indian muslim restaurant"
+ },
+ {
+   "A": "nightlife"
+ },
+ {
+   "A": "aboriginal and torres strait islander organisation"
+ },
+ {
+   "A": "office supply"
+ },
+ {
+   "A": "aston martin dealer"
+ },
+ {
+   "A": "parsi temple"
+ },
+ {
+   "A": "natural stone exporter"
+ },
+ {
+   "A": "conservatory of music"
+ },
+ {
+   "A": "ducati dealer"
+ },
+ {
+   "A": "youth hostel"
+ },
+ {
+   "A": "bullring"
+ },
+ {
+   "A": "lighthouse"
+ },
+ {
+   "A": "scandinavian restaurant"
+ },
+ {
+   "A": "bailiff"
+ },
+ {
+   "A": "olive oil cooperative"
+ },
+ {
+   "A": "evening dress rental service"
+ },
+ {
+   "A": "singaporean restaurant"
+ },
+ {
+   "A": "seat dealer"
+ },
+ {
+   "A": "modern izakaya restaurant"
+ },
+ {
+   "A": "screw supplier"
+ },
+ {
+   "A": "sheep shearer"
+ },
+ {
+   "A": "dried seafood store"
+ },
+ {
+   "A": "salsa bar"
+ },
+ {
+   "A": "host club"
+ },
+ {
+   "A": "labour club"
+ },
+ {
+   "A": "breeding"
+ },
+ {
+   "A": "water polo pool"
+ },
+ {
+   "A": "state department of tourism"
+ },
+ {
+   "A": "institute"
+ },
+ {
+   "A": "marine protected area"
+ },
+ {
+   "A": "typewriter supplier"
+ },
+ {
+   "A": "basketball"
+ },
+ {
+   "A": "box lunch restaurant"
+ },
+ {
+   "A": "state archive"
+ },
+ {
+   "A": "battle site"
+ },
+ {
+   "A": "birth control center"
+ },
+ {
+   "A": "valeting service"
+ },
+ {
+   "A": "social security financial department"
+ },
+ {
+   "A": "video karaoke"
+ },
+ {
+   "A": "army barracks"
+ },
+ {
+   "A": "municipal department agricultural development"
+ },
+ {
+   "A": "electric motor scooter dealer"
+ },
+ {
+   "A": "veterans' organization"
+ },
+ {
+   "A": "historic city center"
+ },
+ {
+   "A": "nuclear engineer"
+ },
+ {
+   "A": "chamber of handicrafts"
+ },
+ {
+   "A": "city employment department"
+ },
+ {
+   "A": "land mass"
+ },
+ {
+   "A": "aerated drinks supplier"
+ },
+ {
+   "A": "childrens farm"
+ },
+ {
+   "A": "chinese language instructor"
+ },
+ {
+   "A": "eftpos equipment supplier"
+ },
+ {
+   "A": "drinking water"
+ },
+ {
+   "A": "mining engineer"
+ },
+ {
+   "A": "rowing area"
+ },
+ {
+   "A": "education and culture"
+ },
+ {
+   "A": "advertising"
+ },
+ {
+   "A": "incineration plant"
+ },
+ {
+   "A": "pier"
+ },
+ {
+   "A": "cashpoint"
+ },
+ {
+   "A": "mclaren dealer"
+ },
+ {
+   "A": "cannabis club"
+ },
+ {
+   "A": "united states armed forces base"
+ },
+ {
+   "A": "japanese language instructor"
+ },
+ {
+   "A": "isuzu dealer"
+ },
+ {
+   "A": "tonkatsu restaurant"
+ },
+ {
+   "A": "flamenco school"
+ },
+ {
+   "A": "indian sweets shop"
+ },
+ {
+   "A": "afghani restaurant"
+ },
+ {
+   "A": "english restaurant"
+ },
+ {
+   "A": "military board"
+ },
+ {
+   "A": "industrial building"
+ },
+ {
+   "A": "goldfish store"
+ },
+ {
+   "A": "czech restaurant"
+ },
+ {
+   "A": "coffin supplier"
+ },
+ {
+   "A": "tb clinic"
+ },
+ {
+   "A": "carvery"
+ },
+ {
+   "A": "biryani restaurant"
+ },
+ {
+   "A": "western food"
+ },
+ {
+   "A": "hockey"
+ },
+ {
+   "A": "suzuki motorcycle dealer"
+ },
+ {
+   "A": "ecologists association"
+ },
+ {
+   "A": "canadian restaurant"
+ },
+ {
+   "A": "welding"
+ },
+ {
+   "A": "alumni association"
+ },
+ {
+   "A": "pets"
+ },
+ {
+   "A": "rolls-royce dealer"
+ },
+ {
+   "A": "income protection insurance"
+ },
+ {
+   "A": "industrial area"
+ },
+ {
+   "A": "citizens advice bureau"
+ },
+ {
+   "A": "table tennis supply store"
+ },
+ {
+   "A": "ethnographic museum"
+ },
+ {
+   "A": "swimming competition"
+ },
+ {
+   "A": "velodrome"
+ },
+ {
+   "A": "telecommunication school"
+ },
+ {
+   "A": "acrobatic diving pool"
+ },
+ {
+   "A": "municipal department of sports"
+ },
+ {
+   "A": "tenant's union"
+ },
+ {
+   "A": "sacem"
+ },
+ {
+   "A": "wing chun school"
+ },
+ {
+   "A": "spices exporter"
+ },
+ {
+   "A": "japanese delicatessen"
+ },
+ {
+   "A": "aeromodel shop"
+ },
+ {
+   "A": "political party"
+ },
+ {
+   "A": "snowboard rental service"
+ },
+ {
+   "A": "juvenile court"
+ },
+ {
+   "A": "pachinko parlor"
+ },
+ {
+   "A": "board of trade"
+ },
+ {
+   "A": "national library"
+ },
+ {
+   "A": "cue sports school"
+ },
+ {
+   "A": "cng fitment center"
+ },
+ {
+   "A": "personal chef service"
+ },
+ {
+   "A": "municipal department communication"
+ },
+ {
+   "A": "thermal baths"
+ },
+ {
+   "A": "gasfitter"
+ },
+ {
+   "A": "family court"
+ },
+ {
+   "A": "oriental medicine store"
+ },
+ {
+   "A": "solid fuel company"
+ },
+ {
+   "A": "printing"
+ },
+ {
+   "A": "vcr repair service"
+ },
+ {
+   "A": "pool academy"
+ },
+ {
+   "A": "state department agriculture food supply"
+ },
+ {
+   "A": "mahjong house"
+ },
+ {
+   "A": "hospitality high school"
+ },
+ {
+   "A": "romanian restaurant"
+ },
+ {
+   "A": "idol manufacturer"
+ },
+ {
+   "A": "general education school"
+ },
+ {
+   "A": "boxing ring"
+ },
+ {
+   "A": "plateau"
+ },
+ {
+   "A": "river confluence"
+ },
+ {
+   "A": "jute mill"
+ },
+ {
+   "A": "dryer vent cleaning service"
+ },
+ {
+   "A": "mausoleum builder"
+ },
+ {
+   "A": "criminal court"
+ },
+ {
+   "A": "desalination plant"
+ },
+ {
+   "A": "public parking lot"
+ },
+ {
+   "A": "serbian restaurant"
+ },
+ {
+   "A": "wood industry"
+ },
+ {
+   "A": "orphan asylum"
+ },
+ {
+   "A": "parapharmacy"
+ },
+ {
+   "A": "tea exporter"
+ },
+ {
+   "A": "marine self defense force"
+ },
+ {
+   "A": "cape verdean restaurant"
+ },
+ {
+   "A": "kimono store"
+ },
+ {
+   "A": "dog hostel"
+ },
+ {
+   "A": "chemistry faculty"
+ },
+ {
+   "A": "butane gas supplier"
+ },
+ {
+   "A": "rice cake shop"
+ },
+ {
+   "A": "tower"
+ },
+ {
+   "A": "municipal department science technology"
+ },
+ {
+   "A": "vehicle rental"
+ },
+ {
+   "A": "new zealand restaurant"
+ },
+ {
+   "A": "sukiyaki and shabu shabu restaurant"
+ },
+ {
+   "A": "rice shop"
+ },
+ {
+   "A": "norwegian restaurant"
+ },
+ {
+   "A": "state department housing and urban development"
+ },
+ {
+   "A": "modern british restaurant"
+ },
+ {
+   "A": "coin operated locker"
+ },
+ {
+   "A": "buses"
+ },
+ {
+   "A": "roman restaurant"
+ },
+ {
+   "A": "frituur"
+ },
+ {
+   "A": "rice wholesaler"
+ },
+ {
+   "A": "arab restaurant"
+ },
+ {
+   "A": "japanese sweets restaurant"
+ },
+ {
+   "A": "grammar school"
+ },
+ {
+   "A": "greyhound stadium"
+ },
+ {
+   "A": "hardware training institute"
+ },
+ {
+   "A": "garden machinery supplier"
+ },
+ {
+   "A": "mail room"
+ },
+ {
+   "A": "hair"
+ },
+ {
+   "A": "uruguayan restaurant"
+ },
+ {
+   "A": "sake brewery"
+ },
+ {
+   "A": "cbse school"
+ },
+ {
+   "A": "prawn fishing"
+ },
+ {
+   "A": "farming and cattle raising"
+ },
+ {
+   "A": "inclined railway station"
+ },
+ {
+   "A": "body arts"
+ },
+ {
+   "A": "turnery"
+ },
+ {
+   "A": "stereo rental store"
+ },
+ {
+   "A": "interior door"
+ },
+ {
+   "A": "grassland"
+ },
+ {
+   "A": "sauna club"
+ },
+ {
+   "A": "soba noodle shop"
+ },
+ {
+   "A": "central bank"
+ },
+ {
+   "A": "north african restaurant"
+ },
+ {
+   "A": "cotton exporter"
+ },
+ {
+   "A": "stall installation service"
+ },
+ {
+   "A": "danish restaurant"
+ },
+ {
+   "A": "floridian restaurant"
+ },
+ {
+   "A": "trolleybus stop"
+ },
+ {
+   "A": "bicycle wholesale"
+ },
+ {
+   "A": "land registry office"
+ },
+ {
+   "A": "wedding buffet"
+ },
+ {
+   "A": "japanese regional restaurant"
+ },
+ {
+   "A": "home furnishings"
+ },
+ {
+   "A": "clothing manufacturer"
+ },
+ {
+   "A": "municipal department finance"
+ },
+ {
+   "A": "municipal department civil defense"
+ },
+ {
+   "A": "filipino grocery store"
+ },
+ {
+   "A": "drinking water dispenser"
+ },
+ {
+   "A": "brazilian pastelaria"
+ },
+ {
+   "A": "children's health service"
+ },
+ {
+   "A": "judicial scrivener"
+ },
+ {
+   "A": "faculty of law"
+ },
+ {
+   "A": "pennsylvania dutch restaurant"
+ },
+ {
+   "A": "dance restaurant"
+ },
+ {
+   "A": "recycling container location"
+ },
+ {
+   "A": "agistment service"
+ },
+ {
+   "A": "distributors"
+ },
+ {
+   "A": "shop"
+ },
+ {
+   "A": "punjabi restaurant"
+ },
+ {
+   "A": "ship building"
+ },
+ {
+   "A": "industrial engineers association"
+ },
+ {
+   "A": "women's college"
+ },
+ {
+   "A": "angler fish restaurant"
+ },
+ {
+   "A": "cat trainer"
+ },
+ {
+   "A": "greco-roman wrestling"
+ },
+ {
+   "A": "bulgarian restaurant"
+ },
+ {
+   "A": "municipal department of agriculture food supply"
+ },
+ {
+   "A": "wine"
+ },
+ {
+   "A": "township office"
+ },
+ {
+   "A": "haute french restaurant"
+ },
+ {
+   "A": "electric motor vehicle dealer"
+ },
+ {
+   "A": "monorail station"
+ },
+ {
+   "A": "low emission zone"
+ },
+ {
+   "A": "domestic services"
+ },
+ {
+   "A": "piano maker"
+ },
+ {
+   "A": "security"
+ },
+ {
+   "A": "non-profit organisation"
+ },
+ {
+   "A": "department of state treasure"
+ },
+ {
+   "A": "australian goods store"
+ },
+ {
+   "A": "new years tree market"
+ },
+ {
+   "A": "state department for social development"
+ },
+ {
+   "A": "horse carriage station"
+ },
+ {
+   "A": "estuary"
+ },
+ {
+   "A": "bugatti dealer"
+ },
+ {
+   "A": "lithuanian restaurant"
+ },
+ {
+   "A": "appliances"
+ },
+ {
+   "A": "attraction"
+ },
+ {
+   "A": "super public bath"
+ },
+ {
+   "A": "cng fittment center"
+ },
+ {
+   "A": "steamboat restaurant"
+ },
+ {
+   "A": "superior courts"
+ },
+ {
+   "A": "vehicle examination office"
+ },
+ {
+   "A": "tiffin center"
+ },
+ {
+   "A": "pre gymnasium school"
+ },
+ {
+   "A": "housing"
+ },
+ {
+   "A": "municipal social development"
+ },
+ {
+   "A": "state department finance"
+ },
+ {
+   "A": "natural rock climbing area"
+ },
+ {
+   "A": "recycling"
+ },
+ {
+   "A": "refugee camp"
+ },
+ {
+   "A": "seitai"
+ },
+ {
+   "A": "cold cut store"
+ },
+ {
+   "A": "topography company"
+ },
+ {
+   "A": "municipal office education"
+ },
+ {
+   "A": "franconian restaurant"
+ },
+ {
+   "A": "match box manufacturer"
+ },
+ {
+   "A": "fair trade organization"
+ },
+ {
+   "A": "provincial council"
+ },
+ {
+   "A": "combined primary and secondary school"
+ },
+ {
+   "A": "renovation contractor"
+ },
+ {
+   "A": "water sports"
+ },
+ {
+   "A": "syokudo and teishoku restaurant"
+ },
+ {
+   "A": "english language camp"
+ },
+ {
+   "A": "cured ham store"
+ },
+ {
+   "A": "beverage supplier"
+ },
+ {
+   "A": "cane furniture store"
+ },
+ {
+   "A": "flamenco dance store"
+ },
+ {
+   "A": "oldsmobile dealer"
+ },
+ {
+   "A": "traditional teahouse"
+ },
+ {
+   "A": "central authority"
+ },
+ {
+   "A": "japanese prefecture government office"
+ },
+ {
+   "A": "desert"
+ },
+ {
+   "A": "foreman builders association"
+ },
+ {
+   "A": "dune"
+ },
+ {
+   "A": "land reform institute"
+ },
+ {
+   "A": "waldorf kindergarten"
+ },
+ {
+   "A": "staffing agency"
+ },
+ {
+   "A": "state owned farm"
+ },
+ {
+   "A": "municipal department of culture"
+ },
+ {
+   "A": "raclette restaurant"
+ },
+ {
+   "A": "livestock"
+ },
+ {
+   "A": "kerosene supplier"
+ },
+ {
+   "A": "electric utility manufacturer"
+ },
+ {
+   "A": "public sector bank"
+ },
+ {
+   "A": "cigarette vending machine"
+ },
+ {
+   "A": "public call office booth"
+ },
+ {
+   "A": "tsukigime parking lot"
+ },
+ {
+   "A": "nursing room"
+ },
+ {
+   "A": "padel court"
+ },
+ {
+   "A": "dojo restaurant"
+ },
+ {
+   "A": "fashion"
+ },
+ {
+   "A": "badminton complex"
+ },
+ {
+   "A": "iup"
+ },
+ {
+   "A": "clothing shop"
+ },
+ {
+   "A": "well"
+ },
+ {
+   "A": "shrubbery"
+ },
+ {
+   "A": "traditional costume club"
+ },
+ {
+   "A": "traditional kostume store"
+ },
+ {
+   "A": "taekwondo competition area"
+ },
+ {
+   "A": "alsace restaurant"
+ },
+ {
+   "A": "saree shop"
+ },
+ {
+   "A": "childrens party buffet"
+ },
+ {
+   "A": "hot bedstone spa"
+ },
+ {
+   "A": "coaching"
+ },
+ {
+   "A": "tunisian restaurant"
+ },
+ {
+   "A": "satay restaurant"
+ },
+ {
+   "A": "community service"
+ },
+ {
+   "A": "cha chaan teng (hong kong-style cafe)"
+ },
+ {
+   "A": "designer clothing store"
+ },
+ {
+   "A": "coaching service"
+ },
+ {
+   "A": "leather exporter"
+ },
+ {
+   "A": "back office"
+ },
+ {
+   "A": "japanized western restaurant"
+ },
+ {
+   "A": "wilderness center"
+ },
+ {
+   "A": "service counter"
+ },
+ {
+   "A": "motorcycle club"
+ },
+ {
+   "A": "dealer of fiat professional"
+ },
+ {
+   "A": "chamber of agriculture"
+ },
+ {
+   "A": "furrier"
+ },
+ {
+   "A": "skittle club"
+ },
+ {
+   "A": "pyrotechnician"
+ },
+ {
+   "A": "kyoto style japanese restaurant"
+ },
+ {
+   "A": "iron ware dealer"
+ },
+ {
+   "A": "gp"
+ },
+ {
+   "A": "ruin"
+ },
+ {
+   "A": "bus and coach station"
+ },
+ {
+   "A": "driving test centre"
+ },
+ {
+   "A": "bicycles"
+ },
+ {
+   "A": "ethnic restaurant"
+ },
+ {
+   "A": "glasses repair service"
+ },
+ {
+   "A": "tempura restaurant"
+ },
+ {
+   "A": "designer"
+ },
+ {
+   "A": "batik clothing store"
+ },
+ {
+   "A": "sheepskin coat store"
+ },
+ {
+   "A": "electric bicycle store"
+ },
+ {
+   "A": "watering hole"
+ },
+ {
+   "A": "pottery"
+ },
+ {
+   "A": "doner kebab restaurant"
+ },
+ {
+   "A": "fugu restaurant"
+ },
+ {
+   "A": "seminar room"
+ },
+ {
+   "A": "yucatan restaurant"
+ },
+ {
+   "A": "womens college"
+ },
+ {
+   "A": "religious organisation"
+ },
+ {
+   "A": "north eastern indian restaurant"
+ },
+ {
+   "A": "commissioner for oaths"
+ },
+ {
+   "A": "alternative medicine clinic"
+ },
+ {
+   "A": "massage parlor"
+ },
+ {
+   "A": "korean beef restaurant"
+ },
+ {
+   "A": "unagi restaurant"
+ },
+ {
+   "A": "livestock farming service"
+ },
+ {
+   "A": "circular distribution service"
+ },
+ {
+   "A": "civil examinations academy"
+ },
+ {
+   "A": "vocational school one"
+ },
+ {
+   "A": "convenience stores organization"
+ },
+ {
+   "A": "assistante maternelle"
+ },
+ {
+   "A": "fire extinguisher"
+ },
+ {
+   "A": "polytechnic college"
+ },
+ {
+   "A": "room"
+ },
+ {
+   "A": "fujian restaurant"
+ },
+ {
+   "A": "venereologist"
+ },
+ {
+   "A": "kabaddi club"
+ },
+ {
+   "A": "pine furniture shop"
+ },
+ {
+   "A": "personal watercraft dealer"
+ },
+ {
+   "A": "lighting"
+ },
+ {
+   "A": "mental hospital"
+ },
+ {
+   "A": "dancing"
+ },
+ {
+   "A": "zhejiang restaurant"
+ },
+ {
+   "A": "neuropsychologist"
+ },
+ {
+   "A": "felt boots store"
+ },
+ {
+   "A": "party"
+ },
+ {
+   "A": "willow basket manufacturer"
+ },
+ {
+   "A": "agenzia entrate"
+ },
+ {
+   "A": "residential building"
+ },
+ {
+   "A": "military"
+ },
+ {
+   "A": "business card design and printing service"
+ },
+ {
+   "A": "nursery"
+ }
+]

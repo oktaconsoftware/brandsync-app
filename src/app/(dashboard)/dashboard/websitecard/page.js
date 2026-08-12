@@ -1,19 +1,4 @@
 "use client";
-
-/*
- * DIGITAL CARD EDITOR — Dashboard
- * ─────────────────────────────────────────────────────────────────────────────
- * Tabs: Theme · Products · Services · Preview | Enquiries
- * Uses user's stored design (settings) and business type to adapt layout.
- * Root page: /dashboard/websitecard
- * ├─ Products tab  → for Product Based / Both businesses
- * ├─ Services tab  → for Service Based / Both businesses
- * └─ Enquiries tab → shows WhatsApp orders/enquiries
- * Public card lives at /p/[slug]
- * API: /api/digital-card
- * ─────────────────────────────────────────────────────────────────────────────
- */
-
 import { useState, useEffect, useCallback } from "react";
 import {
   Copy, CheckCircle2, ExternalLink, RefreshCw, AlertTriangle, Loader2,

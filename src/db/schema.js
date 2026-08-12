@@ -316,8 +316,7 @@ export const businesses = pgTable("businesses", {
   // ── STEP 1: IDENTITY & SOCIALS ──────────────────────────────────────────────
   businessName:   varchar("business_name",   { length: 255 }), 
   ownerName:      varchar("owner_name",      { length: 255 }),
-  category:       varchar("category",        { length: 100 }).default("Automotive"),
-  industry:       varchar("industry",        { length: 100 }).default("Food & Beverage"),
+  category:       varchar("category", { length: 100 }).default("Automotive"),
   businessType:   varchar("business_type",   { length: 30 }).default("Service Based"),
   description:    text("description"),
   logoUrl:        text("logo_url"),
@@ -342,10 +341,6 @@ export const businesses = pgTable("businesses", {
 
   // Auto-review keywords
   autoKeywords:    text("auto_keywords"),
-
-  // Brand identity printed on hardware
-  brandColor:   varchar("brand_color",   { length: 10 }).default("#3956BC"),
-  standTagline: varchar("stand_tagline", { length: 100 }).default("Scan to Review"),
 
   // ── STEP 3: AI SETTINGS & REPUTATION SHIELD ──────────────────────────────
   openTime:   varchar("open_time",  { length: 10 }).default("10:00"),
