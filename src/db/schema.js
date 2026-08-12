@@ -541,7 +541,6 @@ export const supportTickets = pgTable("support_tickets", {
 
 export const dashboardAnnouncements = pgTable("dashboard_announcements", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }),
   title: varchar("title", { length: 180 }).notNull(),
   message: text("message").notNull(),
   type: varchar("type", { length: 30 }).default("announcement").notNull(),

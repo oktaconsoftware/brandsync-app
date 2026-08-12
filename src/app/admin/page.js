@@ -24,6 +24,8 @@ import {
 import { PlansSection } from "./PlansSection";
 import { AdminSettingsSection } from "./AdminSettingsSection";
 import MarketersSection from "./MarketersSection";
+import AnnouncementsSection from "./AnnouncementsSection";
+import SupportSection from "./SupportSection";
 import SignOutButton from "../components/SignOutButton";
 export const dynamic = "force-dynamic";
 
@@ -256,10 +258,10 @@ export default async function AdminDashboard({ searchParams }) {
         {tab === "marketers" && <MarketersSection />}
 
         {/* ── TAB 4: Announcements SETTINGS ── */}
-        {tab === "settings" && <AdminSettingsSection />}
+        {tab === "announcements" && <AnnouncementsSection />}
 
         {/* ── TAB 5: Support Team SETTINGS ── */}
-        {tab === "settings" && <AdminSettingsSection />}
+        {tab === "support" && <SupportSection />}
 
         {/* ── TAB 6: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
