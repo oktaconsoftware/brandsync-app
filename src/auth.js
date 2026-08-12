@@ -60,7 +60,7 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { db } from "./db"; 
-import { users } from "./db/schema"; 
+import { users, marketers } from "./db/schema"; 
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
@@ -89,10 +89,29 @@ export const authConfig = {
         // Force the email to lowercase just like we did in signup
         const emailLower = credentials.email.toLowerCase().trim();
         
-        const [dbUser] = await db.select().from(users).where(eq(users.email, emailLower)).limit(1);
+        let [dbUser] = await db.select().from(users).where(eq(users.email, emailLower)).limit(1);
         
-        if (!dbUser || !dbUser.passwordHash) {
+        if (!dbUser) {
+          // If not in users table, check marketers table
+          const [dbMarketer] = await db.select().from(marketers).where(eq(marketers.email, emailLower)).limit(1);
+          if (dbMarketer && dbMarketer.role === "m manager") {
+            const isValid = await bcrypt.compare(credentials.password, dbMarketer.passwordHash);
+            if (!isValid) {
+              throw new Error("Invalid email or password");
+            }
+            return {
+              id: dbMarketer.id,
+              email: dbMarketer.email,
+              name: dbMarketer.name,
+              role: dbMarketer.role, // "m manager"
+              onboarded: true
+            };
+          }
           throw new Error("Invalid email or password");
+        }
+        
+        if (!dbUser.passwordHash) {
+          throw new Error("Please login with Google");
         }
 
         const isValid = await bcrypt.compare(credentials.password, dbUser.passwordHash);
@@ -127,6 +146,12 @@ export const authConfig = {
         if (dbUser) {
           token.role = dbUser.role;
           token.onboarded = dbUser.onboarded;
+        } else {
+          const [dbMarketer] = await db.select().from(marketers).where(eq(marketers.email, token.email)).limit(1);
+          if (dbMarketer) {
+            token.role = dbMarketer.role;
+            token.onboarded = true;
+          }
         }
       }
 

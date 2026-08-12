@@ -14,9 +14,14 @@
 
 import { config } from 'dotenv';
 import { defineConfig } from 'drizzle-kit';
+import fs from 'fs';
 
-// This forces the .env to load from the root of your project
-config({ path: '.env' }); 
+// Check for .env.local first, fallback to .env
+if (fs.existsSync('.env.local')) {
+  config({ path: '.env.local' });
+} else {
+  config({ path: '.env' });
+} 
 
 export default defineConfig({
   schema: './src/db/schema.js',
