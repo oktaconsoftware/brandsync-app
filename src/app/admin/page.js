@@ -17,10 +17,12 @@ import {
   Edit,
   Trash2,
   Shield,
+  LogOut,
 } from "lucide-react";
 import { PlansSection } from "./PlansSection";
 import { AdminSettingsSection } from "./AdminSettingsSection";
 import MarketersSection from "./MarketersSection";
+import SignOutButton from "../components/SignOutButton";
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard({ searchParams }) {
@@ -47,6 +49,8 @@ export default async function AdminDashboard({ searchParams }) {
   }
 
   const planRecord = allPlans[0] || null;
+
+
 
   return (
     <div className="flex min-h-screen bg-slate-50/50 text-slate-800">
@@ -81,6 +85,7 @@ export default async function AdminDashboard({ searchParams }) {
             icon={<Lock size={18} />}
           />
         </nav>
+   <SignOutButton/>
       </aside>
 
       {/* ── MAIN CONTENT AREA ── */}
