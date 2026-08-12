@@ -386,6 +386,17 @@ export const businesses = pgTable("businesses", {
   paymentStatus: text("payment_status").default("pending"),
 });
 
+export const userPlans = pgTable("user_plans", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  userId: text("user_id").notNull().unique().references(() => users.id),
+  currentPlan: varchar("current_plan", { length: 20 }).notNull(),
+  status: varchar("status", { length: 30 }).notNull(),
+  nextPlan: varchar("next_plan", { length: 20 }),
+  cycleEndsAt: timestamp("cycle_ends_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 /* ================= PAYMENTS & SUBSCRIPTIONS ================= */
 
 export const subscriptions = pgTable("subscriptions", {
@@ -488,7 +499,7 @@ export const customers = pgTable("customers", {
 //Marketers table Added by Aditya to configure the marketers and their profit sharing percentage
 export const marketers = pgTable('marketers', {
   id: text('id').primaryKey(),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
   profilePicture: text('profile_picture'),
@@ -496,6 +507,8 @@ export const marketers = pgTable('marketers', {
   passwordHash: text('password_hash').notNull(),
   role: text('role').default('marketing').notNull(),
   profitSharingPercentage: real('profit_sharing_percentage').default(0).notNull(),
+  mmid: text('mmid'),
+  meid: text('meid'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

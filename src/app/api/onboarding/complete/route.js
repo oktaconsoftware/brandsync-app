@@ -270,7 +270,7 @@ export async function POST(req) {
       slug: finalSlug,
       planTier: data.plan || "smart",
       
-      marketingCode: data.marketingCode || null, 
+      marketingCode: data.marketingCode || data.signupData?.marketingCode || null, 
       
       businessName: safeBusinessName,
       ownerName: data.ownerName || data.signupData?.ownerName, 
