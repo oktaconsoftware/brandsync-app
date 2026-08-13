@@ -509,6 +509,7 @@ export const marketers = pgTable('marketers', {
   profitSharingPercentage: real('profit_sharing_percentage').default(0).notNull(),
   mmid: text('mmid'),
   meid: text('meid'),
+  upiId: text('upi_id'), // Added UPI ID column
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -672,5 +673,19 @@ export const digitalFaqs = pgTable("digital_faqs", {
   answer: text("answer").notNull(),
   sortOrder: integer("sort_order").default(0),
   isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+
+// New support table
+export const support = pgTable("support", {
+  id: text("id").notNull().primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  mobileNo: text("mobile_no").notNull(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  role: varchar("role", { length: 50 }).default("support").notNull(),
+  designation: text("designation").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
