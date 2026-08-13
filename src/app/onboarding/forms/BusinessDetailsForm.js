@@ -9,7 +9,7 @@ import toast, { Toaster } from "react-hot-toast";
 import {
   Loader2,
   Zap,
-  Check,
+  Check,Youtube ,RefreshCw,Clock ,
   ArrowRight,
   ArrowLeft,
   QrCode,
@@ -34,7 +34,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-import CategorySelector from "@/app/components/common/CategorySelector"; // Adjust path if you saved it elsewhere
+import CategorySelector from "../../components/common/CategorySelector"; // Adjust path if you saved it elsewhere
 
 /* ────────────────────────────────────────────────────────────────
    BRAND GLYPHS 
@@ -104,43 +104,6 @@ const STEPS = [
   { num: 2, title: "Location", subtitle: "Address & sync" },
 ];
 
-const categoryOptions = [
-  "Automotive","Business Support & Supplies","Computers & Electronics","Construction & Contractors",
-  "Education","Entertainment","Food & Dining","Health & Medicine","Home & Garden",
-  "Legal & Financial","Manufacturing, Wholesale & Distribution","Merchants (Retail)",
-  "Miscellaneous","Personal Care & Services","Real Estate","Travel & Transportation",
-];
-
-const subcategoryOptions = {
-  Automotive:["Auto Accessories","Auto Dealers – New","Auto Dealers – Used","Detail & Carwash","Gas Stations","Motorcycle Sales & Repair","Rental & Leasing","Service, Repair & Parts","Towing"],
-  "Business Support & Supplies":["Consultants","Employment Agency","Marketing & Communications","Office Supplies","Printing & Publishing"],
-  "Computers & Electronics":["Computer Programming & Support","Consumer Electronics & Accessories"],
-  "Construction & Contractors":["Architects, Landscape Architects, Engineers & Surveyors","Blasting & Demolition","Building Materials & Supplies","Construction Companies","Electricians","Engineer, Survey","Environmental Assessments","Inspectors","Plaster & Concrete","Plumbers","Roofers"],
-  Education:["Adult & Continuing Education","Early Childhood Education","Educational Resources","Other Educational"],
-  Entertainment:["Artists, Writers","Event Planners & Supplies","Golf Courses","Movies","Productions"],
-  "Food & Dining":["Desserts, Catering & Supplies","Fast Food & Carry Out","Grocery, Beverage & Tobacco","Restaurants"],
-  "Health & Medicine":["Acupuncture","Assisted Living & Home Health Care","Audiologist","Chiropractic","Clinics & Medical Centers","Dental","Diet & Nutrition","Laboratory, Imaging & Diagnostic","Massage Therapy","Mental Health","Nurse","Optical","Pharmacy, Drug & Vitamin Stores","Physical Therapy","Physicians & Assistants","Podiatry","Social Worker","Animal Hospital","Veterinary & Animal Surgeons"],
-  "Home & Garden":["Antiques & Collectibles","Cleaning","Crafts, Hobbies & Sports","Flower Shops","Home Furnishings","Home Goods","Home Improvements & Repairs","Landscape & Lawn Service","Pest Control","Pool Supplies & Service","Security System & Services"],
-  "Legal & Financial":["Accountants","Attorneys","Financial Institutions","Financial Services","Insurance","Other Legal"],
-  "Manufacturing, Wholesale & Distribution":["Distribution, Import/Export","Manufacturing","Wholesale"],
-  "Merchants (Retail)":["Cards & Gifts","Clothing & Accessories","Department Stores, Sporting Goods","General","Jewelry","Shoes"],
-  Miscellaneous:["Civic Groups","Funeral Service Providers & Cemeteries","Miscellaneous","Utility Companies"],
-  "Personal Care & Services":["Animal Care & Supplies","Barber & Beauty Salons","Beauty Supplies","Dry Cleaners & Laundromats","Exercise & Fitness","Massage & Body Works","Nail Salons","Shoe Repairs","Tailors"],
-  "Real Estate":["Agencies & Brokerage","Agents & Brokers","Apartment & Home Rental","Mortgage Broker & Lender","Property Management","Title Company"],
-  "Travel & Transportation":["Hotel, Motel & Extended Stay","Moving & Storage","Packaging & Shipping","Transportation","Travel & Tourism"],
-};
-
-/* ─── SIDEBAR FEATURE BRIEFS ─── */
-const STEP_FEATURES = {
-  1:[
-    {icon:<Globe size={14}/>,title:"AI Digital Card",desc:"Builds your AI mini-website instantly with your contact & social info."},
-    {icon:<MessageSquare size={14}/>,title:"WhatsApp Hub",desc:"Routes customers directly to your AI-powered WhatsApp engagement center."}
-  ],
-  2:[
-    {icon:<Star size={14}/>,title:"Google Sync",desc:"Maps your physical NFC stands directly to your Google Review page."},
-    {icon:<Sparkles size={14}/>,title:"Brand Studio",desc:"Your brand colors and logos are used to generate custom marketing materials."}
-  ],
-};
 
 const DRAFT_KEY = "brandsync:onboarding:draft:v1";
 
@@ -148,39 +111,144 @@ const DRAFT_KEY = "brandsync:onboarding:draft:v1";
    MAIN COMPONENT
    ──────────────────────────────────────────────────────────────── */
 export function BusinessForm ({ plan = "smart", hasGoogle = false, initialGoogleLink = "" }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  
 
   const [loading, setLoading] = useState(false);
   const [completed, setCompleted] = useState(null);
   const [validationMsg, setValidationMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
-
-  const stepFromUrl = clampStep(searchParams.get("step"));
-  const [activeStep, setActiveStep] = useState(stepFromUrl);
   const [lastSaved, setLastSaved] = useState("Just now");
   const hydrated = useRef(false);
+  const [isFetchingGoogle, setIsFetchingGoogle] = useState(false);
 
-  const [form, setForm] = useState({
-    businessName:"",ownerName:"",category:"Automotive",industry:"Auto Accessories",
-    businessType:"Service Based",description:"",logoUrl:"",instagramUrl:"",
-    facebookUrl:"",websiteUrl:"",whatsappNumber:"",businessPhone:"",
-    emailAddress:"",shippingAddress:"",city:"",state:"",
-    shippingPincode:"",
-
-    googleMapsUrl: initialGoogleLink || "",
-    googleReviewUrl: initialGoogleLink || "",
-    keyword1:"",keyword2:"",keyword3:"",brandColor:"#3b82f6",
-    standTagline:"Scan to Review",
-    ownerPrivateWhatsapp:"",
+const [form, setForm] = useState({
+    // 1. Business Info
+    businessName: "",
+    ownerName: "",
+    category: "",
+    businessType: "",
     
-    // Default AI Values (Kept here so the database doesn't crash, but hidden from the UI)
-    openTime:"10:00",closeTime:"21:00",
-    aiLanguage:"English",revisitDays:30,
-    enableSmartReminders:true,enableFestivalGreetings:true,
-    enableDrySpellProtection:true,cooldownPeriod:30,
-    usePersonalization:true,isGoogleRegistered:hasGoogle,
+    // 2. Brand Identity
+    logoUrl: "",
+    
+    // 3. Social Presence
+    instagramUrl: "",
+    facebookUrl: "",
+    youtubeUrl: "",
+    websiteUrl: "",
+    
+    // 4. Primary Contact
+    whatsappNumber: "",
+    emailAddress: "",
+    
+    // 5. Location Details
+    googleReviewUrl: initialGoogleLink || "", 
+    shippingAddress: "",
+    city: "",
+    state: "",
+    shippingPincode: "",
+    
+    // 6. Description & Hours
+    description: "", 
+    openTime: "",
+    closeTime: "",
+    weeklyOff: ""
   });
+
+const lastFetchedUrl = useRef("");
+
+useEffect(() => {
+  const url = form.googleReviewUrl;
+  
+  // 1. Check if the URL is completely empty
+  if (!url) return;
+
+  // 2. Check if it looks like a Google link
+  if (!url.includes("google") && !url.includes("g.page")) {
+    console.log("⏳ Waiting for a valid Google or g.page link...");
+    return;
+  }
+
+  // 3. Check if we already fetched this exact link
+  if (url === lastFetchedUrl.current) {
+    console.log("🛑 Already fetched this exact link, skipping.");
+    return;
+  }
+
+  console.log("✅ Valid Google link detected! Starting 1-second countdown...");
+
+  const timer = setTimeout(async () => {
+    setIsFetchingGoogle(true);
+    lastFetchedUrl.current = url; 
+    console.log("🚀 Fetching data from API now...");
+
+    try {
+      const res = await fetch("/api/fetch-google-place", {
+        method: "POST",
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+      
+      console.log("📦 Data received from API:", data);
+
+      if (data.success) {
+        set("shippingAddress", data.address || form.shippingAddress);
+        set("city", data.city || form.city);
+        set("state", data.state || form.state);
+        set("shippingPincode", data.pincode || form.shippingPincode);
+        if (data.description) set("description", data.description); 
+        
+        // 🚀 UPGRADED SMART HOURS PARSER 
+        if (data.hours && data.hours.length > 0) {
+          let parsedOpen = "";
+          let parsedClose = "";
+          let closedDay = "";
+
+          const formatTo24Hr = (time12h) => {
+            const match = time12h.match(/(\d+)(?::(\d+))?\s*(AM|PM)/i);
+            if (!match) return "";
+            let [_, hours, minutes, period] = match;
+            hours = parseInt(hours, 10);
+            minutes = minutes || "00";
+            if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
+            if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+            return `${hours.toString().padStart(2, "0")}:${minutes}`;
+          };
+
+          data.hours.forEach(dayStr => {
+            const parts = dayStr.split(/:\s(.+)/); 
+            if (parts.length >= 2) {
+              const day = parts[0].trim();
+              const timeText = parts[1].trim();
+              
+              if (timeText.toLowerCase() === "closed") {
+                closedDay = day; 
+              } else if (!parsedOpen) { 
+                const times = timeText.split(/[-–—]/).map(t => t.trim()); 
+                if (times.length >= 2) {
+                  parsedOpen = formatTo24Hr(times[0]);
+                  parsedClose = formatTo24Hr(times[1]);
+                }
+              }
+            }
+          });
+
+          if (parsedOpen) set("openTime", parsedOpen);
+          if (parsedClose) set("closeTime", parsedClose);
+          if (closedDay) set("weeklyOff", closedDay);
+          
+          console.log("🕒 Times set:", { parsedOpen, parsedClose, closedDay });
+        }
+      }
+    } catch (error) {
+      console.error("❌ Auto-fetch error:", error);
+    } finally {
+      setIsFetchingGoogle(false);
+    }
+  }, 1000);
+
+  return () => clearTimeout(timer); 
+}, [form.googleReviewUrl]);
 
   const set = (key, val) => {
     setForm((f) => ({ ...f, [key]: val }));
@@ -189,10 +257,6 @@ export function BusinessForm ({ plan = "smart", hasGoogle = false, initialGoogle
     // Instantly hide the top validation banner too
     setValidationMsg(""); 
   };
-
-  /* ────────────────────────────────────────────────────────────────
-     INITIAL DATA LOAD (Drafts, Session, & Google Link Merge)
-     ──────────────────────────────────────────────────────────────── */
   useEffect(() => {
     let mergedData = {};
 
@@ -242,143 +306,13 @@ export function BusinessForm ({ plan = "smart", hasGoogle = false, initialGoogle
     return () => clearTimeout(timeout);
   }, [form]);
 
-  /* keep sub-category valid */
-  // useEffect(() => {
-  //   const list = subcategoryOptions[form.category] || [];
-  //   if (list.length && !list.includes(form.industry)) {
-  //     setForm((f) => ({ ...f, industry: list[0] }));
-  //   }
-  // }, [form.category, form.industry]);
-
-  /* URL sync + back/forward */
-  const updateStepInUrl = useCallback((newStep) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("step", String(newStep));
-    router.push(`?${params.toString()}`, { scroll: false });
-    setActiveStep(newStep);
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [router, searchParams]);
-
-  useEffect(() => {
-    const urlStep = clampStep(searchParams.get("step"));
-    setActiveStep((curr) => (curr === urlStep ? curr : urlStep));
-  }, [searchParams]);
-
-  const validateStep = (step) => {
-    const errs = {};
-    
-    // Strict Regex Patterns for Security
-    const phoneRegex = /^\+?[0-9\s-]{7,15}$/; 
-    const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/i;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (step === 1) {
-      if (!form.businessName.trim() || form.businessName.length > 150) errs.businessName = true;
-      if (!form.whatsappNumber.trim() || !phoneRegex.test(form.whatsappNumber)) errs.whatsappNumber = true;
-      if (form.businessPhone && !phoneRegex.test(form.businessPhone)) errs.businessPhone = true;
-      if (form.emailAddress && !emailRegex.test(form.emailAddress)) errs.emailAddress = true;
-      
-      // Validation for the shield number moved to step 1
-      if (form.ownerPrivateWhatsapp && !phoneRegex.test(form.ownerPrivateWhatsapp)) errs.ownerPrivateWhatsapp = true;
-      
-      // Basic URL structural checks
-      if (form.websiteUrl && !urlRegex.test(form.websiteUrl)) errs.websiteUrl = true;
-      if (form.instagramUrl && !urlRegex.test(form.instagramUrl)) errs.instagramUrl = true;
-      if (form.facebookUrl && !urlRegex.test(form.facebookUrl)) errs.facebookUrl = true;
-    } 
-    else if (step === 2) {
-      if (!form.shippingAddress.trim() || form.shippingAddress.length > 300) errs.shippingAddress = true;
-      if (!form.city.trim() || form.city.length > 100) errs.city = true;
-      if (!form.state.trim() || form.state.length > 100) errs.state = true;
-      if (!/^\d{4,8}$/.test(form.shippingPincode.trim())) errs.shippingPincode = true;
-      if (form.googleMapsUrl && !urlRegex.test(form.googleMapsUrl)) errs.googleMapsUrl = true;
-    }
-
-    setFieldErrors(errs);
-    
-    const first = Object.keys(errs)[0];
-    if (first === "businessName") setValidationMsg("Valid business name is required (max 150 chars).");
-    else if (first === "whatsappNumber") setValidationMsg("Enter a valid WhatsApp number.");
-    else if (first === "businessPhone") setValidationMsg("Enter a valid business phone number.");
-    else if (first === "emailAddress") setValidationMsg("Enter a valid email address.");
-    else if (first === "ownerPrivateWhatsapp") setValidationMsg("Enter a valid private alert WhatsApp number.");
-    else if (["websiteUrl", "instagramUrl", "facebookUrl", "googleMapsUrl"].includes(first)) setValidationMsg("Enter a valid URL (e.g., example.com).");
-    else if (first === "shippingAddress") setValidationMsg("Valid address is required (max 300 chars).");
-    else if (first === "city") setValidationMsg("City is required.");
-    else if (first === "state") setValidationMsg("State is required.");
-    else if (first === "shippingPincode") setValidationMsg("Enter a valid pincode (4–8 digits).");
-    else setValidationMsg("");
-    
-    return Object.keys(errs).length > 0;
-  };
-
-  const nextStep = () => {
-    setValidationMsg("");
-    const hasError = validateStep(activeStep);
-    if (hasError) {
-      toast.error(validationMsg || "Please fix the errors above.");
-      return;
-    }
-    updateStepInUrl(Math.min(activeStep + 1, 2)); // Max 2 Steps
-  };
-
-  const prevStep = () => { setValidationMsg(""); updateStepInUrl(Math.max(activeStep - 1, 1)); };
-
-  const progressPercent = activeStep === 1 ? 50 : 100; // Adjusted for 2 Steps
-
-  /* auto-keyword */
-  const suggestedKeywords = useMemo(() => {
-    const baseIndustry = form.industry || form.category || "Service";
-    const baseName = form.businessName || "Business";
-    return [
-      `Best ${baseIndustry}`,
-      "Top Quality",
-      "Great Experience",
-      "Highly Recommended",
-      `${baseName} Review`,
-    ];
-  }, [form.industry, form.category, form.businessName]);
-
-  const handleKeywordSelect = (kw) => {
-    if (!form.keyword1) set("keyword1", kw);
-    else if (!form.keyword2) set("keyword2", kw);
-    else if (!form.keyword3) set("keyword3", kw);
-    else toast.error("All 3 keywords are full! Clear one to add more.");
-  };
-
-  const handleFinalSubmit = async () => {
+const handleFinalSubmit = async () => {
     if (loading) return; 
     setValidationMsg("");
     
-    // Only check steps 1 and 2
-    for (let s = 1; s <= 2; s++) {
-      const bad = validateStep(s);
-      if (bad) { 
-        toast.error(validationMsg || `Please fix errors on Step ${s}`, {
-          duration: 4000,
-          position: "top-center",
-        }); 
-        updateStepInUrl(s); 
-        return; 
-      }
-    }
-    
-    const pendingSignupRaw = window.sessionStorage.getItem("pending_signup");
-    let pendingSignup = null;
-    try {
-      if (pendingSignupRaw) pendingSignup = JSON.parse(pendingSignupRaw);
-    } catch (e) {}
-
     setLoading(true);
     
     try {
-      const autoKeywords = [form.keyword1, form.keyword2, form.keyword3]
-        .map((k) => (k ? k.replace(/[<>]/g, '').trim() : ""))
-        .filter(Boolean)
-        .join(", ");
-        
-      const { keyword1, keyword2, keyword3, ...rest } = form;
-
       const sanitizeUrl = (url) => {
         if (!url) return url;
         const trimmed = url.trim();
@@ -387,18 +321,42 @@ export function BusinessForm ({ plan = "smart", hasGoogle = false, initialGoogle
         return trimmed;
       };
       
+      // Check session storage safely
+      const pendingSignupRaw = window.sessionStorage.getItem("pending_signup");
+      let pendingSignup = null;
+      try {
+        if (pendingSignupRaw) pendingSignup = JSON.parse(pendingSignupRaw);
+      } catch (e) {}
+
+      // Clean payload mapping strictly to your database columns
       const safePayload = {
-        ...rest,
-        hasGoogle,
-        autoKeywords,
-        signupData: pendingSignup,
+        businessName: form.businessName ? form.businessName.replace(/[<>]/g, '').trim() : "",
+        ownerName: form.ownerName || "",
+        category: form.category || "Automotive",
+        businessType: form.businessType || "Service Based",
+        description: form.description ? form.description.replace(/[<>]/g, '').trim() : "", 
+        logoUrl: form.logoUrl || "",
+        
+        whatsappNumber: form.whatsappNumber || "",
+        emailAddress: form.emailAddress || "",
+        
         instagramUrl: sanitizeUrl(form.instagramUrl),
         facebookUrl: sanitizeUrl(form.facebookUrl),
         websiteUrl: sanitizeUrl(form.websiteUrl),
-        googleMapsUrl: sanitizeUrl(form.googleMapsUrl || initialGoogleLink),
-        googleReviewUrl: sanitizeUrl(form.googleReviewUrl || initialGoogleLink),
-        description: form.description ? form.description.replace(/[<>]/g, '').trim() : "", 
-        businessName: form.businessName.replace(/[<>]/g, '').trim(),
+
+        shippingAddress: form.shippingAddress || "",
+        city: form.city || "",
+        state: form.state || "",
+        shippingPincode: form.shippingPincode || "",
+        
+        googleReviewUrl: sanitizeUrl(form.googleReviewUrl),
+        googleMapsUrl: sanitizeUrl(form.googleReviewUrl), // Fallback map link
+
+        openTime: form.openTime || "10:00",
+        closeTime: form.closeTime || "21:00",
+        
+        signupData: pendingSignup,
+        hasGoogle: Boolean(form.googleReviewUrl),
       };
 
       const res = await fetch("/api/onboarding/complete", {
@@ -409,49 +367,32 @@ export function BusinessForm ({ plan = "smart", hasGoogle = false, initialGoogle
       
       const data = await res.json().catch(() => ({}));
       
-if (res.ok) {
+      if (res.ok) {
         window.sessionStorage.removeItem("pending_signup");
         try { window.localStorage.removeItem(DRAFT_KEY); } catch {}
 
         toast.success("Setup complete! Redirecting to pricing...", { duration: 3000 });
 
         if (pendingSignup) {
-          // 🚀 FIX: We MUST await the signIn so the session cookie is created 
-          // BEFORE we navigate to the protected /pricing page.
           await signIn("credentials", {
             email: pendingSignup.email,
             password: pendingSignup.password,
             redirect: false,
           }).catch(() => {});
         }
-        
-        // 🚀 FIX: Removed the setTimeout. It will now only navigate exactly 
-        // when the login process above is 100% finished.
         window.location.href = "/pricing"; 
-        
         return;
       } else {
-        let errorMessage = "Something went wrong. Please try again.";
-        if (data && data.error) {
-          errorMessage = data.error;
-        } else if (res.status === 400) {
-          errorMessage = "Invalid details provided. Please check your form.";
-        } else if (res.status === 401) {
-          errorMessage = "Session expired. Please log in again.";
-        } else if (res.status === 500) {
-          errorMessage = "Server error. Please try again in a moment.";
-        }
-
+        let errorMessage = data.error || "Authentication or setup failed. Please try logging in.";
         toast.error(errorMessage, {
           duration: 6000, 
           position: "top-center",
           style: { minWidth: "300px", fontWeight: "500" }
         });
-        
         setLoading(false);
       }
     } catch (err) { 
-      toast.error("Network error: Please check your internet connection.", {
+      toast.error("Network error: Please check your connection.", {
         duration: 5000,
         position: "top-center"
       }); 
@@ -477,68 +418,56 @@ if (res.ok) {
   }
 
   return (
-    <div className="w-full">
-      <motion.div initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}
-        className="mx-auto flex min-h-[640px] w-full max-w-7xl flex-col overflow-hidden rounded-[26px] border border-slate-200/60 bg-white/80 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] backdrop-blur-md sm:min-h-[740px] lg:flex-row">
+   <div className="w-full px-2 sm:px-4 lg:px-8 py-4 lg:py-8">
+      <motion.div 
+        initial={{ opacity: 0, y: 26 }} 
+        animate={{ opacity: 1, y: 0 }} 
+        transition={{ duration: 0.7, ease: EASE }}
+        className="mx-auto flex min-h-[640px] w-full max-w-[1400px] flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm sm:min-h-[740px] lg:flex-row"
+      >
+        {/* ══ LEFT SIDEBAR / MOBILE HEADER (Stepless) ══ */}
+        <aside className="relative shrink-0 z-20 w-full lg:w-[300px] xl:w-[340px] border-b lg:border-b-0 lg:border-r border-slate-200/70 bg-slate-50/50">
+          <div className="lg:sticky lg:top-0 lg:h-full flex flex-col justify-between p-4 sm:p-5 lg:p-8 overflow-hidden">
+            
+            {/* Premium Background Textures (Desktop) */}
+            <div aria-hidden className="hidden lg:block pointer-events-none absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 20% 0%, rgba(59,130,246,0.08), transparent 55%), radial-gradient(circle at 90% 100%, rgba(234,179,8,0.05), transparent 55%)" }} />
+            <div aria-hidden className="hidden lg:block pointer-events-none absolute inset-0 opacity-[0.4] [background-image:radial-gradient(circle,rgba(15,23,42,0.06)_1px,transparent_1px)] [background-size:18px_18px]" />
 
-        {/* ══ LEFT SIDEBAR ══ */}
-        <aside className="relative shrink-0 overflow-hidden border-b border-slate-200/60 bg-white/70 p-5 backdrop-blur-md sm:p-6 lg:w-[300px] lg:border-b-0 lg:border-r lg:p-8 xl:w-[340px]">
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 20% 0%, rgba(59,130,246,0.10), transparent 55%), radial-gradient(circle at 90% 100%, rgba(234,179,8,0.07), transparent 55%)" }} />
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.5] [background-image:radial-gradient(circle,rgba(15,23,42,0.06)_1px,transparent_1px)] [background-size:18px_18px]" />
-
-          <div className="relative flex h-full flex-col justify-between p-1 lg:p-8">
-            <div className="space-y-6 lg:space-y-8 relative z-10">
-              {/* Brand */}
-              <div>
-                <img src="/whitebglogo.png" alt="BrandSync" className="h-10 md:h-12 w-auto object-contain" />
-              </div>
-
-              {/* Steps */}
-              <nav className="relative pl-1">
-                <div className="absolute left-[23px] top-2 bottom-2 -z-0 hidden w-px bg-slate-200 lg:block" />
-                <div className="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-4 relative z-10">
-                  {STEPS.map((s) => (
-                    <StepIndicator
-                      key={s.num}
-                      num={s.num}
-                      title={s.title}
-                      subtitle={s.subtitle}
-                      active={activeStep === s.num}
-                      done={activeStep > s.num}
-                      onClick={() => updateStepInUrl(s.num)}
-                    />
-                  ))}
+            <div className="relative z-10 flex flex-col h-full">
+              {/* Header & Brand */}
+              <div className="flex items-center justify-between lg:block">
+                <img src="/whitebglogo.png" alt="BrandSync" className="h-8 md:h-10 lg:h-12 w-auto object-contain" />
+                
+                {/* Mobile-Only Status Badge */}
+                <div className="lg:hidden inline-flex items-center px-3 py-1 bg-blue-50 text-[#3956BC] border border-blue-100 rounded-full text-[10px] font-extrabold uppercase tracking-widest">
+                  Setup Mode
                 </div>
-              </nav>
-
-              {/* Module Specs */}
-              <div className="hidden space-y-3 pt-6 lg:block border-t border-slate-200/60">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#64748b]">Module Specs</p>
-                <AnimatePresence mode="wait">
-                  <motion.div key={activeStep} variants={containerVariants} initial="hidden" animate="show" exit="exit" className="space-y-3">
-                    {STEP_FEATURES[activeStep]?.map((f) => (
-                      <Reveal key={f.title}><FeatureBrief icon={f.icon} title={f.title} desc={f.desc} /></Reveal>
-                    ))}
-                  </motion.div>
-                </AnimatePresence>
               </div>
-            </div>
 
-            {/* Side summary */}
-            <div className="relative mt-8 hidden space-y-4 border-t border-slate-200/60 pt-6 lg:block z-10">
-              <div className="space-y-2">
-                <SideCheck label={hasGoogle ? "Google Connected" : "Google Pending"} />
-                <SideCheck label="AI Website Included" />
-                <SideCheck label="Brand Studio Ready" />
+              {/* Desktop Only: Welcome Instructions */}
+              <div className="hidden lg:block space-y-3 mt-8">
+                <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Complete Profile</h2>
+                <p className="text-xs font-medium text-slate-500 leading-relaxed">
+                  Fill in your business details to generate your AI Website, Digital Card, and Brand Studio assets instantly.
+                </p>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-[#3b82f6]/20 bg-[#3b82f6]/5 p-4 shadow-sm">
-                <div>
-                  <p className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#64748b]">Plan</p>
-                  <p className="mt-1 text-[13px] font-bold text-[#0f172a]">BrandSync {plan === "pro" ? "Pro" : "Smart"}</p>
+
+              {/* Desktop Only: Bottom Summary Box */}
+              <div className="hidden lg:block mt-auto pt-8">
+                <div className="space-y-3 mb-5 border-t border-slate-200/70 pt-6">
+                  <SideCheck label={hasGoogle ? "Google Connected" : "Google Pending"} />
+                  <SideCheck label="AI Website Included" />
+                  <SideCheck label="Brand Studio Ready" />
                 </div>
-                <div className="text-right">
-                  <p className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#64748b]">Setup time</p>
-                  <p className="mt-1 text-[13px] font-bold text-[#3b82f6]">&lt; 2 min</p>
+                <div className="bg-white border border-slate-200/70 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Plan</p>
+                    <p className="mt-1 text-xs font-extrabold text-slate-900">BrandSync {plan === "pro" ? "Pro" : "Smart"}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Setup</p>
+                    <p className="mt-1 text-xs font-extrabold text-[#3956BC]">&lt; 2 min</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -546,217 +475,170 @@ if (res.ok) {
         </aside>
 
         {/* ══ RIGHT CONTENT ══ */}
-        <section className="relative flex min-w-0 flex-1 flex-col bg-white/95">
-          {/* Progress rail */}
-          <div className="absolute left-0 right-0 top-0 z-10 h-[3px] overflow-hidden bg-slate-100">
-            <motion.div className="h-full rounded-r-full bg-[#3b82f6] shadow-[0_0_10px_rgba(59,130,246,0.55)]" initial={false} animate={{ width: `${progressPercent}%` }} transition={{ duration: 0.6, ease: EASE }} />
-          </div>
-
+        <section className="relative flex min-w-0 flex-1 flex-col bg-white">
+     
           {/* Status bar */}
-          <div className="flex items-center justify-between border-b border-black/5 px-6 py-3 sm:px-8 sm:py-4">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0f172a]">{progressPercent}% Complete</span>
-              <span className="hidden text-[11px] text-slate-300 sm:inline">·</span>
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400 sm:inline">Step {activeStep} of 2</span>
-            </div>
-            <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-slate-400">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3 sm:px-8 sm:py-4 bg-white/80 backdrop-blur-md sticky top-0 z-10">
+           
+            <div className="flex items-center gap-1.5 font-mono text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
               <span className="relative flex h-1.5 w-1.5">
-                {lastSaved === "Saving..." ? <><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#eab308] opacity-75" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#eab308]" /></> : <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+                {lastSaved === "Saving..." ? <><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-75" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-500" /></> : <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />}
               </span>
               <span>{lastSaved}</span>
             </div>
           </div>
 
+{/* Form Scroll Area */}
           <form onSubmit={(e) => e.preventDefault()} className="flex h-full flex-col">
-            <div className="bs-scroll flex flex-1 flex-col overflow-y-auto px-4 py-6 sm:p-8 md:p-10 lg:p-12 xl:p-14">
-              <div className="mx-auto w-full max-w-[580px] px-3 md:px-1 lg:max-w-none lg:self-stretch lg:px-0 pb-8">
-                <AnimatePresence mode="wait">
+            <div className="flex flex-1 flex-col overflow-y-auto px-5 py-6 sm:p-8 lg:p-10 hide-scrollbar">
+              <div className="w-full pb-2 space-y-8 lg:space-y-10">
+                
+                <ValidationBanner message={validationMsg} />
 
-                  {/* ══ STEP 1 — BUSINESS PROFILE ══ */}
-                  {activeStep === 1 && (
-                    <StepShell key="step-1" eyebrow="Configuration · 01" title="Business" accent="Profile" subtitle="The essentials we need to set up your AI Digital Card & WhatsApp Hub.">
-                      <ValidationBanner message={validationMsg} />
+                {/* 1. BUSINESS INFO (4 Columns on Desktop) */}
+                <Reveal>
+                  <SectionLabel icon={<Building2 size={12} />} label="Business Info" badge="Required" />
+                  <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mt-4">
+                    <InputField label="Business Name" leftIcon={<Building2 size={13} />} value={form.businessName} onChange={(v) => set("businessName", v)} placeholder="Name customers know" required error={!!fieldErrors.businessName} />
+                    <InputField label="Owner Name" leftIcon={<User size={13} />} value={form.ownerName} onChange={(v) => set("ownerName", v)} placeholder="Full name" />
+                    <div className="flex w-full flex-col gap-1.5">
+                      <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 ml-1">Category</label>
+                      <CategorySelector value={form.category} onChange={(v) => set("category", v)} />
+                    </div>
+                    {/* Added empty string so it doesn't default to a selection */}
+                    <SelectField label="Business Type" leftIcon={<Briefcase size={13} />} value={form.businessType} onChange={(v) => set("businessType", v)} options={["", "Product Based","Service Based","Product & Service Based"]} />
+                  </div>
+                </Reveal>
 
-                      <Reveal><SectionLabel icon={<Building2 size={13} />} label="Business Info" badge="Required" /></Reveal>
-                      <Reveal>
-                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-                          <InputField label="Business Name" leftIcon={<Building2 size={13} />} value={form.businessName} onChange={(v) => set("businessName", v)} placeholder="Name customers know" required error={!!fieldErrors.businessName} />
-                          <InputField label="Owner Name" leftIcon={<User size={13} />} value={form.ownerName} onChange={(v) => set("ownerName", v)} placeholder="Full name" />
-                        {/* New 4000+ Category Search Dropdown */}
-<div className="flex w-full flex-col gap-1.5">
-  <CategorySelector 
-    value={form.category} 
-    onChange={(v) => set("category", v)} 
-  />
-</div>
+                {/* 2. BRAND IDENTITY */}
+                <Reveal>
+                  <SectionLabel icon={<Sparkles size={12} />} label="Brand Identity" badge="Used in AI Brand Studio" />
+                  <div className="mt-4">
+                    <ImageUpload label="Brand Logo" value={form.logoUrl} onChange={(v) => set("logoUrl", v)} />
+                  </div>
+                </Reveal>
 
-{/* Changed Sub Category to a text input, as Google categories are already highly specific */}
-<InputField 
-  label="Sub Category / Specialty" 
-  value={form.industry} 
-  onChange={(v) => set("industry", v)} 
-  placeholder="e.g. Keratin treatments" 
-/>
-                          <SelectField label="Business Type" leftIcon={<Briefcase size={13} />} value={form.businessType} onChange={(v) => set("businessType", v)} options={["Product Based","Service Based","Product & Service Based"]} className="sm:col-span-2" />
-                        </div>
-                      </Reveal>
+                {/* 3. SOCIAL PRESENCE (4 Columns on Desktop inside a Bento Card) */}
+                <Reveal>
+                  <SectionLabel icon={<Globe size={12} />} label="Social Presence" desc="Connects your AI Digital Card to your social media." />
+                  <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50 p-4 sm:p-5">
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                      <InputField label="Instagram" leftIcon={<InstagramGlyph size={13} />} value={form.instagramUrl} onChange={(v) => set("instagramUrl", v)} placeholder="instagram.com/handle" />
+                      <InputField label="Facebook" leftIcon={<FacebookGlyph size={13} />} value={form.facebookUrl} onChange={(v) => set("facebookUrl", v)} placeholder="facebook.com/page" />
+                      <InputField label="YouTube" leftIcon={<Youtube size={13} className="text-slate-500" />} value={form.youtubeUrl} onChange={(v) => set("youtubeUrl", v)} placeholder="youtube.com/@channel" />
+                      <InputField label="Website" leftIcon={<Globe size={13} />} value={form.websiteUrl} onChange={(v) => set("websiteUrl", v)} placeholder="www.yourbusiness.com" />
+                    </div>
+                  </div>
+                </Reveal>
 
-                      <Reveal className="mt-3.5 sm:mt-4">
-                        <TextAreaField label="Description" value={form.description} onChange={(v) => set("description", v)} placeholder="What your business does, in a few words…" maxLength={280} />
-                      </Reveal>
+                {/* 4. PRIMARY CONTACT (2 Columns) */}
+                <Reveal>
+                  <SectionLabel icon={<Phone size={12} />} label="Primary Contact" badge="Required" />
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+                    <InputField label="WhatsApp Number" leftIcon={<MessageSquare size={13} />} value={form.whatsappNumber} onChange={(v) => set("whatsappNumber", v)} placeholder="+91 9119422727" required error={!!fieldErrors.whatsappNumber} />                         
+                    <InputField label="Email Address" leftIcon={<Mail size={13} />} type="email" value={form.emailAddress} onChange={(v) => set("emailAddress", v)} placeholder="hello@yourbusiness.com" />
+                  </div>
+                </Reveal>
 
-                      <Reveal>
-                        <SectionLabel icon={<Sparkles size={13} />} label="Brand Identity" badge="Used in AI Brand Studio" />
-                        <ImageUpload label="Brand Logo" value={form.logoUrl} onChange={(v) => set("logoUrl", v)} />
-                      </Reveal>
+                {/* 5. BUSINESS ADDRESS & MAGIC LINK */}
+                <Reveal>
+                  <SectionLabel icon={<MapPin size={12} />} label="Location Details" badge="Required" />
+                  
+                  {/* Magic Auto-Fill Box */}
+                  <div className="mt-4 mb-5 p-4 sm:p-5 rounded-2xl bg-blue-50/40 border border-blue-100/60 relative overflow-hidden transition-all duration-300">
+                    {isFetchingGoogle && <div className="absolute top-0 left-0 h-1 bg-[#3956BC] animate-pulse w-full"></div>}
+                    <InputField 
+                      label="Google Review Link (Auto-Fills Details)" 
+                      leftIcon={<Sparkles size={13} className={isFetchingGoogle ? "text-blue-400 animate-pulse" : "text-[#3956BC]"} />} 
+                      value={form.googleReviewUrl} 
+                      onChange={(v) => set("googleReviewUrl", v)} 
+                      placeholder="Paste https://g.page/r/... here" 
+                    />
+                    <div className="mt-2 flex items-center justify-between">
+                       <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#3956BC] ml-1">
+                         Paste link to magically fetch your address, city, description & hours
+                       </p>
+                       {isFetchingGoogle && (
+                         <span className="text-[9px] font-bold text-blue-600 uppercase tracking-widest flex items-center gap-1 animate-pulse">
+                            <RefreshCw size={10} className="animate-spin" /> Fetching...
+                         </span>
+                       )}
+                    </div>
+                  </div>
 
-                      <Reveal>
-                        <SectionLabel icon={<Globe size={13} />} label="Social Presence" desc="Connects your AI Digital Card to your social media." />
-                        <div className="space-y-3.5 rounded-2xl border border-slate-200/60 bg-slate-50/70 p-4 sm:p-5">
-                          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-                            <InputField label="Instagram" leftIcon={<InstagramGlyph size={13} />} value={form.instagramUrl} onChange={(v) => set("instagramUrl", v)} placeholder="instagram.com/handle" />
-                            <InputField label="Facebook" leftIcon={<FacebookGlyph size={13} />} value={form.facebookUrl} onChange={(v) => set("facebookUrl", v)} placeholder="facebook.com/page" />
-                          </div>
-                          <InputField label="Website" leftIcon={<Globe size={13} />} value={form.websiteUrl} onChange={(v) => set("websiteUrl", v)} placeholder="www.yourbusiness.com" />
-                        </div>
-                      </Reveal>
+                  <TextAreaField label="Full Address" value={form.shippingAddress} onChange={(v) => set("shippingAddress", v)} placeholder="Building, street, area…" required maxLength={220} error={!!fieldErrors.shippingAddress} />
+                  
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
+                    <InputField label="City" value={form.city} onChange={(v) => set("city", v)} placeholder="Mumbai" required error={!!fieldErrors.city} />
+                    <InputField label="State" value={form.state} onChange={(v) => set("state", v)} placeholder="Maharashtra" required error={!!fieldErrors.state} />
+                    <InputField label="Pincode" leftIcon={<MapPin size={13} />} value={form.shippingPincode} onChange={(v) => set("shippingPincode", v)} placeholder="400001" required error={!!fieldErrors.shippingPincode} />
+                  </div>
+                </Reveal>
 
-                      <Reveal>
-                        <SectionLabel icon={<Phone size={13} />} label="Primary Contact" badge="Required" />
-                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-                          <InputField label="WhatsApp Number" leftIcon={<MessageSquare size={13} />} value={form.whatsappNumber} onChange={(v) => set("whatsappNumber", v)} placeholder="+91 9119422727" required error={!!fieldErrors.whatsappNumber} />
-                          <InputField label="Business Phone" leftIcon={<Phone size={13} />} value={form.businessPhone} onChange={(v) => set("businessPhone", v)} placeholder="+91 XXXXXXXXXX" />
-                          <InputField label="Email Address" leftIcon={<Mail size={13} />} type="email" value={form.emailAddress} onChange={(v) => set("emailAddress", v)} placeholder="hello@yourbusiness.com" className="sm:col-span-2" />
-                        </div>
-                      </Reveal>
-
-                      <Reveal>
-                        <SectionLabel icon={<Shield size={13} />} label="Reputation Protection" desc="Low ratings alert this WhatsApp number before going public." />
-                        <div className="rounded-2xl border border-[#ef4444]/15 bg-[#ef4444]/[0.05] p-4 sm:p-5">
-                          <div className="mb-3 flex items-center gap-2">
-                            <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef4444] opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#ef4444]" /></span>
-                            <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#ef4444]">1–2 Star Interception</p>
-                          </div>
-                          <InputField label="Private Alert WhatsApp" leftIcon={<ShieldAlert size={13} />} value={form.ownerPrivateWhatsapp} onChange={(v) => set("ownerPrivateWhatsapp", v)} placeholder="+91 owner number" error={!!fieldErrors.ownerPrivateWhatsapp} />
-                        </div>
-                      </Reveal>
-
-                    </StepShell>
-                  )}
-
-                  {/* ══ STEP 2 — BUSINESS LOCATION & SYNC ══ */}
-                  {activeStep === 2 && (
-                    <StepShell key="step-2" eyebrow="Configuration · 02" title="Location &" accent="Sync" subtitle="Used for NFC routing and Brand Studio templates.">
-                      <ValidationBanner message={validationMsg} />
-
-                      <Reveal>
-                        <SectionLabel icon={<MapPin size={13} />} label="Business Address" badge="Required" />
-                        <TextAreaField label="Full Address" value={form.shippingAddress} onChange={(v) => set("shippingAddress", v)} placeholder="Building, street, area…" required maxLength={220} error={!!fieldErrors.shippingAddress} />
-                      </Reveal>
-
-                      <Reveal className="mt-3.5 sm:mt-4">
-                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4">
-                          <InputField label="City" value={form.city} onChange={(v) => set("city", v)} placeholder="Mumbai" required error={!!fieldErrors.city} />
-                          <InputField label="State" value={form.state} onChange={(v) => set("state", v)} placeholder="Maharashtra" required error={!!fieldErrors.state} />
-                          <InputField label="Pincode" leftIcon={<MapPin size={13} />} value={form.shippingPincode} onChange={(v) => set("shippingPincode", v)} placeholder="400001" required error={!!fieldErrors.shippingPincode} />
-                        </div>
-                      </Reveal>
-
-                      <Reveal className="mt-3.5 sm:mt-4">
-                        <InputField 
-                          label="Google Maps Link" 
-                          leftIcon={<MapPin size={13} />} 
-                          value={form.googleMapsUrl} 
-                          onChange={(v) => set("googleMapsUrl", v)} 
-                          placeholder="https://maps.google.com/..." 
-                        />
-                      </Reveal>
-
-                      {/* AUTO-REVIEW KEYWORDS */}
-                      <Reveal>
-                        <SectionLabel icon={<Sparkles size={13} />} label="Auto-Review Keywords" desc="Add 3 keywords. The AI Review Writer uses these to help customers write." />
-                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4">
-                          <InputField label="Keyword 1" value={form.keyword1} onChange={(v) => set("keyword1", v)} placeholder="e.g. Best Service" />
-                          <InputField label="Keyword 2" value={form.keyword2} onChange={(v) => set("keyword2", v)} placeholder="e.g. Top Quality" />
-                          <InputField label="Keyword 3" value={form.keyword3} onChange={(v) => set("keyword3", v)} placeholder="e.g. Fast Delivery" />
-                        </div>
-                        <div className="mt-4 rounded-2xl border border-slate-200/60 bg-slate-50/70 p-4">
-                          <p className="mb-2.5 font-mono text-[9px] uppercase tracking-[0.2em] text-slate-400">Smart Suggestions · Based on profile</p>
-                          <div className="flex flex-wrap gap-2">
-                            {suggestedKeywords.map((kw, idx) => (
-                              <button key={`${kw}-${idx}`} type="button" onClick={() => handleKeywordSelect(kw)} className="cursor-pointer rounded-lg border border-[#3b82f6]/20 bg-[#3b82f6]/10 px-3 py-1.5 text-[11px] font-semibold text-[#3b82f6] transition-all duration-200 hover:border-[#3b82f6] hover:bg-[#3b82f6] hover:text-white hover:shadow-[0_10px_24px_-12px_rgba(59,130,246,0.9)] sm:text-[12px]">+ {kw}</button>
-                            ))}
-                          </div>
-                        </div>
-                      </Reveal>
-
-                      {/* BRAND SETUP */}
-                      <Reveal>
-                        <SectionLabel icon={<Sparkles size={13} />} label="Brand Setup" desc="Sets the color palette for your AI Digital Card & templates." />
-                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-                          <div className="flex w-full flex-col gap-1.5">
-                            <FieldLabel>Brand Color</FieldLabel>
-                            <div className="flex h-11 items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 transition-all duration-200 focus-within:border-[#3b82f6] focus-within:ring-4 focus-within:ring-[#3b82f6]/10">
-                              <input type="color" aria-label="Brand color" value={form.brandColor} onChange={(e) => set("brandColor", e.target.value)} className="h-7 w-7 shrink-0 cursor-pointer rounded-md border-none bg-transparent p-0" />
-                              <span className="truncate font-mono text-[11px] uppercase tracking-[0.14em] text-[#64748b]">{form.brandColor}</span>
-                            </div>
-                          </div>
-                          <InputField label="Stand Tagline" value={form.standTagline} onChange={(v) => set("standTagline", v)} placeholder="Scan to Review" />
-                        </div>
-                      </Reveal>
-
-                      {/* LIVE PREVIEW */}
-                      <Reveal className="mt-5 sm:mt-6">
-                        <div className="relative overflow-hidden rounded-2xl border border-slate-200/60 bg-white p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] sm:p-5">
-                          <div className="absolute left-0 top-0 h-1.5 w-full" style={{ backgroundColor: form.brandColor }} />
-                          <div className="flex items-start justify-between gap-3 pt-1">
-                            <div className="flex min-w-0 items-center gap-3">
-                              {form.logoUrl ? <img src={form.logoUrl} className="h-11 w-11 shrink-0 rounded-xl border border-slate-200 object-cover sm:h-12 sm:w-12" alt="Logo preview" /> : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 sm:h-12 sm:w-12"><ImageIcon size={20} className="text-slate-400" /></div>}
-                              <div className="min-w-0">
-                                <div className="mb-0.5 flex items-center gap-0.5 text-[#eab308]">{Array.from({ length: 5 }).map((_, i) => <Star key={i} size={11} fill="currentColor" />)}</div>
-                                <p className="truncate font-display text-[14px] font-bold tracking-tight text-[#0f172a]">{form.businessName || "BrandSync Demo"}</p>
-                                <p className="truncate font-mono text-[9px] uppercase tracking-[0.18em] text-[#64748b]">{form.standTagline || "Scan to Review"}</p>
-                              </div>
-                            </div>
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${form.brandColor}1A`, color: form.brandColor }}><QrCode size={18} /></div>
-                          </div>
-                          <div className="mt-4 flex flex-col gap-2 border-t border-black/5 pt-4 sm:flex-row">
-                            <div className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748b]"><Globe size={13} /> Digital Card</div>
-                            <div className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-50 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-emerald-600"><MessageSquare size={13} /> WhatsApp</div>
+                {/* 6. DESCRIPTION & HOURS */}
+                <Reveal>
+                  <TextAreaField label="Business Description" value={form.description} onChange={(v) => set("description", v)} placeholder="Tell your customers about your business..." maxLength={500} />
+                  
+                  <div className="mt-4 p-4 sm:p-5 rounded-2xl border border-slate-100 bg-slate-50">
+                    <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-4">
+                      <Clock size={12} /> Operating Hours
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                      <InputField type="time" label="Opening Time" value={form.openTime || ""} onChange={(v) => set("openTime", v)} />
+                      <InputField type="time" label="Closing Time" value={form.closeTime || ""} onChange={(v) => set("closeTime", v)} />
+                      
+                      <div className="w-full flex flex-col gap-1.5">
+                        <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 ml-1">
+                          Weekly Off
+                        </label>
+                        <div className="relative">
+                          <select 
+                            className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#3956BC]/20 text-slate-700 appearance-none cursor-pointer transition-all active:scale-[0.98]"
+                            value={form.weeklyOff || ""}
+                            onChange={(e) => set("weeklyOff", e.target.value)}
+                          >
+                            <option value="">Open 7 Days</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                          </select>
+                          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+                            <ChevronDown size={14} />
                           </div>
                         </div>
-                      </Reveal>
-                    </StepShell>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
 
-            {/* ══ FOOTER NAV ══ */}
-            <div className="flex flex-col">
-              <div className="border-t border-black/5 bg-slate-50/60 p-4 sm:p-6 md:px-10 lg:px-14">
-                <div className="mx-auto flex max-w-[580px] items-center justify-between gap-3">
-                  <motion.div whileHover={{ x: activeStep === 1 ? 0 : -2 }} transition={{ duration: 0.2, ease: EASE }}>
-                    <button type="button" onClick={prevStep} disabled={activeStep === 1} className="group flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-0 sm:px-5 sm:py-3"><ArrowLeft size={15} className="transition-transform duration-200 group-hover:-translate-x-0.5" /> Back</button>
+                {/* 7. SUBMIT BUTTON SECTION */}
+                <div className="pt-6 mt-4 border-t border-slate-100 flex flex-col items-center">
+                  <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.2, ease: EASE }}>
+                    <button 
+                      type="button" 
+                      onClick={handleFinalSubmit} 
+                      disabled={loading} 
+                      className="group flex cursor-pointer items-center gap-2 rounded-xl bg-[#0f172a] px-8 py-3.5 text-xs font-bold text-white shadow-xl shadow-slate-900/20 transition-all duration-200 hover:shadow-slate-900/30 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {loading ? (
+                        <><Loader2 className="animate-spin" size={16} /> Setting up…</>
+                      ) : (
+                        <><Zap size={15} fill="currentColor" className="text-amber-400" /> Finish Setup</>
+                      )}
+                    </button>
                   </motion.div>
-
-                  <div className="flex items-center gap-3">
-                    {/* 🚀 Updated conditional to handle 2 steps */}
-                    {activeStep < 2 ? (
-                      <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.2, ease: EASE }}>
-                        <button type="button" onClick={nextStep} className="group flex cursor-pointer items-center gap-2 rounded-xl bg-[#3b82f6] px-6 py-3 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#2f74ea] hover:shadow-[0_16px_40px_-14px_rgba(59,130,246,0.85)] sm:px-7">Continue <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" /></button>
-                      </motion.div>
-                    ) : (
-                      <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.2, ease: EASE }}>
-                        <button type="button" onClick={handleFinalSubmit} disabled={loading} className="group flex cursor-pointer items-center gap-2 rounded-xl bg-[#0f172a] px-6 py-3 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:shadow-[0_16px_40px_-14px_rgba(15,23,42,0.65)] disabled:cursor-not-allowed disabled:opacity-60 sm:px-9">{loading ? <><Loader2 className="animate-spin" size={16} /> Setting up…</> : <><Zap size={15} fill="currentColor" className="text-[#eab308]" /> Finish Setup</>}</button>
-                      </motion.div>
-                    )}
+                  <div className="flex items-center justify-center gap-1.5 mt-4 text-center">
+                    <Lock size={10} className="shrink-0 text-slate-400" />
+                    <span className="font-mono text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
+                      Encrypted &amp; stored securely
+                    </span>
                   </div>
                 </div>
-              </div>
-              <div className="flex items-center justify-center gap-1.5 bg-slate-50/60 px-4 pb-4 text-center">
-                <Lock size={11} className="shrink-0 text-slate-400" />
-                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-slate-400">Encrypted &amp; stored securely</span>
+
               </div>
             </div>
           </form>
@@ -769,108 +651,106 @@ if (res.ok) {
 /* ────────────────────────────────────────────────────────────────
    REUSABLE COMPONENTS
    ──────────────────────────────────────────────────────────────── */
-function FieldLabel({ children }) {
-  return <label className="font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500">{children}</label>;
-}
 
-function SectionLabel({ icon, label, badge, desc }) {
+
+export function SectionLabel({ icon, label, badge, desc }) {
   return (
-    <div className="mb-3.5 mt-7 sm:mb-4 sm:mt-8">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[#3b82f6]/20 bg-[#3b82f6]/10 text-[#3b82f6]">{icon}</span>
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#0f172a]">{label}</p>
-        {badge && <span className="rounded border border-[#eab308]/25 bg-[#eab308]/10 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.16em] text-[#a16207]">{badge}</span>}
+    <div className="mb-4 mt-8 sm:mt-10">
+      <div className="flex flex-wrap items-center gap-2.5">
+        {/* Premium Icon Box */}
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#3956BC]/20 bg-[#3956BC]/10 text-[#3956BC]">
+          {icon}
+        </span>
+        
+        {/* Clean, Non-Uppercase Label */}
+        <h3 className="text-[15px] font-extrabold text-slate-900">
+          {label}
+        </h3>
+        
+        {/* Soft Pill Badge */}
+        {badge && (
+          <span className="inline-flex items-center rounded-full border border-amber-200/60 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-600">
+            {badge}
+          </span>
+        )}
       </div>
-      {desc && <p className="ml-8 mt-1.5 text-[13px] leading-relaxed text-[#64748b]">{desc}</p>}
+      
+      {/* Subtext Description */}
+      {desc && (
+        <p className="ml-[38px] mt-1 text-xs font-medium leading-relaxed text-slate-500">
+          {desc}
+        </p>
+      )}
     </div>
   );
 }
 
-function SummaryBox({ label, value, active }) {
+export function SideCheck({ label }) {
   return (
-    <div className="rounded-xl border border-slate-200/60 bg-white p-3 text-center shadow-[0_10px_30px_-18px_rgba(0,0,0,0.25)]">
-      <p className="mb-1 truncate font-mono text-[8px] uppercase tracking-[0.2em] text-slate-400">{label}</p>
-      <p className={`truncate text-[12px] font-bold ${active === true ? "text-emerald-600" : active === false ? "text-slate-400" : "text-[#0f172a]"}`}>{value}</p>
+    <div className="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-slate-600">
+      <CheckCircle2 size={14} className="shrink-0 text-emerald-500" />
+      {label}
     </div>
   );
-}
-
-function StepShell({ eyebrow, title, accent, subtitle, children }) {
-  return (
-    <motion.div variants={containerVariants} initial="hidden" animate="show" exit="exit">
-      <Reveal><StepHeader eyebrow={eyebrow} title={title} accent={accent} subtitle={subtitle} /></Reveal>
-      <div className="mt-2">{children}</div>
-    </motion.div>
-  );
-}
-
-function StepHeader({ eyebrow, title, accent, subtitle }) {
-  return (
-    <div className="mb-2">
-      <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-slate-400">{eyebrow}</p>
-      <h3 className="mt-2 font-display text-3xl font-bold leading-[1.08] tracking-tight text-[#0f172a] sm:text-4xl">{title}{" "}<span className="font-serif font-normal italic text-[#3b82f6]">{accent}</span></h3>
-      <div className="mb-3 mt-3 h-1 w-10 rounded-full bg-[#3b82f6]" />
-      {subtitle && <p className="text-[14px] leading-relaxed text-[#64748b] sm:text-[15px]">{subtitle}</p>}
-    </div>
-  );
-}
-
-/* Modern Step Counter */
-function StepIndicator({ num, title, subtitle, active, done, onClick }) {
-  return (
-    <button type="button" onClick={onClick} className="relative z-10 flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-2xl p-2 text-left transition-all duration-300 hover:bg-slate-100/50 lg:flex-row lg:items-center lg:gap-3.5">
-      <div className={`flex h-8 w-8 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-xl lg:rounded-[14px] text-[12px] lg:text-[14px] font-bold transition-all duration-300 shadow-sm ${active ? "scale-[1.05] border-transparent bg-[#3b82f6] text-white shadow-[0_4px_12px_rgba(59,130,246,0.3)]" : done ? "border border-[#3b82f6]/20 bg-[#3b82f6]/10 text-[#3b82f6]" : "border border-slate-200/80 bg-white text-[#64748b]"}`}>
-        {done ? <Check size={16} strokeWidth={3} className="lg:w-[18px] lg:h-[18px]" /> : num}
-      </div>
-      <div className="min-w-0 text-center lg:text-left">
-        <p className={`truncate text-[11px] lg:text-[14px] font-bold tracking-tight transition-colors ${active ? "text-[#0f172a]" : "text-[#64748b]"}`}>{title}</p>
-        <p className="mt-0.5 hidden truncate font-mono text-[8px] lg:text-[9px] uppercase tracking-[0.16em] text-[#64748b] lg:block">{subtitle}</p>
-      </div>
-    </button>
-  );
-}
-
-function FeatureBrief({ icon, title, desc }) {
-  return (
-    <div className="rounded-xl border border-slate-200/60 bg-white/80 p-3.5 backdrop-blur-md transition-all duration-200 hover:border-[#3b82f6]/30 hover:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)]">
-      <div className="mb-1.5 flex items-center gap-2">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#3b82f6]/20 bg-[#3b82f6]/10 text-[#3b82f6]">{icon}</span>
-        <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#0f172a]">{title}</span>
-      </div>
-      <p className="text-[12px] leading-relaxed text-[#64748b]">{desc}</p>
-    </div>
-  );
-}
-
-function SideCheck({ label }) {
-  return <div className="flex items-center gap-2 text-[13px] font-medium text-[#64748b]"><CheckCircle2 size={13} className="shrink-0 text-emerald-500" />{label}</div>;
 }
 
 export function InputField({ label, placeholder, value, onChange, type = "text", required = false, leftIcon, className = "", error = false }) {
   return (
     <div className={`flex w-full flex-col gap-1.5 ${className}`}>
-      {label && <FieldLabel>{label}{required && <span className="ml-1 text-[#ef4444]">*</span>}</FieldLabel>}
-      <div className="relative">
-        {leftIcon && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">{leftIcon}</span>}
-        <input type={type} value={value} required={required} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-          className={`h-11 w-full rounded-xl border ${error ? "border-red-400 bg-red-50/40 ring-2 ring-red-100" : "border-slate-200 bg-white"} pr-4 text-[14px] font-medium text-[#0f172a] outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-[#3b82f6] focus:ring-4 focus:ring-[#3b82f6]/10 ${leftIcon ? "pl-9" : "pl-4"}`} />
+      {label && (
+        <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 ml-1">
+          {label}{required && <span className="ml-1 text-red-500">*</span>}
+        </label>
+      )}
+      <div className="relative group">
+        {leftIcon && (
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-[#3956BC]">
+            {leftIcon}
+          </span>
+        )}
+        <input 
+          type={type} 
+          value={value} 
+          required={required} 
+          onChange={(e) => onChange(e.target.value)} 
+          placeholder={placeholder}
+          className={`w-full p-3.5 rounded-xl border ${
+            error ? "border-red-400 bg-red-50/40 ring-4 ring-red-500/10" : "border-slate-200 bg-slate-50"
+          } text-sm font-bold text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 placeholder:font-medium focus:bg-white focus:border-[#3956BC] focus:ring-4 focus:ring-[#3956BC]/15 ${leftIcon ? "pl-10" : "pl-4"}`} 
+        />
       </div>
-      {error && <span className="text-[11px] font-medium text-red-600">Please enter a valid value.</span>}
+      {error && <span className="text-[10px] font-extrabold text-red-500 ml-1 tracking-wide">Please enter a valid value.</span>}
     </div>
   );
 }
 
-function TextAreaField({ label, value, onChange, placeholder, required = false, maxLength = 400, error = false }) {
+export function TextAreaField({ label, value, onChange, placeholder, required = false, maxLength = 400, error = false }) {
   return (
     <div className="flex flex-col gap-1.5">
-      {label && <FieldLabel>{label}{required && <span className="ml-1 text-[#ef4444]">*</span>}</FieldLabel>}
-      <textarea required={required} value={value} maxLength={maxLength} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className={`min-h-[92px] w-full resize-none rounded-xl border ${error ? "border-red-400 bg-red-50/40 ring-2 ring-red-100" : "border-slate-200 bg-white"} p-4 text-[14px] text-[#0f172a] outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-[#3b82f6] focus:ring-4 focus:ring-[#3b82f6]/10`} />
-      <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-slate-400"><AlignLeft size={11} /> Plain text</span>
-        <span className="font-mono text-[8px] uppercase tracking-[0.18em] text-slate-400">{(value || "").length}/{maxLength}</span>
+      {label && (
+        <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 ml-1">
+          {label}{required && <span className="ml-1 text-red-500">*</span>}
+        </label>
+      )}
+      <textarea 
+        required={required} 
+        value={value} 
+        maxLength={maxLength} 
+        onChange={(e) => onChange(e.target.value)} 
+        placeholder={placeholder}
+        className={`min-h-[100px] w-full resize-none rounded-xl border ${
+          error ? "border-red-400 bg-red-50/40 ring-4 ring-red-500/10" : "border-slate-200 bg-slate-50"
+        } p-4 text-sm font-bold text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 placeholder:font-medium focus:bg-white focus:border-[#3956BC] focus:ring-4 focus:ring-[#3956BC]/15`} 
+      />
+      <div className="flex items-center justify-between px-1">
+        <span className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
+          <AlignLeft size={10} /> Plain text
+        </span>
+        <span className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
+          {(value || "").length}/{maxLength}
+        </span>
       </div>
-      {error && <span className="text-[11px] font-medium text-red-600">This field is required.</span>}
+      {error && <span className="text-[10px] font-extrabold text-red-500 ml-1 tracking-wide">This field is required.</span>}
     </div>
   );
 }
@@ -878,14 +758,27 @@ function TextAreaField({ label, value, onChange, placeholder, required = false, 
 export function SelectField({ label, value, onChange, options, suffix = "", leftIcon, className = "", error = false }) {
   return (
     <div className={`flex w-full flex-col gap-1.5 ${className}`}>
-      {label && <FieldLabel>{label}</FieldLabel>}
-      <div className="relative">
-        {leftIcon && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">{leftIcon}</span>}
-        <select value={value} onChange={(e) => onChange(e.target.value)}
-          className={`h-11 w-full cursor-pointer appearance-none rounded-xl border ${error ? "border-red-400 bg-red-50/40 ring-2 ring-red-100" : "border-slate-200 bg-white"} pr-9 text-[14px] font-medium text-[#0f172a] outline-none transition-all duration-200 focus:border-[#3b82f6] focus:ring-4 focus:ring-[#3b82f6]/10 ${leftIcon ? "pl-9" : "pl-4"}`}>
+      {label && (
+        <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 ml-1">
+          {label}
+        </label>
+      )}
+      <div className="relative group">
+        {leftIcon && (
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-[#3956BC]">
+            {leftIcon}
+          </span>
+        )}
+        <select 
+          value={value} 
+          onChange={(e) => onChange(e.target.value)}
+          className={`w-full p-3.5 cursor-pointer appearance-none rounded-xl border ${
+            error ? "border-red-400 bg-red-50/40 ring-4 ring-red-500/10" : "border-slate-200 bg-slate-50"
+          } pr-10 text-sm font-bold text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-[#3956BC] focus:ring-4 focus:ring-[#3956BC]/15 ${leftIcon ? "pl-10" : "pl-4"}`}
+        >
           {options.map((o) => <option key={o} value={o}>{o}{suffix}</option>)}
         </select>
-        <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <ChevronDown size={14} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-[#3956BC]" />
       </div>
     </div>
   );
@@ -901,14 +794,33 @@ export function ImageUpload({ label, value, onChange }) {
     reader.onloadend = () => onChange(reader.result);
     reader.readAsDataURL(file);
   };
+  
   return (
     <div className="flex flex-col gap-1.5">
-      {label && <FieldLabel>{label}</FieldLabel>}
-      <label className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 transition-all duration-200 hover:border-[#3b82f6] hover:bg-[#3b82f6]/[0.04]">
-        {value ? <img src={value} className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 object-cover shadow-sm" alt="Logo preview" /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#3b82f6]/20 bg-[#3b82f6]/10"><ImageIcon size={20} className="text-[#3b82f6]" /></span>}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-semibold text-[#0f172a] transition-colors group-hover:text-[#3b82f6]">{value ? "Change logo" : "Upload brand logo"}</span>
-          <span className="mt-0.5 block truncate font-mono text-[8px] uppercase tracking-[0.18em] text-slate-400">For NFC stand · PNG or JPG · Max 2MB</span>
+      {label && (
+        <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 ml-1">
+          {label}
+        </label>
+      )}
+      <label className="group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center transition-all duration-200 hover:border-[#3956BC] hover:bg-blue-50/50 active:scale-[0.98]">
+        {value ? (
+          <img 
+            src={value} 
+            className="h-16 w-16 shrink-0 rounded-xl border border-slate-200 object-cover shadow-sm transition-transform duration-300 group-hover:scale-105" 
+            alt="Logo preview" 
+          />
+        ) : (
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#3956BC]/20 bg-[#3956BC]/10 text-[#3956BC] transition-transform duration-300 group-hover:scale-110">
+            <ImageIcon size={22} />
+          </span>
+        )}
+        <span className="flex flex-col items-center gap-1">
+          <span className="text-xs font-bold text-slate-900 transition-colors group-hover:text-[#3956BC]">
+            {value ? "Click to change logo" : "Upload brand logo"}
+          </span>
+          <span className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
+            PNG or JPG · Max 2MB
+          </span>
         </span>
         <input type="file" accept=".jpg,.jpeg,.png" onChange={handleFile} className="hidden" />
       </label>
@@ -916,11 +828,6 @@ export function ImageUpload({ label, value, onChange }) {
   );
 }
 
-function clampStep(raw) {
-  const parsed = parseInt(raw ?? "", 10);
-  if (Number.isNaN(parsed)) return 1;
-  return Math.min(Math.max(parsed, 1), 2); // 🚀 Max 2 Steps
-}
 
 function OnboardingExperience() {
   const searchParams = useSearchParams();
