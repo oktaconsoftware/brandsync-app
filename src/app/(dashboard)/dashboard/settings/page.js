@@ -289,6 +289,8 @@ export default function SettingsPage() {
           fetch("/api/business/me", { cache: "no-store" }).catch(() => null), 
           fetch("/api/locations", { cache: "no-store" }).catch(() => null)
         ]); 
+
+        console.log("Business Response:", bizRes);
         
         if (bizRes && bizRes.ok) { 
           const data = await bizRes.json(); 
@@ -403,12 +405,7 @@ export default function SettingsPage() {
     } 
   };
   
-  const isLocked = (requiredPlan) => { 
-    const currentPlan = plan?.toLowerCase(); 
-    if (requiredPlan === "Pro" && currentPlan === "basic") return true; 
-    if (requiredPlan === "Empire" && (currentPlan === "basic" || currentPlan === "pro")) return true; 
-    return false; 
-  };
+
 
   if (fetching) return (
     <div className="h-screen flex items-center justify-center bg-[#f8fafc]">
@@ -426,7 +423,8 @@ export default function SettingsPage() {
           <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full blur-[100px] opacity-20" style={{ backgroundColor: form.brandColor }} />
           <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-extrabold uppercase tracking-widest">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-700 text-slate-50 
+              text-[10px] font-base tracking-wide shadow-sm">
                 <Cpu size={11} /> Infrastructure Console
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Business Settings</h1>

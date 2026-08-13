@@ -1,0 +1,26 @@
+{
+  "name": "BrandSync | AI Brand Growth & Marketing Automation Platform",
+  "short_name": "BrandSync",
+  "description": "BrandSync is an AI-powered brand growth and marketing automation platform for Google reviews, digital business cards, WhatsApp CRM, customer engagement, AI marketing, and branded content.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050B16",
+  "theme_color": "#050B16",
+  "categories": [
+    "business",
+    "productivity",
+    "marketing"
+  ],
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

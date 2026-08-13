@@ -28,7 +28,15 @@ export async function GET(req) {
 
   const tickets = await db.select().from(supportTickets).where(eq(supportTickets.businessId, biz.id)).orderBy(desc(supportTickets.createdAt)).limit(50);
   const articles = await db.select().from(helpArticles).where(eq(helpArticles.isActive, true)).orderBy(helpArticles.order);
-  return NextResponse.json({ tickets, articles });
+  return NextResponse.json({ 
+    tickets, 
+    articles,
+    workspace: {
+      recentTickets: tickets.slice(0, 5),
+      notifications: [],
+      tutorial: { videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ" }
+    }
+  });
 }
 
 export async function POST(req) {
@@ -38,11 +46,21 @@ export async function POST(req) {
   const [biz] = await db.select().from(businesses).where(eq(businesses.userId, session.user.id)).limit(1);
   if (!biz) return NextResponse.json({ error: "Business not found" }, { status: 404 });
 
-  const { type, subject, message, rating, feedback } = await req.json();
+  const body = await req.json();
+  const { type, subject, message, rating, feedback } = body;
 
   if (type === "ticket") {
     if (!subject || !message) return NextResponse.json({ error: "Subject and message required" }, { status: 400 });
-    const [ticket] = await db.insert(supportTickets).values({ businessId: biz.id, subject, message }).returning();
+    const category = body.category || "General";
+    const priority = body.priority || "normal";
+    const [ticket] = await db.insert(supportTickets).values({ 
+      userId: session.user.id,
+      businessId: biz.id, 
+      subject, 
+      message, 
+      category, 
+      priority 
+    }).returning();
     return NextResponse.json({ ok: true, ticket });
   }
 

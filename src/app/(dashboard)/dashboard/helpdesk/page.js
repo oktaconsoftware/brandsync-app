@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   LifeBuoy, Send, MessageSquare, BookOpen, Video, HelpCircle,
   Star, CheckCircle2, Loader2, AlertCircle, Plus, Search, ChevronDown,
-  ChevronUp, ArrowRight, Check, BookMarked
+  ChevronUp, ArrowRight, Check, BookMarked, Clock3, AlertTriangle
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 
@@ -42,18 +42,38 @@ const FAQS = [
 
 function TicketForm({ onSubmit, loading }) {
   const [subject, setSubject] = useState("");
+  const [category, setCategory] = useState("General");
+  const [priority, setPriority] = useState("normal");
   const [message, setMessage] = useState("");
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!subject.trim() || !message.trim()) return toast.error("Subject and message required");
-    onSubmit({ type: "ticket", subject, message });
+    onSubmit({ type: "ticket", subject, category, priority, message });
     setSubject("");
+    setCategory("General");
+    setPriority("normal");
     setMessage("");
   };
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Ticket subject..." className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-      <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Describe your issue or request..." rows={4} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 resize-none" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="sm:col-span-2">
+          <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Ticket subject..." className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+        </div>
+        <div>
+          <select value={priority} onChange={(e) => setPriority(e.target.value)} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+            {["low", "normal", "high", "urgent"].map((p) => <option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>)}
+          </select>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="sm:col-span-3">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+            {["General", "Technical", "Billing", "QR & NFC", "AI Reviews", "WhatsApp"].map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+      </div>
+      <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Describe your issue or request in detail..." rows={5} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 resize-none" />
       <button type="submit" disabled={loading} className="w-full py-3 bg-slate-900 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 disabled:opacity-50">{loading ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Create Ticket</button>
     </form>
   );
@@ -144,7 +164,7 @@ export default function HelpDeskPage() {
           ].map((card) => <button key={card.label} onClick={() => setActiveSection(card.link)} className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-left hover:shadow-md transition-shadow"><div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center mb-3 text-[#3956BC]"><card.icon size={18} /></div><h3 className="text-sm font-bold">{card.label}</h3><p className="text-[11px] text-slate-400 mt-1">{card.desc}</p>{card.count !== undefined && <span className="inline-block mt-2 text-[9px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">{card.count}</span>}</button>)}</div></div>}
 
           {/* Tickets */}
-          {activeSection === "tickets" && <div className="grid lg:grid-cols-2 gap-8"><div><h2 className="text-lg font-extrabold mb-4">Create a Support Ticket</h2><TicketForm onSubmit={handleCreateTicket} loading={ticketLoading} /></div><div><h2 className="text-lg font-extrabold mb-4">Your Tickets ({tickets.length})</h2>{tickets.length === 0 ? <p className="text-sm text-slate-400">No tickets yet.</p> : <div className="space-y-3">{tickets.map((t) => <div key={t.id} className="bg-slate-50 border border-slate-200 rounded-xl p-4"><div className="flex items-center justify-between mb-1"><h3 className="text-sm font-bold">{t.subject}</h3><span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${t.status === "open" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>{t.status}</span></div><p className="text-[11px] text-slate-400">{t.message.slice(0, 100)}...</p></div>)}</div>}</div></div>}
+          {activeSection === "tickets" && <div className="grid lg:grid-cols-2 gap-8"><div><h2 className="text-lg font-extrabold mb-4">Create a Support Ticket</h2><TicketForm onSubmit={handleCreateTicket} loading={ticketLoading} /></div><div><h2 className="text-lg font-extrabold mb-4">Your Tickets ({tickets.length})</h2>{tickets.length === 0 ? <p className="text-sm text-slate-400">No tickets yet.</p> : <div className="space-y-3">{tickets.map((t) => <div key={t.id} className="bg-slate-50 border border-slate-200 rounded-xl p-4"><div className="flex items-center justify-between mb-1"><h3 className="text-sm font-bold">{t.subject}</h3><div className="flex items-center gap-2"><span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${t.status === "open" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>{t.status}</span><span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${t.priority === "urgent" ? "bg-red-50 text-red-600" : t.priority === "high" ? "bg-orange-50 text-orange-600" : "bg-slate-100 text-slate-600"}`}>{t.priority}</span></div></div><div className="flex justify-between gap-2 mt-1"><span className="text-[9px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">{t.category}</span><span className="text-[8px] text-slate-400 flex items-center gap-1"><Clock3 size={10} /> {t.createdAt ? new Date(t.createdAt).toLocaleDateString() : ''}</span></div></div>)}</div>}</div></div>}
 
           {/* Articles */}
           {activeSection === "articles" && <div className="space-y-6"><h2 className="text-lg font-extrabold">Help Articles</h2><div className="grid md:grid-cols-2 gap-4">{articles.map((article) => <div key={article.id} className="bg-slate-50 border border-slate-200 rounded-2xl p-5"><div className="flex items-center justify-between mb-2"><span className="text-[9px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">{article.category}</span><span className="text-[9px] text-slate-400">{article.readTime} read</span></div><h3 className="text-sm font-bold mb-2">{article.title}</h3><p className="text-[11px] text-slate-400 leading-relaxed">{article.content.slice(0, 150)}...</p><button className="mt-3 text-xs font-bold text-[#3956BC] flex items-center gap-1">Read More <ArrowRight size={12} /></button></div>)}</div></div>}
