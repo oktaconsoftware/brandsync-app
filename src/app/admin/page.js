@@ -15,6 +15,7 @@ import {
   Lock,
   Megaphone,
   Headset,
+  ClipboardList,
   Plus,
   Edit,
   Trash2,
@@ -25,7 +26,8 @@ import { PlansSection } from "./PlansSection";
 import { AdminSettingsSection } from "./AdminSettingsSection";
 import MarketersSection from "./MarketersSection";
 import AnnouncementsSection from "./AnnouncementsSection";
-import SupportSection from "./SupportSection";
+import SupportPersonSection from "./SupportPersonSection";
+import SupportTicketSection from "./SupportTicketSection";
 import SignOutButton from "../components/SignOutButton";
 export const dynamic = "force-dynamic";
 
@@ -90,9 +92,15 @@ export default async function AdminDashboard({ searchParams }) {
           />
           <SidebarLink
             currentTab={tab}
-            name="support"
-            label="Support"
+            name="supportPerson"
+            label="Support Persons"
             icon={<Headset size={18} />}
+          />
+          <SidebarLink
+            currentTab={tab}
+            name="supportTickets"
+            label="Support Tickets"
+            icon={<ClipboardList size={18} />}
           />
           <SidebarLink
             currentTab={tab}
@@ -261,9 +269,12 @@ export default async function AdminDashboard({ searchParams }) {
         {tab === "announcements" && <AnnouncementsSection />}
 
         {/* ── TAB 5: Support Team SETTINGS ── */}
-        {tab === "support" && <SupportSection />}
+        {tab === "supportPerson" && <SupportPersonSection />}
 
-        {/* ── TAB 6: ADMIN SETTINGS ── */}
+        {/* ── TAB 6: Support Tickets SETTINGS ── */}
+        {tab === "supportTickets" && <SupportTicketSection />}
+
+        {/* ── TAB 7: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
 
       </main>

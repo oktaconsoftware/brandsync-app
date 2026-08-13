@@ -129,8 +129,7 @@ function AuthContent() {
           "marketing": "/marketing",
           "m manager": "/marketing",
           "support": "/helpdesk",
-          "owner": "/dashboard", 
-          "user": "/dashboard"   
+          "owner": "/dashboard"
         };
 
         if (!onboarded && role !== "admin" && role !== "marketing" && role !== "m manager") {
