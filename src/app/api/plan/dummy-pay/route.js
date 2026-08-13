@@ -61,6 +61,7 @@
 //     return NextResponse.json({ error: "Failed to process payment" }, { status: 500 });
 //   }
 // }
+
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { subscriptions, payments, businesses } from "@/db/schema";

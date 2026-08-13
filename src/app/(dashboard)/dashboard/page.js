@@ -317,6 +317,8 @@ export default  function DashboardPage() {
   const [chartRange, setChartRange] = useState(14);
   const [showKeywords, setShowKeywords] = useState(false);
 const [limitModalOpen, setLimitModalOpen] = useState(false);
+
+
 // 🚀 FIX: Make sure this line exists in your component states
   const [insights, setInsights] = useState({ marketData: null, keywordRanks: [] });
   

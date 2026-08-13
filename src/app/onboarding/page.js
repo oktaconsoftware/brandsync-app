@@ -900,7 +900,7 @@ function OnboardingContent() {
         aria-hidden="true" 
       />
 
-<div className="absolute top-4 right-4 md:top-6 md:right-8 z-50">
+<div className="absolute top-4 right-4 md:top-8 md:right-3 z-50">
         <button 
           onClick={async () => {
             // 1. Clear all temporary onboarding data
@@ -917,8 +917,8 @@ function OnboardingContent() {
           }} 
           className="group flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-full shadow-sm hover:shadow-md hover:border-slate-300 transition-all cursor-pointer"
         >
-          <div className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-red-500 transition-colors" />
-          <span className="font-mono text-[9px] md:text-[10px] uppercase tracking-[0.1em] font-semibold text-slate-500 group-hover:text-slate-800 transition-colors">
+          <div className="w-1.5 h-1.5 rounded-full bg-rose-300 group-hover:bg-red-500 transition-colors" />
+          <span className="font-poppins text-[9px] md:text-[10px]  font-base text-red-600 group-hover:text-slate-800 transition-colors">
             Wrong Account? Sign Out
           </span>
         </button>

@@ -1,29 +1,4 @@
-// import "./globals.css";
 
-
-// // 1. Export the viewport configuration to lock down zooming
-// export const viewport = {
-//   width: "device-width",
-//   initialScale: 1,
-//   maximumScale: 1,
-//   userScalable: false,
-// };
-// export const metadata = {
-//   title: "BrandSync | Brand Growth, Simplified An Oktacon Product",
-//   description: "Automate your reputation and shield your brand.",
-// };
-
-// export default function RootLayout({ children }) {
-//   return (
-//     <html lang="en">
-//       <body
-//         className={`font-sans antialiased`}
-//       >
-//         {children}
-//       </body>
-//     </html>
-//   );
-// }
 import "./globals.css";
 import Script from "next/script";
 

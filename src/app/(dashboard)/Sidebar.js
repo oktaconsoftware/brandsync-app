@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -22,10 +22,29 @@ import { signOut } from "next-auth/react";
 export default function Sidebar({ brandColor, businessName }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-const [isProfileOpen, setIsProfileOpen] = useState(false);
+
   const themeColor = brandColor || "#3b82f6";
   const closeSidebar = () => setIsOpen(false);
   const toggleSidebar = () => setIsOpen((prev) => !prev);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+const dropdownRef = useRef(null);
+
+// Close dropdown when clicking outside
+useEffect(() => {
+  const handleClickOutside = (event) => {
+    if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      setIsProfileOpen(false);
+    }
+  };
+
+  if (isProfileOpen) {
+    document.addEventListener("mousedown", handleClickOutside);
+  }
+
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, [isProfileOpen])
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
@@ -82,8 +101,8 @@ const [isProfileOpen, setIsProfileOpen] = useState(false);
         {/* Right Side Actions */}
         <div className="flex items-center gap-2.5">
           
-          {/* User Profile Dropdown */}
-          <div className="relative">
+          {/* User Profile Dropdown (Added ref here) */}
+          <div className="relative" ref={dropdownRef}>
             <button
               type="button"
               onClick={() => setIsProfileOpen(!isProfileOpen)}
@@ -101,7 +120,6 @@ const [isProfileOpen, setIsProfileOpen] = useState(false);
                     Signed In As
                   </p>
                   <p className="truncate text-xs font-bold text-slate-900 mt-1">
-                    {/* Replace this string with your actual user session email variable */}
                     hello@yourbusiness.com
                   </p>
                 </div>

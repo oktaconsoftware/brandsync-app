@@ -1,90 +1,291 @@
 "use client";
 
-import { useState, useMemo, useRef, useEffect } from "react";
-import { Search, ChevronDown, Check } from "lucide-react";
-import RAW_CATEGORIES from "@/data/categories.json"; // Your imported file
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  Search,
+  X,
+} from "lucide-react";
+import RAW_CATEGORIES from "@/data/categories.json";
 
-// Convert [{ "A": "bus stop" }] -> ["bus stop"]
-const GMB_CATEGORIES = RAW_CATEGORIES.map((item) => item.A || item);
+// Convert:
+// [{ "A": "bus stop" }]
+// into:
+// ["bus stop"]
+const GMB_CATEGORIES = RAW_CATEGORIES
+  .map((item) => item?.A || item)
+  .filter(Boolean)
+  .map((item) => String(item).trim());
 
-export default function CategorySelector({ value, onChange }) {
+export default function CategorySelector({
+  value,
+  onChange,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const dropdownRef = useRef(null);
 
+  const dropdownRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  // Close dropdown when clicking outside
   useEffect(() => {
-    function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
         setIsOpen(false);
+        setSearch("");
       }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    };
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+    };
   }, []);
 
-  // Instant filter on client side
+  // Escape closes dropdown
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        setSearch("");
+      }
+    };
+
+    document.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+    return () => {
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+    };
+  }, []);
+
+  // Focus search when dropdown opens
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const timer = setTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 50);
+
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
   const filteredCategories = useMemo(() => {
-    if (!search) return GMB_CATEGORIES.slice(0, 25);
-    
+    const query = search.trim().toLowerCase();
+
+    if (!query) {
+      return GMB_CATEGORIES.slice(0, 30);
+    }
+
     return GMB_CATEGORIES
-      .filter((cat) => String(cat).toLowerCase().includes(search.toLowerCase()))
-      .slice(0, 25);
+      .filter((category) =>
+        category.toLowerCase().includes(query)
+      )
+      .slice(0, 40);
   }, [search]);
 
+  const handleSelect = (category) => {
+    onChange(category);
+    setIsOpen(false);
+    setSearch("");
+  };
+
+  const handleClear = (event) => {
+    event.stopPropagation();
+    onChange("");
+    setSearch("");
+  };
+
   return (
-    <div className="relative w-full" ref={dropdownRef}>
+    <div
+      ref={dropdownRef}
+      className="relative w-full font-['Poppins',sans-serif]"
+    >
+      {/* =====================================================
+          TRIGGER
+      ====================================================== */}
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 shadow-sm"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        className={`group flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left outline-none transition-all duration-200 active:scale-[0.99] ${
+          isOpen
+            ? "border-[#3956BC] bg-white ring-4 ring-[#3956BC]/10"
+            : "border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white"
+        }`}
       >
-        <span className={value ? "text-slate-900 font-semibold capitalize" : "text-slate-400"}>
-          {value || "Search category (e.g., doctor, atm)..."}
-        </span>
-        <ChevronDown size={16} className={`text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        <div className="min-w-0 flex-1">
+          {value ? (
+            <span className="block truncate text-sm font-semibold text-slate-900">
+              {value}
+            </span>
+          ) : (
+            <span className="block truncate text-sm font-medium text-slate-400">
+              Search or select a business category
+            </span>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          {value && (
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={handleClear}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" ||
+                  event.key === " "
+                ) {
+                  handleClear(event);
+                }
+              }}
+              className="grid h-6 w-6 place-items-center rounded-lg text-slate-400 transition-all hover:bg-slate-100 hover:text-slate-600 active:scale-95"
+              aria-label="Clear category"
+            >
+              <X size={13} />
+            </span>
+          )}
+
+          <ChevronDown
+            size={16}
+            className={`shrink-0 text-slate-400 transition-transform duration-200 ${
+              isOpen ? "rotate-180 text-[#3956BC]" : ""
+            }`}
+          />
+        </div>
       </button>
 
+      {/* =====================================================
+          DROPDOWN
+      ====================================================== */}
       {isOpen && (
-        <div className="absolute z-50 w-full mt-2 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-2">
-          
-          <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-100 bg-slate-50/50">
-            <Search size={14} className="text-slate-400 shrink-0" />
-            <input
-              type="text"
-              autoFocus
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search 4,000+ categories..."
-              className="w-full bg-transparent text-sm focus:outline-none py-1.5"
-            />
+        <div
+          className="absolute left-0 right-0 z-[100] mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.22)]"
+          role="listbox"
+        >
+          {/* Search */}
+          <div className="border-b border-slate-100 bg-white p-2.5">
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 transition-all focus-within:border-[#3956BC] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#3956BC]/10">
+              <Search
+                size={15}
+                className="shrink-0 text-slate-400"
+              />
+
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={search}
+                onChange={(event) =>
+                  setSearch(event.target.value)
+                }
+                placeholder="Search business categories..."
+                className="w-full bg-transparent text-sm font-semibold text-slate-900 outline-none placeholder:text-slate-400"
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-lg text-slate-400 transition-all hover:bg-slate-200 hover:text-slate-600 active:scale-95"
+                  aria-label="Clear search"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+
+            <div className="mt-2 flex items-center justify-between px-1">
+              <span className="text-[10px] font-medium text-slate-400">
+                {search
+                  ? `${filteredCategories.length} results`
+                  : "Popular categories"}
+              </span>
+
+              <span className="text-[10px] font-semibold text-slate-300">
+                {GMB_CATEGORIES.length.toLocaleString(
+                  "en-IN"
+                )}{" "}
+                categories
+              </span>
+            </div>
           </div>
 
-          <ul className="max-h-60 overflow-y-auto p-1.5 overscroll-contain">
+          {/* Category list */}
+          <ul className="max-h-[280px] overflow-y-auto overscroll-contain p-2">
             {filteredCategories.length === 0 ? (
-              <li className="px-3 py-4 text-xs text-slate-500 text-center font-medium">
-                No category found.
+              <li className="rounded-xl px-4 py-8 text-center">
+                <div className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-400">
+                  <Search size={16} />
+                </div>
+
+                <p className="mt-3 text-sm font-semibold text-slate-700">
+                  No category found
+                </p>
+
+                <p className="mt-1 text-xs font-medium text-slate-400">
+                  Try a different business keyword.
+                </p>
               </li>
             ) : (
-              filteredCategories.map((category) => (
-                <li
-                  key={category}
-                  onClick={() => {
-                    onChange(category);
-                    setIsOpen(false);
-                    setSearch("");
-                  }}
-                  className={`flex items-center justify-between px-3 py-2.5 text-sm rounded-lg cursor-pointer capitalize transition-colors ${
-                    value === category 
-                      ? "bg-blue-50 text-blue-600 font-bold" 
-                      : "text-slate-700 hover:bg-slate-100 font-medium"
-                  }`}
-                >
-                  {category}
-                  {value === category && <Check size={14} />}
-                </li>
-              ))
+              filteredCategories.map((category) => {
+                const selected = value === category;
+
+                return (
+                  <li key={category}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      onClick={() =>
+                        handleSelect(category)
+                      }
+                      className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-all active:scale-[0.99] ${
+                        selected
+                          ? "bg-[#3956BC]/10 text-[#3956BC]"
+                          : "text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                        {category}
+                      </span>
+
+                      {selected && (
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#3956BC] text-white shadow-sm">
+                          <Check size={13} />
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })
             )}
           </ul>
+
+          {/* Footer */}
+          <div className="border-t border-slate-100 bg-slate-50/70 px-3 py-2.5">
+            <p className="text-[10px] font-medium leading-4 text-slate-400">
+              Search by the type of business you operate, such as
+              dentist, restaurant, salon, hotel or accountant.
+            </p>
+          </div>
         </div>
       )}
     </div>
