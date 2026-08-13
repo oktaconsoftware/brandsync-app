@@ -178,6 +178,7 @@ export async function GET() {
         role: marketers.role,
         profitSharingPercentage: marketers.profitSharingPercentage,
         upiId: marketers.upiId,
+        phone: marketers.phone,
         createdAt: marketers.createdAt,
       })
       .from(marketers)
@@ -199,9 +200,14 @@ export async function POST(request) {
     const profitSharingPercentage = body.profitSharingPercentage;
     const profilePicture = body.profilePicture?.trim() ? body.profilePicture.trim() : null;
     const upiId = body.upiId?.trim() ? body.upiId.trim() : null;
+    const phone = body.phone?.trim() ? body.phone.trim() : null;
 
     if (!name || !email || !password) {
       return NextResponse.json({ message: 'Name, email, and password are required.' }, { status: 400 });
+    }
+
+    if (phone && !/^\d{10}$/.test(phone)) {
+      return NextResponse.json({ message: 'Phone number must be exactly 10 digits and contain only numbers.' }, { status: 400 });
     }
 
     const profitShare = parseFloat(profitSharingPercentage);
@@ -237,7 +243,8 @@ export async function POST(request) {
           role: 'mdirector', // Marketer role saved as "mdirector"
           onboarded: true,
           profitSharingPercentage: profitShare,
-          upiId: upiId,
+           upiId: upiId,
+          phone: phone,
           profilePicture: profilePicture,
         })
         .returning({
@@ -250,6 +257,7 @@ export async function POST(request) {
           role: marketers.role,
           profitSharingPercentage: marketers.profitSharingPercentage,
           upiId: marketers.upiId,
+          phone: marketers.phone,
           createdAt: marketers.createdAt,
         });
 
@@ -278,10 +286,15 @@ export async function PUT(request) {
     const profitSharingPercentage = body.profitSharingPercentage;
     const profilePicture = body.profilePicture?.trim() ? body.profilePicture.trim() : null;
     const upiId = body.upiId?.trim() ? body.upiId.trim() : null;
+    const phone = body.phone?.trim() ? body.phone.trim() : null;
     const password = body.password; // Optional password update
 
     if (!id || !name || !email) {
       return NextResponse.json({ message: 'ID, name, and email are required.' }, { status: 400 });
+    }
+
+    if (phone && !/^\d{10}$/.test(phone)) {
+      return NextResponse.json({ message: 'Phone number must be exactly 10 digits and contain only numbers.' }, { status: 400 });
     }
 
     const profitShare = parseFloat(profitSharingPercentage);
@@ -323,6 +336,7 @@ export async function PUT(request) {
         email,
         profitSharingPercentage: profitShare,
         upiId,
+        phone,
         profilePicture,
         updatedAt: new Date(),
       };
@@ -345,6 +359,7 @@ export async function PUT(request) {
           role: marketers.role,
           profitSharingPercentage: marketers.profitSharingPercentage,
           upiId: marketers.upiId,
+          phone: marketers.phone,
           createdAt: marketers.createdAt,
         });
 

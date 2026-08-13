@@ -20,7 +20,7 @@ export default async function GatewayPage() {
     // Admins go directly to admin panel
     redirect("/admin");
   } 
-  else if (role === "marketing" || role === "m manager") {
+  else if (role === "marketing" || role === "m_manager") {
     // Marketers and managers go to marketing hub
     redirect("/marketing");
   } 

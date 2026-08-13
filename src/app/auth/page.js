@@ -127,12 +127,12 @@ function AuthContent() {
         const roleRedirects = {
           "admin": "/admin",
           "marketing": "/marketing",
-          "m manager": "/marketing",
+          "m_manager": "/marketing",
           "support": "/helpdesk",
           "owner": "/dashboard"
         };
 
-        if (!onboarded && role !== "admin" && role !== "marketing" && role !== "m manager") {
+        if (!onboarded && role !== "admin" && role !== "marketing" && role !== "m_manager") {
           window.location.href = "/onboarding";
         } else {
           const destination = roleRedirects[role] || "/dashboard";

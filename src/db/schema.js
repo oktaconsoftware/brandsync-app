@@ -498,6 +498,7 @@ export const marketers = pgTable('marketers', {
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
   profilePicture: text('profile_picture'),
+  image: text('image'),
   onboarded: boolean('onboarded').default(false).notNull(),
   passwordHash: text('password_hash').notNull(),
   role: text('role').default('marketing').notNull(),
@@ -505,6 +506,7 @@ export const marketers = pgTable('marketers', {
   mmid: text('mmid'),
   meid: text('meid'),
   upiId: text('upi_id'), // Added UPI ID column
+  phone: text('phone'), // Added phone column
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

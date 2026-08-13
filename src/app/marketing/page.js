@@ -11,7 +11,7 @@ export default async function MarketingDashboard() {
   if (!session) redirect("/auth");
   
   const role = session.user?.role;
-  if (role !== "marketing" && role !== "m manager") {
+  if (role !== "marketing" && role !== "m_manager") {
     redirect("/dashboard");
   }
 
