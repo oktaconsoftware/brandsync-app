@@ -388,7 +388,7 @@ export default function StandeeStudioPage() {
 
   if (locations.length === 0) {
     return (
-      <div className="max-w-4xl mx-auto p-10 text-center bg-white rounded-2xl border border-slate-200 shadow-sm mt-10">
+      <div className="max-w-8xl mx-auto p-10 text-center bg-white rounded-2xl border border-slate-200 shadow-sm mt-10">
         <MapPin size={48} className="mx-auto text-slate-300 mb-4" />
         <h2 className="text-xl font-bold text-slate-900 mb-2">No Locations Found</h2>
         <p className="text-sm text-slate-500 mb-6">You need at least one location before generating QR codes.</p>
@@ -404,7 +404,7 @@ export default function StandeeStudioPage() {
     .slice(0, 5);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 px-5 md:px-1 pt-2 md:pt-1 md:space-y-8 pb-10 animate-in fade-in duration-500">
+    <div className="max-w-7xl mx-auto space-y-6 px-5 md:px-1 pt-2 md:pt-1 md:space-y-8 pb-10 animate-in fade-in duration-500">
       {/* Header */}
       <div>
         <Link href="/dashboard/reviews" className="inline-flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-[#3956BC] transition-colors mb-3">

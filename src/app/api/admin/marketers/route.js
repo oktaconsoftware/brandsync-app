@@ -167,7 +167,6 @@ import { eq, desc } from 'drizzle-orm';
 
 export async function GET() {
   try {
-    // Fetch all marketers ordered by creation date descending using Drizzle
     const allMarketers = await db
       .select({
         id: marketers.id,
@@ -178,6 +177,7 @@ export async function GET() {
         onboarded: marketers.onboarded,
         role: marketers.role,
         profitSharingPercentage: marketers.profitSharingPercentage,
+        upiId: marketers.upiId,
         createdAt: marketers.createdAt,
       })
       .from(marketers)
@@ -198,13 +198,12 @@ export async function POST(request) {
     const password = body.password;
     const profitSharingPercentage = body.profitSharingPercentage;
     const profilePicture = body.profilePicture?.trim() ? body.profilePicture.trim() : null;
-    const role = body.role;
+    const upiId = body.upiId?.trim() ? body.upiId.trim() : null;
 
     if (!name || !email || !password) {
       return NextResponse.json({ message: 'Name, email, and password are required.' }, { status: 400 });
     }
 
-    // Validate Profit Sharing Percentage range (5% - 80%)
     const profitShare = parseFloat(profitSharingPercentage);
     if (isNaN(profitShare) || profitShare < 5 || profitShare > 80) {
       return NextResponse.json(
@@ -214,33 +213,31 @@ export async function POST(request) {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const assignedRole = role || 'marketing';
 
     const newMarketer = await db.transaction(async (tx) => {
-      // 1. Insert into the "users" table
       const [insertedUser] = await tx
         .insert(users)
         .values({
           name,
           email,
           passwordHash,
-          role: assignedRole,
+          role: 'marketing', // User role saved as "marketing"
           onboarded: true,
         })
         .returning({ id: users.id });
 
-      // 2. Insert into the "marketers" table with an explicit UUID generated via crypto
       const [insertedMarketer] = await tx
         .insert(marketers)
         .values({
-          id: crypto.randomUUID(), // <-- 2. Explicitly provide a UUID here
+          id: crypto.randomUUID(),
           userId: insertedUser.id,
           name,
           email,
           passwordHash,
-          role: 'marketing',
+          role: 'mdirector', // Marketer role saved as "mdirector"
           onboarded: true,
           profitSharingPercentage: profitShare,
+          upiId: upiId,
           profilePicture: profilePicture,
         })
         .returning({
@@ -252,6 +249,7 @@ export async function POST(request) {
           onboarded: marketers.onboarded,
           role: marketers.role,
           profitSharingPercentage: marketers.profitSharingPercentage,
+          upiId: marketers.upiId,
           createdAt: marketers.createdAt,
         });
 
@@ -264,11 +262,107 @@ export async function POST(request) {
     );
   } catch (error) {
     console.error('Error creating marketer:', error);
-    
     if (error.code === '23505') {
       return NextResponse.json({ message: 'A user with this email already exists.' }, { status: 409 });
     }
+    return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
+  }
+}
 
+export async function PUT(request) {
+  try {
+    const body = await request.json();
+    const id = body.id; // Marketer ID
+    const name = body.name?.trim();
+    const email = body.email?.trim().toLowerCase();
+    const profitSharingPercentage = body.profitSharingPercentage;
+    const profilePicture = body.profilePicture?.trim() ? body.profilePicture.trim() : null;
+    const upiId = body.upiId?.trim() ? body.upiId.trim() : null;
+    const password = body.password; // Optional password update
+
+    if (!id || !name || !email) {
+      return NextResponse.json({ message: 'ID, name, and email are required.' }, { status: 400 });
+    }
+
+    const profitShare = parseFloat(profitSharingPercentage);
+    if (isNaN(profitShare) || profitShare < 5 || profitShare > 80) {
+      return NextResponse.json(
+        { message: 'Profit sharing percentage must be between 5% and 80%.' },
+        { status: 400 }
+      );
+    }
+
+    const updatedMarketer = await db.transaction(async (tx) => {
+      // 1. Fetch current marketer to get userId
+      const [existingMarketer] = await tx
+        .select({ userId: marketers.userId })
+        .from(marketers)
+        .where(eq(marketers.id, id));
+
+      if (!existingMarketer) {
+        throw new Error('MARKETER_NOT_FOUND');
+      }
+
+      // Prepare user update data
+      const userUpdateData = { name, email, updatedAt: new Date() };
+      if (password) {
+        userUpdateData.passwordHash = await bcrypt.hash(password, 10);
+      }
+
+      // 2. Update users table
+      if (existingMarketer.userId) {
+        await tx
+          .update(users)
+          .set(userUpdateData)
+          .where(eq(users.id, existingMarketer.userId));
+      }
+
+      // Prepare marketer update data
+      const marketerUpdateData = {
+        name,
+        email,
+        profitSharingPercentage: profitShare,
+        upiId,
+        profilePicture,
+        updatedAt: new Date(),
+      };
+      if (password) {
+        marketerUpdateData.passwordHash = userUpdateData.passwordHash;
+      }
+
+      // 3. Update marketers table
+      const [updated] = await tx
+        .update(marketers)
+        .set(marketerUpdateData)
+        .where(eq(marketers.id, id))
+        .returning({
+          id: marketers.id,
+          userId: marketers.userId,
+          name: marketers.name,
+          email: marketers.email,
+          profilePicture: marketers.profilePicture,
+          onboarded: marketers.onboarded,
+          role: marketers.role,
+          profitSharingPercentage: marketers.profitSharingPercentage,
+          upiId: marketers.upiId,
+          createdAt: marketers.createdAt,
+        });
+
+      return updated;
+    });
+
+    return NextResponse.json(
+      { message: 'Marketer updated successfully', marketer: updatedMarketer },
+      { status: 200 }
+    );
+  } catch (error) {
+    if (error.message === 'MARKETER_NOT_FOUND') {
+      return NextResponse.json({ message: 'Marketer not found.' }, { status: 404 });
+    }
+    console.error('Error updating marketer:', error);
+    if (error.code === '23505') {
+      return NextResponse.json({ message: 'A user with this email already exists.' }, { status: 409 });
+    }
     return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
   }
 }
@@ -282,9 +376,7 @@ export async function DELETE(request) {
       return NextResponse.json({ message: 'Marketer ID is required.' }, { status: 400 });
     }
 
-    // Use a transaction to safely delete from both tables
     await db.transaction(async (tx) => {
-      // 1. Fetch the marketer record to retrieve the associated userId
       const [marketerRecord] = await tx
         .select({ userId: marketers.userId })
         .from(marketers)
@@ -294,10 +386,8 @@ export async function DELETE(request) {
         throw new Error('MARKETER_NOT_FOUND');
       }
 
-      // 2. Delete from the marketers table first
       await tx.delete(marketers).where(eq(marketers.id, id));
 
-      // 3. Delete from the users table using the captured userId
       if (marketerRecord.userId) {
         await tx.delete(users).where(eq(users.id, marketerRecord.userId));
       }

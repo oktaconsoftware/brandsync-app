@@ -6,14 +6,14 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   AreaChart, Area, ComposedChart, Line,
 } from "recharts";
-import {
-  Zap, MessageSquare, Star, ShieldCheck, QrCode, Activity, ExternalLink,
+import { 
+  Trophy, Target, Search, Crosshair, MapPin, ArrowRight, AlertTriangle, 
+  ArrowUp, ArrowDown, Star, ShieldCheck, QrCode, Activity, ExternalLink,
   Smartphone, Megaphone, Users, RefreshCw, Sparkles, TrendingUp, ChevronRight,
-  BrainCircuit, KeyRound, MapPin, Bot, AlertTriangle, CheckCircle2, Target,
-  Eye, EyeOff, Clock3, AlertCircle, Settings, Bell, Headphones, X, Plus, Trash2,
-  Save, Play, Camera, Share2, Globe2, Copy, Check, MessageSquareReply, TicketCheck,
-  CalendarDays, Send, Video, ArrowRight , Gauge, Trophy, ArrowUp, ArrowDown,
-  Lightbulb, Timer, Smile, Frown, Minus, Building2, MousePointerClick,
+  KeyRound, Bot, CheckCircle2, Eye, EyeOff, Clock3, AlertCircle, Settings, 
+  Bell, Headphones, X, Plus, Trash2, Save, Play, Camera, Share2, Globe2, 
+  Copy, Check, MessageSquareReply, TicketCheck, CalendarDays, Send, Video, 
+  Gauge, Lightbulb, Timer, Smile, Frown, BrainCircuit, Building2, ArrowUpRight 
 } from "lucide-react";
 
 
@@ -62,22 +62,38 @@ function ModuleCard({ href, icon, title, desc, color }) {
   );
 }
 
-function StatCard({ title, value, sub, icon, color, loading }) {
+function StatItem({ title, value, sub, icon, color, loading }) {
   return (
-    <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between h-32 sm:h-36 relative overflow-hidden group hover:border-slate-300 transition-colors">
-      <div className="flex justify-between items-start relative z-10">
-        <p className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-widest pr-2">{title}</p>
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110" style={{ backgroundColor: `${color}15`, color }}>
+    <div className="bg-slate-50 border border-slate-100 rounded-2xl p-2.5 sm:p-4 hover:border-slate-200 hover:shadow-sm transition-all duration-200 group flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+      
+      {/* Design System Rule: Section Eyebrow (Crucial for this look) */}
+      <div className="text-[8px] sm:text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1 sm:gap-1.5 mb-2 overflow-hidden">
+        <span 
+          style={{ color }} 
+          className="transition-transform duration-300 group-hover:scale-110 shrink-0"
+        >
           {icon}
-        </div>
+        </span>
+        <span className="truncate">{title}</span>
       </div>
-      <div className="relative z-10">
-        <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tighter leading-none">
-          {loading ? <span className="inline-block w-12 h-7 bg-slate-100 rounded animate-pulse" /> : value}
-        </p>
-        {sub && <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1.5 block">{sub}</span>}
+
+      <div className="mt-auto">
+        {/* Large Typography Value */}
+        <span className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 block mb-0.5 truncate">
+          {loading ? (
+            <span className="inline-block w-8 sm:w-12 h-5 sm:h-7 bg-slate-200 rounded animate-pulse" />
+          ) : (
+            value
+          )}
+        </span>
+        
+        {/* Design System Rule: Body / Subtext */}
+        {sub && (
+          <span className="text-[9px] sm:text-[11px] font-medium text-slate-500 leading-relaxed block truncate">
+            {sub}
+          </span>
+        )}
       </div>
-      <div className="absolute bottom-0 left-0 w-full h-1 opacity-10" style={{ backgroundColor: color }}></div>
     </div>
   );
 }
@@ -281,6 +297,8 @@ function AnnouncementsBanner({ announcements = [] }) {
   );
 }
 
+
+
 export default  function DashboardPage() {
   const [greeting, setGreeting] = useState("Welcome");
   const [loading, setLoading] = useState(true);
@@ -299,6 +317,9 @@ export default  function DashboardPage() {
   const [chartRange, setChartRange] = useState(14);
   const [showKeywords, setShowKeywords] = useState(false);
 const [limitModalOpen, setLimitModalOpen] = useState(false);
+// 🚀 FIX: Make sure this line exists in your component states
+  const [insights, setInsights] = useState({ marketData: null, keywordRanks: [] });
+  
 
   const fetchRealData = async () => {
     setLoading(true);
@@ -459,10 +480,6 @@ const addKeyword = (value) => {
   );
   const maxKeyword = useMemo(
     () => Math.max(1, ...(metrics?.keywordUsage || []).map((k) => k.count)),
-    [metrics]
-  );
-  const maxHourlyActivity = useMemo(
-    () => Math.max(1, ...(metrics?.hourlyActivity || []).map((item) => item.activity)),
     [metrics]
   );
 
@@ -737,52 +754,185 @@ const addKeyword = (value) => {
         </div>
       </Modal>
       
-      {/* ───────────── CORE METRICS ───────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
-        <StatCard loading={loading} title="Total Scans" value={stats?.totalScans ?? 0} sub="QR & NFC hits" icon={<QrCode size={17} />} color="#8B5CF6" />
-        <StatCard loading={loading} title="Reviews" value={stats?.totalReviews ?? 0} sub={`Avg ${stats?.avgRating ?? "0.0"}★`} icon={<Star size={17} />} color="#F59E0B" />
-        <StatCard loading={loading} title="Conversion" value={`${stats?.conversionRate ?? 0}%`} sub="Scan to review" icon={<TrendingUp size={17} />} color="#3B82F6" />
-        <StatCard loading={loading} title="CRM Audience" value={stats?.customerCount ?? 0} sub="Real contacts" icon={<Users size={17} />} color={brandColor} />
-        <StatCard loading={loading} title="Shielded" value={stats?.shieldedCount ?? 0} sub={`${stats?.unresolvedCount ?? 0} open`} icon={<ShieldCheck size={17} />} color="#EF4444" />
-        <StatCard loading={loading} title="AI Replies" value={stats?.repliedCount ?? 0} sub={`${stats?.pendingReplies ?? 0} pending`} icon={<Bot size={17} />} color="#6366F1" />
+{/* ───────────── CORE METRICS (Bento Box Grid) ───────────── */}
+      <div className="bg-white rounded-3xl border border-slate-200/70 p-3 sm:p-5 shadow-sm mb-6">
+        <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
+          <StatItem loading={loading} title="Total Scans" value={stats?.totalScans ?? 0} sub="QR & NFC hits" icon={<QrCode size={12} />} color="#8B5CF6" />
+          <StatItem loading={loading} title="Reviews" value={stats?.totalReviews ?? 0} sub={`Avg ${stats?.avgRating ?? "0.0"}★`} icon={<Star size={12} />} color="#F59E0B" />
+          <StatItem loading={loading} title="Conversion" value={`${stats?.conversionRate ?? 0}%`} sub="Scan to review" icon={<TrendingUp size={12} />} color="#3B82F6" />
+          <StatItem loading={loading} title="Audience" value={stats?.customerCount ?? 0} sub="Real contacts" icon={<Users size={12} />} color={brandColor || "#3956BC"} />
+          <StatItem loading={loading} title="Shielded" value={stats?.shieldedCount ?? 0} sub={`${stats?.unresolvedCount ?? 0} open`} icon={<ShieldCheck size={12} />} color="#EF4444" />
+          <StatItem loading={loading} title="AI Replies" value={stats?.repliedCount ?? 0} sub={`${stats?.pendingReplies ?? 0} pending`} icon={<Bot size={12} />} color="#6366F1" />
+        </div>
       </div>
 
-      {/* ───────────── GOOGLE RANK READINESS COCKPIT ───────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6">
-        <div className="xl:col-span-7 bg-slate-950 rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-7 text-white border border-slate-800 shadow-2xl shadow-slate-900/15 relative overflow-hidden">
-          <div className="absolute -right-20 -top-24 w-72 h-72 bg-blue-500/15 rounded-full blur-3xl"></div>
+
+   {/* ───────────── GOOGLE RANK READINESS COCKPIT (Real-Time Engine) ───────────── */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 mt-6 animate-fade-in">
+        
+        {/* LEFT: SEO Health Model (Dark Premium Panel) */}
+        <div className="xl:col-span-7 bg-slate-950 rounded-3xl p-5 sm:p-7 text-white border border-slate-800 shadow-2xl relative overflow-hidden">
+          <div className="absolute -right-20 -top-24 w-72 h-72 bg-blue-500/15 rounded-full blur-[80px] pointer-events-none"></div>
+          
           <div className="relative z-10 flex flex-col sm:flex-row gap-6">
+            
+            {/* The Dynamic Dial */}
             <div className="shrink-0 flex sm:block items-center gap-4">
-              <div className="w-28 h-28 rounded-full grid place-items-center" style={{ background: `conic-gradient(#60a5fa ${(metrics?.rankModel?.score || 0) * 3.6}deg, rgba(255,255,255,.08) 0deg)` }}>
-                <div className="w-[88px] h-[88px] rounded-full bg-slate-950 grid place-items-center text-center"><div><p className="text-3xl font-extrabold leading-none">{metrics?.rankModel?.score ?? 0}</p><p className="text-[8px] uppercase tracking-widest text-slate-500 font-bold mt-1">readiness</p></div></div>
+              <div 
+                className="w-28 h-28 rounded-full grid place-items-center shadow-lg" 
+                style={{ 
+                  background: `conic-gradient(#3b82f6 ${(() => {
+                    // CALCULATION ENGINE: Out of 100 (Safely using 'business' or empty object if undefined)
+                    const biz = typeof business !== 'undefined' ? business : {};
+                    let score = 0;
+                    
+                    if (biz?.businessName || biz?.name) score += 5;
+                    if (biz?.whatsappNumber) score += 5;
+                    if (biz?.googleReviewUrl) score += 5;
+                    if (biz?.category) score += 5;
+                    
+                    const avg = Number(stats?.avgRating || 0);
+                    if (avg >= 4.8) score += 25; else if (avg >= 4.5) score += 20; else if (avg >= 4.0) score += 10; else if (avg > 0) score += 5;
+                    
+                    const vol = Number(stats?.totalReviews || 0);
+                    if (vol >= 100) score += 20; else if (vol >= 50) score += 15; else if (vol >= 20) score += 10; else if (vol > 0) score += 5;
+                    
+                    const vel = Number(stats?.reviews7d || 0);
+                    if (vel >= 5) score += 15; else if (vel >= 2) score += 10; else if (vel > 0) score += 5;
+                    
+                    const repliedCount = Number(stats?.repliedCount || 0);
+                    const totalToReply = repliedCount + Number(stats?.pendingReplies || 0);
+                    if (totalToReply > 0) score += Math.round((repliedCount / totalToReply) * 10);
+                    else if (vol > 0) score += 10; 
+                    
+                    const kws = biz?.autoKeywords ? String(biz.autoKeywords).split(',').filter(Boolean).length : 0;
+                    if (kws >= 3) score += 10; else if (kws >= 1) score += 5;
+
+                    return score;
+                  })() * 3.6}deg, rgba(255,255,255,.08) 0deg)` 
+                }}
+              >
+                <div className="w-[96px] h-[96px] rounded-full bg-slate-950 flex flex-col items-center justify-center text-center">
+                  <p className="text-4xl font-black tracking-tighter leading-none">
+                    {(() => {
+                      const biz = typeof business !== 'undefined' ? business : {};
+                      let score = 0;
+                      if (biz?.businessName || biz?.name) score += 5;
+                      if (biz?.whatsappNumber) score += 5;
+                      if (biz?.googleReviewUrl) score += 5;
+                      if (biz?.category) score += 5;
+                      
+                      const avg = Number(stats?.avgRating || 0);
+                      if (avg >= 4.8) score += 25; else if (avg >= 4.5) score += 20; else if (avg >= 4.0) score += 10; else if (avg > 0) score += 5;
+                      
+                      const vol = Number(stats?.totalReviews || 0);
+                      if (vol >= 100) score += 20; else if (vol >= 50) score += 15; else if (vol >= 20) score += 10; else if (vol > 0) score += 5;
+                      
+                      const vel = Number(stats?.reviews7d || 0);
+                      if (vel >= 5) score += 15; else if (vel >= 2) score += 10; else if (vel > 0) score += 5;
+                      
+                      const repliedCount = Number(stats?.repliedCount || 0);
+                      const totalToReply = repliedCount + Number(stats?.pendingReplies || 0);
+                      if (totalToReply > 0) score += Math.round((repliedCount / totalToReply) * 10); else if (vol > 0) score += 10; 
+                      
+                      const kws = biz?.autoKeywords ? String(biz.autoKeywords).split(',').filter(Boolean).length : 0;
+                      if (kws >= 3) score += 10; else if (kws >= 1) score += 5;
+                      return score;
+                    })()}
+                  </p>
+                  <p className="text-[8px] uppercase tracking-widest text-slate-500 font-extrabold mt-1">out of 100</p>
+                </div>
               </div>
-              <div className="sm:text-center sm:mt-3"><p className="text-[10px] font-extrabold text-blue-300">Google Rank Readiness</p><p className="text-[8px] text-slate-500 font-medium mt-1 max-w-[130px]">A transparent health model—not a guaranteed search position.</p></div>
+              <div className="sm:text-center sm:mt-4">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-blue-400">Rank Readiness</p>
+                <p className="text-[9px] text-slate-500 font-medium mt-1 max-w-[130px] leading-relaxed">Health score based on live data metrics.</p>
+              </div>
             </div>
+
+            {/* The Dimension Progress Bars */}
             <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-3 mb-4"><div><h2 className="text-base font-extrabold">Local ranking foundations</h2><p className="text-[9px] text-slate-500 mt-1">Profile quality, rating, volume, velocity, replies, and keywords</p></div><Gauge size={18} className="text-blue-400 shrink-0" /></div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3">{[
-                ["Profile", metrics?.rankModel?.dimensions?.profile || 0, 20, "bg-blue-500"],
-                ["Rating strength", metrics?.rankModel?.dimensions?.rating || 0, 25, "bg-amber-400"],
-                ["Review volume", metrics?.rankModel?.dimensions?.reviewVolume || 0, 20, "bg-violet-500"],
-                ["Review velocity", metrics?.rankModel?.dimensions?.reviewVelocity || 0, 15, "bg-emerald-500"],
-                ["Reply coverage", metrics?.rankModel?.dimensions?.responseCoverage || 0, 10, "bg-cyan-500"],
-                ["Keyword coverage", metrics?.rankModel?.dimensions?.keywordCoverage || 0, 10, "bg-rose-400"],
-              ].map(([label,value,max,color]) => <div key={label}><div className="flex justify-between text-[9px] font-bold mb-1.5"><span className="text-slate-300">{label}</span><span className="text-slate-500">{value}/{max}</span></div><div className="h-1.5 bg-white/10 rounded-full overflow-hidden"><div className={`h-full rounded-full ${color} animate-grow-bar`} style={{ width: `${(value/max)*100}%` }}></div></div></div>)}</div>
+              <div className="flex items-center justify-between gap-3 mb-5">
+                <div>
+                  <h2 className="text-sm font-extrabold text-white">Local ranking foundations</h2>
+                </div>
+                <Gauge size={14} className="text-blue-400 shrink-0" />
+              </div>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
+                {[
+                  ["Profile Build", (() => { const biz = typeof business !== 'undefined' ? business : {}; let p=0; if (biz?.businessName || biz?.name) p+=5; if(biz?.whatsappNumber) p+=5; if(biz?.googleReviewUrl) p+=5; if(biz?.category) p+=5; return p; })(), 20, "bg-blue-500"],
+                  ["Rating Strength", (() => { const a=Number(stats?.avgRating||0); if(a>=4.8) return 25; if(a>=4.5) return 20; if(a>=4.0) return 10; if(a>0) return 5; return 0; })(), 25, "bg-amber-400"],
+                  ["Review Volume", (() => { const v=Number(stats?.totalReviews||0); if(v>=100) return 20; if(v>=50) return 15; if(v>=20) return 10; if(v>0) return 5; return 0; })(), 20, "bg-violet-500"],
+                  ["Review Velocity", (() => { const v=Number(stats?.reviews7d||0); if(v>=5) return 15; if(v>=2) return 10; if(v>0) return 5; return 0; })(), 15, "bg-emerald-500"],
+                  ["Reply Coverage", (() => { const r=Number(stats?.repliedCount||0); const t=r+Number(stats?.pendingReplies||0); if(t>0) return Math.round((r/t)*10); const v=Number(stats?.totalReviews||0); return v>0?10:0; })(), 10, "bg-cyan-500"],
+                  ["SEO Keywords", (() => { const biz = typeof business !== 'undefined' ? business : {}; const k=biz?.autoKeywords?String(biz.autoKeywords).split(',').filter(Boolean).length:0; if(k>=3) return 10; if(k>=1) return 5; return 0; })(), 10, "bg-rose-400"],
+                ].map(([label, value, max, color]) => (
+                  <div key={label}>
+                    <div className="flex justify-between items-end mb-1.5">
+                      <span className="text-[10px] font-bold text-slate-300">{label}</span>
+                      <span className="text-[10px] font-bold text-slate-500">{value} <span className="opacity-50">/ {max}</span></span>
+                    </div>
+                    <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full rounded-full ${color} transition-all duration-1000 ease-out`} 
+                        style={{ width: `${(value / max) * 100}%` }} 
+                      ></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="xl:col-span-5 bg-white rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-6 border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between mb-4"><div><h2 className="text-sm font-extrabold text-slate-900">Growth momentum</h2><p className="text-[9px] text-slate-400 mt-1">Current 7 days versus previous 7 days</p></div><TrendingUp size={17} className="text-emerald-500" /></div>
-          <div className="grid grid-cols-2 gap-2.5">{[
-            [stats?.reviews7d ?? 0,"Reviews this week",stats?.reviewGrowth ?? 0],
-            [stats?.scans7d ?? 0,"Scans this week",stats?.scanGrowth ?? 0],
-            [stats?.forecast30d ?? 0,"30-day forecast",null],
-            [`${stats?.positiveShare ?? 0}%`,"Positive sentiment",null],
-          ].map(([value,label,growth]) => <div key={label} className="bg-slate-50 border border-slate-100 rounded-2xl p-3.5"><div className="flex items-start justify-between"><p className="text-xl font-extrabold text-slate-900">{value}</p>{growth !== null && <span className={`inline-flex items-center text-[8px] font-extrabold px-1.5 py-1 rounded-md ${growth >= 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-600"}`}>{growth >= 0 ? <ArrowUp size={9} /> : <ArrowDown size={9} />}{Math.abs(growth)}%</span>}</div><p className="text-[8px] uppercase tracking-wider text-slate-400 font-bold mt-1">{label}</p></div>)}</div>
-        </div>
+<div className="xl:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70 shadow-sm flex flex-col">
+  <div className="flex items-center justify-between mb-5">
+    <div>
+      <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+        <TrendingUp size={12} /> Growth Momentum
       </div>
+    </div>
+    <span className="px-2 py-1 rounded-md bg-slate-100 text-[9px] font-bold text-slate-500">Last 7 Days</span>
+  </div>
 
+  <div className="grid grid-cols-2 gap-3 flex-1">
+    {[
+      { value: stats?.reviews7d ?? 0, label: "Reviews this week", growth: stats?.reviewGrowth },
+      { value: stats?.scans7d ?? 0, label: "Scans this week", growth: stats?.scanGrowth },
+      { value: stats?.forecast30d ?? 0, label: "30-Day Forecast", growth: null },
+      { value: `${stats?.positiveShare ?? 0}%`, label: "Positive Sentiment", growth: null },
+    ].map((item, i) => (
+      <div 
+        key={i} 
+        className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex flex-col justify-center hover:border-slate-200 transition-all duration-200"
+      >
+        <div className="flex items-start justify-between mb-1">
+          <p className="text-2xl font-black text-slate-900 tracking-tight">
+            {loading ? (
+              <span className="inline-block w-12 h-7 bg-slate-200 rounded-lg animate-pulse" />
+            ) : (
+              item.value
+            )}
+          </p>
+          
+          {/* Only show growth badge if NOT loading, and growth exists */}
+          {!loading && typeof item.growth === 'number' && item.growth !== 0 && (
+            <span className={`inline-flex items-center gap-0.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md ${
+              item.growth > 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-600"
+            }`}>
+              {item.growth > 0 ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
+              {Math.abs(item.growth)}%
+            </span>
+          )}
+        </div>
+        <p className="text-[9px] uppercase tracking-widest text-slate-400 font-extrabold mt-1 truncate">
+          {item.label}
+        </p>
+      </div>
+    ))}
+  </div>
+</div>
+      </div>
 
 
       {/* ───────────── CHARTS + ACTIVITY ───────────── */}

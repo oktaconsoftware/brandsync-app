@@ -12,23 +12,22 @@ import {
 } from "lucide-react";
 
 export default function MarketersSection({ initialMarketers = [] }) {
-  const [view, setView] = useState("list"); // 'list' or 'add'
+  const [view, setView] = useState("list"); // 'list' or 'add' (reused for edit)
+  const [editingId, setEditingId] = useState(null); // Tracks if we are editing an existing marketer
   const [allMarketers, setAllMarketers] = useState(initialMarketers);
   const [loading, setLoading] = useState(initialMarketers.length === 0);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Form state expanded to match your database schema
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
     profitSharingPercentage: "0",
     profilePicture: "",
-    role: "marketing",
+    upiId: "",
   });
 
-  // Fetch marketers on component mount to ensure table stays updated
   useEffect(() => {
     async function fetchMarketers() {
       try {
@@ -52,36 +51,71 @@ export default function MarketersSection({ initialMarketers = [] }) {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Handle Add Form Submission
+  // Open form for adding new
+  const handleOpenAdd = () => {
+    setEditingId(null);
+    setFormData({
+      name: "",
+      email: "",
+      password: "",
+      profitSharingPercentage: "0",
+      profilePicture: "",
+      upiId: "",
+    });
+    setError("");
+    setView("add");
+  };
+
+  // Open form for editing existing
+  const handleOpenEdit = (marketer) => {
+    setEditingId(marketer.id);
+    setFormData({
+      name: marketer.name || "",
+      email: marketer.email || "",
+      password: "", // Leave blank unless they want to change it
+      profitSharingPercentage: String(marketer.profitSharingPercentage || "0"),
+      profilePicture: marketer.profilePicture || "",
+      upiId: marketer.upiId || "",
+    });
+    setError("");
+    setView("add");
+  };
+
+  // Handle Submit (Create or Update)
   const handleSubmit = async (e) => {
     e.preventDefault();
     setActionLoading(true);
     setError("");
 
     try {
-      const response = await fetch("/api/admin/marketers", {
-        method: "POST",
+      const endpoint = "/api/admin/marketers";
+      const method = editingId ? "PUT" : "POST";
+      const bodyPayload = editingId ? { ...formData, id: editingId } : formData;
+
+      const response = await fetch(endpoint, {
+        method: method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(bodyPayload),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to add marketing agent.");
+        throw new Error(data.message || "Failed to save marketing agent.");
       }
 
-      // Update state instantly and switch back to table view
-      setAllMarketers((prev) => [...prev, data.marketer]);
-      setFormData({
-        name: "",
-        email: "",
-        password: "",
-        profitSharingPercentage: "0",
-        profilePicture: "",
-        role: "marketing",
-      });
+      if (editingId) {
+        // Update item in list
+        setAllMarketers((prev) =>
+          prev.map((m) => (m.id === editingId ? data.marketer : m))
+        );
+      } else {
+        // Append new item to list
+        setAllMarketers((prev) => [...prev, data.marketer]);
+      }
+
       setView("list");
+      setEditingId(null);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -108,13 +142,14 @@ export default function MarketersSection({ initialMarketers = [] }) {
     }
   };
 
-  // ── VIEW 2: ADD MARKETER FORM ──
+  // ── VIEW 2: ADD/EDIT MARKETER FORM ──
   if (view === "add") {
     return (
       <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-xl">
         <button
           onClick={() => {
             setView("list");
+            setEditingId(null);
             setError("");
           }}
           className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 mb-6 transition-colors cursor-pointer"
@@ -125,11 +160,12 @@ export default function MarketersSection({ initialMarketers = [] }) {
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
           <div className="mb-6">
             <h1 className="text-xl font-bold text-slate-900">
-              Add New Marketer
+              {editingId ? "Edit Marketer" : "Add New Marketer"}
             </h1>
             <p className="text-sm text-slate-500">
-              Create login credentials and commission setup for a new marketing
-              team member.
+              {editingId
+                ? "Update account details and commission setup for this marketing member."
+                : "Create login credentials and commission setup for a new marketing team member."}
             </p>
           </div>
 
@@ -172,12 +208,12 @@ export default function MarketersSection({ initialMarketers = [] }) {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Temporary Password *
+                {editingId ? "New Password (Leave blank to keep current)" : "Temporary Password *"}
               </label>
               <input
                 type="password"
                 name="password"
-                required
+                {...(!editingId ? { required: true } : {})}
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="••••••••"
@@ -185,28 +221,38 @@ export default function MarketersSection({ initialMarketers = [] }) {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Profit Sharing (%)
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="5"
-                  max="80"
-                  name="profitSharingPercentage"
-                  value={formData.profitSharingPercentage}
-                  onChange={handleChange}
-                  placeholder="5 - 80"
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-                <p className="text-xs text-red-500 mt-1">
-                  Enter a value between 5% to 80%
-                </p>
-              </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                UPI ID (Optional)
+              </label>
+              <input
+                type="text"
+                name="upiId"
+                value={formData.upiId}
+                onChange={handleChange}
+                placeholder="username@upi"
+                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
 
-            
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Profit Sharing (%)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                min="5"
+                max="80"
+                name="profitSharingPercentage"
+                value={formData.profitSharingPercentage}
+                onChange={handleChange}
+                placeholder="5 - 80"
+                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+              <p className="text-xs text-red-500 mt-1">
+                Enter a value between 5% to 80%
+              </p>
             </div>
 
             <div>
@@ -228,6 +274,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
                 type="button"
                 onClick={() => {
                   setView("list");
+                  setEditingId(null);
                   setError("");
                 }}
                 className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
@@ -245,7 +292,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
                   </>
                 ) : (
                   <>
-                    <UserPlus size={16} /> Create Marketer
+                    <UserPlus size={16} /> {editingId ? "Update Marketer" : "Create Marketer"}
                   </>
                 )}
               </button>
@@ -268,7 +315,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
           </p>
         </div>
         <button
-          onClick={() => setView("add")}
+          onClick={handleOpenAdd}
           className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 flex items-center gap-2 cursor-pointer transition-colors"
         >
           <Plus size={16} /> Add Marketer
@@ -281,6 +328,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
             <tr>
               <th className="px-6 py-4">Agent Details</th>
               <th className="px-6 py-4">Role</th>
+              <th className="px-6 py-4">UPI ID</th>
               <th className="px-6 py-4">Profit Share</th>
               <th className="px-6 py-4">Date Added</th>
               <th className="px-6 py-4 text-right">Actions</th>
@@ -290,7 +338,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
             {loading ? (
               <tr>
                 <td
-                  colSpan="5"
+                  colSpan="6"
                   className="px-6 py-12 text-center text-slate-500"
                 >
                   <Loader2
@@ -303,7 +351,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
             ) : allMarketers.length === 0 ? (
               <tr>
                 <td
-                  colSpan="5"
+                  colSpan="6"
                   className="px-6 py-12 text-center text-slate-500"
                 >
                   <Users size={32} className="mx-auto text-slate-300 mb-3" />
@@ -339,6 +387,9 @@ export default function MarketersSection({ initialMarketers = [] }) {
                       {user.role}
                     </span>
                   </td>
+                  <td className="px-6 py-4 text-slate-600 text-xs font-mono">
+                    {user.upiId || "—"}
+                  </td>
                   <td className="px-6 py-4 font-medium text-slate-700">
                     {user.profitSharingPercentage}%
                   </td>
@@ -350,6 +401,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-2">
                       <button
+                        onClick={() => handleOpenEdit(user)}
                         title="Edit Marketer"
                         className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
                       >

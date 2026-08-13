@@ -13,6 +13,9 @@ import {
   Users,
   CreditCard,
   Lock,
+  Megaphone,
+  Headset,
+  ClipboardList,
   Plus,
   Edit,
   Trash2,
@@ -22,6 +25,9 @@ import {
 import { PlansSection } from "./PlansSection";
 import { AdminSettingsSection } from "./AdminSettingsSection";
 import MarketersSection from "./MarketersSection";
+import AnnouncementsSection from "./AnnouncementsSection";
+import SupportPersonSection from "./SupportPersonSection";
+import SupportTicketSection from "./SupportTicketSection";
 import SignOutButton from "../components/SignOutButton";
 export const dynamic = "force-dynamic";
 
@@ -77,6 +83,24 @@ export default async function AdminDashboard({ searchParams }) {
             name="marketers"
             label="Marketing Team"
             icon={<Users size={18} />}
+          />
+          <SidebarLink
+            currentTab={tab}
+            name="announcements"
+            label="Announcements"
+            icon={<Megaphone size={18} />}
+          />
+          <SidebarLink
+            currentTab={tab}
+            name="supportPerson"
+            label="Support Persons"
+            icon={<Headset size={18} />}
+          />
+          <SidebarLink
+            currentTab={tab}
+            name="supportTickets"
+            label="Support Tickets"
+            icon={<ClipboardList size={18} />}
           />
           <SidebarLink
             currentTab={tab}
@@ -241,8 +265,18 @@ export default async function AdminDashboard({ searchParams }) {
         {/* ── TAB 3: MARKETING TEAM ── */}
         {tab === "marketers" && <MarketersSection />}
 
-        {/* ── TAB 4: ADMIN SETTINGS ── */}
+        {/* ── TAB 4: Announcements SETTINGS ── */}
+        {tab === "announcements" && <AnnouncementsSection />}
+
+        {/* ── TAB 5: Support Team SETTINGS ── */}
+        {tab === "supportPerson" && <SupportPersonSection />}
+
+        {/* ── TAB 6: Support Tickets SETTINGS ── */}
+        {tab === "supportTickets" && <SupportTicketSection />}
+
+        {/* ── TAB 7: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
+
       </main>
     </div>
   );
