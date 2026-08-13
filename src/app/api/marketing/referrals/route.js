@@ -21,7 +21,12 @@ export async function GET(req) {
       [marketerProfile] = await db
         .select()
         .from(marketers)
-        .where(eq(marketers.userId, sessionId))
+        .where(
+          and(
+            eq(marketers.userId, sessionId),
+            eq(marketers.role, "marketing")
+          )
+        )
         .limit(1);
     } else if (role === "m_manager") {
       [marketerProfile] = await db

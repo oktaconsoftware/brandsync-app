@@ -22,7 +22,12 @@ export async function GET(req) {
       [marketerProfile] = await db
         .select()
         .from(marketers)
-        .where(eq(marketers.userId, sessionId))
+        .where(
+          and(
+            eq(marketers.userId, sessionId),
+            eq(marketers.role, "marketing")
+          )
+        )
         .limit(1);
     } else if (role === "m_manager") {
       [marketerProfile] = await db
@@ -81,7 +86,12 @@ export async function POST(req) {
     }
 
     const { role, id: sessionId } = session.user;
-    const { name, email, targetRole, password, profitSharingPercentage, managerId } = await req.json();
+    const { name, email, targetRole, password, profitSharingPercentage, managerId, phone } = await req.json();
+    const phoneClean = phone?.trim() ? phone.trim() : null;
+
+    if (phoneClean && !/^\d{10}$/.test(phoneClean)) {
+      return NextResponse.json({ error: "Mobile number must be exactly 10 digits and contain only numbers" }, { status: 400 });
+    }
 
     if (!name || !email || !targetRole) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -95,7 +105,12 @@ export async function POST(req) {
       [marketerProfile] = await db
         .select()
         .from(marketers)
-        .where(eq(marketers.userId, sessionId))
+        .where(
+          and(
+            eq(marketers.userId, sessionId),
+            eq(marketers.role, "marketing")
+          )
+        )
         .limit(1);
     } else if (role === "m_manager") {
       [marketerProfile] = await db
@@ -161,6 +176,7 @@ export async function POST(req) {
       profitSharingPercentage: parseFloat(profitSharingPercentage || 0),
       mmid: targetRole === "m_manager" ? newId : (role === "m_manager" ? marketerProfile.id : (managerId || null)),
       meid: targetRole === "m_executive" ? newId : null,
+      phone: phoneClean,
       onboarded: true,
     };
 

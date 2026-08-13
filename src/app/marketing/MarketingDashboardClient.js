@@ -12,7 +12,7 @@ import CopyLinkBox from "./CopyLinkBox";
 import { signOut } from "next-auth/react";
 
 // Reusable ID Card Component
-function MemberIdCard({ name, email, role, memberId, profitSharingPercentage, cardRef }) {
+function MemberIdCard({ name, email, phone, role, memberId, profitSharingPercentage, cardRef }) {
   const isManager = role === "m_manager" || role === "marketing";
   const themeBg = isManager 
     ? "bg-gradient-to-b from-[#fffbeb] via-[#fefcbf] to-[#fffbeb]" 
@@ -55,9 +55,14 @@ function MemberIdCard({ name, email, role, memberId, profitSharingPercentage, ca
         <h4 className="text-sm font-semibold text-slate-955 mt-3 text-center truncate max-w-full px-2 leading-tight">
           {name || "John Doe"}
         </h4>
-        <p className="text-[10px] text-slate-500 font-normal font-mono truncate max-w-full px-2 mt-0.5">
+        <p className="text-[10px] text-slate-505 font-normal font-mono truncate max-w-full px-2 mt-0.5">
           {email || "john.doe@example.com"}
         </p>
+        {phone && (
+          <p className="text-[9px] text-slate-400 font-normal font-mono truncate max-w-full px-2 mt-0.5">
+            {phone}
+          </p>
+        )}
         
         <span className={`inline-block px-3 py-1 rounded-full text-[9px] font-semibold uppercase tracking-wider mt-3 shadow-sm ${themeAccent}`}>
           {isManager ? "Marketing Manager" : "Marketing Executive"}
@@ -87,6 +92,8 @@ export default function MarketingDashboardClient({ session }) {
     email: session.user.email || "",
     role: session.user.role,
     image: session.user.image || "",
+    phone: "",
+    marketerProfileId: null,
   });
 
   const marketerId = currentUser.id;
@@ -106,6 +113,7 @@ export default function MarketingDashboardClient({ session }) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     targetRole: marketerRole === "marketing" ? "m_manager" : "m_executive",
     password: "",
     profitSharingPercentage: "0",
@@ -119,6 +127,7 @@ export default function MarketingDashboardClient({ session }) {
     name: currentUser.name,
     email: currentUser.email,
     image: currentUser.image || "",
+    phone: currentUser.phone || "",
   });
   const [profileSaving, setProfileSaving] = useState(false);
 
@@ -181,11 +190,14 @@ export default function MarketingDashboardClient({ session }) {
           name: data.user.name,
           email: data.user.email,
           image: data.user.image,
+          phone: data.user.phone || "",
+          marketerProfileId: data.user.marketerProfileId || null,
         }));
         setProfileForm({
           name: data.user.name,
           email: data.user.email,
           image: data.user.image || "",
+          phone: data.user.phone || "",
         });
       }
     } catch (err) {
@@ -203,6 +215,9 @@ export default function MarketingDashboardClient({ session }) {
     const { name, value } = e.target;
     setFormData(prev => {
       const updated = { ...prev, [name]: value };
+      if (name === "phone") {
+        updated.phone = value.replace(/\D/g, "").slice(0, 10);
+      }
       // Clear password field immediately if changing targetRole to Executive
       if (name === "targetRole" && value === "m_executive") {
         updated.password = "";
@@ -214,6 +229,12 @@ export default function MarketingDashboardClient({ session }) {
   const handleAddMember = async (e) => {
     e.preventDefault();
     
+    // Validate phone number
+    if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
+      toast.error("Mobile number must be exactly 10 digits and contain only numbers");
+      return;
+    }
+
     // Validate password for manager
     if (formData.targetRole === "m_manager" && (!formData.password || formData.password.length < 8)) {
       toast.error("Password must be at least 8 characters");
@@ -321,6 +342,12 @@ export default function MarketingDashboardClient({ session }) {
 
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
+    
+    if (profileForm.phone && !/^\d{10}$/.test(profileForm.phone)) {
+      toast.error("Mobile number must be exactly 10 digits and contain only numbers");
+      return;
+    }
+    
     setProfileSaving(true);
     try {
       const res = await fetch("/api/marketing/profile", {
@@ -336,6 +363,7 @@ export default function MarketingDashboardClient({ session }) {
           name: data.user.name,
           email: data.user.email,
           image: data.user.image,
+          phone: data.user.phone || "",
         }));
       } else {
         toast.error(data.error || "Failed to update profile");
@@ -403,7 +431,7 @@ export default function MarketingDashboardClient({ session }) {
 
   // Get referrer details for display
   const getReferrerName = (marketingCode) => {
-    if (marketingCode === marketerId) {
+    if (marketingCode === marketerId || (currentUser.marketerProfileId && marketingCode === currentUser.marketerProfileId)) {
       return "You";
     }
     const found = team.find(t => t.id === marketingCode);
@@ -482,6 +510,7 @@ export default function MarketingDashboardClient({ session }) {
                   setFormData({
                     name: "",
                     email: "",
+                    phone: "",
                     targetRole: marketerRole === "marketing" ? "m_manager" : "m_executive",
                     password: "",
                     profitSharingPercentage: "0",
@@ -780,7 +809,8 @@ export default function MarketingDashboardClient({ session }) {
                             </div>
                           </td>
                           <td className="px-6 py-4 font-mono text-xs text-slate-505">
-                            {member.email}
+                            <div>{member.email}</div>
+                            {member.phone && <div className="text-slate-400 mt-0.5">{member.phone}</div>}
                           </td>
                           <td className="px-6 py-4">
                             {member.role === "m_manager" ? (
@@ -798,7 +828,11 @@ export default function MarketingDashboardClient({ session }) {
                           </td>
                           <td className="px-6 py-4">
                             {member.role === "m_executive" ? (
-                              member.mmid && team.find(t => t.id === member.mmid) ? (
+                              member.mmid === marketerId || (currentUser.marketerProfileId && member.mmid === currentUser.marketerProfileId) ? (
+                                <span className="text-[12px] font-semibold text-slate-600">
+                                  You
+                                </span>
+                              ) : member.mmid && team.find(t => t.id === member.mmid) ? (
                                 <span className="text-[12px] font-semibold text-slate-600">
                                   {team.find(t => t.id === member.mmid).name}
                                 </span>
@@ -878,7 +912,9 @@ export default function MarketingDashboardClient({ session }) {
                               </span>
                             )}
                           </div>
-                          <p className="text-[10px] text-slate-400 font-mono mt-1 leading-none truncate">{member.email}</p>
+                          <p className="text-[10px] text-slate-400 font-mono mt-1 leading-none truncate">
+                            {member.email} {member.phone ? `• ${member.phone}` : ""}
+                          </p>
                         </div>
                       </div>
                       
@@ -890,9 +926,11 @@ export default function MarketingDashboardClient({ session }) {
                         <div>
                           <span className="text-slate-400 block text-[8px] uppercase tracking-wider font-semibold">Associated Line</span>
                           <span className="text-slate-800 font-semibold block truncate">
-                            {member.role === "m_executive" && member.mmid && team.find(t => t.id === member.mmid)
-                              ? team.find(t => t.id === member.mmid).name
-                              : "Direct / Head Office"}
+                            {member.role === "m_executive" && (member.mmid === marketerId || (currentUser.marketerProfileId && member.mmid === currentUser.marketerProfileId))
+                              ? "You"
+                              : (member.role === "m_executive" && member.mmid && team.find(t => t.id === member.mmid)
+                                  ? team.find(t => t.id === member.mmid).name
+                                  : "Direct / Head Office")}
                           </span>
                         </div>
                       </div>
@@ -1001,6 +1039,26 @@ export default function MarketingDashboardClient({ session }) {
                         className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white transition-all"
                       />
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest block mb-1">Mobile Number (Optional)</label>
+                    <div className="relative">
+                      <Phone size={16} className="absolute left-3 top-3.5 text-slate-400" />
+                      <input
+                        type="text"
+                        value={profileForm.phone || ""}
+                        onChange={(e) => {
+                          const cleaned = e.target.value.replace(/\D/g, "").slice(0, 10);
+                          setProfileForm(prev => ({ ...prev, phone: cleaned }));
+                        }}
+                        placeholder="e.g. 9876543210"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white transition-all"
+                      />
+                    </div>
+                    <p className="text-[9px] text-slate-400 mt-1">
+                      Must be exactly 10 digits containing only numbers (e.g. 9898989898)
+                    </p>
                   </div>
 
                   <button
@@ -1123,6 +1181,7 @@ export default function MarketingDashboardClient({ session }) {
                     <MemberIdCard 
                       name={createdMember.name}
                       email={createdMember.email}
+                      phone={createdMember.phone}
                       role={createdMember.role}
                       memberId={createdMember.id}
                       profitSharingPercentage={createdMember.profitSharingPercentage}
@@ -1185,6 +1244,25 @@ export default function MarketingDashboardClient({ session }) {
                           className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white transition-all"
                         />
                       </div>
+                    </div>
+
+                    {/* Phone */}
+                    <div>
+                      <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest block mb-1">Mobile Number (Optional)</label>
+                      <div className="relative">
+                        <Phone size={16} className="absolute left-3 top-3.5 text-slate-400" />
+                        <input
+                          type="text"
+                          name="phone"
+                          value={formData.phone}
+                          onChange={handleInputChange}
+                          placeholder="e.g. 9876543210"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white transition-all"
+                        />
+                      </div>
+                      <p className="text-[9px] text-slate-400 mt-1">
+                        Must be exactly 10 digits containing only numbers (e.g. 9898989898)
+                      </p>
                     </div>
 
                     {/* Role Select */}
@@ -1292,6 +1370,7 @@ export default function MarketingDashboardClient({ session }) {
                       <MemberIdCard 
                         name={formData.name}
                         email={formData.email}
+                        phone={formData.phone}
                         role={formData.targetRole}
                         memberId={null}
                         profitSharingPercentage={formData.profitSharingPercentage}
@@ -1313,6 +1392,7 @@ export default function MarketingDashboardClient({ session }) {
           <MemberIdCard
             name={downloadingMember.name}
             email={downloadingMember.email}
+            phone={downloadingMember.phone}
             role={downloadingMember.role}
             memberId={downloadingMember.id}
             profitSharingPercentage={downloadingMember.profitSharingPercentage}

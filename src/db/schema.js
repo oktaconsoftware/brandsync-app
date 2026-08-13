@@ -506,6 +506,7 @@ export const marketers = pgTable('marketers', {
   mmid: text('mmid'),
   meid: text('meid'),
   upiId: text('upi_id'), // Added UPI ID column
+  phone: text('phone'), // Added phone column
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

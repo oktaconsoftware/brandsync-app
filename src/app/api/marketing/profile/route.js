@@ -14,10 +14,15 @@ export async function POST(req) {
     }
 
     const { role, id: sessionId } = session.user;
-    const { name, email, image } = await req.json();
+    const { name, email, image, phone } = await req.json();
 
     if (!name || !email) {
       return NextResponse.json({ error: "Name and email are required" }, { status: 400 });
+    }
+
+    const phoneClean = phone?.trim() ? phone.trim() : null;
+    if (phoneClean && !/^\d{10}$/.test(phoneClean)) {
+      return NextResponse.json({ error: "Mobile number must be exactly 10 digits and contain only numbers" }, { status: 400 });
     }
 
     const emailLower = email.toLowerCase().trim();
@@ -60,10 +65,10 @@ export async function POST(req) {
       await db.update(users).set(userUpdate).where(eq(users.id, sessionId));
 
       // Update marketers table (does not need image column update since marketing person picture is stored in user table)
-      await db.update(marketers).set({ name, email: emailLower }).where(eq(marketers.userId, sessionId));
+      await db.update(marketers).set({ name, email: emailLower, phone: phoneClean }).where(and(eq(marketers.userId, sessionId), eq(marketers.role, "marketing")));
     } else if (role === "m_manager") {
       // Update marketers table only (since managers are not in the users table, and stores image in marketers.image)
-      const marketerUpdate = { name, email: emailLower };
+      const marketerUpdate = { name, email: emailLower, phone: phoneClean };
       if (image !== undefined) {
         marketerUpdate.image = image;
       }
@@ -72,7 +77,7 @@ export async function POST(req) {
       return NextResponse.json({ error: "Invalid role for profile updates" }, { status: 403 });
     }
 
-    return NextResponse.json({ success: true, user: { name, email: emailLower, image } });
+    return NextResponse.json({ success: true, user: { name, email: emailLower, image, phone: phoneClean } });
   } catch (error) {
     console.error("PROFILE UPDATE ERROR:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
@@ -90,6 +95,8 @@ export async function GET(req) {
     let name = "";
     let email = "";
     let image = null;
+    let phone = null;
+    let marketerProfileId = null;
 
     if (role === "marketing") {
       const [dbUser] = await db.select().from(users).where(eq(users.id, sessionId)).limit(1);
@@ -97,6 +104,12 @@ export async function GET(req) {
         name = dbUser.name;
         email = dbUser.email;
         image = dbUser.image;
+        
+        const [dbMarketer] = await db.select().from(marketers).where(and(eq(marketers.userId, sessionId), eq(marketers.role, "marketing"))).limit(1);
+        if (dbMarketer) {
+          phone = dbMarketer.phone;
+          marketerProfileId = dbMarketer.id;
+        }
       }
     } else if (role === "m_manager") {
       const [dbMarketer] = await db.select().from(marketers).where(eq(marketers.id, sessionId)).limit(1);
@@ -104,10 +117,12 @@ export async function GET(req) {
         name = dbMarketer.name;
         email = dbMarketer.email;
         image = dbMarketer.image;
+        phone = dbMarketer.phone;
+        marketerProfileId = dbMarketer.id;
       }
     }
 
-    return NextResponse.json({ user: { name, email, image } });
+    return NextResponse.json({ user: { name, email, image, phone, marketerProfileId } });
   } catch (error) {
     console.error("GET PROFILE ERROR:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });

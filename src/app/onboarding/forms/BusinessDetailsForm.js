@@ -34,7 +34,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-import CategorySelector from "@/components/CategorySelector"; // Adjust path if you saved it elsewhere
+import CategorySelector from "@/app/components/common/CategorySelector"; // Adjust path if you saved it elsewhere
 
 /* ────────────────────────────────────────────────────────────────
    BRAND GLYPHS 

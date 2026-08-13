@@ -26,6 +26,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
     profitSharingPercentage: "0",
     profilePicture: "",
     upiId: "",
+    phone: "",
   });
 
   useEffect(() => {
@@ -48,7 +49,13 @@ export default function MarketersSection({ initialMarketers = [] }) {
   }, []);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    if (name === "phone") {
+      const cleaned = value.replace(/\D/g, "").slice(0, 10);
+      setFormData({ ...formData, [name]: cleaned });
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   // Open form for adding new
@@ -61,6 +68,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
       profitSharingPercentage: "0",
       profilePicture: "",
       upiId: "",
+      phone: "",
     });
     setError("");
     setView("add");
@@ -76,6 +84,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
       profitSharingPercentage: String(marketer.profitSharingPercentage || "0"),
       profilePicture: marketer.profilePicture || "",
       upiId: marketer.upiId || "",
+      phone: marketer.phone || "",
     });
     setError("");
     setView("add");
@@ -86,7 +95,13 @@ export default function MarketersSection({ initialMarketers = [] }) {
     e.preventDefault();
     setActionLoading(true);
     setError("");
-
+    
+    if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
+      setError("Mobile number must be exactly 10 digits and contain only numbers.");
+      setActionLoading(false);
+      return;
+    }
+    
     try {
       const endpoint = "/api/admin/marketers";
       const method = editingId ? "PUT" : "POST";
@@ -237,6 +252,23 @@ export default function MarketersSection({ initialMarketers = [] }) {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
+                Mobile Number (Optional)
+              </label>
+              <input
+                type="text"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                placeholder="e.g. 9876543210"
+                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+              <p className="text-[11px] text-slate-400 mt-1">
+                Must be exactly 10 digits containing only numbers (e.g. 9898989898)
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Profit Sharing (%)
               </label>
               <input
@@ -379,6 +411,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
                       <div>
                         <p className="font-bold text-slate-900">{user.name}</p>
                         <p className="text-xs text-slate-500">{user.email}</p>
+                        {user.phone && <p className="text-[11px] text-slate-400 font-mono mt-0.5">{user.phone}</p>}
                       </div>
                     </div>
                   </td>
