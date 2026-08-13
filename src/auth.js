@@ -64,6 +64,13 @@ import { users, marketers } from "./db/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
+const cleanImage = (img) => {
+  if (img && img.startsWith("data:image/")) {
+    return null; // Strips large base64 strings to prevent ERR_RESPONSE_HEADERS_TOO_BIG
+  }
+  return img;
+};
+
 export const authConfig = {
   adapter: DrizzleAdapter(db),
   session: { strategy: "jwt" },
@@ -94,17 +101,18 @@ export const authConfig = {
         if (!dbUser) {
           // If not in users table, check marketers table
           const [dbMarketer] = await db.select().from(marketers).where(eq(marketers.email, emailLower)).limit(1);
-          if (dbMarketer && dbMarketer.role === "m manager") {
+          if (dbMarketer && dbMarketer.role === "m_manager") {
             const isValid = await bcrypt.compare(credentials.password, dbMarketer.passwordHash);
             if (!isValid) {
               throw new Error("Invalid email or password");
             }
-            return {
+             return {
               id: dbMarketer.id,
               email: dbMarketer.email,
               name: dbMarketer.name,
-              role: dbMarketer.role, // "m manager"
-              onboarded: true
+              role: dbMarketer.role, // "m_manager"
+              onboarded: true,
+              image: cleanImage(dbMarketer.image)
             };
           }
           throw new Error("Invalid email or password");
@@ -125,7 +133,8 @@ export const authConfig = {
           email: dbUser.email, 
           name: dbUser.name, 
           role: dbUser.role,
-          onboarded: dbUser.onboarded 
+          onboarded: dbUser.onboarded,
+          image: cleanImage(dbUser.image)
         };
       }
     })
@@ -137,20 +146,23 @@ export const authConfig = {
         token.id = user.id;
         token.role = user.role;
         token.onboarded = user.onboarded;
+        token.image = cleanImage(user.image);
       } 
       
       // 2. 🚀 FIX 2: PERFORMANCE. Only query the DB if the token LOST the data!
       // This prevents your database from crashing under heavy load.
-      else if (token?.email && (token.role === undefined || token.onboarded === undefined)) {
+      else if (token?.email && (token.role === undefined || token.onboarded === undefined || token.image === undefined)) {
         const [dbUser] = await db.select().from(users).where(eq(users.email, token.email)).limit(1);
         if (dbUser) {
           token.role = dbUser.role;
           token.onboarded = dbUser.onboarded;
+          token.image = cleanImage(dbUser.image);
         } else {
           const [dbMarketer] = await db.select().from(marketers).where(eq(marketers.email, token.email)).limit(1);
           if (dbMarketer) {
             token.role = dbMarketer.role;
             token.onboarded = true;
+            token.image = cleanImage(dbMarketer.image);
           }
         }
       }
@@ -169,6 +181,7 @@ export const authConfig = {
         session.user.id = token.id;
         session.user.role = token.role;
         session.user.onboarded = token.onboarded;
+        session.user.image = token.image;
       }
       return session;
     },

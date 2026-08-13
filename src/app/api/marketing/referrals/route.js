@@ -23,7 +23,7 @@ export async function GET(req) {
         .from(marketers)
         .where(eq(marketers.userId, sessionId))
         .limit(1);
-    } else if (role === "m manager") {
+    } else if (role === "m_manager") {
       [marketerProfile] = await db
         .select()
         .from(marketers)
@@ -50,7 +50,7 @@ export async function GET(req) {
         marketerProfile.id,     // marketers.id
         ...team.map(t => t.id)
       ];
-    } else if (role === "m manager") {
+    } else if (role === "m_manager") {
       // Find all executives under this manager
       const team = await db
         .select({ id: marketers.id })
@@ -58,7 +58,7 @@ export async function GET(req) {
         .where(
           and(
             eq(marketers.mmid, marketerProfile.id),
-            eq(marketers.role, "m executive")
+            eq(marketers.role, "m_executive")
           )
         );
       

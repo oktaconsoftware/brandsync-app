@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { marketers } from "@/db/schema";
+import { marketers, users } from "@/db/schema";
 import { eq, and, ne } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
@@ -24,7 +24,7 @@ export async function GET(req) {
         .from(marketers)
         .where(eq(marketers.userId, sessionId))
         .limit(1);
-    } else if (role === "m manager") {
+    } else if (role === "m_manager") {
       [marketerProfile] = await db
         .select()
         .from(marketers)
@@ -50,7 +50,7 @@ export async function GET(req) {
             ne(marketers.id, marketerProfile.id)
           )
         );
-    } else if (role === "m manager") {
+    } else if (role === "m_manager") {
       // Marketing Manager sees only executives under them
       teamMembers = await db
         .select()
@@ -58,7 +58,7 @@ export async function GET(req) {
         .where(
           and(
             eq(marketers.mmid, marketerProfile.id),
-            eq(marketers.role, "m executive")
+            eq(marketers.role, "m_executive")
           )
         );
     }
@@ -97,7 +97,7 @@ export async function POST(req) {
         .from(marketers)
         .where(eq(marketers.userId, sessionId))
         .limit(1);
-    } else if (role === "m manager") {
+    } else if (role === "m_manager") {
       [marketerProfile] = await db
         .select()
         .from(marketers)
@@ -110,15 +110,15 @@ export async function POST(req) {
     }
 
     // 2. Validate hierarchy permissions
-    if (role === "m manager" && targetRole !== "m executive") {
+    if (role === "m_manager" && targetRole !== "m_executive") {
       return NextResponse.json({ error: "Managers can only add executives" }, { status: 403 });
     }
 
-    if (targetRole !== "m manager" && targetRole !== "m executive") {
+    if (targetRole !== "m_manager" && targetRole !== "m_executive") {
       return NextResponse.json({ error: "Invalid target role" }, { status: 400 });
     }
 
-    // Check if email already exists
+    // Check if email already exists in marketers table
     const [existingMarketer] = await db
       .select()
       .from(marketers)
@@ -129,13 +129,24 @@ export async function POST(req) {
       return NextResponse.json({ error: "Email already registered" }, { status: 400 });
     }
 
+    // Check if email already exists in users table
+    const [existingUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, emailLower))
+      .limit(1);
+
+    if (existingUser) {
+      return NextResponse.json({ error: "Email already registered" }, { status: 400 });
+    }
+
     // 3. Prepare marketer creation payload
     const newId = crypto.randomUUID();
     let finalPasswordHash = "no-credentials";
 
-    if (targetRole === "m manager") {
-      if (!password || password.length < 6) {
-        return NextResponse.json({ error: "Password must be at least 6 characters" }, { status: 400 });
+    if (targetRole === "m_manager") {
+      if (!password || password.length < 8) {
+        return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
       }
       finalPasswordHash = await bcrypt.hash(password, 10);
     }
@@ -148,8 +159,8 @@ export async function POST(req) {
       role: targetRole,
       passwordHash: finalPasswordHash,
       profitSharingPercentage: parseFloat(profitSharingPercentage || 0),
-      mmid: targetRole === "m manager" ? newId : (role === "m manager" ? marketerProfile.id : (managerId || null)),
-      meid: targetRole === "m executive" ? newId : null,
+      mmid: targetRole === "m_manager" ? newId : (role === "m_manager" ? marketerProfile.id : (managerId || null)),
+      meid: targetRole === "m_executive" ? newId : null,
       onboarded: true,
     };
 
