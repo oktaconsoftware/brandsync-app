@@ -381,16 +381,6 @@ export const businesses = pgTable("businesses", {
   paymentStatus: text("payment_status").default("pending"),
 });
 
-export const userPlans = pgTable("user_plans", {
-  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  userId: text("user_id").notNull().unique().references(() => users.id),
-  currentPlan: varchar("current_plan", { length: 20 }).notNull(),
-  status: varchar("status", { length: 30 }).notNull(),
-  nextPlan: varchar("next_plan", { length: 20 }),
-  cycleEndsAt: timestamp("cycle_ends_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
 
 /* ================= PAYMENTS & SUBSCRIPTIONS ================= */
 
@@ -450,12 +440,9 @@ export const reviewSignals = pgTable("review_signals", {
   selectedChips: text("selected_chips"), 
   reviewText: text("review_text"), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
-keywordUsed: text("keyword_used"),
-  // QR placement tracking, e.g. "table-4" from /review/:id?src=table-4
+  keywordUsed: text("keyword_used"),
   sourceTag: text("source_tag"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-
-  // 🔥Replys TWO LINES:
   status: text("status").default("pending"), 
   replyText: text("reply_text"),
 });
@@ -536,6 +523,7 @@ export const supportTickets = pgTable("support_tickets", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
 
 export const dashboardAnnouncements = pgTable("dashboard_announcements", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
@@ -675,6 +663,7 @@ export const digitalFaqs = pgTable("digital_faqs", {
 
 
 // New support table
+
 export const support = pgTable("support", {
   id: text("id").notNull().primaryKey().$defaultFn(() => crypto.randomUUID()),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -685,4 +674,27 @@ export const support = pgTable("support", {
   role: varchar("role", { length: 50 }).default("support").notNull(),
   designation: text("designation").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+
+export const helpArticles = pgTable("help_articles", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  title: varchar("title", { length: 255 }).notNull(),
+  category: varchar("category", { length: 100 }).default("general"),
+  type: varchar("type", { length: 50 }).default("article"),
+  content: text("content"),
+  mediaUrl: text("media_url"),
+  order: integer("order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+
+
+export const feedbackSubmissions = pgTable("feedback_submissions", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }),
+  rating: integer("rating").default(5),
+  feedback: text("feedback"),
+  createdAt: timestamp("created_at").defaultNow(),
 });

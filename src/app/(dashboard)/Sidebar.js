@@ -375,14 +375,13 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
   return (
     <>
       {/* Mobile Header Bar */}
-      <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 shadow-sm backdrop-blur-xl md:hidden">
+      <header className="sticky top-0 z-40 flex h-20 w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 shadow-sm backdrop-blur-xl md:hidden">
         <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
-          <div className="flex h-full w-30 shrink-0 items-center justify-center ">
-            {logoUrl ? (
-              <img src={logoUrl} alt={businessName || "Business"} className="h-full w-full object-contain p-1.5" />
-            ) : (
-              <img src={'/logo.png'} alt={businessName || "Business"} className="h-full w-full object-contain p-1.5" />
-            )}
+          <div className="flex h-full w-46 shrink-0 items-center justify-center ">
+           
+              <img src={'/whitebglogo.png'} alt={businessName || "Business"} 
+              className="h-full w-full object-contain p-1.5" />
+          
           </div>
 
         </Link>
@@ -415,14 +414,12 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
         }`}
       >
         {/* Branding & Mobile Close Section */}
-        <div className="relative flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-5">
+        <div className="relative flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-full w-30 shrink-0 items-center justify-center overflow-hidden ">
-              {logoUrl ? (
-                <img src={logoUrl} alt={businessName || "Business"} className="h-full w-full object-contain p-1.5" />
-              ) : (
+            <div className="flex h-full w-46 shrink-0 items-center justify-center overflow-hidden ">
+           
                 <img src={'/whitebglogo.png'} alt={businessName || "Business"} className="h-full w-full object-contain p-1.5" />
-              )}
+             
             </div>
 
            

@@ -33,10 +33,6 @@ export default function CategorySelector({ value, onChange }) {
 
   return (
     <div className="relative w-full" ref={dropdownRef}>
-      <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1 block">
-        Category
-      </label>
-      
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
