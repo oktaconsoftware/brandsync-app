@@ -377,27 +377,14 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
       {/* Mobile Header Bar */}
       <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 shadow-sm backdrop-blur-xl md:hidden">
         <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex h-full w-30 shrink-0 items-center justify-center ">
             {logoUrl ? (
               <img src={logoUrl} alt={businessName || "Business"} className="h-full w-full object-contain p-1.5" />
             ) : (
-              <div
-                className="flex h-full w-full items-center justify-center text-sm font-bold uppercase text-white"
-                style={{ backgroundColor: themeColor }}
-              >
-                {businessName?.charAt(0) || "B"}
-              </div>
+              <img src={'/logo.png'} alt={businessName || "Business"} className="h-full w-full object-contain p-1.5" />
             )}
           </div>
 
-          <div className="min-w-0">
-            <p className="font-mono text-[8px] font-bold uppercase tracking-[0.2em] text-[#3b82f6]">
-              BrandSync
-            </p>
-            <p className="max-w-[180px] truncate text-[13px] font-semibold text-slate-900">
-              {businessName || "Business"}
-            </p>
-          </div>
         </Link>
 
         <button
@@ -430,28 +417,15 @@ export default function Sidebar({ brandColor, businessName, logoUrl, plan = "bas
         {/* Branding & Mobile Close Section */}
         <div className="relative flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-5">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex h-full w-30 shrink-0 items-center justify-center overflow-hidden ">
               {logoUrl ? (
                 <img src={logoUrl} alt={businessName || "Business"} className="h-full w-full object-contain p-1.5" />
               ) : (
-                <div
-                  className="flex h-full w-full items-center justify-center text-sm font-bold uppercase text-white"
-                  style={{ backgroundColor: themeColor }}
-                >
-                  {businessName?.charAt(0) || "B"}
-                </div>
+                <img src={'/whitebglogo.png'} alt={businessName || "Business"} className="h-full w-full object-contain p-1.5" />
               )}
             </div>
 
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold text-slate-900">{businessName || "Business"}</p>
-              <div className="mt-1 flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                  {currentPlan} engine active
-                </span>
-              </div>
-            </div>
+           
           </div>
 
           <button
