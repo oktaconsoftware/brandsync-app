@@ -1,162 +1,293 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { 
-  LayoutDashboard, 
-  CreditCard, 
-  LogOut, 
-  ChevronDown, 
-  Settings,
-  Shield,     
-  Megaphone   
-} from "lucide-react";
 import { signOut } from "next-auth/react";
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Settings,
+  Shield,
+} from "lucide-react";
 
-export default function UserMenu({ email, avatar, role = "user" }) {
+export default function UserMenu({
+  email,
+  avatar,
+  role = "user",
+}) {
   const [open, setOpen] = useState(false);
-  const menuRef = useRef(null);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  // Close menu when clicking outside
+  const menuRef = useRef(null);
+  const buttonRef = useRef(null);
+
+  // =========================================================
+  // Close when clicking outside
+  // =========================================================
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target)
+      ) {
         setOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+    };
   }, []);
 
-  // 🧹 CUSTOM LOGOUT HANDLER
-  const handleLogout = async () => {
-    if (typeof window !== "undefined") {
-      // 1. Clear Local Storage
-      localStorage.clear();
-      
-      // 2. Clear Session Storage
-      sessionStorage.clear();
-      
-      // 3. Clear all frontend-accessible Cookies
-      document.cookie.split(";").forEach((cookie) => {
-        const eqPos = cookie.indexOf("=");
-        const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
-        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
-      });
-    }
+  // =========================================================
+  // Escape key
+  // =========================================================
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
 
-    // 4. Finally, trigger NextAuth signout to destroy the secure HTTP-only session token
-    await signOut({ callbackUrl: "/" });
+    document.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+    return () => {
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+    };
+  }, []);
+
+  // =========================================================
+  // Logout
+  // =========================================================
+  const handleLogout = async () => {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+
+    try {
+      if (typeof window !== "undefined") {
+        // Clear application data
+        localStorage.clear();
+        sessionStorage.clear();
+
+        // Clear frontend-accessible cookies
+        document.cookie.split(";").forEach((cookie) => {
+          const eqPos = cookie.indexOf("=");
+
+          const name =
+            eqPos > -1
+              ? cookie.substring(0, eqPos).trim()
+              : cookie.trim();
+
+          if (name) {
+            document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;`;
+          }
+        });
+      }
+
+      // NextAuth clears the secure HTTP-only session
+      await signOut({
+        callbackUrl: "/",
+      });
+    } catch (error) {
+      console.error("LOGOUT_ERROR:", error);
+      setLoggingOut(false);
+    }
   };
 
-  // Check roles
-  const isAdmin = role === process.env.NEXT_PUBLIC_ADMIN_ROLE || role === "admin";
-  const isMarketing = role === "marketing";
+  // =========================================================
+  // Roles
+  // =========================================================
+  const normalizedRole = String(role || "user").toLowerCase();
 
-  // Make the role display text look nice
-  const displayRole = isAdmin ? "Admin" : role.charAt(0).toUpperCase() + role.slice(1);
+  const isAdmin =
+    normalizedRole ===
+      String(
+        process.env.NEXT_PUBLIC_ADMIN_ROLE || "admin"
+      ).toLowerCase() ||
+    normalizedRole === "admin";
 
-  // 🚀 If avatar is null (like for Admins), generate one instantly based on their email!
+  const isMarketing =
+    normalizedRole === "marketing";
+
+  const displayRole = isAdmin
+    ? "Admin"
+    : isMarketing
+      ? "Marketing"
+      : "Owner";
+
+  // =========================================================
+  // User information
+  // =========================================================
   const safeEmail = email || "User";
-  const fallbackAvatar = `https://api.dicebear.com/7.x/initials/svg?seed=${safeEmail}&backgroundColor=00c2cc`;
-  const imageSrc = avatar || fallbackAvatar;
 
+  const emailName =
+    safeEmail.split("@")[0] || "User";
+
+  const fallbackAvatar =
+    `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
+      safeEmail
+    )}&backgroundColor=2563eb`;
+
+  const imageSrc =
+    avatar || fallbackAvatar;
+
+  // =========================================================
+  // Render
+  // =========================================================
   return (
-    <div className="relative inline-block text-left font-sans" ref={menuRef}>
-      
-      {/* TRIGGER BUTTON */}
+    <div
+      ref={menuRef}
+      className="relative font-sans"
+    >
+      {/* =====================================================
+          TRIGGER
+      ====================================================== */}
       <button
-        onClick={() => setOpen(!open)}
-        className={`flex items-center gap-2 rounded-full p-1 pr-3 md:pr-4 transition-all duration-200 border ${
-          open 
-            ? "bg-white/10 border-white/20 shadow-sm" 
-            : "bg-transparent border-white/10 hover:bg-white/5"
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        className={`group flex min-h-[44px] items-center gap-2 rounded-full border p-1 pl-1 pr-2.5 transition-all duration-200 active:scale-[0.98] sm:pr-3 ${
+          open
+            ? "border-white/20 bg-white/[0.08] shadow-lg shadow-black/10"
+            : "border-white/10 bg-white/[0.03] hover:border-white/15 hover:bg-white/[0.06]"
         }`}
       >
-        <div className="relative">
+        {/* Avatar */}
+        <div className="relative shrink-0">
           <img
             src={imageSrc}
-            alt="User avatar"
-            className="h-7 w-7 md:h-8 md:w-8 rounded-full border border-white/20 object-cover bg-[#0a1930]"
+            alt={`${safeEmail} avatar`}
+            className="h-8 w-8 rounded-full border border-white/15 bg-[#0a1930] object-cover sm:h-9 sm:w-9"
           />
-          <div className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0a1930] bg-emerald-500" />
+
+          <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#020617] bg-emerald-400" />
         </div>
-        
-        <div className="hidden sm:flex items-center gap-1.5 md:gap-2">
-          <span className="max-w-[120px] truncate text-[12px] md:text-[13px] font-medium text-slate-200">
-            {safeEmail.split('@')[0]}
-          </span>
-          <ChevronDown 
-            size={14} 
-            className={`transition-transform duration-300 ${open ? "rotate-180 text-[#00c2cc]" : "text-slate-400"}`} 
-          />
+
+        {/* Name */}
+        <div className="hidden min-w-0 text-left sm:block">
+          <p className="max-w-[110px] truncate text-[11px] font-semibold text-slate-200 md:max-w-[140px] md:text-xs">
+            {emailName}
+          </p>
+
+          <p className="text-[9px] font-medium text-slate-500">
+            {displayRole}
+          </p>
         </div>
+
+        <ChevronDown
+          size={14}
+          className={`shrink-0 text-slate-500 transition-transform duration-200 ${
+            open
+              ? "rotate-180 text-[#50A2FF]"
+              : "group-hover:text-slate-300"
+          }`}
+        />
       </button>
 
-      {/* DROPDOWN MENU */}
+      {/* =====================================================
+          DROPDOWN
+      ====================================================== */}
       {open && (
-        <div className="absolute right-0 mt-2 w-56 md:w-60 origin-top-right rounded-2xl border border-white/10 bg-[#0d2044]/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50 z-[100] animate-in fade-in zoom-in-95 duration-150">
-          
-          {/* USER INFO HEADER */}
-          <div className="px-3 py-2.5 mb-1 border-b border-white/10 bg-white/5 rounded-xl">
-            <div className="flex justify-between items-center mb-0.5">
-              <p className="text-[10px] md:text-[11px] font-medium text-slate-400">Signed in as</p>
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-white/10 text-slate-300">
-                {displayRole}
-              </span>
+        <div
+          role="menu"
+          className="absolute right-0 z-[100] mt-2 w-[min(300px,calc(100vw-2rem))] origin-top-right rounded-2xl border border-white/10 bg-[#06152a]/95 p-1.5 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.75)] backdrop-blur-2xl"
+        >
+          {/* User info */}
+          <div className="rounded-xl border border-white/5 bg-white/[0.045] p-3">
+            <div className="flex items-start gap-3">
+              <img
+                src={imageSrc}
+                alt=""
+                className="h-9 w-9 shrink-0 rounded-full border border-white/10 object-cover"
+              />
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-medium text-slate-500">
+                    Signed in as
+                  </p>
+
+                  <span className="rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[9px] font-semibold text-slate-300">
+                    {displayRole}
+                  </span>
+                </div>
+
+                <p className="mt-1 truncate text-xs font-semibold text-white">
+                  {safeEmail}
+                </p>
+              </div>
             </div>
-            <p className="truncate text-[12px] md:text-[13px] font-semibold text-white tracking-tight">{safeEmail}</p>
           </div>
 
-          <div className="space-y-0.5 py-1">
-            
-            {/* 🛑 STRICT ROLE SEPARATION 🛑 */}
+          {/* Menu items */}
+          <div className="mt-1.5 space-y-0.5">
             {isAdmin ? (
-              // ADMIN SEES ONLY THIS
-              <MenuLink 
-                href="/admin" 
-                icon={<Shield size={14} />} 
-                label="Admin Panel" 
+              <MenuLink
+                href="/admin"
+                icon={<Shield size={15} />}
+                label="Admin panel"
                 onClick={() => setOpen(false)}
               />
             ) : isMarketing ? (
-              // MARKETERS SEE ONLY THIS
-              <MenuLink 
-                href="/marketing-dashboard" 
-                icon={<Megaphone size={14} />} 
-                label="Marketing Hub" 
+              <MenuLink
+                href="/marketing-dashboard"
+                icon={<Megaphone size={15} />}
+                label="Marketing hub"
                 onClick={() => setOpen(false)}
               />
             ) : (
-              // REGULAR USERS / OWNERS SEE THIS
               <>
-                <MenuLink 
-                  href="/dashboard" 
-                  icon={<LayoutDashboard size={14} />} 
-                  label="Dashboard" 
+                <MenuLink
+                  href="/dashboard"
+                  icon={<LayoutDashboard size={15} />}
+                  label="Dashboard"
                   onClick={() => setOpen(false)}
                 />
-                <MenuLink 
-                  href="/dashboard/settings" 
-                  icon={<Settings size={14} />} 
-                  label="Account Settings" 
+
+                <MenuLink
+                  href="/dashboard/settings"
+                  icon={<Settings size={15} />}
+                  label="Account settings"
                   onClick={() => setOpen(false)}
                 />
               </>
             )}
-
           </div>
 
-          {/* LOGOUT ACTION */}
-          <div className="mt-1 border-t border-white/10 pt-1">
-             {/* 🚀 Updated to use handleLogout */}
-             <button
-                onClick={handleLogout}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] md:text-[13px] font-medium cursor-pointer text-red-400 transition-all hover:bg-red-500/10 hover:text-red-300"
-              >
-                <LogOut size={14} />
-                Log out
-              </button>
+          {/* Logout */}
+          <div className="mt-1.5 border-t border-white/10 pt-1.5">
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-red-400 transition-all hover:bg-red-500/10 hover:text-red-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <LogOut size={15} />
+
+              {loggingOut
+                ? "Signing out..."
+                : "Log out"}
+            </button>
           </div>
         </div>
       )}
@@ -164,15 +295,28 @@ export default function UserMenu({ email, avatar, role = "user" }) {
   );
 }
 
-function MenuLink({ href, icon, label, onClick }) {
+// =========================================================
+// Menu Link
+// =========================================================
+
+function MenuLink({
+  href,
+  icon,
+  label,
+  onClick,
+}) {
   return (
     <Link
       href={href}
+      role="menuitem"
       onClick={onClick}
-      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12px] md:text-[13px] font-medium text-slate-300 transition-all hover:bg-white/5 hover:text-white group"
+      className="group flex min-h-[42px] items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white active:scale-[0.98]"
     >
-      <span className="text-slate-400 group-hover:text-[#00c2cc] transition-colors">{icon}</span>
-      {label}
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-slate-500 transition-colors group-hover:bg-[#50A2FF]/10 group-hover:text-[#50A2FF]">
+        {icon}
+      </span>
+
+      <span>{label}</span>
     </Link>
   );
 }
