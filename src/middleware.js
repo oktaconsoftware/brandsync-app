@@ -8,6 +8,7 @@ const { auth } = NextAuth({
 export default auth((req) => {
   const isLoggedIn = !!req.auth;
   const userPlan = req.auth?.user?.plan; 
+  const userRole = req.auth?.user?.role;
   const { nextUrl } = req;
 
   const isAuthPage = nextUrl.pathname === "/auth";
@@ -51,8 +52,14 @@ export default auth((req) => {
     return null; 
   }
 
+  if (nextUrl.pathname.startsWith("/marketing")) {
+    if (!isLoggedIn) return Response.redirect(new URL("/auth", nextUrl));
+    if (userRole === "m_executive") return Response.redirect(new URL("/unauthorized", nextUrl));
+    return null;
+  }
+
   // 3. Protect routes
-  const isProtected = ["/dashboard", "/onboarding", "/checkout", "/admin",].some(path => 
+  const isProtected = ["/dashboard", "/onboarding", "/checkout", "/admin", "/marketing"].some(path => 
     nextUrl.pathname.startsWith(path)
   );
 
@@ -65,5 +72,5 @@ export default auth((req) => {
 
 export const config = {
   // Protects the dashboard, but explicitly ALLOWS /onboarding and /auth
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/api/protected/:path*"],
+  matcher: ["/dashboard/:path*", "/admin/:path*","/marketing/:path*", "/api/protected/:path*"],
 };

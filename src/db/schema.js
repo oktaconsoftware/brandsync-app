@@ -488,7 +488,8 @@ export const marketers = pgTable('marketers', {
   image: text('image'),
   onboarded: boolean('onboarded').default(false).notNull(),
   passwordHash: text('password_hash').notNull(),
-  role: text('role').default('marketing').notNull(),
+  role: text("role").notNull(), // 'mdirector', 'm_manager', 'm_executive'
+  parentId: text("parent_id"), // <--- ADDED: Single source of truth for hierarchy
   profitSharingPercentage: real('profit_sharing_percentage').default(0).notNull(),
   mmid: text('mmid'),
   meid: text('meid'),

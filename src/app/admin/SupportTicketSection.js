@@ -6,10 +6,15 @@ import { toast } from "sonner";
 
 export default function AdminSupportTicketsSection() {
   const [tickets, setTickets] = useState([]);
+  const [supportPersons, setSupportPersons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [editingTicketId, setEditingTicketId] = useState(null);
+  
+  // Edit states
   const [editedStatus, setEditedStatus] = useState("");
+  const [editedAssignedId, setEditedAssignedId] = useState("");
+  
   const [savingTicketId, setSavingTicketId] = useState(null);
   const [error, setError] = useState(null);
 
@@ -29,6 +34,9 @@ export default function AdminSupportTicketsSection() {
 
       if (data.success) {
         setTickets(data.tickets);
+        if (data.supportPersons) {
+          setSupportPersons(data.supportPersons);
+        }
       } else {
         setError(data.error || "Failed to load tickets");
         toast.error(data.error || "Failed to load tickets");
@@ -45,20 +53,26 @@ export default function AdminSupportTicketsSection() {
   const handleEditClick = (ticket) => {
     setEditingTicketId(ticket.id);
     setEditedStatus(ticket.status);
+    setEditedAssignedId(ticket.assignedSupportId || "");
   };
 
   const handleCancelEdit = () => {
     setEditingTicketId(null);
     setEditedStatus("");
+    setEditedAssignedId("");
   };
 
-  const handleSaveStatus = async (id) => {
+  const handleSaveTicket = async (id) => {
     setSavingTicketId(id);
     try {
       const res = await fetch("/api/admin/support-tickets", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, status: editedStatus }),
+        body: JSON.stringify({ 
+          id, 
+          status: editedStatus, 
+          assignedSupportId: editedAssignedId || null 
+        }),
       });
 
       const data = await res.json();
@@ -66,17 +80,18 @@ export default function AdminSupportTicketsSection() {
       if (data.success) {
         setTickets((prevTickets) =>
           prevTickets.map((ticket) =>
-            ticket.id === id ? { ...ticket, status: data.ticket.status } : ticket
+            ticket.id === id ? { ...ticket, ...data.ticket } : ticket
           )
         );
-        toast.success("Ticket status updated successfully.");
+        toast.success("Ticket updated successfully.");
         setEditingTicketId(null);
         setEditedStatus("");
+        setEditedAssignedId("");
       } else {
-        toast.error(data.error || "Failed to update ticket status.");
+        toast.error(data.error || "Failed to update ticket.");
       }
     } catch (err) {
-      toast.error("Failed to update ticket status.");
+      toast.error("Failed to update ticket.");
     } finally {
       setSavingTicketId(null);
     }
@@ -165,6 +180,7 @@ export default function AdminSupportTicketsSection() {
                 <th className="py-3.5 px-6">Category</th>
                 <th className="py-3.5 px-6">Priority</th>
                 <th className="py-3.5 px-6">Status</th>
+                <th className="py-3.5 px-6">Assigned Support</th>
                 <th className="py-3.5 px-6">Created At</th>
                 <th className="py-3.5 px-6 text-right">Actions</th>
               </tr>
@@ -173,6 +189,11 @@ export default function AdminSupportTicketsSection() {
               {tickets.map((ticket) => {
                 const isEditing = editingTicketId === ticket.id;
                 const isSaving = savingTicketId === ticket.id;
+
+                // Match against support table primary key (staff.id) instead of staff.userId
+                const assignedStaff = supportPersons.find(
+                  (p) => p.id === ticket.assignedSupportId
+                );
 
                 return (
                   <tr
@@ -231,6 +252,30 @@ export default function AdminSupportTicketsSection() {
                         </span>
                       )}
                     </td>
+                    
+                    {/* ASSIGNED SUPPORT COLUMN */}
+                    <td className="py-4 px-6 whitespace-nowrap text-xs">
+                      {isEditing ? (
+                        <select
+                          value={editedAssignedId}
+                          onChange={(e) => setEditedAssignedId(e.target.value)}
+                          disabled={isSaving}
+                          className="bg-white border border-gray-300 rounded-md px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition shadow-2xs cursor-pointer"
+                        >
+                          <option value="">Unassigned</option>
+                          {supportPersons.map((staff) => (
+                            <option key={staff.id} value={staff.id}>
+                              {staff.name} ({staff.designation})
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className="text-gray-700 font-medium">
+                          {assignedStaff ? assignedStaff.name : <span className="text-gray-400 italic">Unassigned</span>}
+                        </span>
+                      )}
+                    </td>
+
                     <td className="py-4 px-6 text-xs text-gray-500 whitespace-nowrap">
                       {new Date(ticket.createdAt).toLocaleDateString(undefined, {
                         year: 'numeric',
@@ -242,7 +287,7 @@ export default function AdminSupportTicketsSection() {
                       {isEditing ? (
                         <div className="flex items-center justify-end gap-1.5">
                           <button
-                            onClick={() => handleSaveStatus(ticket.id)}
+                            onClick={() => handleSaveTicket(ticket.id)}
                             disabled={isSaving}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-md transition shadow-2xs disabled:opacity-50 cursor-pointer"
                             title="Save Changes"
@@ -262,7 +307,7 @@ export default function AdminSupportTicketsSection() {
                       ) : (
                         <button
                           onClick={() => handleEditClick(ticket)}
-                          title="Edit Status"
+                          title="Edit Ticket"
                           className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50/80 border border-transparent hover:border-blue-100 rounded-md transition duration-150 cursor-pointer inline-flex items-center justify-center"
                         >
                           <Pencil className="w-4 h-4" />
