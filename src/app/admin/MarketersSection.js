@@ -9,15 +9,28 @@ import {
   ArrowLeft,
   UserPlus,
   Loader2,
+  Share2,
+  ChevronRight,
+  Building,
+  FolderTree,
+  User,
 } from "lucide-react";
 
 export default function MarketersSection({ initialMarketers = [] }) {
-  const [view, setView] = useState("list"); // 'list' or 'add' (reused for edit)
-  const [editingId, setEditingId] = useState(null); // Tracks if we are editing an existing marketer
-  const [allMarketers, setAllMarketers] = useState(initialMarketers);
+  const [view, setView] = useState("list"); // 'list', 'add', or 'hierarchy'
+  const [editingId, setEditingId] = useState(null);
+  const [allDirectors, setAllDirectors] = useState(initialMarketers);
   const [loading, setLoading] = useState(initialMarketers.length === 0);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // Hierarchy states
+  const [selectedDirector, setSelectedDirector] = useState(null);
+  const [hierarchyData, setHierarchyData] = useState(null);
+  const [hierarchyLoading, setHierarchyLoading] = useState(false);
+
+  // Share modal state
+  const [shareModalData, setShareModalData] = useState(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -30,23 +43,50 @@ export default function MarketersSection({ initialMarketers = [] }) {
   });
 
   useEffect(() => {
-    async function fetchMarketers() {
-      try {
-        const response = await fetch("/api/admin/marketers");
-        const data = await response.json();
-
-        if (response.ok) {
-          setAllMarketers(data.marketers || []);
-        }
-      } catch (err) {
-        console.error("Failed to load marketers:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchMarketers();
+    fetchDirectors();
   }, []);
+
+  const fetchDirectors = async () => {
+    try {
+      const response = await fetch("/api/admin/marketers");
+      const data = await response.json();
+
+      if (response.ok) {
+        const list = data.marketers || [];
+        // Strictly filter for mdirector records as requested
+        setAllDirectors(list.filter((m) => m.role === "mdirector"));
+      }
+    } catch (err) {
+      console.error("Failed to load directors:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchHierarchy = async (directorId) => {
+    setHierarchyLoading(true);
+    try {
+      const res = await fetch(`/api/admin/marketers/hierarchy?directorId=${directorId}`);
+      const data = await res.json();
+      if (res.ok) {
+        setHierarchyData(data);
+      } else {
+        alert(data.message || "Failed to load hierarchy");
+      }
+    } catch (err) {
+      console.error("Failed to fetch hierarchy:", err);
+    } finally {
+      setHierarchyLoading(false);
+    }
+  };
+
+  const handleRowClick = (director, e) => {
+    // Prevent triggering row click if action buttons or share are clicked
+    if (e.target.closest("button") || e.target.closest("a")) return;
+    setSelectedDirector(director);
+    setView("hierarchy");
+    fetchHierarchy(director.id);
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -58,7 +98,6 @@ export default function MarketersSection({ initialMarketers = [] }) {
     }
   };
 
-  // Open form for adding new
   const handleOpenAdd = () => {
     setEditingId(null);
     setFormData({
@@ -74,13 +113,13 @@ export default function MarketersSection({ initialMarketers = [] }) {
     setView("add");
   };
 
-  // Open form for editing existing
-  const handleOpenEdit = (marketer) => {
+  const handleOpenEdit = (marketer, e) => {
+    e.stopPropagation();
     setEditingId(marketer.id);
     setFormData({
       name: marketer.name || "",
       email: marketer.email || "",
-      password: "", // Leave blank unless they want to change it
+      password: "",
       profitSharingPercentage: String(marketer.profitSharingPercentage || "0"),
       profilePicture: marketer.profilePicture || "",
       upiId: marketer.upiId || "",
@@ -90,18 +129,17 @@ export default function MarketersSection({ initialMarketers = [] }) {
     setView("add");
   };
 
-  // Handle Submit (Create or Update)
   const handleSubmit = async (e) => {
     e.preventDefault();
     setActionLoading(true);
     setError("");
-    
+
     if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
       setError("Mobile number must be exactly 10 digits and contain only numbers.");
       setActionLoading(false);
       return;
     }
-    
+
     try {
       const endpoint = "/api/admin/marketers";
       const method = editingId ? "PUT" : "POST";
@@ -116,17 +154,15 @@ export default function MarketersSection({ initialMarketers = [] }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to save marketing agent.");
+        throw new Error(data.message || "Failed to save marketing director.");
       }
 
       if (editingId) {
-        // Update item in list
-        setAllMarketers((prev) =>
+        setAllDirectors((prev) =>
           prev.map((m) => (m.id === editingId ? data.marketer : m))
         );
       } else {
-        // Append new item to list
-        setAllMarketers((prev) => [...prev, data.marketer]);
+        setAllDirectors((prev) => [...prev, data.marketer]);
       }
 
       setView("list");
@@ -138,29 +174,172 @@ export default function MarketersSection({ initialMarketers = [] }) {
     }
   };
 
-  // Handle Delete Action
-  const handleDelete = async (id) => {
-    if (!confirm("Are you sure you want to delete this marketer?")) return;
+  const handleDelete = async (id, e) => {
+    e.stopPropagation();
+    if (!confirm("Are you sure you want to delete this Marketing Director?")) return;
 
     try {
       const response = await fetch(`/api/admin/marketers?id=${id}`, {
         method: "DELETE",
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        throw new Error("Failed to delete marketer.");
+        throw new Error(data.message || "Failed to delete director.");
       }
 
-      setAllMarketers((prev) => prev.filter((user) => user.id !== id));
+      setAllDirectors((prev) => prev.filter((user) => user.id !== id));
     } catch (err) {
       alert(err.message);
     }
   };
 
+  // ── VIEW 3: HIERARCHY VIEW ──
+  if (view === "hierarchy" && selectedDirector) {
+    return (
+      <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-5xl mx-auto px-4 sm:px-6">
+        <button
+          onClick={() => {
+            setView("list");
+            setSelectedDirector(null);
+            setHierarchyData(null);
+          }}
+          className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 mb-6 transition-colors cursor-pointer"
+        >
+          <ArrowLeft size={16} /> Back to Marketing Directors
+        </button>
+
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+            <div className="flex items-center gap-3">
+              {selectedDirector.profilePicture ? (
+                <img
+                  src={selectedDirector.profilePicture}
+                  alt=""
+                  className="w-12 h-12 rounded-full object-cover border border-slate-200"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-base border border-blue-100">
+                  {selectedDirector.name?.[0]?.toUpperCase()}
+                </div>
+              )}
+              <div>
+                <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                  {selectedDirector.name}
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100">
+                    Director Team
+                  </span>
+                </h1>
+                <p className="text-sm text-slate-500">{selectedDirector.email} {selectedDirector.phone ? `• ${selectedDirector.phone}` : ""}</p>
+              </div>
+            </div>
+            <div className="bg-slate-50 border border-slate-100 px-4 py-2 rounded-xl text-left sm:text-right">
+              <p className="text-xs text-slate-400 font-medium">Director Profit Share</p>
+              <p className="text-lg font-bold text-slate-800">{selectedDirector.profitSharingPercentage}%</p>
+            </div>
+          </div>
+
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <FolderTree size={16} className="text-blue-600" /> Complete Team Hierarchy
+          </h3>
+
+          {hierarchyLoading ? (
+            <div className="py-12 text-center">
+              <Loader2 size={24} className="mx-auto animate-spin text-blue-600 mb-2" />
+              <p className="text-sm text-slate-500">Loading hierarchical structure...</p>
+            </div>
+          ) : !hierarchyData ? (
+            <p className="text-sm text-slate-500 italic py-4">No team data found.</p>
+          ) : (
+            <div className="space-y-4 pl-2 sm:pl-4 border-l-2 border-blue-100 mt-2">
+              {/* Director Root Node */}
+              <div className="bg-blue-50/60 border border-blue-100 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
+                    <Building size={16} />
+                  </div>
+                  <div>
+                    <p className="font-bold text-slate-900">{hierarchyData.director.name} <span className="text-xs font-normal text-slate-500">({hierarchyData.director.email})</span></p>
+                    <p className="text-xs text-blue-700 font-medium">Marketing Director</p>
+                  </div>
+                </div>
+                <span className="text-xs bg-white border border-blue-200 text-blue-800 px-2.5 py-1 rounded-lg font-semibold w-fit">
+                  Share: {hierarchyData.director.profitSharingPercentage}%
+                </span>
+              </div>
+
+              {/* Managers & their nested Executives */}
+              {hierarchyData.managers?.map((manager) => (
+                <div key={manager.id} className="ml-4 sm:ml-8 space-y-3 border-l-2 border-purple-100 pl-4 sm:pl-6 pt-2">
+                  <div className="bg-purple-50/50 border border-purple-100 p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <div className="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center font-bold text-xs">
+                        <Users size={14} />
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-900 text-sm">{manager.name} <span className="text-xs font-normal text-slate-500">({manager.email})</span></p>
+                        <p className="text-xs text-purple-700 font-medium">Marketing Manager</p>
+                      </div>
+                    </div>
+                    <span className="text-xs bg-white border border-purple-200 text-purple-800 px-2.5 py-0.5 rounded-lg font-semibold w-fit">
+                      Share: {manager.profitSharingPercentage}%
+                    </span>
+                  </div>
+
+                  {manager.executives?.map((exec) => (
+                    <div key={exec.id} className="ml-4 sm:ml-6 bg-slate-50 border border-slate-200 p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-6 h-6 rounded-lg bg-slate-600 text-white flex items-center justify-center text-xs">
+                          <User size={12} />
+                        </div>
+                        <div>
+                          <p className="font-medium text-slate-900 text-xs sm:text-sm">{exec.name} <span className="text-xs font-normal text-slate-500">({exec.email})</span></p>
+                          <p className="text-[11px] text-slate-500">Marketing Executive</p>
+                        </div>
+                      </div>
+                      <span className="text-xs bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-medium w-fit">
+                        Share: {exec.profitSharingPercentage}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+
+              {/* Direct Executives under Director */}
+              {hierarchyData.executives?.map((exec) => (
+                <div key={exec.id} className="ml-4 sm:ml-8 bg-slate-50 border border-slate-200 p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-7 h-7 rounded-lg bg-slate-600 text-white flex items-center justify-center text-xs">
+                      <User size={14} />
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-900 text-sm">{exec.name} <span className="text-xs font-normal text-slate-500">({exec.email})</span></p>
+                      <p className="text-xs text-slate-600 font-medium">Marketing Executive (Direct)</p>
+                    </div>
+                  </div>
+                  <span className="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold w-fit">
+                    Share: {exec.profitSharingPercentage}%
+                  </span>
+                </div>
+              ))}
+
+              {hierarchyData.managers?.length === 0 && hierarchyData.executives?.length === 0 && (
+                <div className="p-6 bg-slate-50 rounded-xl text-center border border-dashed border-slate-200 ml-4">
+                  <p className="text-sm text-slate-500 italic">No sub-team members assigned under this Director yet.</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   // ── VIEW 2: ADD/EDIT MARKETER FORM ──
   if (view === "add") {
     return (
-      <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-xl">
+      <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-xl mx-auto px-4 sm:px-0">
         <button
           onClick={() => {
             setView("list");
@@ -169,18 +348,18 @@ export default function MarketersSection({ initialMarketers = [] }) {
           }}
           className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 mb-6 transition-colors cursor-pointer"
         >
-          <ArrowLeft size={16} /> Back to Marketing Team
+          <ArrowLeft size={16} /> Back to Marketing Directors
         </button>
 
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
           <div className="mb-6">
             <h1 className="text-xl font-bold text-slate-900">
-              {editingId ? "Edit Marketer" : "Add New Marketer"}
+              {editingId ? "Edit Marketing Director" : "Add New Marketing Director"}
             </h1>
             <p className="text-sm text-slate-500">
               {editingId
-                ? "Update account details and commission setup for this marketing member."
-                : "Create login credentials and commission setup for a new marketing team member."}
+                ? "Update account details and commission setup for this Marketing Director."
+                : "Create login credentials and profit share setup for a new Marketing Director (parentId = null)."}
             </p>
           </div>
 
@@ -269,7 +448,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Profit Sharing (%)
+                Profit Sharing (%) *
               </label>
               <input
                 type="number"
@@ -277,6 +456,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
                 min="5"
                 max="80"
                 name="profitSharingPercentage"
+                required
                 value={formData.profitSharingPercentage}
                 onChange={handleChange}
                 placeholder="5 - 80"
@@ -301,7 +481,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
               />
             </div>
 
-            <div className="pt-4 flex justify-end gap-3">
+            <div className="pt-4 flex flex-col-reverse sm:flex-row justify-end gap-3">
               <button
                 type="button"
                 onClick={() => {
@@ -309,14 +489,14 @@ export default function MarketersSection({ initialMarketers = [] }) {
                   setEditingId(null);
                   setError("");
                 }}
-                className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer text-center"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={actionLoading}
-                className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="w-full sm:w-auto bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {actionLoading ? (
                   <>
@@ -324,7 +504,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
                   </>
                 ) : (
                   <>
-                    <UserPlus size={16} /> {editingId ? "Update Marketer" : "Create Marketer"}
+                    <UserPlus size={16} /> {editingId ? "Update Director" : "Create Director"}
                   </>
                 )}
               </button>
@@ -335,126 +515,177 @@ export default function MarketersSection({ initialMarketers = [] }) {
     );
   }
 
-  // ── VIEW 1: MARKETERS TABLE LIST ──
+  // ── VIEW 1: MARKETERS TABLE LIST (DIRECTORS ONLY) ──
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-      <div className="flex justify-between items-center mb-6">
+    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h2 className="text-lg font-bold text-slate-800">Marketing Team</h2>
+          <h2 className="text-xl font-bold text-slate-900">Marketing Directors</h2>
           <p className="text-sm text-slate-500">
-            Add marketing agents and manage their platform access and profit
-            shares.
+            Click on any Director row to examine their complete nested team hierarchy.
           </p>
         </div>
         <button
           onClick={handleOpenAdd}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 flex items-center gap-2 cursor-pointer transition-colors"
+          className="w-full sm:w-auto bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
-          <Plus size={16} /> Add Marketer
+          <Plus size={16} /> Add Marketing Director
         </button>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <table className="w-full text-left text-sm whitespace-nowrap">
-          <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
-            <tr>
-              <th className="px-6 py-4">Agent Details</th>
-              <th className="px-6 py-4">Role</th>
-              <th className="px-6 py-4">UPI ID</th>
-              <th className="px-6 py-4">Profit Share</th>
-              <th className="px-6 py-4">Date Added</th>
-              <th className="px-6 py-4 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {loading ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm whitespace-nowrap">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
               <tr>
-                <td
-                  colSpan="6"
-                  className="px-6 py-12 text-center text-slate-500"
-                >
-                  <Loader2
-                    size={24}
-                    className="mx-auto animate-spin text-blue-600 mb-2"
-                  />
-                  <p className="text-sm text-slate-500">Loading marketers...</p>
-                </td>
+                <th className="px-6 py-4">Agent Details</th>
+                <th className="px-6 py-4">Role</th>
+                <th className="px-6 py-4">UPI ID</th>
+                <th className="px-6 py-4">Profit Share</th>
+                <th className="px-6 py-4">Date Added</th>
+                <th className="px-6 py-4 text-center">Share</th>
+                <th className="px-6 py-4 text-right">Actions</th>
               </tr>
-            ) : allMarketers.length === 0 ? (
-              <tr>
-                <td
-                  colSpan="6"
-                  className="px-6 py-12 text-center text-slate-500"
-                >
-                  <Users size={32} className="mx-auto text-slate-300 mb-3" />
-                  <p className="font-medium text-slate-900">
-                    No marketers added yet.
-                  </p>
-                </td>
-              </tr>
-            ) : (
-              allMarketers.map((user) => (
-                <tr key={user.id} className="hover:bg-slate-50/50">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      {user.profilePicture ? (
-                        <img
-                          src={user.profilePicture}
-                          alt=""
-                          className="w-9 h-9 rounded-full object-cover border border-slate-200"
-                        />
-                      ) : (
-                        <div className="w-9 h-9 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center font-bold text-xs border border-purple-100">
-                          {user.name?.[0]?.toUpperCase()}
-                        </div>
-                      )}
-                      <div>
-                        <p className="font-bold text-slate-900">{user.name}</p>
-                        <p className="text-xs text-slate-500">{user.email}</p>
-                        {user.phone && <p className="text-[11px] text-slate-400 font-mono mt-0.5">{user.phone}</p>}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-100">
-                      {user.role}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-slate-600 text-xs font-mono">
-                    {user.upiId || "—"}
-                  </td>
-                  <td className="px-6 py-4 font-medium text-slate-700">
-                    {user.profitSharingPercentage}%
-                  </td>
-                  <td className="px-6 py-4 text-slate-500 text-xs">
-                    {user.createdAt
-                      ? new Date(user.createdAt).toLocaleDateString()
-                      : "N/A"}
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex justify-end gap-2">
-                      <button
-                        onClick={() => handleOpenEdit(user)}
-                        title="Edit Marketer"
-                        className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
-                      >
-                        <Edit size={16} />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(user.id)}
-                        title="Delete Marketer"
-                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {loading ? (
+                <tr>
+                  <td colSpan="7" className="px-6 py-12 text-center text-slate-500">
+                    <Loader2 size={24} className="mx-auto animate-spin text-blue-600 mb-2" />
+                    <p className="text-sm text-slate-500">Loading marketing directors...</p>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : allDirectors.length === 0 ? (
+                <tr>
+                  <td colSpan="7" className="px-6 py-12 text-center text-slate-500">
+                    <Users size={32} className="mx-auto text-slate-300 mb-3" />
+                    <p className="font-medium text-slate-900">No Marketing Directors added yet.</p>
+                  </td>
+                </tr>
+              ) : (
+                allDirectors.map((user) => (
+                  <tr
+                    key={user.id}
+                    onClick={(e) => handleRowClick(user, e)}
+                    className="hover:bg-blue-50/40 cursor-pointer transition-colors group"
+                  >
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        {user.profilePicture ? (
+                          <img
+                            src={user.profilePicture}
+                            alt=""
+                            className="w-9 h-9 rounded-full object-cover border border-slate-200"
+                          />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs border border-blue-100">
+                            {user.name?.[0]?.toUpperCase()}
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-bold text-slate-900 group-hover:text-blue-600 transition-colors flex items-center gap-1.5">
+                            {user.name}
+                            <ChevronRight size={14} className="text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                          </p>
+                          <p className="text-xs text-slate-500">{user.email}</p>
+                          {user.phone && <p className="text-[11px] text-slate-400 font-mono mt-0.5">{user.phone}</p>}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100">
+                        Marketing Director
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-slate-600 text-xs font-mono">
+                      {user.upiId || "—"}
+                    </td>
+                    <td className="px-6 py-4 font-medium text-slate-700">
+                      {user.profitSharingPercentage}%
+                    </td>
+                    <td className="px-6 py-4 text-slate-500 text-xs">
+                      {user.createdAt
+                        ? new Date(user.createdAt).toLocaleDateString()
+                        : "N/A"}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShareModalData(user);
+                        }}
+                        title="Share Credentials"
+                        className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-medium"
+                      >
+                        <Share2 size={16} /> Share
+                      </button>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          onClick={(e) => handleOpenEdit(user, e)}
+                          title="Edit Director"
+                          className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                        >
+                          <Edit size={16} />
+                        </button>
+                        <button
+                          onClick={(e) => handleDelete(user.id, e)}
+                          title="Delete Director"
+                          className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
+
+      {/* Share Credential Modal */}
+      {shareModalData && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white border border-slate-200 p-6 sm:p-8 rounded-2xl max-w-md w-full space-y-4 shadow-xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex justify-between items-start">
+              <h3 className="text-lg font-bold text-slate-900">Share Director Credentials</h3>
+              <button
+                onClick={() => setShareModalData(null)}
+                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-1.5 text-sm text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-100 font-mono text-xs">
+              <p><strong>Name:</strong> {shareModalData.name}</p>
+              <p><strong>Email:</strong> {shareModalData.email}</p>
+              <p><strong>Role:</strong> Marketing Director</p>
+              <p><strong>Profit Share:</strong> {shareModalData.profitSharingPercentage}%</p>
+            </div>
+            <div className="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+              <button
+                onClick={() => {
+                  const text = `BrandSync Marketing Director Credentials\nName: ${shareModalData.name}\nEmail: ${shareModalData.email}\nRole: Marketing Director\nProfit Share: ${shareModalData.profitSharingPercentage}%`;
+                  navigator.clipboard.writeText(text);
+                  alert("Credentials copied to clipboard!");
+                }}
+                className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold cursor-pointer transition-colors text-center"
+              >
+                Copy Credentials
+              </button>
+              <button
+                onClick={() => setShareModalData(null)}
+                className="w-full sm:w-auto px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold cursor-pointer transition-colors text-center"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

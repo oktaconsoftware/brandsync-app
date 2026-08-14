@@ -158,16 +158,24 @@
 // }
 
 
+// src/app/api/admin/marketer/route.js
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
-import { db } from '@/db'; // Path to your Drizzle DB instance
-import { users, marketers } from '@/db/schema'; // Path to your schema files
-import { eq, desc } from 'drizzle-orm';
+import { db } from '@/db';
+import { users, marketers } from '@/db/schema';
+import { eq, desc, and } from 'drizzle-orm';
+import { auth } from '@/auth';
 
 export async function GET() {
+  const session = await auth();
+  if (!session || session.user.role !== 'admin') {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 403 });
+  }
+
   try {
-    const allMarketers = await db
+    // Return ONLY mdirector records for the Admin Marketing Team list
+    const directors = await db
       .select({
         id: marketers.id,
         userId: marketers.userId,
@@ -176,22 +184,29 @@ export async function GET() {
         profilePicture: marketers.profilePicture,
         onboarded: marketers.onboarded,
         role: marketers.role,
+        parentId: marketers.parentId,
         profitSharingPercentage: marketers.profitSharingPercentage,
         upiId: marketers.upiId,
         phone: marketers.phone,
         createdAt: marketers.createdAt,
       })
       .from(marketers)
+      .where(eq(marketers.role, 'mdirector'))
       .orderBy(desc(marketers.createdAt));
 
-    return NextResponse.json({ marketers: allMarketers }, { status: 200 });
+    return NextResponse.json({ marketers: directors }, { status: 200 });
   } catch (error) {
-    console.error('Failed to fetch marketers:', error);
+    console.error('Failed to fetch directors:', error);
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }
 }
 
 export async function POST(request) {
+  const session = await auth();
+  if (!session || session.user.role !== 'admin') {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 403 });
+  }
+
   try {
     const body = await request.json();
     const name = body.name?.trim();
@@ -220,18 +235,20 @@ export async function POST(request) {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
-    const newMarketer = await db.transaction(async (tx) => {
+    const newDirector = await db.transaction(async (tx) => {
+      // 1. Insert into "user" table
       const [insertedUser] = await tx
         .insert(users)
         .values({
           name,
           email,
           passwordHash,
-          role: 'marketing', // User role saved as "marketing"
+          role: 'marketing',
           onboarded: true,
         })
         .returning({ id: users.id });
 
+      // 2. Insert into "marketers" table as mdirector with parentId = null
       const [insertedMarketer] = await tx
         .insert(marketers)
         .values({
@@ -240,10 +257,11 @@ export async function POST(request) {
           name,
           email,
           passwordHash,
-          role: 'mdirector', // Marketer role saved as "mdirector"
+          role: 'mdirector',
+          parentId: null, // Directors have no parent
           onboarded: true,
           profitSharingPercentage: profitShare,
-           upiId: upiId,
+          upiId: upiId,
           phone: phone,
           profilePicture: profilePicture,
         })
@@ -255,6 +273,7 @@ export async function POST(request) {
           profilePicture: marketers.profilePicture,
           onboarded: marketers.onboarded,
           role: marketers.role,
+          parentId: marketers.parentId,
           profitSharingPercentage: marketers.profitSharingPercentage,
           upiId: marketers.upiId,
           phone: marketers.phone,
@@ -265,11 +284,11 @@ export async function POST(request) {
     });
 
     return NextResponse.json(
-      { message: 'Marketer created successfully', marketer: newMarketer },
+      { message: 'Marketing Director created successfully', marketer: newDirector },
       { status: 201 }
     );
   } catch (error) {
-    console.error('Error creating marketer:', error);
+    console.error('Error creating director:', error);
     if (error.code === '23505') {
       return NextResponse.json({ message: 'A user with this email already exists.' }, { status: 409 });
     }
@@ -278,16 +297,21 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const session = await auth();
+  if (!session || session.user.role !== 'admin') {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 403 });
+  }
+
   try {
     const body = await request.json();
-    const id = body.id; // Marketer ID
+    const id = body.id;
     const name = body.name?.trim();
     const email = body.email?.trim().toLowerCase();
     const profitSharingPercentage = body.profitSharingPercentage;
     const profilePicture = body.profilePicture?.trim() ? body.profilePicture.trim() : null;
     const upiId = body.upiId?.trim() ? body.upiId.trim() : null;
     const phone = body.phone?.trim() ? body.phone.trim() : null;
-    const password = body.password; // Optional password update
+    const password = body.password;
 
     if (!id || !name || !email) {
       return NextResponse.json({ message: 'ID, name, and email are required.' }, { status: 400 });
@@ -305,8 +329,7 @@ export async function PUT(request) {
       );
     }
 
-    const updatedMarketer = await db.transaction(async (tx) => {
-      // 1. Fetch current marketer to get userId
+    const updatedDirector = await db.transaction(async (tx) => {
       const [existingMarketer] = await tx
         .select({ userId: marketers.userId })
         .from(marketers)
@@ -316,13 +339,11 @@ export async function PUT(request) {
         throw new Error('MARKETER_NOT_FOUND');
       }
 
-      // Prepare user update data
       const userUpdateData = { name, email, updatedAt: new Date() };
       if (password) {
         userUpdateData.passwordHash = await bcrypt.hash(password, 10);
       }
 
-      // 2. Update users table
       if (existingMarketer.userId) {
         await tx
           .update(users)
@@ -330,7 +351,6 @@ export async function PUT(request) {
           .where(eq(users.id, existingMarketer.userId));
       }
 
-      // Prepare marketer update data
       const marketerUpdateData = {
         name,
         email,
@@ -344,7 +364,6 @@ export async function PUT(request) {
         marketerUpdateData.passwordHash = userUpdateData.passwordHash;
       }
 
-      // 3. Update marketers table
       const [updated] = await tx
         .update(marketers)
         .set(marketerUpdateData)
@@ -357,6 +376,7 @@ export async function PUT(request) {
           profilePicture: marketers.profilePicture,
           onboarded: marketers.onboarded,
           role: marketers.role,
+          parentId: marketers.parentId,
           profitSharingPercentage: marketers.profitSharingPercentage,
           upiId: marketers.upiId,
           phone: marketers.phone,
@@ -367,14 +387,14 @@ export async function PUT(request) {
     });
 
     return NextResponse.json(
-      { message: 'Marketer updated successfully', marketer: updatedMarketer },
+      { message: 'Marketing Director updated successfully', marketer: updatedDirector },
       { status: 200 }
     );
   } catch (error) {
     if (error.message === 'MARKETER_NOT_FOUND') {
       return NextResponse.json({ message: 'Marketer not found.' }, { status: 404 });
     }
-    console.error('Error updating marketer:', error);
+    console.error('Error updating director:', error);
     if (error.code === '23505') {
       return NextResponse.json({ message: 'A user with this email already exists.' }, { status: 409 });
     }
@@ -383,12 +403,30 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const session = await auth();
+  if (!session || session.user.role !== 'admin') {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 403 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
 
     if (!id) {
       return NextResponse.json({ message: 'Marketer ID is required.' }, { status: 400 });
+    }
+
+    // Check if the Director has team members assigned to them (parentId = director.id)
+    const children = await db
+      .select({ id: marketers.id })
+      .from(marketers)
+      .where(eq(marketers.parentId, id));
+
+    if (children.length > 0) {
+      return NextResponse.json(
+        { message: 'Cannot delete Director. This Director has team members assigned to them.' },
+        { status: 400 }
+      );
     }
 
     await db.transaction(async (tx) => {
@@ -408,13 +446,13 @@ export async function DELETE(request) {
       }
     });
 
-    return NextResponse.json({ message: 'Marketer and user deleted successfully' }, { status: 200 });
+    return NextResponse.json({ message: 'Marketing Director and user deleted successfully' }, { status: 200 });
   } catch (error) {
     if (error.message === 'MARKETER_NOT_FOUND') {
       return NextResponse.json({ message: 'Marketer not found.' }, { status: 404 });
     }
 
-    console.error('Failed to delete marketer and user:', error);
+    console.error('Failed to delete director and user:', error);
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }
 }

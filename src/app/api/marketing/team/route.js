@@ -15,21 +15,19 @@ export async function GET(req) {
     }
 
     const { role, id: sessionId } = session.user;
+    const userEmail = session.user.email;
 
-    // 1. Fetch current user's marketer profile
+    // 1. Fetch current user's marketer profile using robust email/session lookup
     let marketerProfile = null;
-    if (role === "marketing") {
+    if (userEmail) {
       [marketerProfile] = await db
         .select()
         .from(marketers)
-        .where(
-          and(
-            eq(marketers.userId, sessionId),
-            eq(marketers.role, "marketing")
-          )
-        )
+        .where(eq(marketers.email, userEmail))
         .limit(1);
-    } else if (role === "m_manager") {
+    }
+    
+    if (!marketerProfile && sessionId) {
       [marketerProfile] = await db
         .select()
         .from(marketers)
@@ -42,21 +40,22 @@ export async function GET(req) {
     }
 
     let teamMembers = [];
+    const currentRole = marketerProfile.role || role;
 
-    // 2. Fetch team members based on hierarchy
-    if (role === "marketing") {
+    // 2. Fetch team members based on hierarchy and legacy fields
+    if (currentRole === "marketing" || currentRole === "mdirector") {
       // Marketing Person sees ALL managers and executives in their hierarchy
       teamMembers = await db
         .select()
         .from(marketers)
         .where(
           and(
-            eq(marketers.userId, marketerProfile.userId),
+            eq(marketers.userId, marketerProfile.userId || sessionId),
             ne(marketers.id, marketerProfile.id)
           )
         );
-    } else if (role === "m_manager") {
-      // Marketing Manager sees only executives under them
+    } else if (currentRole === "m_manager") {
+      // Marketing Manager sees only executives under them via legacy mmid
       teamMembers = await db
         .select()
         .from(marketers)
@@ -86,6 +85,7 @@ export async function POST(req) {
     }
 
     const { role, id: sessionId } = session.user;
+    const userEmail = session.user.email;
     const { name, email, targetRole, password, profitSharingPercentage, managerId, phone } = await req.json();
     const phoneClean = phone?.trim() ? phone.trim() : null;
 
@@ -99,20 +99,16 @@ export async function POST(req) {
 
     const emailLower = email.toLowerCase().trim();
 
-    // 1. Fetch current user's marketer profile
+    // 1. Fetch current user's marketer profile using robust lookup
     let marketerProfile = null;
-    if (role === "marketing") {
+    if (userEmail) {
       [marketerProfile] = await db
         .select()
         .from(marketers)
-        .where(
-          and(
-            eq(marketers.userId, sessionId),
-            eq(marketers.role, "marketing")
-          )
-        )
+        .where(eq(marketers.email, userEmail))
         .limit(1);
-    } else if (role === "m_manager") {
+    }
+    if (!marketerProfile && sessionId) {
       [marketerProfile] = await db
         .select()
         .from(marketers)
@@ -124,8 +120,10 @@ export async function POST(req) {
       return NextResponse.json({ error: "Marketer profile not found" }, { status: 404 });
     }
 
+    const currentRole = marketerProfile.role || role;
+
     // 2. Validate hierarchy permissions
-    if (role === "m_manager" && targetRole !== "m_executive") {
+    if (currentRole === "m_manager" && targetRole !== "m_executive") {
       return NextResponse.json({ error: "Managers can only add executives" }, { status: 403 });
     }
 
@@ -155,7 +153,7 @@ export async function POST(req) {
       return NextResponse.json({ error: "Email already registered" }, { status: 400 });
     }
 
-    // 3. Prepare marketer creation payload
+    // 3. Prepare marketer creation payload with original ternary calculations for mmid/meid
     const newId = crypto.randomUUID();
     let finalPasswordHash = "no-credentials";
 
@@ -168,14 +166,15 @@ export async function POST(req) {
 
     const newMarketer = {
       id: newId,
-      userId: marketerProfile.userId, // Link to the top-level Marketing Person user_id
+      userId: marketerProfile.userId || sessionId,
       name,
       email: emailLower,
       role: targetRole,
       passwordHash: finalPasswordHash,
       profitSharingPercentage: parseFloat(profitSharingPercentage || 0),
-      mmid: targetRole === "m_manager" ? newId : (role === "m_manager" ? marketerProfile.id : (managerId || null)),
+      mmid: targetRole === "m_manager" ? newId : (currentRole === "m_manager" ? marketerProfile.id : (managerId || null)),
       meid: targetRole === "m_executive" ? newId : null,
+      parentId: managerId || marketerProfile.id,
       phone: phoneClean,
       onboarded: true,
     };

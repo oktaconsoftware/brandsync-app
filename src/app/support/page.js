@@ -533,8 +533,9 @@ export default function SupportDashboard() {
                     onChange={(e) => setStatusFilter(e.target.value)}
                     className="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white"
                   >
-                    <option value="all">All Statuses</option>
                     <option value="open">Open</option>
+                    <option value="started">Started</option>
+                    <option value="in_process">In Process</option>
                     <option value="closed">Closed</option>
                   </select>
                 </div>
@@ -764,6 +765,8 @@ export default function SupportDashboard() {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white"
                 >
                   <option value="open">Open</option>
+                  <option value="started">Started</option>
+                  <option value="in_process">In Process</option>
                   <option value="closed">Closed</option>
                 </select>
               </div>
