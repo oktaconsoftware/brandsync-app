@@ -1256,7 +1256,7 @@ export default function HeroSection({ user }) {
     </div>
   </motion.div>
 
-  {/* Social proof */}
+{/* Honest Social Proof */}
   <motion.div
     variants={item}
     className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:mt-9 sm:gap-x-6 lg:justify-start"
@@ -1264,29 +1264,35 @@ export default function HeroSection({ user }) {
     <div className="flex -space-x-2">
       {[
         {
-          i: "RS",
+          i: "AG",
           c: "bg-[#2563EB] text-white",
+          title: "Ambatgod",
         },
         {
-          i: "MK",
+          i: "ST",
           c: "bg-[#facc15] text-[#020617]",
-        },
-        {
-          i: "PD",
-          c: "bg-[#50A2FF] text-[#020617]",
+          title: "Saksham Tea",
         },
         {
           i: "AT",
+          c: "bg-[#50A2FF] text-[#020617]",
+          title: "Anand Tailor",
+        },
+        {
+          i: "AN",
           c: "bg-[#f87171] text-[#020617]",
+          title: "Adivasi Neelambari",
         },
         {
           i: "+",
           c: "bg-[#1e3a8a] text-[#94a3b8]",
+          title: "And more",
         },
       ].map((avatar, index) => (
         <span
           key={index}
-          className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#020617] font-display text-[9px] font-bold sm:h-9 sm:w-9 sm:text-[10px] ${avatar.c}`}
+          title={avatar.title}
+          className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#020617] font-display text-[9px] font-bold sm:h-9 sm:w-9 sm:text-[10px] ${avatar.c} transition-transform hover:scale-110 cursor-default`}
         >
           {avatar.i}
         </span>
@@ -1294,6 +1300,7 @@ export default function HeroSection({ user }) {
     </div>
 
     <div className="text-left">
+      {/* Kept your custom Stars component */}
       <Stars
         n={5}
         className="h-3 w-3 text-[#facc15] sm:h-3.5 sm:w-3.5"
@@ -1301,9 +1308,9 @@ export default function HeroSection({ user }) {
 
       <p className="mt-1 text-[10px] font-medium text-[#94a3b8] sm:text-[11px]">
         <span className="font-semibold text-[#f1f5f9]">
-          4.9/5
+          Trusted 
         </span>{" "}
-        from 2,400+ businesses
+        by real businesses
       </p>
     </div>
   </motion.div>
