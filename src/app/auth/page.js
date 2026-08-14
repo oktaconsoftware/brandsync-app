@@ -128,11 +128,11 @@ function AuthContent() {
           "admin": "/admin",
           "marketing": "/marketing",
           "m_manager": "/marketing",
-          "support": "/helpdesk",
+          "support": "/support",
           "owner": "/dashboard"
         };
 
-        if (!onboarded && role !== "admin" && role !== "marketing" && role !== "m_manager") {
+        if (!onboarded && role !== "admin" && role !== "marketing" && role !== "m_manager" && role !== "support") {
           window.location.href = "/onboarding";
         } else {
           const destination = roleRedirects[role] || "/dashboard";

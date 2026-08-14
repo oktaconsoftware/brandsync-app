@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { supportTickets, feedbackSubmissions, helpArticles, businesses } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, count, and } from "drizzle-orm";
 import { auth } from "@/auth";
+import { support, users } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -53,11 +54,45 @@ export async function POST(req) {
     if (!subject || !message) return NextResponse.json({ error: "Subject and message required" }, { status: 400 });
     const category = body.category || "General";
     const priority = body.priority || "normal";
+
+    // ==========================================
+    // ADDED: Dynamic Workload-Balanced Assignment by Aditya Salokhe
+    // ==========================================
+    let assignedSupportId = null;
+    
+    const eligibleSupport = await db
+      .select()
+      .from(support)
+      .where(eq(support.designation, category));
+
+    if (eligibleSupport && eligibleSupport.length > 0) {
+      let minOpenTickets = Infinity;
+
+      for (const staff of eligibleSupport) {
+        const [result] = await db
+          .select({ openCount: count() })
+          .from(supportTickets)
+          .where(
+            and(
+              eq(supportTickets.assignedSupportId, staff.id),
+              eq(supportTickets.status, "open")
+            )
+          );
+
+        const openCount = result?.openCount || 0;
+        if (openCount < minOpenTickets) {
+          minOpenTickets = openCount;
+          assignedSupportId = staff.id;
+        }
+      }
+    }
+    // ==========================================
     const [ticket] = await db.insert(supportTickets).values({ 
       userId: session.user.id,
       businessId: biz.id, 
       subject, 
       message, 
+      assignedSupportId,
       category, 
       priority 
     }).returning();

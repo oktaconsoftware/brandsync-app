@@ -519,6 +519,8 @@ export const supportTickets = pgTable("support_tickets", {
   category: varchar("category", { length: 50 }).default("General").notNull(),
   priority: varchar("priority", { length: 20 }).default("normal").notNull(),
   message: text("message").notNull(),
+  assignedSupportId: text("assigned_support_id")
+    .references(() => support.id, { onDelete: "set null" }), // <-- Added foreign key
   status: varchar("status", { length: 30 }).default("open").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -674,6 +676,7 @@ export const support = pgTable("support", {
   role: varchar("role", { length: 50 }).default("support").notNull(),
   designation: text("designation").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  image: text("image"), // added the profile picture
 });
 
 

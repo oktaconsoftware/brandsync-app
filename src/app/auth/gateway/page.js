@@ -24,6 +24,9 @@ export default async function GatewayPage() {
     // Marketers and managers go to marketing hub
     redirect("/marketing");
   } 
+  else if (role === "support") {
+    redirect("/support");
+  }
   else if (!onboarded) {
     // If they logged in with Google but HAVEN'T attached a business yet
     redirect("/onboarding");
