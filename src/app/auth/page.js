@@ -64,6 +64,15 @@ function AuthContent() {
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Prevent zooming entirely on mobile devices
+  useEffect(() => {
+    const meta = document.createElement('meta');
+    meta.name = 'viewport';
+    meta.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0';
+    document.head.appendChild(meta);
+    return () => { document.head.removeChild(meta); };
+  }, []);
+
   // 🚀 RESTORE DRAFT IF USER CLICKED "BACK" FROM ONBOARDING
   useEffect(() => {
     try {
@@ -108,7 +117,14 @@ function AuthContent() {
         
       } else {
         // --- SIGN IN MODE ---
-        const result = await signIn("credentials", { email, password, redirect: false });
+        // 🚀 PASSED REMEMBER STATE HERE
+        const result = await signIn("credentials", { 
+          email, 
+          password, 
+          remember: remember ? "true" : "false",
+          redirect: false 
+        });
+
         if (result?.error) throw new Error("Invalid email or password.");
         
         // 1. Wait a tiny bit for NextAuth to fully write the cookie
@@ -181,7 +197,7 @@ function AuthContent() {
             </motion.h1>
             
             <motion.p variants={itemVariants} className="text-[13px] md:text-[14px] text-[#64748b] mb-6 leading-relaxed">
-              {mode === "signin" ? "Sign in to access your growth dashboard and AI tools." : "Start automating your marketing with AI — free for 14 days."}
+              {mode === "signin" ? "Sign in to access your growth dashboard and AI tools." : "Start automating your marketing with AI."}
             </motion.p>
 
             <motion.div variants={itemVariants} className="flex p-1 bg-slate-100/80 border border-slate-200/60 rounded-2xl mb-6 relative">
@@ -227,7 +243,8 @@ function AuthContent() {
                       <label htmlFor="ownerName" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Owner Name</label>
                       <div className="relative">
                         <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input id="ownerName" type="text" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required maxLength={50} className="w-full h-11 pl-9 pr-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="John Doe" />
+                        {/* 🚀 Changed text-[14px] to text-[16px] md:text-[14px] to prevent iOS zoom */}
+                        <input id="ownerName" type="text" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required maxLength={50} className="w-full h-11 pl-9 pr-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[16px] md:text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="John Doe" />
                       </div>
                     </div>
 
@@ -235,7 +252,8 @@ function AuthContent() {
                       <label htmlFor="businessName" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Business Name</label>
                       <div className="relative">
                         <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input id="businessName" type="text" value={businessName} onChange={(e) => setBusinessName(e.target.value)} required maxLength={100} className="w-full h-11 pl-9 pr-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="Acme Corp" />
+                        {/* 🚀 Changed to 16px base font for mobile zoom prevention */}
+                        <input id="businessName" type="text" value={businessName} onChange={(e) => setBusinessName(e.target.value)} required maxLength={100} className="w-full h-11 pl-9 pr-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[16px] md:text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="Acme Corp" />
                       </div>
                     </div>
 
@@ -245,13 +263,14 @@ function AuthContent() {
 
               <div className="space-y-1">
                 <label htmlFor="email" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Email address</label>
+                {/* 🚀 Changed to 16px base font for mobile zoom prevention */}
                 <input 
                   id="email" 
                   type="email" 
                   value={email} 
                   onChange={(e) => setEmail(e.target.value)} 
                   required 
-                  className={`w-full h-11 px-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400`} 
+                  className={`w-full h-11 px-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[16px] md:text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400`} 
                   placeholder={mode === "signup" ? "you@gmail.com" : "you@company.com"} 
                 />
                 {mode === "signup" && (
@@ -267,7 +286,8 @@ function AuthContent() {
                   {mode === "signin" && <Link href="/forgot-password" className="text-[11px] font-medium text-[#3b82f6] hover:text-blue-600 transition-colors">Forgot password?</Link>}
                 </div>
                 <div className="relative">
-                  <input id="password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className="w-full h-11 px-4 pr-10 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="••••••••" />
+                  {/* 🚀 Changed to 16px base font for mobile zoom prevention */}
+                  <input id="password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className="w-full h-11 px-4 pr-10 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[16px] md:text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="••••••••" />
                   <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -284,7 +304,7 @@ function AuthContent() {
                 <label key="tos-agree" className="flex items-start gap-2 pt-1 cursor-pointer select-none group">
                   <input type="checkbox" required checked={agreedToTerms} onChange={(e) => setAgreedToTerms(e.target.checked)} className="w-3.5 h-3.5 mt-[3px] rounded border-slate-300 accent-[#3b82f6] shrink-0 cursor-pointer" />
                   <span className="text-[12px] text-[#64748b] leading-tight">
-                    I agree to the <Link href="/terms" className="font-semibold text-[#0f172a] hover:text-[#3b82f6] transition-colors">Terms</Link> and <Link href="/privacy" className="font-semibold text-[#0f172a] hover:text-[#3b82f6] transition-colors">Privacy Policy</Link>
+                    I agree to the <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0f172a] hover:text-[#3b82f6] transition-colors">Terms</Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0f172a] hover:text-[#3b82f6] transition-colors">Privacy Policy</Link>
                   </span>
                 </label>
               )}
