@@ -95,9 +95,9 @@ export default function SupportDashboard() {
         await fetch("/api/logout", { method: "POST" }).catch(() => null);
       }
       showToast("Logged out successfully");
-      window.location.href = "/login";
+      window.location.href = "/";
     } catch (err) {
-      window.location.href = "/login";
+      window.location.href = "/";
     }
   };
 

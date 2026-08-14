@@ -1172,11 +1172,11 @@ export default function HeroSection({ user }) {
         image: "/integrations/5.png",
       },
        {
-        name: "ChatGPT",
+        name: "deepsea",
         image: "/integrations/6.png",
       },
        {
-        name: "ChatGPT",
+        name: "map",
         image: "/integrations/4.png",
       },
     ].map((platform) => (

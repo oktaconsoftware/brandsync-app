@@ -276,7 +276,7 @@ export default function StandeeStudioPage() {
   useEffect(() => {
     (async () => {
       const res = await fetch("/api/dashboard", { cache: "no-store" });
-      if (res.status === 401) { window.location.href = "/login"; return; }
+      if (res.status === 401) { window.location.href = "/"; return; }
 
       // Guard against an HTML 404/500 page being parsed as JSON
       const ct = res.headers.get("content-type") || "";

@@ -1152,7 +1152,7 @@ export default function ReviewsDashboard() {
       setError(null);
       const res = await fetch("/api/dashboard", { cache: "no-store" });
 
-      if (res.status === 401) { window.location.href = "/login"; return; }
+      if (res.status === 401) { window.location.href = "/"; return; }
 
       const contentType = res.headers.get("content-type") || "";
       if (!contentType.includes("application/json")) {

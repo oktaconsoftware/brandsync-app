@@ -182,10 +182,8 @@ export default async function AdminDashboard({ searchParams }) {
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">
                               <div
-                                className="w-10 h-10 rounded-lg border border-slate-200 flex items-center justify-center shrink-0 shadow-sm overflow-hidden"
-                                style={{
-                                  backgroundColor: `${biz.brandColor || "#3b82f6"}1A`,
-                                }}
+                                className="h-full w-30  object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
+                              
                               >
                                 {biz.logoUrl ? (
                                   <img
@@ -196,9 +194,7 @@ export default async function AdminDashboard({ searchParams }) {
                                 ) : (
                                   <Store
                                     size={18}
-                                    style={{
-                                      color: biz.brandColor || "#3b82f6",
-                                    }}
+                                    
                                   />
                                 )}
                               </div>

@@ -9,7 +9,7 @@ import AIManagerClient from "./AIManagerClient";
 
 export default async function AIManagerPage() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  if (!session?.user?.id) redirect("/");
 
   // Fetch the user's business details
   const [userBusiness] = await db

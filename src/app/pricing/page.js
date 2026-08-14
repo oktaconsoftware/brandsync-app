@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Script from "next/script";
 import {
   ArrowRight,
   Bot,
@@ -66,6 +67,8 @@ export default function PricingPage() {
   const [prices, setPrices] = useState(null);
   const [fetchingPrices, setFetchingPrices] = useState(true);
 
+  const [razorpayLoaded, setRazorpayLoaded] =useState(false);
+
   // ==========================================
   // LOAD FINAL PRICES FROM DATABASE
   // ==========================================
@@ -74,7 +77,7 @@ export default function PricingPage() {
 
     const fetchPricing = async () => {
       try {
-        const res = await fetch("/api/plan/config", {
+        const res = await fetch("/api/payment/config", {
           method: "GET",
           cache: "no-store",
         });
@@ -125,70 +128,221 @@ export default function PricingPage() {
       ? prices[billingCycle]
       : 0;
 
-  // ==========================================
-  // PAY NOW
-  // ==========================================
-  const handlePayNow = async () => {
-    if (!prices || prices.error) {
-      toast.error("Pricing is currently unavailable.");
-      return;
-    }
 
-    if (!selectedPrice) {
-      toast.error("Invalid plan price.");
-      return;
-    }
+      const handlePayNow = async () => {
+  if (!prices || prices.error) {
+    toast.error("Pricing is currently unavailable.");
+    return;
+  }
 
-    setLoading(true);
+  if (!selectedPrice) {
+    toast.error("Invalid plan price.");
+    return;
+  }
 
-    const toastId = toast.loading("Processing payment...");
+  setLoading(true);
 
-    try {
-      const res = await fetch("/api/plan/dummy-pay", {
+  const toastId = toast.loading(
+    "Preparing secure checkout..."
+  );
+
+  try {
+    const res = await fetch(
+      "/api/payment/create-subscription",
+      {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         credentials: "include",
         body: JSON.stringify({
-          planType: "Pro",
           billingCycle,
-          amount: selectedPrice,
         }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (res.status === 401) {
-        toast.dismiss(toastId);
-        toast.error("Session expired. Please log in.");
-        window.location.href = "/";
-        return;
       }
+    );
 
-      if (!res.ok) {
-        throw new Error(
-          data.error || "Payment failed"
-        );
-      }
+    const data = await res.json().catch(() => ({}));
 
+    if (res.status === 401) {
       toast.dismiss(toastId);
-      toast.success(
-        "Payment successful! Welcome to BrandSync."
-      );
-
-      window.location.href = "/dashboard";
-    } catch (error) {
-      console.error("PAYMENT_ERROR:", error);
-
-      toast.dismiss(toastId);
-      toast.error(
-        error.message || "Something went wrong."
-      );
-
-      setLoading(false);
+      toast.error("Session expired. Please log in.");
+      window.location.href = "/auth";
+      return;
     }
-  };
+
+    if (!res.ok) {
+      throw new Error(
+        data.error ||
+          "Unable to create your subscription."
+      );
+    }
+
+    /*
+     * Expected server response:
+     *
+     * {
+     *   subscriptionId: "...",
+     *   amount: 1234,
+     *   key: "rzp_..."
+     * }
+     */
+
+    if (
+      !data.subscriptionId ||
+      !data.key
+    ) {
+      throw new Error(
+        "Invalid payment configuration."
+      );
+    }
+
+    toast.dismiss(toastId);
+    toast.loading(
+      "Opening secure payment...",
+      {
+        id: "razorpay-checkout",
+      }
+    );
+
+    // Razorpay Checkout
+    const options = {
+      key: data.key,
+
+      subscription_id:
+        data.subscriptionId,
+
+      name: "BrandSync",
+
+      description:
+        `BrandSync ${selectedOption.label} subscription`,
+
+      image: "/blackbglog.png",
+
+      prefill: {
+        name: data.customer?.name || "",
+        email: data.customer?.email || "",
+        contact: data.customer?.contact || "",
+      },
+
+      notes: {
+        planType: "Pro",
+        billingCycle,
+      },
+
+      theme: {
+        color: "#3956BC",
+      },
+
+      modal: {
+        ondismiss: () => {
+          toast.dismiss("razorpay-checkout");
+          setLoading(false);
+        },
+      },
+
+      handler: async function (response) {
+        try {
+          toast.dismiss("razorpay-checkout");
+
+          const verifyToast =
+            toast.loading(
+              "Verifying your payment..."
+            );
+
+          const verifyResponse =
+            await fetch(
+              "/api/payment/verify",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type":
+                    "application/json",
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                  razorpaySubscriptionId:
+                    response.razorpay_subscription_id,
+
+                  razorpayPaymentId:
+                    response.razorpay_payment_id,
+
+                  razorpaySignature:
+                    response.razorpay_signature,
+
+                  planType: "Pro",
+
+                  billingCycle,
+                }),
+              }
+            );
+
+          const verifyData =
+            await verifyResponse
+              .json()
+              .catch(() => ({}));
+
+          toast.dismiss(verifyToast);
+
+          if (!verifyResponse.ok) {
+            throw new Error(
+              verifyData.error ||
+                "Payment verification failed."
+            );
+          }
+
+          toast.success(
+            "Payment successful! Your BrandSync subscription is active."
+          );
+
+          window.location.href =
+            "/dashboard";
+        } catch (error) {
+          console.error(
+            "RAZORPAY_VERIFY_ERROR:",
+            error
+          );
+
+          toast.dismiss(
+            "razorpay-checkout"
+          );
+
+          toast.error(
+            error.message ||
+              "Payment verification failed."
+          );
+
+          setLoading(false);
+        }
+      },
+    };
+
+    if (!window.Razorpay) {
+      throw new Error(
+        "Razorpay Checkout is not loaded."
+      );
+    }
+
+    const razorpay =
+      new window.Razorpay(options);
+
+    razorpay.open();
+  } catch (error) {
+    console.error(
+      "RAZORPAY_PAYMENT_ERROR:",
+      error
+    );
+
+    toast.dismiss(toastId);
+    toast.dismiss("razorpay-checkout");
+
+    toast.error(
+      error.message ||
+        "Unable to start payment."
+    );
+
+    setLoading(false);
+  }
+};
 
   // ==========================================
   // SKIP PAYMENT
@@ -201,7 +355,7 @@ export default function PricingPage() {
     );
 
     try {
-      const res = await fetch("/api/plan/skip", {
+      const res = await fetch("/api/payment/skip", {
         method: "POST",
         credentials: "include",
       });
@@ -252,6 +406,22 @@ export default function PricingPage() {
   };
 
   return (
+    <>
+<Script
+  src="https://checkout.razorpay.com/v1/checkout.js"
+  strategy="afterInteractive"
+  onLoad={() => {
+    console.log(
+      "✅ Razorpay Checkout loaded"
+    );
+    setRazorpayLoaded(true);
+  }}
+  onError={() => {
+    console.error(
+      "❌ Razorpay Checkout failed to load"
+    );
+  }}
+/>
     <main className="min-h-[100dvh] overflow-x-hidden bg-[#f7f9fc] font-['Poppins',sans-serif] text-slate-900">
       {/* Google Font */}
       <link
@@ -538,33 +708,18 @@ export default function PricingPage() {
                         </div>
                       </div>
 
-                      {/* PAY */}
-                      <button
-                        type="button"
-                        onClick={handlePayNow}
-                        disabled={loading}
-                        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#3956BC] py-3.5
-                         text-xs font-semibold text-white  transition-all hover:bg-[#2f49a4] hover:shadow-xl active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {loading ? (
-                          <>
-                            <Loader2
-                              size={15}
-                              className="animate-spin"
-                            />
-                            Processing...
-                          </>
-                        ) : (
-                          <>
-                            <Zap
-                              size={15}
-                              className="fill-current"
-                            />
-                             Pay Now
-                           
-                          </>
-                        )}
-                      </button>
+            <button
+  type="button"
+  onClick={handlePayNow}
+  disabled={loading || !razorpayLoaded}
+  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#3956BC] py-3.5 text-xs font-semibold text-white transition-all hover:bg-[#2f49a4] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+>
+  {loading
+    ? "Processing..."
+    : !razorpayLoaded
+      ? "Loading payment..."
+      : "Pay Now"}
+</button>
 
                       {/* SKIP */}
                       <button
@@ -617,5 +772,7 @@ export default function PricingPage() {
         </div>
       </div>
     </main>
+    </>
+
   );
 }

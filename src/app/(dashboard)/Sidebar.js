@@ -20,7 +20,19 @@ import {
 import { signOut } from "next-auth/react";
 
 export default function Sidebar({ brandColor, businessName }) {
+
   const pathname = usePathname();
+
+const isActive = (path) => {
+  if (path === "/dashboard") {
+    return pathname === path;
+  }
+
+  return (
+    pathname === path ||
+    pathname.startsWith(`${path}/`)
+  );
+};
   const [isOpen, setIsOpen] = useState(false);
 
   const themeColor = brandColor || "#3b82f6";
@@ -195,7 +207,7 @@ useEffect(() => {
             href="/dashboard"
             icon={<LayoutDashboard size={18} />}
             label="Overview"
-            active={pathname === "/dashboard"}
+            active={isActive ("/dashboard")}
             brandColor={themeColor}
             onClose={closeSidebar}
           />
@@ -203,20 +215,21 @@ useEffect(() => {
           <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400 mt-4">
             Reputation
           </p>
-          <SidebarLink
-            href="/dashboard/reviews"
-            icon={<Star size={18} />}
-            label="AI Reviews"
-            active={pathname === "/dashboard/reviews"}
-            brandColor={themeColor}
-            onClose={closeSidebar}
-          />
+      <SidebarLink
+  href="/dashboard/reviews"
+  icon={<Star size={18} />}
+  label="AI Reviews"
+  active={isActive("/dashboard/reviews")}
+  brandColor={themeColor}
+  onClose={closeSidebar}
+/>
 
              <SidebarLink
             href="/dashboard/reviews/qr-manager"
             icon={<QrCode size={18} />}
             label="QR Panel"
-            active={pathname === "/dashboard/reviews/qr-manager"}
+              active={isActive("/dashboard/reviews/qr-manager")}
+            
             brandColor={themeColor}
    
             onClose={closeSidebar}
@@ -232,7 +245,7 @@ useEffect(() => {
             href="/dashboard/brandpost"
             icon={<Megaphone size={18} />}
             label="Brand Post"
-            active={pathname === "/dashboard/brandpost"}
+            active={isActive("/dashboard/brandpost")}
             brandColor={themeColor}
    
             onClose={closeSidebar}
@@ -242,7 +255,7 @@ useEffect(() => {
             href="/dashboard/websitecard"
             icon={<Globe size={18} />}
             label="Website Card"
-            active={pathname === "/dashboard/websitecard"}
+            active={isActive("/dashboard/websitecard")}
             brandColor={themeColor}
    
             onClose={closeSidebar}
@@ -259,7 +272,7 @@ useEffect(() => {
             href="/dashboard/ai-manager"
             icon={<><AirVent size={18} /></>}
             label="AI Marketing Manager"
-            active={pathname === "/dashboard/ai-manager"}
+            active={pathname ==="/dashboard/ai-manager"}
             brandColor={themeColor}
    
             onClose={closeSidebar}
@@ -269,7 +282,7 @@ useEffect(() => {
             href="/dashboard/whatsapp-hub"
             icon={<><Globe size={18} /></>}
             label="WhatsApp Hub"
-            active={pathname === "/dashboard/whatsapp-hub"}
+            active={isActive("/dashboard/whatsapp-hub")}
             brandColor={themeColor}
    
             onClose={closeSidebar}
@@ -282,7 +295,7 @@ useEffect(() => {
             href="/dashboard/settings"
             icon={<Settings size={18} />}
             label="Settings"
-            active={pathname === "/dashboard/settings"}
+            active={isActive("/dashboard/settings")}
             brandColor={themeColor}
    
             onClose={closeSidebar}
@@ -292,7 +305,7 @@ useEffect(() => {
             href="/dashboard/helpdesk"
             icon={<HelpCircle size={18} />}
             label="Help Desk"
-            active={pathname === "/dashboard/helpdesk"}
+            active={isActive("/dashboard/helpdesk")}
             brandColor={themeColor}
    
             onClose={closeSidebar}
@@ -311,12 +324,22 @@ useEffect(() => {
   );
 }
 
-function SidebarLink({ href, icon, label, active, brandColor, available = true, onClose }) {
+function SidebarLink({
+  href,
+  icon,
+  label,
+  active,
+  brandColor,
+  available = true,
+  onClose,
+}) {
   if (!available) {
     return (
       <div className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold text-slate-300 md:py-2.5 md:text-[12px]">
         <span className="shrink-0">{icon}</span>
-        <span className="whitespace-nowrap">{label}</span>
+        <span className="whitespace-nowrap">
+          {label}
+        </span>
       </div>
     );
   }
@@ -324,9 +347,12 @@ function SidebarLink({ href, icon, label, active, brandColor, available = true, 
   return (
     <Link
       href={href}
+      prefetch={true}
       onClick={onClose}
-      className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold transition-all duration-200 md:py-2.5 md:text-[12px] ${
-        active ? "shadow-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+      className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold transition-all duration-150 active:scale-[0.98] md:py-2.5 md:text-[12px] ${
+        active
+          ? "shadow-sm"
+          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
       }`}
       style={
         active
@@ -337,9 +363,22 @@ function SidebarLink({ href, icon, label, active, brandColor, available = true, 
           : undefined
       }
     >
-      <span className="shrink-0 transition-colors">{icon}</span>
-      <span className="whitespace-nowrap">{label}</span>
-      {active && <span className="ml-auto h-4 w-1 rounded-full" style={{ backgroundColor: brandColor }} />}
+      <span className="shrink-0">
+        {icon}
+      </span>
+
+      <span className="whitespace-nowrap">
+        {label}
+      </span>
+
+      {active && (
+        <span
+          className="ml-auto h-4 w-1 rounded-full"
+          style={{
+            backgroundColor: brandColor,
+          }}
+        />
+      )}
     </Link>
   );
 }

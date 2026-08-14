@@ -936,9 +936,7 @@ export function BusinessForm({
 
                     <p className="mt-1 text-sm font-semibold text-slate-900">
                       BrandSync{" "}
-                      {plan === "pro"
-                        ? "Pro"
-                        : "Smart"}
+                      {plan === "Smart"}
                     </p>
                   </div>
 
@@ -1905,7 +1903,7 @@ function ImageUpload({
         {value ? (
           <img
             src={value}
-            className="h-20 w-20 rounded-2xl border border-slate-200 bg-white object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-30  object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
             alt="Business logo preview"
           />
         ) : (
