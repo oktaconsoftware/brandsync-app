@@ -18,7 +18,7 @@ import {
 
 
 
-/* ─────────────────────────── Micro components ─────────────────────────── */
+
 
 function ModuleCard({ href, icon, title, desc, color }) {
   return (
@@ -309,7 +309,9 @@ export default  function DashboardPage() {
   const [supportOpen, setSupportOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const [keywordInput, setKeywordInput] = useState("");
-  const [keywordSaving, setKeywordSaving] = useState(false);
+  const [editingKeyword, setEditingKeyword] = useState(null);
+const [editingValue, setEditingValue] = useState("");
+const [keywordSaving, setKeywordSaving] = useState(false);
   const [copiedPost, setCopiedPost] = useState(false);
   const [supportSubmitting, setSupportSubmitting] = useState(false);
   const [supportSuccess, setSupportSuccess] = useState(null);
@@ -319,7 +321,6 @@ export default  function DashboardPage() {
 const [limitModalOpen, setLimitModalOpen] = useState(false);
 
 
-// 🚀 FIX: Make sure this line exists in your component states
   const [insights, setInsights] = useState({ marketData: null, keywordRanks: [] });
   
 
@@ -373,29 +374,146 @@ const [limitModalOpen, setLimitModalOpen] = useState(false);
     loadAnnouncements()
   }, []);
 
-const addKeyword = (value) => {
-    // 🔥 NEW: Check limit and open popup if they try to add more than 10
-    if ((workspace?.keywords?.length || 0) >= 10) {
-      setLimitModalOpen(true);
-      return;
-    }
+const normalizeKeyword = (value) =>
+  String(value || "")
+    .replace(/["{}\[\]\\/]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
-    const keyword = String(value || "").replace(/\s+/g, " ").trim();
-    if (!keyword || !workspace) return;
-    if ((workspace.keywords || []).some((item) => item.toLowerCase() === keyword.toLowerCase())) return;
-    
-    setWorkspace((previous) => ({ 
-      ...previous, 
-      keywords: [...(previous.keywords || []), keyword], 
-      keywordSuggestions: (previous.keywordSuggestions || []).filter((item) => item.toLowerCase() !== keyword.toLowerCase()) 
+const getKeywordKey = (value) =>
+  normalizeKeyword(value).toLowerCase();
+
+const addKeyword = async (value) => {
+  const keyword = normalizeKeyword(value);
+
+  if (!keyword) return;
+
+  if (
+    (workspace?.keywords?.length || 0) >= 10
+  ) {
+    setLimitModalOpen(true);
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "/api/dashboard/keywords",
+      {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          keyword,
+        }),
+      }
+    );
+
+    const data =
+      await apiJson(response);
+
+    setWorkspace((previous) => ({
+      ...previous,
+      keywords: data.keywords,
+      keywordSuggestions:
+        (
+          previous.keywordSuggestions ||
+          []
+        ).filter(
+          (item) =>
+            getKeywordKey(item) !==
+            getKeywordKey(keyword)
+        ),
     }));
+
     setKeywordInput("");
-  };
+    setShowKeywords(true);
+  } catch (error) {
+    toast.error(error.message);
+  }
+};
+
+const removeKeyword = async (keyword) => {
+  try {
+    const response = await fetch(
+      "/api/dashboard/keywords",
+      {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+        body: JSON.stringify({
+          keyword,
+        }),
+      }
+    );
+
+    const data =
+      await apiJson(response);
+
+    setWorkspace((previous) => ({
+      ...previous,
+      keywords: data.keywords,
+    }));
+  } catch (error) {
+    toast.error(error.message);
+  }
+};
+
+const startEditKeyword = (keyword) => {
+  setEditingKeyword(keyword);
+  setEditingValue(keyword);
+};
+
+const cancelEditKeyword = () => {
+  setEditingKeyword(null);
+  setEditingValue("");
+};
 
 
-  const removeKeyword = (keyword) => {
-    setWorkspace((previous) => ({ ...previous, keywords: previous.keywords.filter((item) => item !== keyword) }));
-  };
+const saveEditedKeyword = async () => {
+  const oldKeyword =
+    normalizeKeyword(editingKeyword);
+
+  const newKeyword =
+    normalizeKeyword(editingValue);
+
+  if (!newKeyword) return;
+
+  try {
+    const response = await fetch(
+      "/api/dashboard/keywords",
+      {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+        body: JSON.stringify({
+          oldKeyword,
+          newKeyword,
+        }),
+      }
+    );
+
+    const data =
+      await apiJson(response);
+
+    setWorkspace((previous) => ({
+      ...previous,
+      keywords: data.keywords,
+    }));
+
+    setEditingKeyword(null);
+    setEditingValue("");
+  } catch (error) {
+    toast.error(error.message);
+  }
+};
 
   const saveKeywords = async () => {
     setKeywordSaving(true);
@@ -464,8 +582,8 @@ const addKeyword = (value) => {
   const business = metrics?.business;
   const stats = metrics?.stats;
   const brandColor = business?.brandColor || "#3956BC";
-  const businessName = business?.businessName || "Your Business";
-  const planName = (business?.plan || "basic").toString();
+  const businessName = business?.businessName || "Sync";
+  const planName = (business?.plan || "smart").toString();
 
   const chartData = metrics?.chartData || [];
   const fiveDayData = chartData.slice(-5);
@@ -543,8 +661,97 @@ const addKeyword = (value) => {
       </div>
     );
   }
+const keywordCount =
+    workspace?.keywords?.length || 0;
 
+  const keywordStatus =
+    keywordCount === 0
+      ? {
+          label: "Add keywords",
+          description:
+            "Add at least one keyword to start your local SEO setup.",
+          cardBorder: "border-rose-200",
+          cardBg: "bg-white",
+          badgeBg: "bg-rose-50",
+          badgeBorder: "border-rose-200",
+          badgeText: "text-rose-600",
+          dot: "bg-rose-500",
+          iconBg: "bg-rose-50",
+          iconText: "text-rose-600",
+          helperBg: "bg-rose-50/60",
+          helperBorder: "border-rose-200",
+          helperText: "text-rose-700",
+          addBorder:
+            "border-rose-200 focus-within:border-rose-300",
+        }
+      : keywordCount < 3
+        ? {
+            label: "Needs more keywords",
+            description:
+              `Add ${3 - keywordCount} more ${
+                3 - keywordCount === 1
+                  ? "keyword"
+                  : "keywords"
+              } to strengthen your local SEO setup.`,
+            cardBorder: "border-amber-200",
+            cardBg: "bg-white",
+            badgeBg: "bg-amber-50",
+            badgeBorder: "border-amber-200",
+            badgeText: "text-amber-700",
+            dot: "bg-amber-500",
+            iconBg: "bg-amber-50",
+            iconText: "text-amber-600",
+            helperBg: "bg-amber-50/60",
+            helperBorder: "border-amber-200",
+            helperText: "text-amber-700",
+            addBorder:
+              "border-amber-200 focus-within:border-amber-300",
+          }
+        : {
+            label: "SEO ready",
+            description:
+              "Your local SEO keyword setup is in good shape.",
+            cardBorder: "border-emerald-200",
+            cardBg: "bg-white",
+            badgeBg: "bg-emerald-50",
+            badgeBorder: "border-emerald-200",
+            badgeText: "text-emerald-700",
+            dot: "bg-emerald-500",
+            iconBg: "bg-emerald-50",
+            iconText: "text-emerald-600",
+            helperBg: "bg-emerald-50/60",
+            helperBorder: "border-emerald-200",
+            helperText: "text-emerald-700",
+            addBorder:
+              "border-slate-200 focus-within:border-blue-300",
+          };
 
+  const cleanActiveKeywords = (
+    workspace?.keywords || []
+  )
+    .map((keyword) =>
+      normalizeKeyword(keyword)
+    )
+    .filter(Boolean);
+
+  const activeKeywordKeys = new Set(
+    cleanActiveKeywords.map(getKeywordKey)
+  );
+
+  const filteredSuggestions = (
+    workspace?.keywordSuggestions || []
+  )
+    .filter((suggestion) => {
+      const cleaned =
+        normalizeKeyword(suggestion);
+
+      if (!cleaned) return false;
+
+      return !activeKeywordKeys.has(
+        getKeywordKey(cleaned)
+      );
+    })
+    .slice(0, 10);
 
 
   return (
@@ -635,126 +842,441 @@ const addKeyword = (value) => {
         </div>
       </div>
 
-{/* ───────────── SEO KEYWORD MANAGER (Modern Glass) ───────────── */}
-      <div className="bg-white/60 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
-        
-        {/* Header & Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#4285F4] to-indigo-600 text-white grid place-items-center shadow-lg shadow-blue-500/20 shrink-0">
-              <KeyRound size={18} />
-            </div>
-            <div>
-              <h2 className="text-sm font-extrabold text-slate-900 tracking-tight">Local SEO Keyword Engine</h2>
-              <p className="text-[10px] font-medium text-slate-500 mt-0.5">Naturally rotated through AI review drafts.</p>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-2 shrink-0">
-            {/* The Eye Button to Toggle Visibility */}
-            <button 
-              onClick={() => setShowKeywords(!showKeywords)} 
-              className="w-10 h-10 bg-white border border-slate-200 text-slate-600 rounded-xl grid place-items-center hover:bg-slate-50 shadow-sm transition-all active:scale-95"
-              title="Show/Hide Keywords"
-            >
-              {showKeywords ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
+{/* ───────────── SEO KEYWORD MANAGER ───────────── */}
+<div
+      className={`relative overflow-hidden rounded-2xl border ${keywordStatus.cardBorder} ${keywordStatus.cardBg} p-5 shadow-sm transition-all duration-300 sm:rounded-3xl sm:p-6`}
+    >
+      {/* =====================================================
+          HEADER
+      ====================================================== */}
 
-            <span className={`text-[10px] font-extrabold px-3 py-2.5 rounded-xl border shadow-sm ${(workspace?.keywords?.length || 0) >= 10 ? "bg-amber-50 text-amber-600 border-amber-200" : "bg-white text-slate-600 border-slate-200"}`}>
-              {workspace?.keywords?.length || 0}/10
-            </span>
-            
-            <button onClick={saveKeywords} disabled={keywordSaving || !workspace} className="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-[10px] font-bold flex items-center gap-1.5 disabled:opacity-50 shadow-md hover:bg-black transition-all active:scale-95">
-              {keywordSaving ? <RefreshCw size={14} className="animate-spin" /> : <Save size={14} />} Save
-            </button>
+      <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${keywordStatus.iconBg} ${keywordStatus.iconText} shadow-sm`}
+          >
+            <KeyRound size={18} />
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-extrabold tracking-tight text-slate-900">
+                Local SEO keywords
+              </h2>
+
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border ${keywordStatus.badgeBorder} ${keywordStatus.badgeBg} px-2.5 py-1 text-[8px] font-extrabold ${keywordStatus.badgeText}`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${keywordStatus.dot}`}
+                />
+
+                {keywordStatus.label}
+              </span>
+            </div>
+
+            <p className="mt-1 max-w-xl text-[10px] font-medium leading-relaxed text-slate-500">
+              Add search phrases your customers use to find
+              your business locally.
+            </p>
           </div>
         </div>
 
-      {/* Input */}
-        <div className="flex gap-2 mt-5 relative z-10">
-          <input
-            value={keywordInput}
-            onChange={(event) => setKeywordInput(event.target.value)}
-            onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addKeyword(keywordInput); } }}
-            placeholder="Add a keyword, e.g. Best cafe in Kolhapur"
-            className="flex-1 min-w-0 bg-white/70 backdrop-blur-sm border border-slate-200/80 shadow-inner rounded-xl px-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white transition-all disabled:opacity-50"
-          />
-          <button 
-            onClick={() => addKeyword(keywordInput)} 
-            disabled={!keywordInput.trim()} 
-            className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 grid place-items-center disabled:opacity-40 active:scale-95 transition-transform"
+        {/* =====================================================
+            COUNTER + SAVE
+        ====================================================== */}
+
+        <div className="flex shrink-0 items-center gap-2">
+          <div
+            className={`inline-flex h-10 items-center gap-2 rounded-xl border ${keywordStatus.badgeBorder} ${keywordStatus.badgeBg} px-3`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${keywordStatus.dot}`}
+            />
+
+            <span
+              className={`text-[10px] font-extrabold ${keywordStatus.badgeText}`}
+            >
+              {keywordCount}/10
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* =====================================================
+          STATUS MESSAGE
+      ====================================================== */}
+
+      <div
+        className={`relative z-10 mt-5 flex items-start gap-3 rounded-2xl border ${keywordStatus.helperBorder} ${keywordStatus.helperBg} p-4`}
+      >
+        <div
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white ${keywordStatus.iconText} shadow-sm`}
+        >
+          {keywordCount === 0 ? (
+            <Lightbulb size={16} />
+          ) : keywordCount < 3 ? (
+            <AlertTriangle size={16} />
+          ) : (
+            <CheckCircle2 size={16} />
+          )}
+        </div>
+
+        <div className="min-w-0">
+          <p
+            className={`text-xs font-extrabold ${
+              keywordStatus.helperText
+            }`}
+          >
+            {keywordCount === 0
+              ? "Start with your first local keyword"
+              : keywordStatus.label}
+          </p>
+
+          <p className="mt-1 text-[10px] font-medium leading-relaxed text-slate-600">
+            {keywordCount === 0
+              ? "You can type a keyword yourself or choose one of the AI suggestions below."
+              : keywordStatus.description}
+          </p>
+
+          {keywordCount === 0 && (
+            <p className="mt-2 text-[9px] font-semibold text-slate-500">
+              Example:
+              <span className="ml-1 rounded-md bg-white px-2 py-1 font-bold text-slate-700 shadow-sm">
+                  
+   Best {business?.category
+      ? `${business.category.toLowerCase()} in ${
+          business?.city || "your city"
+        }`
+      : "your service in your city"}
+
+              </span>
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* =====================================================
+          ADD KEYWORD
+      ====================================================== */}
+
+      <div className="relative z-10 mt-4">
+        <div
+          className={`flex gap-2 rounded-2xl border p-2 transition-all ${
+            keywordCount === 0
+              ? "border-rose-200 bg-rose-50/40"
+              : keywordCount < 3
+                ? "border-amber-200 bg-amber-50/40"
+                : "border-slate-200 bg-slate-50/60"
+          }`}
+        >
+          <div className="relative min-w-0 flex-1">
+            <KeyRound
+              size={14}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+
+            <input
+              value={keywordInput}
+              onChange={(event) =>
+                setKeywordInput(event.target.value)
+              }
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  addKeyword(keywordInput);
+                }
+              }}
+              placeholder={
+                keywordCount === 0
+                  ? "Add your first keyword..."
+                  : keywordCount < 3
+                    ? "Add another local keyword..."
+                    : keywordCount >= 10
+                      ? "Keyword limit reached"
+                      : "Add another keyword..."
+              }
+              disabled={keywordCount >= 10}
+              className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-xs font-semibold text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-blue-300 focus:ring-2 focus:ring-[#3956BC]/20 disabled:cursor-not-allowed disabled:bg-slate-100"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              addKeyword(keywordInput)
+            }
+            disabled={
+              !keywordInput.trim() ||
+              keywordCount >= 10
+            }
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#3956BC] text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-[#3049a5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Add keyword"
           >
             <Plus size={18} />
           </button>
         </div>
 
-        {/* Active Keywords (Toggled via Eye Button) */}
-        {showKeywords && (
-          <div className="mt-4 p-4 sm:p-5 bg-white/50 backdrop-blur-md rounded-2xl border border-white shadow-sm animate-in fade-in slide-in-from-top-2 relative z-10">
-            <p className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">Active Keywords</p>
-            <div className="flex flex-wrap gap-2">
-              {(workspace?.keywords || []).map((keyword) => {
-                const cleanKeyword = keyword.replace(/["{\[\]\\/]/g, '').trim();
-                if (!cleanKeyword) return null;
-
-                return (
-                  <span key={keyword} className="inline-flex items-center gap-1.5 bg-white shadow-sm border border-slate-200/80 text-slate-700 rounded-lg px-3 py-1.5 text-[10px] font-bold hover:border-blue-300 transition-colors">
-                    {cleanKeyword}
-                    <button onClick={() => removeKeyword(keyword)} className="text-slate-400 hover:text-rose-500 transition-colors"><X size={12} /></button>
-                  </span>
-                )
-              })}
-              {!loading && !(workspace?.keywords || []).length && <p className="text-[10px] text-slate-400 font-medium w-full text-center py-2">No active keywords to display.</p>}
-            </div>
-          </div>
-        )}
-
-        {/* Suggestions (Always visible now, triggers popup if limit is reached) */}
-        {(workspace?.keywordSuggestions || []).length > 0 && (
-          <div className="mt-6 pt-5 border-t border-slate-200/50 relative z-10">
-            <div className="flex items-center gap-1.5 mb-3">
-              <Sparkles size={14} className="text-amber-500" />
-              <p className="text-[9px] font-extrabold uppercase tracking-wider text-slate-500">AI Suggestions</p>
-            </div>
-            
-            <div className="flex overflow-x-auto sm:flex-wrap gap-2 pb-3 sm:pb-0 snap-x [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {workspace.keywordSuggestions.slice(0, 8).map((suggestion) => {
-                const cleanSuggestion = suggestion.replace(/["{\[\]\\/]/g, '').trim();
-                if (!cleanSuggestion) return null;
-
-                return (
-                  <button key={suggestion} onClick={() => addKeyword(cleanSuggestion)} className="shrink-0 snap-start inline-flex items-center gap-1.5 bg-white/60 backdrop-blur-sm shadow-sm border border-white hover:border-blue-400 hover:bg-blue-50 text-slate-600 hover:text-blue-700 rounded-xl px-4 py-2.5 text-[10px] font-bold transition-all active:scale-95">
-                    <Plus size={12} /> {cleanSuggestion}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        )}
-
-
+   <p className="mt-2 px-1 text-[9px] font-medium text-slate-400">
+  Use a combination of your business type and location, such as:
+  <span className="ml-1 font-semibold text-slate-500">
+   Best {business?.category
+      ? `${business.category.toLowerCase()} in ${
+          business?.city || "your city"
+        }`
+      : "your service in your city"}
+  </span>
+</p>
       </div>
- 
-{/* Keyword Limit Reached Modal */}
-      <Modal open={limitModalOpen} onClose={() => setLimitModalOpen(false)} title="Keyword Limit Reached">
-        <div className="p-6 sm:p-8 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 grid place-items-center mx-auto mb-4 border border-amber-100 shadow-sm">
-            <KeyRound size={26} />
+
+      {/* =====================================================
+          ACTIVE KEYWORDS
+      ====================================================== */}
+
+      <div className="relative z-10 mt-5">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2
+              size={13}
+              className="text-emerald-500"
+            />
+
+            <p className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+              Your active keywords
+            </p>
           </div>
-          <h3 className="text-lg font-extrabold text-slate-900 mb-2">Maximum Keywords Reached</h3>
-          <p className="text-xs text-slate-500 font-medium mb-6 leading-relaxed">
-            Your current plan allows up to 10 active SEO keywords. To expand your limit and capture more search terms, please contact your administrator.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button onClick={() => setLimitModalOpen(false)} className="flex-1 py-3.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-all active:scale-95">
-              Cancel
-            </button>
-            <button onClick={() => { setLimitModalOpen(false); setSupportSuccess(null); setSupportOpen(true); }} className="flex-1 py-3.5 bg-gradient-to-br from-[#4285F4] to-blue-600 text-white rounded-xl text-xs font-bold hover:shadow-lg hover:shadow-blue-500/30 transition-all active:scale-95">
-              Contact Admin
-            </button>
+
+          <span
+            className={`text-[9px] font-bold ${keywordStatus.badgeText}`}
+          >
+            {keywordCount} of 10
+          </span>
+        </div>
+
+        {cleanActiveKeywords.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-center">
+            <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-300 shadow-sm">
+              <KeyRound size={16} />
+            </div>
+
+            <p className="mt-2 text-[10px] font-bold text-slate-500">
+              No keywords added yet
+            </p>
+
+            <p className="mt-1 text-[9px] font-medium leading-relaxed text-slate-400">
+              Add a keyword above or choose one of the
+              suggestions below.
+            </p>
+          </div>
+        ) : (
+          <div
+            className={`grid grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 ${
+              cleanActiveKeywords.length > 6
+                ? "max-h-[190px]"
+                : ""
+            }`}
+          >
+            {cleanActiveKeywords.map(
+              (keyword) => {
+                const isEditing =
+                  editingKeyword &&
+                  getKeywordKey(
+                    editingKeyword
+                  ) ===
+                    getKeywordKey(
+                      keyword
+                    );
+
+                if (isEditing) {
+                  return (
+                    <div
+                      key={keyword}
+                      className="flex min-w-0 items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/60 p-2"
+                    >
+                      <input
+                        autoFocus
+                        value={editingValue}
+                        onChange={(event) =>
+                          setEditingValue(
+                            event.target.value
+                          )
+                        }
+                        onKeyDown={(event) => {
+                          if (
+                            event.key ===
+                            "Enter"
+                          ) {
+                            event.preventDefault();
+                            saveEditedKeyword();
+                          }
+
+                          if (
+                            event.key ===
+                            "Escape"
+                          ) {
+                            cancelEditKeyword();
+                          }
+                        }}
+                        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold text-slate-800 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-500/20"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={
+                          saveEditedKeyword
+                        }
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-white transition-all hover:bg-emerald-600 active:scale-95"
+                        title="Save keyword"
+                        aria-label="Save keyword"
+                      >
+                        <Check size={13} />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={
+                          cancelEditKeyword
+                        }
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-slate-500 transition-all hover:bg-slate-100 active:scale-95"
+                        title="Cancel editing"
+                        aria-label="Cancel editing"
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    key={keyword}
+                    className="group flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm transition-all hover:border-blue-200 hover:shadow-md"
+                  >
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                      <KeyRound size={12} />
+                    </div>
+
+                    <span className="min-w-0 flex-1 break-words text-[10px] font-bold leading-relaxed text-slate-700">
+                      {keyword}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        startEditKeyword(
+                          keyword
+                        )
+                      }
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-all hover:bg-blue-50 hover:text-blue-600 active:scale-95"
+                      title="Edit keyword"
+                      aria-label={`Edit ${keyword}`}
+                    >
+                      <Settings size={12} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        removeKeyword(
+                          keyword
+                        )
+                      }
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-all hover:bg-rose-50 hover:text-rose-500 active:scale-95"
+                      title="Delete keyword"
+                      aria-label={`Delete ${keyword}`}
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                );
+              }
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* =====================================================
+          AI SUGGESTIONS
+      ====================================================== */}
+
+      {filteredSuggestions.length > 0 && (
+        <div className="relative z-10 mt-6 border-t border-slate-200/70 pt-5">
+          <div className="mb-3">
+            <div className="flex items-center gap-1.5">
+              <Sparkles
+                size={14}
+                className="text-violet-500"
+              />
+
+              <p className="text-[9px] font-extrabold uppercase tracking-wider text-slate-500">
+                AI suggestions
+              </p>
+            </div>
+
+            <p className="mt-1 text-[9px] font-medium leading-relaxed text-slate-400">
+              Suggested for your business, services and local area.
+              Tap a suggestion to add it instantly.
+            </p>
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
+            {filteredSuggestions.map(
+              (suggestion) => {
+                const cleanSuggestion =
+                  normalizeKeyword(
+                    suggestion
+                  );
+
+                if (!cleanSuggestion) {
+                  return null;
+                }
+
+                return (
+                  <button
+                    key={cleanSuggestion}
+                    type="button"
+                    onClick={() =>
+                      addKeyword(
+                        cleanSuggestion
+                      )
+                    }
+                    disabled={keywordCount >= 10}
+                    className="group inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[10px] font-bold text-slate-600 shadow-sm transition-all hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus
+                      size={12}
+                      className="text-[#3956BC] transition-transform group-hover:rotate-90"
+                    />
+
+                    {cleanSuggestion}
+                  </button>
+                );
+              }
+            )}
           </div>
         </div>
-      </Modal>
+      )}
+
+      {/* =====================================================
+          LIMIT MESSAGE
+      ====================================================== */}
+
+      {keywordCount >= 10 && (
+        <div className="relative z-10 mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5">
+          <CheckCircle2
+            size={14}
+            className="shrink-0 text-emerald-600"
+          />
+
+          <p className="text-[10px] font-semibold text-emerald-700">
+            You have reached the maximum of 10 active
+            keywords.
+          </p>
+        </div>
+      )}
+    </div>
+
+
       
 {/* ───────────── CORE METRICS (Bento Box Grid) ───────────── */}
       <div className="bg-white rounded-3xl border border-slate-200/70 p-3 sm:p-5 shadow-sm mb-6">
@@ -769,173 +1291,7 @@ const addKeyword = (value) => {
       </div>
 
 
-   {/* ───────────── GOOGLE RANK READINESS COCKPIT (Real-Time Engine) ───────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 mt-6 animate-fade-in">
-        
-        {/* LEFT: SEO Health Model (Dark Premium Panel) */}
-        <div className="xl:col-span-7 bg-slate-950 rounded-3xl p-5 sm:p-7 text-white border border-slate-800 shadow-2xl relative overflow-hidden">
-          <div className="absolute -right-20 -top-24 w-72 h-72 bg-blue-500/15 rounded-full blur-[80px] pointer-events-none"></div>
-          
-          <div className="relative z-10 flex flex-col sm:flex-row gap-6">
-            
-            {/* The Dynamic Dial */}
-            <div className="shrink-0 flex sm:block items-center gap-4">
-              <div 
-                className="w-28 h-28 rounded-full grid place-items-center shadow-lg" 
-                style={{ 
-                  background: `conic-gradient(#3b82f6 ${(() => {
-                    // CALCULATION ENGINE: Out of 100 (Safely using 'business' or empty object if undefined)
-                    const biz = typeof business !== 'undefined' ? business : {};
-                    let score = 0;
-                    
-                    if (biz?.businessName || biz?.name) score += 5;
-                    if (biz?.whatsappNumber) score += 5;
-                    if (biz?.googleReviewUrl) score += 5;
-                    if (biz?.category) score += 5;
-                    
-                    const avg = Number(stats?.avgRating || 0);
-                    if (avg >= 4.8) score += 25; else if (avg >= 4.5) score += 20; else if (avg >= 4.0) score += 10; else if (avg > 0) score += 5;
-                    
-                    const vol = Number(stats?.totalReviews || 0);
-                    if (vol >= 100) score += 20; else if (vol >= 50) score += 15; else if (vol >= 20) score += 10; else if (vol > 0) score += 5;
-                    
-                    const vel = Number(stats?.reviews7d || 0);
-                    if (vel >= 5) score += 15; else if (vel >= 2) score += 10; else if (vel > 0) score += 5;
-                    
-                    const repliedCount = Number(stats?.repliedCount || 0);
-                    const totalToReply = repliedCount + Number(stats?.pendingReplies || 0);
-                    if (totalToReply > 0) score += Math.round((repliedCount / totalToReply) * 10);
-                    else if (vol > 0) score += 10; 
-                    
-                    const kws = biz?.autoKeywords ? String(biz.autoKeywords).split(',').filter(Boolean).length : 0;
-                    if (kws >= 3) score += 10; else if (kws >= 1) score += 5;
-
-                    return score;
-                  })() * 3.6}deg, rgba(255,255,255,.08) 0deg)` 
-                }}
-              >
-                <div className="w-[96px] h-[96px] rounded-full bg-slate-950 flex flex-col items-center justify-center text-center">
-                  <p className="text-4xl font-black tracking-tighter leading-none">
-                    {(() => {
-                      const biz = typeof business !== 'undefined' ? business : {};
-                      let score = 0;
-                      if (biz?.businessName || biz?.name) score += 5;
-                      if (biz?.whatsappNumber) score += 5;
-                      if (biz?.googleReviewUrl) score += 5;
-                      if (biz?.category) score += 5;
-                      
-                      const avg = Number(stats?.avgRating || 0);
-                      if (avg >= 4.8) score += 25; else if (avg >= 4.5) score += 20; else if (avg >= 4.0) score += 10; else if (avg > 0) score += 5;
-                      
-                      const vol = Number(stats?.totalReviews || 0);
-                      if (vol >= 100) score += 20; else if (vol >= 50) score += 15; else if (vol >= 20) score += 10; else if (vol > 0) score += 5;
-                      
-                      const vel = Number(stats?.reviews7d || 0);
-                      if (vel >= 5) score += 15; else if (vel >= 2) score += 10; else if (vel > 0) score += 5;
-                      
-                      const repliedCount = Number(stats?.repliedCount || 0);
-                      const totalToReply = repliedCount + Number(stats?.pendingReplies || 0);
-                      if (totalToReply > 0) score += Math.round((repliedCount / totalToReply) * 10); else if (vol > 0) score += 10; 
-                      
-                      const kws = biz?.autoKeywords ? String(biz.autoKeywords).split(',').filter(Boolean).length : 0;
-                      if (kws >= 3) score += 10; else if (kws >= 1) score += 5;
-                      return score;
-                    })()}
-                  </p>
-                  <p className="text-[8px] uppercase tracking-widest text-slate-500 font-extrabold mt-1">out of 100</p>
-                </div>
-              </div>
-              <div className="sm:text-center sm:mt-4">
-                <p className="text-[10px] font-extrabold uppercase tracking-widest text-blue-400">Rank Readiness</p>
-                <p className="text-[9px] text-slate-500 font-medium mt-1 max-w-[130px] leading-relaxed">Health score based on live data metrics.</p>
-              </div>
-            </div>
-
-            {/* The Dimension Progress Bars */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-3 mb-5">
-                <div>
-                  <h2 className="text-sm font-extrabold text-white">Local ranking foundations</h2>
-                </div>
-                <Gauge size={14} className="text-blue-400 shrink-0" />
-              </div>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
-                {[
-                  ["Profile Build", (() => { const biz = typeof business !== 'undefined' ? business : {}; let p=0; if (biz?.businessName || biz?.name) p+=5; if(biz?.whatsappNumber) p+=5; if(biz?.googleReviewUrl) p+=5; if(biz?.category) p+=5; return p; })(), 20, "bg-blue-500"],
-                  ["Rating Strength", (() => { const a=Number(stats?.avgRating||0); if(a>=4.8) return 25; if(a>=4.5) return 20; if(a>=4.0) return 10; if(a>0) return 5; return 0; })(), 25, "bg-amber-400"],
-                  ["Review Volume", (() => { const v=Number(stats?.totalReviews||0); if(v>=100) return 20; if(v>=50) return 15; if(v>=20) return 10; if(v>0) return 5; return 0; })(), 20, "bg-violet-500"],
-                  ["Review Velocity", (() => { const v=Number(stats?.reviews7d||0); if(v>=5) return 15; if(v>=2) return 10; if(v>0) return 5; return 0; })(), 15, "bg-emerald-500"],
-                  ["Reply Coverage", (() => { const r=Number(stats?.repliedCount||0); const t=r+Number(stats?.pendingReplies||0); if(t>0) return Math.round((r/t)*10); const v=Number(stats?.totalReviews||0); return v>0?10:0; })(), 10, "bg-cyan-500"],
-                  ["SEO Keywords", (() => { const biz = typeof business !== 'undefined' ? business : {}; const k=biz?.autoKeywords?String(biz.autoKeywords).split(',').filter(Boolean).length:0; if(k>=3) return 10; if(k>=1) return 5; return 0; })(), 10, "bg-rose-400"],
-                ].map(([label, value, max, color]) => (
-                  <div key={label}>
-                    <div className="flex justify-between items-end mb-1.5">
-                      <span className="text-[10px] font-bold text-slate-300">{label}</span>
-                      <span className="text-[10px] font-bold text-slate-500">{value} <span className="opacity-50">/ {max}</span></span>
-                    </div>
-                    <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                      <div 
-                        className={`h-full rounded-full ${color} transition-all duration-1000 ease-out`} 
-                        style={{ width: `${(value / max) * 100}%` }} 
-                      ></div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-<div className="xl:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70 shadow-sm flex flex-col">
-  <div className="flex items-center justify-between mb-5">
-    <div>
-      <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
-        <TrendingUp size={12} /> Growth Momentum
-      </div>
-    </div>
-    <span className="px-2 py-1 rounded-md bg-slate-100 text-[9px] font-bold text-slate-500">Last 7 Days</span>
-  </div>
-
-  <div className="grid grid-cols-2 gap-3 flex-1">
-    {[
-      { value: stats?.reviews7d ?? 0, label: "Reviews this week", growth: stats?.reviewGrowth },
-      { value: stats?.scans7d ?? 0, label: "Scans this week", growth: stats?.scanGrowth },
-      { value: stats?.forecast30d ?? 0, label: "30-Day Forecast", growth: null },
-      { value: `${stats?.positiveShare ?? 0}%`, label: "Positive Sentiment", growth: null },
-    ].map((item, i) => (
-      <div 
-        key={i} 
-        className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex flex-col justify-center hover:border-slate-200 transition-all duration-200"
-      >
-        <div className="flex items-start justify-between mb-1">
-          <p className="text-2xl font-black text-slate-900 tracking-tight">
-            {loading ? (
-              <span className="inline-block w-12 h-7 bg-slate-200 rounded-lg animate-pulse" />
-            ) : (
-              item.value
-            )}
-          </p>
-          
-          {/* Only show growth badge if NOT loading, and growth exists */}
-          {!loading && typeof item.growth === 'number' && item.growth !== 0 && (
-            <span className={`inline-flex items-center gap-0.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md ${
-              item.growth > 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-600"
-            }`}>
-              {item.growth > 0 ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
-              {Math.abs(item.growth)}%
-            </span>
-          )}
-        </div>
-        <p className="text-[9px] uppercase tracking-widest text-slate-400 font-extrabold mt-1 truncate">
-          {item.label}
-        </p>
-      </div>
-    ))}
-  </div>
-</div>
-      </div>
-
+   
 
       {/* ───────────── CHARTS + ACTIVITY ───────────── */}
       <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
@@ -1004,106 +1360,7 @@ const addKeyword = (value) => {
         </div>
       </div>
 
-      {/* ───────────── KEYWORD + RATING + SOURCES ───────────── */}
-      <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
-
-        {/* SEO keyword performance */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
-          <SectionTitle icon={<KeyRound size={15} className="text-blue-600" />} title="Keyword Performance" />
-          {loading ? (
-            <div className="h-40 grid place-items-center text-[11px] text-slate-400 animate-pulse">Loading…</div>
-          ) : metrics?.keywordUsage?.length > 0 ? (
-            <div className="space-y-3">
-              {metrics.keywordUsage.map((item) => (
-                <div key={item.keyword}>
-                  <div className="flex justify-between items-baseline mb-1.5 gap-2">
-                    <span className="text-[10px] font-bold text-slate-700 truncate">{item.keyword}</span>
-                    <span className="text-[10px] font-extrabold text-blue-600 shrink-0">{item.count}</span>
-                  </div>
-                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 animate-grow-bar" style={{ width: `${Math.max(6, (item.count / maxKeyword) * 100)}%` }}></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <KeyRound size={26} className="mx-auto text-slate-200 mb-2" />
-              <p className="text-[10px] font-medium text-slate-400">No keyword data yet.</p>
-              <p className="text-[9px] text-slate-400 mt-1">Keywords are tracked when customers post reviews.</p>
-            </div>
-          )}
-          {business?.keywords?.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-slate-100">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-2">Active keywords</p>
-              <div className="flex flex-wrap gap-1.5">
-                {business.keywords.slice(0, 4).map((k) => (
-                  <span key={k} className="text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-100 px-2 py-1 rounded-lg">{k}</span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Rating distribution */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
-          <SectionTitle icon={<Star size={15} className="text-amber-500" />} title="Rating Spread" />
-          <div className="flex items-baseline gap-2 mb-4">
-            <span className="text-4xl font-extrabold text-slate-900 tracking-tighter">{stats?.avgRating ?? "0.0"}</span>
-            <div>
-              <div className="flex gap-0.5">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} size={11} className={s <= Math.round(Number(stats?.avgRating || 0)) ? "text-amber-400 fill-amber-400" : "text-slate-200 fill-slate-200"} />
-                ))}
-              </div>
-              <p className="text-[9px] font-bold text-slate-400 mt-1">{stats?.totalRated ?? 0} rated</p>
-            </div>
-          </div>
-          <div className="space-y-2">
-            {(metrics?.ratingDistribution || []).map((row) => (
-              <div key={row.stars} className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-500 w-6 shrink-0">{row.stars}★</span>
-                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div className={`h-full rounded-full animate-grow-bar ${row.stars >= 4 ? "bg-emerald-500" : row.stars === 3 ? "bg-amber-400" : "bg-rose-400"}`} style={{ width: `${Math.max(3, (row.count / maxRating) * 100)}%` }}></div>
-                </div>
-                <span className="text-[10px] font-bold text-slate-400 w-6 text-right shrink-0">{row.count}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* QR placement performance */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
-          <SectionTitle icon={<MapPin size={15} className="text-violet-600" />} title="Placement ROI" />
-          {loading ? (
-            <div className="h-40 grid place-items-center text-[11px] text-slate-400 animate-pulse">Loading…</div>
-          ) : metrics?.sourcePerformance?.length > 0 ? (
-            <div className="space-y-2.5">
-              {metrics.sourcePerformance.map((item) => {
-                const rate = item.scans ? Math.round((item.reviews / item.scans) * 100) : 0;
-                return (
-                  <div key={item.tag} className="bg-slate-50 border border-slate-100 rounded-xl p-3">
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="text-[10px] font-extrabold text-slate-700 truncate">{item.tag}</span>
-                      <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${rate >= 30 ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}`}>{rate}%</span>
-                    </div>
-                    <div className="flex gap-3 mt-1.5">
-                      <span className="text-[9px] font-semibold text-slate-400">{item.scans} scans</span>
-                      <span className="text-[9px] font-semibold text-blue-500">{item.reviews} reviews</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <MapPin size={26} className="mx-auto text-slate-200 mb-2" />
-              <p className="text-[10px] font-medium text-slate-400">Add placement tags in QR Studio.</p>
-            </div>
-          )}
-        </div>
-      </div>
-
+ 
   
       {/* ───────────── DAILY GROWTH WORKSPACE ───────────── */}
       <div>

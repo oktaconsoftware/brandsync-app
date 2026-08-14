@@ -478,37 +478,6 @@ export const customers = pgTable("customers", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-//Marketers table Added by Aditya to configure the marketers and their profit sharing percentage
-export const marketers = pgTable('marketers', {
-  id: text('id').primaryKey(),
-  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  profilePicture: text('profile_picture'),
-  image: text('image'),
-  onboarded: boolean('onboarded').default(false).notNull(),
-  passwordHash: text('password_hash').notNull(),
-  role: text("role").notNull(), // 'mdirector', 'm_manager', 'm_executive'
-  parentId: text("parent_id"), // <--- ADDED: Single source of truth for hierarchy
-  profitSharingPercentage: real('profit_sharing_percentage').default(0).notNull(),
-  mmid: text('mmid'),
-  meid: text('meid'),
-  upiId: text('upi_id'), // Added UPI ID column
-  phone: text('phone'), // Added phone column
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
-
-export const automationEvents = pgTable("automation_events", {
-  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  businessId: integer("business_id").references(() => businesses.id),
-  // AI_REPLY | REMINDER | DRY_SPELL | FESTIVAL | SHIELD_ALERT | DIGEST
-  type: text("type").notNull(),
-  title: text("title").notNull(),
-  detail: text("detail"),
-  status: text("status").default("done"), // done | queued | skipped
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
 
 /* ================= DASHBOARD OPERATIONS ================= */
 
@@ -542,6 +511,17 @@ export const dashboardAnnouncements = pgTable("dashboard_announcements", {
 });
 
 /* ================= DIGITAL CARD / MINI WEBSITE ================= */
+
+export const automationEvents = pgTable("automation_events", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id),
+  // AI_REPLY | REMINDER | DRY_SPELL | FESTIVAL | SHIELD_ALERT | DIGEST
+  type: text("type").notNull(),
+  title: text("title").notNull(),
+  detail: text("detail"),
+  status: text("status").default("done"), // done | queued | skipped
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
 
 // Theme and layout customisation for the public digital card
 export const digitalCardSettings = pgTable("digital_card_settings", {
@@ -701,4 +681,26 @@ export const feedbackSubmissions = pgTable("feedback_submissions", {
   rating: integer("rating").default(5),
   feedback: text("feedback"),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+
+//Marketers table Added by Aditya to configure the marketers and their profit sharing percentage
+export const marketers = pgTable('marketers', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  profilePicture: text('profile_picture'),
+  image: text('image'),
+  onboarded: boolean('onboarded').default(false).notNull(),
+  passwordHash: text('password_hash').notNull(),
+  role: text("role").notNull(), // 'mdirector', 'm_manager', 'm_executive'
+  parentId: text("parent_id"), // <--- ADDED: Single source of truth for hierarchy
+  profitSharingPercentage: real('profit_sharing_percentage').default(0).notNull(),
+  mmid: text('mmid'),
+  meid: text('meid'),
+  upiId: text('upi_id'), // Added UPI ID column
+  phone: text('phone'), // Added phone column
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
