@@ -1,43 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  Check,
-} from "lucide-react";
-
-// ================= RESTORED PRICING TIERS (3 TIERS) =================
-const PRICING_TIERS = [
-  {
-    name: "Monthly Plan",
-    price: "₹399",
-    period: "/mo",
-    description: "Perfect for getting started.",
-    features: ["AI-powered Google reviews", "Digital business card & NFC", "AI brand studio", "WhatsApp customer hub"],
-    cta: "Start monthly trial",
-    highlighted: false,
-  },
-  {
-    name: "Yearly Plan",
-    price: "₹3,999",
-    period: "/yr",
-    description: "Commit to growth and save.",
-    features: ["Everything in Monthly", "Save ₹789 annually", "Priority WhatsApp support", "Early access to new AI tools"],
-    cta: "Get 14 days free",
-    highlighted: true,
-  },
-  {
-    name: "Enterprise",
-    price: "Custom",
-    period: "",
-    description: "For franchises & multiple locations.",
-    features: ["Unlimited locations & seats", "Dedicated success manager", "White-label options", "Custom integrations"],
-    cta: "Talk to sales",
-    highlighted: false,
-  },
-];
+import { ArrowRight, Check } from "lucide-react";
 
 // ================= ANIMATION VARIANTS =================
 const EASE = [0.22, 0.61, 0.36, 1];
@@ -82,7 +48,7 @@ function PricingCard({ tier }) {
         </p>
         
         <div className="flex items-baseline gap-1 mb-6 sm:mb-8">
-          <span className="font-display text-4xl sm:text-4xl  font-semibold  text-[#0f172a]">
+          <span className="font-display text-4xl sm:text-4xl font-semibold text-[#0f172a]">
             {tier.price}
           </span>
           {tier.period && (
@@ -130,6 +96,77 @@ function PricingCard({ tier }) {
 
 // ================= PAGE =================
 export default function PricingSection() {
+  // HARDCODED VALUES: These will display while the DB fetch is commented out
+  const [prices, setPrices] = useState({ 
+    monthly: 499, 
+    yearly: 5090, 
+    savings: 898 // (499 * 12) - 5090 = 898
+  });
+
+  /* 
+  ===================================================================
+  TODO: UNCOMMENT THIS BLOCK IN 2-3 DAYS TO RESTORE DATABASE PRICING 
+  ===================================================================
+  
+  useEffect(() => {
+    async function fetchPricing() {
+      try {
+        const res = await fetch("/api/plans");
+        const data = await res.json();
+        
+        if (data.success && data.plan) {
+          const mPrice = data.plan.monthlyPrice;
+          const yPrice = data.plan.yearlyPrice;
+          
+          // Calculate how much they save compared to paying monthly for 12 months
+          const calculatedSavings = (mPrice * 12) - yPrice;
+          
+          setPrices({
+            monthly: mPrice,
+            yearly: yPrice,
+            savings: calculatedSavings > 0 ? calculatedSavings : 0
+          });
+        }
+      } catch (error) {
+        console.error("Error loading pricing from DB:", error);
+      }
+    }
+    
+    fetchPricing();
+  }, []);
+  */
+
+  // Dynamically generate the tiers based on the state
+  const PRICING_TIERS = [
+    {
+      name: "Monthly Plan",
+      price: `₹${prices.monthly.toLocaleString('en-IN')}`,
+      period: "/mo",
+      description: "Perfect for getting started.",
+      features: ["AI-powered Google reviews", "Digital business card & NFC", "AI brand studio", "WhatsApp customer hub"],
+      cta: "Start monthly trial",
+      highlighted: false,
+    },
+    {
+      name: "Yearly Plan",
+      price: `₹${prices.yearly.toLocaleString('en-IN')}`,
+      period: "/yr",
+      description: "Commit to growth and save.",
+      features: ["Everything in Monthly", `Save ₹${prices.savings.toLocaleString('en-IN')} annually`, "Priority WhatsApp support", "Early access to new AI tools"],
+      cta: "Get 14 days free",
+      highlighted: true,
+    },
+    {
+      name: "Enterprise",
+      price: "Custom",
+      period: "",
+      description: "For franchises & multiple locations.",
+      features: ["Unlimited locations & seats", "Dedicated success manager", "White-label options", "Custom integrations"],
+      cta: "Talk to sales",
+      highlighted: false,
+    },
+  ];
+
   return (
     <section id="pricing" className="relative bg-[#f8fafc] py-10 scroll-mt-24 overflow-hidden border-b border-black/5 selection:bg-[#3b82f6]/20 selection:text-[#0f172a]">
       

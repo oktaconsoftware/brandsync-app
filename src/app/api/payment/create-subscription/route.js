@@ -12,10 +12,21 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+function getRazorpay() {
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+  if (!keyId || !keySecret) {
+    throw new Error(
+      "Razorpay server credentials are not configured."
+    );
+  }
+
+  return new Razorpay({
+    key_id: keyId,
+    key_secret: keySecret,
+  });
+}
 
 export async function POST(request) {
   try {
@@ -23,7 +34,7 @@ export async function POST(request) {
     // 1. AUTHENTICATION
     // ======================================================
     const session = await auth();
-
+const razorpay = getRazorpay();
     if (!session?.user?.id) {
       return NextResponse.json(
         {
