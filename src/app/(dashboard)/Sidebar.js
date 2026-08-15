@@ -147,15 +147,31 @@ useEffect(() => {
             )}
           </div>
 
-          {/* Hamburger Menu */}
+    {/* Custom Hamburger Menu */}
           <button
             type="button"
             onClick={toggleSidebar}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition-all hover:bg-slate-50 active:scale-[0.95]"
+            className="flex h-11 w-11 items-center justify-center rounded-xl  bg-white shadow-sm transition-all hover:bg-slate-50 active:scale-[0.95]"
             aria-label="Toggle navigation"
             aria-expanded={isOpen}
           >
-            <Menu size={22} />
+            <svg 
+              width="34" 
+              height="34" 
+              viewBox="0 0 24 24" 
+              fill="none" 
+              xmlns="http://www.w3.org/2000/svg"
+              className={`transition-all duration-300 ${isOpen ? "-rotate-180 scale-90 opacity-80" : "rotate-0 scale-100"}`}
+            >
+              {/* Top Bar - Blue, Right-aligned */}
+              <rect x="11" y="5" width="11" height="3.5" rx="1.75" className="fill-[#0C7DFD]" />
+              
+              {/* Middle Bar - Blue, Full-width */}
+              <rect x="2" y="10.25" width="20" height="3.5" rx="1.75" className="fill-[#0C7DFD]" />
+              
+              {/* Bottom Bar - Yellow, Centered */}
+              <rect x="7" y="15.5" width="10" height="3.5" rx="1.75" className="fill-[#FEC60B]" />
+            </svg>
           </button>
         </div>
       </header>

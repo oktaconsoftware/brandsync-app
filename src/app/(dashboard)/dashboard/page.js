@@ -7,18 +7,210 @@ import {
   AreaChart, Area, ComposedChart, Line,
 } from "recharts";
 import { 
-  Trophy, Target, Search, Crosshair, MapPin, ArrowRight, AlertTriangle, 
-  ArrowUp, ArrowDown, Star, ShieldCheck, QrCode, Activity, ExternalLink,
+  ShieldAlert , Target, Search, Phone, MapPin, ArrowRight, AlertTriangle, 
+  ArrowUp, Globe , Star, ShieldCheck, QrCode, Activity, ExternalLink,
   Smartphone, Megaphone, Users, RefreshCw, Sparkles, TrendingUp, ChevronRight,
-  KeyRound, Bot, CheckCircle2, Eye, EyeOff, Clock3, AlertCircle, Settings, 
+  KeyRound, Bot, CheckCircle2, Eye, Navigation , Clock3, AlertCircle, Settings, 
   Bell, Headphones, X, Plus, Trash2, Save, Play, Camera, Share2, Globe2, 
   Copy, Check, MessageSquareReply, TicketCheck, CalendarDays, Send, Video, 
-  Gauge, Lightbulb, Timer, Smile, Frown, BrainCircuit, Building2, ArrowUpRight 
+  Gauge, Lightbulb , Smile, Frown, BrainCircuit, Building2, ArrowUpRight 
 } from "lucide-react";
 
+import { motion } from 'framer-motion'
 
+function MiniMetric({
+  label,
+  value,
+  color,
+}) {
+  return (
+    <div className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5">
+      <div className="flex items-center gap-1.5">
+        <span
+          className="h-1.5 w-1.5 rounded-full"
+          style={{
+            backgroundColor: color,
+          }}
+        />
 
+        <span className="truncate text-[8px] font-bold uppercase tracking-wider text-slate-400">
+          {label}
+        </span>
+      </div>
 
+      <p className="mt-1 truncate text-lg font-black tracking-tight text-slate-900">
+        {value}
+      </p>
+    </div>
+  );
+}
+function HealthSignal({
+  label,
+  value,
+  good,
+  icon,
+}) {
+  return (
+    <div
+      className={`rounded-2xl border p-3 ${
+        good
+          ? "border-emerald-100 bg-emerald-50/50"
+          : "border-amber-100 bg-amber-50/50"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className={
+            good
+              ? "text-emerald-600"
+              : "text-amber-600"
+          }
+        >
+          {icon}
+        </span>
+
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${
+            good
+              ? "bg-emerald-500"
+              : "bg-amber-500"
+          }`}
+        />
+      </div>
+
+      <p className="mt-3 text-lg font-black tracking-tight text-slate-900">
+        {value}
+      </p>
+
+      <p className="mt-0.5 text-[8px] font-bold text-slate-400">
+        {label}
+      </p>
+    </div>
+  );
+}
+function formatCompactLocal(value) {
+  const number =
+    Number(value ?? 0) || 0;
+
+  if (number < 1000) {
+    return String(number);
+  }
+
+  if (number < 100000) {
+    return `${Number(
+      (number / 1000).toFixed(1)
+    )}k`;
+  }
+
+  if (number < 10000000) {
+    return `${Number(
+      (number / 100000).toFixed(2)
+    )}L`;
+  }
+
+  return `${Number(
+    (number / 10000000).toFixed(2)
+  )}Cr`;
+}
+
+function PerformanceTooltip({
+  active,
+  payload,
+  brandColor,
+}) {
+  if (!active || !payload?.length) {
+    return null;
+  }
+
+  const data =
+    payload[0]?.payload;
+
+  return (
+    <div className="min-w-[170px] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
+      <p className="mb-3 text-[10px] font-extrabold text-slate-900">
+        {data?.date
+          ? new Date(
+              `${data.date}T00:00:00`
+            ).toLocaleDateString(
+              "en-IN",
+              {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              }
+            )
+          : ""}
+      </p>
+
+      <div className="space-y-2">
+        <TooltipRow
+          label="Scans"
+          value={data?.scans ?? 0}
+          color="#94A3B8"
+        />
+
+        <TooltipRow
+          label="Reviews"
+          value={data?.reviews ?? 0}
+          color={brandColor}
+        />
+
+        <TooltipRow
+          label="Ratings"
+          value={data?.ratings ?? 0}
+          color="#8B5CF6"
+        />
+      </div>
+    </div>
+  );
+}
+function TooltipRow({
+  label,
+  value,
+  color,
+}) {
+  return (
+    <div className="flex items-center justify-between gap-5">
+      <div className="flex items-center gap-2">
+        <span
+          className="h-2 w-2 rounded-full"
+          style={{
+            backgroundColor: color,
+          }}
+        />
+
+        <span className="text-[9px] font-medium text-slate-500">
+          {label}
+        </span>
+      </div>
+
+      <span className="text-[10px] font-extrabold text-slate-900">
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function ChartLegend({
+  label,
+  color,
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span
+        className="h-2 w-2 rounded-full"
+        style={{
+          backgroundColor: color,
+        }}
+      />
+
+      <span className="text-[9px] font-semibold text-slate-500">
+        {label}
+      </span>
+    </div>
+  );
+}
 
 function ModuleCard({ href, icon, title, desc, color }) {
   return (
@@ -62,38 +254,65 @@ function ModuleCard({ href, icon, title, desc, color }) {
   );
 }
 
-function StatItem({ title, value, sub, icon, color, loading }) {
+function StatItem({
+  title,
+  value,
+  sub,
+  icon,
+  color,
+  loading,
+}) {
   return (
-    <div className="bg-slate-50 border border-slate-100 rounded-2xl p-2.5 sm:p-4 hover:border-slate-200 hover:shadow-sm transition-all duration-200 group flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-      
-      {/* Design System Rule: Section Eyebrow (Crucial for this look) */}
-      <div className="text-[8px] sm:text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1 sm:gap-1.5 mb-2 overflow-hidden">
-        <span 
-          style={{ color }} 
-          className="transition-transform duration-300 group-hover:scale-110 shrink-0"
+    <div className="group relative min-w-0 border-b  border-slate-200/70 bg-white px-3 py-3 transition-all duration-200 hover:bg-slate-50/70 sm:px-4 sm:py-3.5">
+      {/* Top row */}
+      <div className="flex min-w-0 items-center gap-2">
+        <span
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
+          style={{
+            color,
+            backgroundColor: `${color}10`,
+          }}
         >
           {icon}
         </span>
-        <span className="truncate">{title}</span>
+
+        <span className="min-w-0 truncate text-[9px] font-bold text-slate-400 sm:text-[10px]">
+          {title}
+        </span>
       </div>
 
-      <div className="mt-auto">
-        {/* Large Typography Value */}
-        <span className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 block mb-0.5 truncate">
-          {loading ? (
-            <span className="inline-block w-8 sm:w-12 h-5 sm:h-7 bg-slate-200 rounded animate-pulse" />
-          ) : (
-            value
-          )}
-        </span>
-        
-        {/* Design System Rule: Body / Subtext */}
-        {sub && (
-          <span className="text-[9px] sm:text-[11px] font-medium text-slate-500 leading-relaxed block truncate">
-            {sub}
-          </span>
+      {/* Value */}
+      <div className="mt-1.5 flex min-w-0 items-end justify-between gap-2">
+        {loading ? (
+          <>
+            <div className="h-6 w-14 animate-pulse rounded-md bg-slate-100 sm:h-7 sm:w-16" />
+
+            <div className="h-2.5 w-10 animate-pulse rounded bg-slate-100" />
+          </>
+        ) : (
+          <>
+            <span className="min-w-0 truncate text-[22px] font-black leading-none tracking-[-0.04em] text-slate-950 sm:text-[28px]">
+              {value}
+            </span>
+
+            {sub && (
+              <span className="max-w-[72px] shrink-0 truncate pb-0.5 text-right text-[8px] font-medium leading-tight text-slate-400 sm:max-w-[100px] sm:text-[9px]">
+                {sub}
+              </span>
+            )}
+          </>
         )}
       </div>
+
+      {/* Accent */}
+      {!loading && (
+        <span
+          className="absolute bottom-0 left-0 h-[2px] w-7 rounded-r-full transition-all duration-300 group-hover:w-12"
+          style={{
+            backgroundColor: color,
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -300,6 +519,7 @@ function AnnouncementsBanner({ announcements = [] }) {
 
 
 export default  function DashboardPage() {
+  const [activityModalOpen, setActivityModalOpen] = useState(false);
   const [greeting, setGreeting] = useState("Welcome");
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState(null);
@@ -365,7 +585,8 @@ const [limitModalOpen, setLimitModalOpen] = useState(false);
     }
   };
 
-  
+
+
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -515,24 +736,6 @@ const saveEditedKeyword = async () => {
   }
 };
 
-  const saveKeywords = async () => {
-    setKeywordSaving(true);
-    try {
-      const response = await fetch("/api/dashboard/keywords", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keywords: workspace.keywords }),
-      });
-      const payload = await apiJson(response);
-      setWorkspace((previous) => ({ ...previous, keywords: payload.keywords }));
-      setMetrics((previous) => ({ ...previous, business: { ...previous.business, keywords: payload.keywords } }));
-    } catch (err) {
-      alert(err.message);
-    } finally {
-      setKeywordSaving(false);
-    }
-  };
 
   const markNotificationsRead = async () => {
     setWorkspace((previous) => ({ ...previous, unreadCount: 0, notifications: previous.notifications.map((item) => ({ ...item, unread: false })) }));
@@ -584,24 +787,20 @@ const saveEditedKeyword = async () => {
   const brandColor = business?.brandColor || "#3956BC";
   const businessName = business?.businessName || "Sync";
   const planName = (business?.plan || "smart").toString();
+    const chartData =
+  metrics?.chartData || [];
 
-  const chartData = metrics?.chartData || [];
-  const fiveDayData = chartData.slice(-5);
-  const advancedPerformance = (metrics?.performanceData || []).slice(-chartRange);
+const advancedPerformance = (
+  metrics?.chartData || []
+).slice(-chartRange);
+
 
   const startDate = business?.currentPeriodStart ? new Date(business.currentPeriodStart) : null;
   const endDate = business?.currentPeriodEnd ? new Date(business.currentPeriodEnd) : null;
   const daysRemaining = endDate ? Math.ceil((endDate.getTime() - Date.now()) / 86400000) : null;
   const formatDate = (d) => (d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
 
-  const maxRating = useMemo(
-    () => Math.max(1, ...(metrics?.ratingDistribution || []).map((r) => r.count)),
-    [metrics]
-  );
-  const maxKeyword = useMemo(
-    () => Math.max(1, ...(metrics?.keywordUsage || []).map((k) => k.count)),
-    [metrics]
-  );
+
 
   const recommendations = useMemo(() => {
     if (!stats) return [];
@@ -755,6 +954,7 @@ const keywordCount =
 
 
   return (
+    <>
     <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 bg-[#f8fafc] min-h-screen text-slate-700">
 
 <AnnouncementsBanner announcements={announcements} />
@@ -1277,229 +1477,1436 @@ const keywordCount =
     </div>
 
 
-      
-{/* ───────────── CORE METRICS (Bento Box Grid) ───────────── */}
-      <div className="bg-white rounded-3xl border border-slate-200/70 p-3 sm:p-5 shadow-sm mb-6">
-        <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
-          <StatItem loading={loading} title="Total Scans" value={stats?.totalScans ?? 0} sub="QR & NFC hits" icon={<QrCode size={12} />} color="#8B5CF6" />
-          <StatItem loading={loading} title="Reviews" value={stats?.totalReviews ?? 0} sub={`Avg ${stats?.avgRating ?? "0.0"}★`} icon={<Star size={12} />} color="#F59E0B" />
-          <StatItem loading={loading} title="Conversion" value={`${stats?.conversionRate ?? 0}%`} sub="Scan to review" icon={<TrendingUp size={12} />} color="#3B82F6" />
-          <StatItem loading={loading} title="Audience" value={stats?.customerCount ?? 0} sub="Real contacts" icon={<Users size={12} />} color={brandColor || "#3956BC"} />
-          <StatItem loading={loading} title="Shielded" value={stats?.shieldedCount ?? 0} sub={`${stats?.unresolvedCount ?? 0} open`} icon={<ShieldCheck size={12} />} color="#EF4444" />
-          <StatItem loading={loading} title="AI Replies" value={stats?.repliedCount ?? 0} sub={`${stats?.pendingReplies ?? 0} pending`} icon={<Bot size={12} />} color="#6366F1" />
+{/* ───────────── CORE METRICS — COMPACT MATRIX ───────────── */}
+<div className="mb-6 p-5 overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] border border-slate-200/70 bg-white shadow-sm">
+  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+    <StatItem
+      loading={loading}
+      title="Total scans"
+      value={stats?.display?.totalScans ?? "0"}
+      sub="QR & NFC"
+      icon={<QrCode size={14} />}
+      color="#8B5CF6"
+    />
+
+    <StatItem
+      loading={loading}
+      title="Reviews"
+      value={stats?.display?.totalReviews ?? "0"}
+      sub={`Avg ${stats?.avgRating ?? "0.0"}★`}
+      icon={<Star size={14} />}
+      color="#F59E0B"
+    />
+
+    <StatItem
+      loading={loading}
+      title="Conversion"
+      value={`${stats?.conversionRate ?? 0}%`}
+      sub="Scan → review"
+      icon={<TrendingUp size={14} />}
+      color="#3B82F6"
+    />
+
+    <StatItem
+      loading={loading}
+      title="Shielded"
+      value={stats?.display?.shieldedCount ?? "0"}
+      sub={`${stats?.unresolvedCount ?? 0} open`}
+      icon={<ShieldCheck size={14} />}
+      color="#EF4444"
+    />
+
+    <StatItem
+      loading={loading}
+      title="AI replies"
+      value={stats?.display?.repliedCount ?? "0"}
+      sub={`${stats?.pendingReplies ?? 0} pending`}
+      icon={<Bot size={14} />}
+      color="#6366F1"
+    />
+  </div>
+</div>
+   
+
+{/* ───────────── CHARTS + ACTIVITY ───────────── */}
+<div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+
+{/* =====================================================
+    ADVANCED PERFORMANCE GRAPH
+===================================================== */}
+<div className="lg:col-span-2 overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm">
+
+  {/* Header */}
+  <div className="border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
+    <div className="flex flex-col gap-4">
+
+      {/* Title */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#3956BC]">
+              <TrendingUp size={15} />
+            </div>
+
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
+                Performance intelligence
+              </h2>
+
+              <p className="mt-0.5 truncate text-[9px] font-medium text-slate-400 sm:text-[10px]">
+                Your real daily customer activity
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Range selector */}
+        <div className="flex shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-1">
+          {[7, 14, 30].map((days) => (
+            <button
+              key={days}
+              type="button"
+              onClick={() =>
+                setChartRange(days)
+              }
+              className={`min-w-[38px] rounded-lg px-2 py-1.5 text-[9px] font-extrabold transition-all active:scale-[0.98] sm:min-w-[42px] ${
+                chartRange === days
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-400 hover:text-slate-600"
+              }`}
+            >
+              {days}D
+            </button>
+          ))}
         </div>
       </div>
 
+      {/* Summary */}
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-3">
 
-   
+        {/* Scans */}
+        <MiniMetric
+          label="Scans"
+          value={formatCompactLocal(
+            advancedPerformance.reduce(
+              (sum, item) =>
+                sum + Number(item.scans || 0),
+              0
+            )
+          )}
+          color="#94A3B8"
+        />
 
-      {/* ───────────── CHARTS + ACTIVITY ───────────── */}
-      <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
+        {/* Reviews */}
+        <MiniMetric
+          label="Reviews"
+          value={formatCompactLocal(
+            advancedPerformance.reduce(
+              (sum, item) =>
+                sum + Number(item.reviews || 0),
+              0
+            )
+          )}
+          color={brandColor}
+        />
 
-        {/* Traffic analytics */}
-        <div className="lg:col-span-2 bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm flex flex-col">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div><h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Performance Intelligence</h2><p className="text-[11px] font-medium text-slate-500 mt-1">Scans, rating intent, and completed review handoffs.</p></div>
-            <div className="flex bg-slate-100 p-1 rounded-xl w-fit">{[7,14,30].map((days) => <button key={days} onClick={() => setChartRange(days)} className={`px-3 py-1.5 rounded-lg text-[9px] font-extrabold transition-all ${chartRange===days?"bg-white text-slate-900 shadow-sm":"text-slate-400"}`}>{days}D</button>)}</div>
+        {/* Ratings */}
+        <MiniMetric
+          label="Ratings"
+          value={formatCompactLocal(
+            advancedPerformance.reduce(
+              (sum, item) =>
+                sum + Number(item.ratings || 0),
+              0
+            )
+          )}
+          color="#8B5CF6"
+        />
+      </div>
+
+      {/* Legend */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <ChartLegend
+          label="Scans"
+          color="#94A3B8"
+        />
+
+        <ChartLegend
+          label="Reviews"
+          color={brandColor}
+        />
+
+        <ChartLegend
+          label="Ratings"
+          color="#8B5CF6"
+        />
+      </div>
+    </div>
+  </div>
+
+  {/* Graph */}
+  <div className="px-2 py-4 sm:px-5 sm:py-5">
+    {loading ? (
+      <div className="flex h-[260px] items-center justify-center sm:h-[340px]">
+        <div className="text-center">
+          <RefreshCw
+            size={24}
+            className="mx-auto animate-spin text-slate-300"
+          />
+
+          <p className="mt-3 text-[10px] font-semibold text-slate-400">
+            Loading performance...
+          </p>
+        </div>
+      </div>
+    ) : advancedPerformance.length > 0 ? (
+      <div className="h-[260px] w-full sm:h-[340px]">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+        >
+          <ComposedChart
+            data={advancedPerformance}
+            margin={{
+              top: 8,
+              right: 4,
+              left: -20,
+              bottom: 0,
+            }}
+          >
+            <defs>
+              <linearGradient
+                id="reviewGradient"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
+                <stop
+                  offset="0%"
+                  stopColor={brandColor}
+                  stopOpacity={0.9}
+                />
+
+                <stop
+                  offset="100%"
+                  stopColor={brandColor}
+                  stopOpacity={0.18}
+                />
+              </linearGradient>
+
+              <linearGradient
+                id="scanArea"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
+                <stop
+                  offset="0%"
+                  stopColor="#94A3B8"
+                  stopOpacity={0.18}
+                />
+
+                <stop
+                  offset="100%"
+                  stopColor="#94A3B8"
+                  stopOpacity={0}
+                />
+              </linearGradient>
+            </defs>
+
+            <CartesianGrid
+              stroke="#F1F5F9"
+              strokeDasharray="3 3"
+              vertical={false}
+            />
+
+            <XAxis
+              dataKey="date"
+              axisLine={false}
+              tickLine={false}
+              tickMargin={8}
+              interval={
+                chartRange === 30
+                  ? 4
+                  : chartRange === 14
+                    ? 1
+                    : 0
+              }
+              tick={{
+                fill: "#94A3B8",
+                fontSize: 9,
+                fontWeight: 600,
+              }}
+              tickFormatter={(value) =>
+                new Date(
+                  `${value}T00:00:00`
+                ).toLocaleDateString(
+                  "en-IN",
+                  {
+                    day: "numeric",
+                    month: "short",
+                  }
+                )
+              }
+            />
+
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              width={32}
+              allowDecimals={false}
+              tick={{
+                fill: "#94A3B8",
+                fontSize: 9,
+                fontWeight: 600,
+              }}
+            />
+
+            <Tooltip
+              content={
+                <PerformanceTooltip
+                  brandColor={brandColor}
+                />
+              }
+              cursor={{
+                fill: "#F8FAFC",
+              }}
+            />
+
+            {/* Soft scan area */}
+            <Area
+              type="monotone"
+              dataKey="scans"
+              stroke="#94A3B8"
+              strokeWidth={1.5}
+              fill="url(#scanArea)"
+              fillOpacity={1}
+              dot={false}
+              activeDot={{
+                r: 4,
+              }}
+            />
+
+            {/* Review bars */}
+            <Bar
+              dataKey="reviews"
+              name="Reviews"
+              fill="url(#reviewGradient)"
+              radius={[5, 5, 0, 0]}
+              maxBarSize={
+                chartRange === 30
+                  ? 12
+                  : 20
+              }
+            />
+
+            {/* Ratings line */}
+            <Line
+              type="monotone"
+              dataKey="ratings"
+              stroke="#8B5CF6"
+              strokeWidth={2}
+              strokeDasharray="5 4"
+              dot={false}
+              activeDot={{
+                r: 4,
+                strokeWidth: 2,
+                stroke: "#fff",
+              }}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+    ) : (
+      <div className="flex h-[260px] items-center justify-center sm:h-[340px]">
+        <div className="max-w-[280px] text-center">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-300">
+            <TrendingUp size={19} />
           </div>
-          <div className="flex flex-wrap gap-4 mt-4">{[["Scans","#94a3b8"],["Rating starts","#8b5cf6"],["Reviews",brandColor]].map(([label,color]) => <div key={label} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{backgroundColor:color}}></span><span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{label}</span></div>)}</div>
 
-          <div className="w-full h-[250px] sm:h-[310px] mt-3">
-            {loading ? <div className="w-full h-full grid place-items-center text-xs font-semibold text-slate-400 animate-pulse">Syncing real telemetry…</div> : advancedPerformance.length ? (
-              <ResponsiveContainer width="100%" height="100%"><ComposedChart data={advancedPerformance} margin={{top:10,right:8,left:-26,bottom:0}}><defs><linearGradient id="reviewBars" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={brandColor} stopOpacity={1}/><stop offset="100%" stopColor={brandColor} stopOpacity={0.55}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9"/><XAxis dataKey="name" axisLine={false} tickLine={false} interval={chartRange===30?4:chartRange===14?1:0} tick={{fill:"#94a3b8",fontSize:9,fontWeight:600}} dy={10}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#94a3b8",fontSize:10}} allowDecimals={false}/><Tooltip content={<ChartTooltip brandColor={brandColor}/>} cursor={{fill:"#f8fafc"}}/><Bar dataKey="reviews" fill="url(#reviewBars)" radius={[5,5,0,0]} maxBarSize={24}/><Line type="monotone" dataKey="scans" stroke="#94a3b8" strokeWidth={2} dot={false} activeDot={{r:4}}/><Line type="monotone" dataKey="ratings" stroke="#8b5cf6" strokeWidth={2} strokeDasharray="5 4" dot={false}/></ComposedChart></ResponsiveContainer>
-            ) : <div className="w-full h-full grid place-items-center text-xs font-medium text-slate-400">No real activity yet. Print a QR standee to begin.</div>}
+          <p className="mt-3 text-xs font-extrabold text-slate-700">
+            No activity yet
+          </p>
+
+          <p className="mt-1 text-[10px] font-medium leading-relaxed text-slate-400">
+            Your scans, reviews and ratings will appear here
+            as customers interact with your BrandSync experience.
+          </p>
+        </div>
+      </div>
+    )}
+  </div>
+
+  {/* Footer */}
+  <div className="border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:px-5">
+    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-[9px] font-medium text-slate-400">
+        Data refreshes automatically
+      </p>
+
+      <p className="text-[9px] font-semibold text-slate-500">
+        {chartRange} day view
+      </p>
+    </div>
+  </div>
+</div>
+{/* =====================================================
+    LIVE ACTIVITY
+===================================================== */}
+<div className="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm">
+
+  {/* Header */}
+  <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+    <div className="flex min-w-0 items-center gap-2.5">
+      <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+        <Activity size={15} />
+
+        <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+      </div>
+
+      <div className="min-w-0">
+        <h2 className="truncate text-sm font-extrabold tracking-tight text-slate-900">
+          Live activity
+        </h2>
+
+        <p className="mt-0.5 truncate text-[9px] font-medium text-slate-400">
+          Latest customer interactions
+        </p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      onClick={() => {
+        console.log("Opening activity modal");
+        setActivityModalOpen(true);
+      }}
+      className="inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-2 text-[9px] font-extrabold text-[#3956BC] transition-all hover:bg-blue-50 active:scale-[0.98]"
+    >
+      View all
+      <ChevronRight size={13} />
+    </button>
+  </div>
+
+  {/* Only 4 latest activities */}
+  <div className="px-4 sm:px-5">
+    {loading ? (
+      <div className="flex items-center justify-center py-10">
+        <div className="text-center">
+          <RefreshCw
+            size={21}
+            className="mx-auto animate-spin text-slate-200"
+          />
+
+          <p className="mt-2 text-[10px] font-semibold text-slate-400">
+            Syncing activity...
+          </p>
+        </div>
+      </div>
+    ) : metrics?.recentActivity?.length > 0 ? (
+      <div className="divide-y divide-slate-100">
+        {metrics.recentActivity
+          .slice(0, 4)
+          .map((signal) => {
+            const isReview = [
+              "REVIEW_SUBMIT",
+              "RATING",
+              "google_review",
+            ].includes(signal.actionType);
+
+            const isShield =
+              signal.actionType === "SHIELDED";
+
+            return (
+              <div
+                key={signal.id}
+                className="flex items-center gap-3 py-3"
+              >
+                {/* Icon */}
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                    isShield
+                      ? "border-rose-100 bg-rose-50 text-rose-500"
+                      : isReview
+                        ? "border-amber-100 bg-amber-50 text-amber-500"
+                        : "border-blue-100 bg-blue-50 text-blue-500"
+                  }`}
+                >
+                  {isShield ? (
+                    <ShieldCheck size={14} />
+                  ) : isReview ? (
+                    <Star
+                      size={14}
+                      className="fill-current"
+                    />
+                  ) : (
+                    <Smartphone size={14} />
+                  )}
+                </div>
+
+                {/* Activity */}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[10px] font-bold text-slate-800">
+                    {activityLabel(signal)}
+                  </p>
+
+                  <p className="mt-0.5 truncate text-[9px] font-medium text-slate-400">
+                    {signal.customerName || "Anonymous"}
+
+                    {signal.sourceTag && (
+                      <span className="text-indigo-500">
+                        {" "}
+                        · via {signal.sourceTag}
+                      </span>
+                    )}
+                  </p>
+                </div>
+
+                {/* Time */}
+                <span className="shrink-0 text-[8px] font-bold text-slate-400">
+                  {timeAgo(signal.createdAt)}
+                </span>
+              </div>
+            );
+          })}
+      </div>
+    ) : (
+      <div className="py-10 text-center">
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-300">
+          <Activity size={18} />
+        </div>
+
+        <p className="mt-3 text-xs font-bold text-slate-600">
+          No activity yet
+        </p>
+
+        <p className="mt-1 text-[10px] font-medium text-slate-400">
+          Customer interactions will appear here.
+        </p>
+      </div>
+    )}
+  </div>
+
+  {/* Compact footer */}
+  {!loading &&
+    (metrics?.recentActivity?.length || 0) > 4 && (
+      <div className="border-t border-slate-100 px-4 py-3 sm:px-5">
+        <button
+          type="button"
+          onClick={() => {
+            console.log("Opening activity modal from footer");
+            setActivityModalOpen(true);
+          }}
+          className="w-full text-center text-[9px] font-extrabold text-[#3956BC] transition-all hover:text-[#3049a5] active:scale-[0.98]"
+        >
+          View all {metrics.recentActivity.length} activities
+        </button>
+      </div>
+    )}
+</div>
+</div>
+
+ 
+  {/* =====================================================
+    DAILY GROWTH WORKSPACE — AI COMMAND CENTER
+===================================================== */}
+<section className="relative">
+
+  {/* Section heading */}
+  <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
+    <SectionTitle
+      icon={
+        <Sparkles
+          size={16}
+          className="text-emerald-500"
+        />
+      }
+      title="Today's growth workspace"
+    />
+
+    <div className="hidden items-center gap-2 sm:flex">
+      <span className="relative flex h-2 w-2">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+      </span>
+
+      <span className="text-[9px] font-bold text-slate-400">
+        AI workspace active
+      </span>
+    </div>
+  </div>
+
+  <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+
+    {/* =================================================
+        DAILY AI POST — HERO MODULE
+    ================================================= */}
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45 }}
+      className="group relative overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.06)] lg:col-span-7"
+    >
+
+      {/* Animated ambient background */}
+      <motion.div
+        animate={{
+          x: [0, 30, 0],
+          y: [0, -20, 0],
+          scale: [1, 1.12, 1],
+        }}
+        transition={{
+          duration: 9,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl"
+      />
+
+      <motion.div
+        animate={{
+          x: [0, -20, 0],
+          y: [0, 25, 0],
+          scale: [1, 1.08, 1],
+        }}
+        transition={{
+          duration: 11,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-violet-500/15 blur-3xl"
+      />
+
+      {/* Top preview */}
+      <div className="relative min-h-[240px] overflow-hidden bg-[#071425] p-5 text-white sm:min-h-[270px] sm:p-7">
+
+        {/* moving grid */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
+
+        {/* Header */}
+        <div className="relative z-10 flex items-center justify-between gap-3">
+
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-3 py-1.5 backdrop-blur-md">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            </span>
+
+            <span className="text-[8px] font-bold uppercase tracking-[0.16em] text-slate-300">
+              AI generated today
+            </span>
+          </div>
+
+          <span className="text-[9px] font-semibold text-slate-500">
+            {workspace?.dailyPost?.date
+              ? new Date(
+                  workspace.dailyPost.date
+                ).toLocaleDateString("en-IN", {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                })
+              : "Today"}
+          </span>
+        </div>
+
+        {/* Main content */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            delay: 0.15,
+            duration: 0.45,
+          }}
+          className="relative z-10 mt-10 max-w-xl"
+        >
+          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">
+            Today's content
+          </p>
+
+          <h3 className="mt-2 text-2xl font-black leading-tight tracking-[-0.04em] text-white sm:text-3xl">
+            {workspace?.dailyPost?.theme ||
+              "Your brand should be seen today."}
+          </h3>
+
+          <p className="mt-3 max-w-lg text-[10px] font-medium leading-6 text-slate-400 sm:text-[11px]">
+            {workspace?.dailyPost?.caption ||
+              "Your AI-generated post is being prepared for today's audience."}
+          </p>
+        </motion.div>
+
+        {/* Floating AI indicator */}
+        <motion.div
+          animate={{
+            y: [0, -5, 0],
+          }}
+          transition={{
+            duration: 3.5,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute bottom-5 right-5 z-20 hidden rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2 backdrop-blur-md sm:block"
+        >
+          <div className="flex items-center gap-2">
+            <Sparkles
+              size={12}
+              className="text-violet-300"
+            />
+
+            <span className="text-[8px] font-bold text-slate-300">
+              AI ready
+            </span>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Content controls */}
+      <div className="relative z-10 p-5 sm:p-6">
+
+        {/* Caption preview */}
+        <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-[8px] font-extrabold uppercase tracking-wider text-slate-400">
+              Caption preview
+            </span>
+
+            <span className="text-[8px] font-semibold text-slate-300">
+              AI copy
+            </span>
+          </div>
+
+          <p className="line-clamp-4 whitespace-pre-line text-[10px] font-medium leading-6 text-slate-600 sm:text-[11px]">
+            {workspace?.dailyPost?.caption ||
+              "Your automatic daily caption is being prepared…"}
+          </p>
+        </div>
+
+        {/* SEO phrase */}
+        {workspace?.dailyPost?.keyword && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="mt-3 flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-3 py-2.5"
+          >
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+              <KeyRound size={11} />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-[8px] font-bold uppercase tracking-wider text-blue-400">
+                Local SEO phrase
+              </p>
+
+              <p className="truncate text-[10px] font-extrabold text-blue-700">
+                {workspace.dailyPost.keyword}
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Actions */}
+        <div className="mt-4 flex gap-2">
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            type="button"
+            onClick={copyDailyPost}
+            disabled={!workspace?.dailyPost}
+            className={`flex-1 rounded-xl px-4 py-3 text-[10px] font-extrabold ${
+              copiedPost
+                ? "bg-emerald-500 text-white"
+                : "bg-slate-950 text-white hover:bg-slate-800"
+            }`}
+          >
+            <span className="flex items-center justify-center gap-1.5">
+              {copiedPost ? (
+                <Check size={13} />
+              ) : (
+                <Copy size={13} />
+              )}
+
+              {copiedPost
+                ? "Copied"
+                : "Copy today's post"}
+            </span>
+          </motion.button>
+
+          <Link
+            href="/dashboard/brandpost"
+            className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-[10px] font-extrabold text-slate-600 transition-all hover:bg-slate-50"
+          >
+            Edit
+          </Link>
+        </div>
+      </div>
+    </motion.div>
+
+    {/* =================================================
+        SIDE MODULES
+    ================================================= */}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5">
+
+      {/* =================================================
+          AI TUTORIAL MODULE
+      ================================================= */}
+      <motion.div
+        whileHover={{ y: -2 }}
+        transition={{ duration: 0.2 }}
+        className="group relative overflow-hidden rounded-[2rem] border border-slate-800 bg-[#071425] p-5 text-white shadow-[0_12px_40px_rgba(15,23,42,0.12)] sm:p-6"
+      >
+        <motion.div
+          animate={{
+            scale: [1, 1.12, 1],
+            opacity: [0.18, 0.28, 0.18],
+          }}
+          transition={{
+            duration: 7,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-blue-500/20 blur-3xl"
+        />
+
+        <div className="relative z-10 flex h-full flex-col">
+
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-400/20 bg-blue-400/10 px-2.5 py-1 text-[8px] font-bold text-blue-300">
+              <Video size={10} />
+              Quick start
+            </span>
+
+            <span className="text-[8px] font-bold text-slate-500">
+              {workspace?.tutorial?.duration ||
+                "4 min"}
+            </span>
+          </div>
+
+          <div className="mt-8">
+            <motion.div
+              animate={{
+                boxShadow: [
+                  "0 0 0 0 rgba(80,162,255,0.0)",
+                  "0 0 0 12px rgba(80,162,255,0.08)",
+                  "0 0 0 0 rgba(80,162,255,0.0)",
+                ],
+              }}
+              transition={{
+                duration: 2.8,
+                repeat: Infinity,
+              }}
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-950"
+            >
+              <Play
+                size={18}
+                fill="currentColor"
+              />
+            </motion.div>
+
+            <h3 className="mt-5 text-lg font-extrabold tracking-tight">
+              Learn BrandSync
+            </h3>
+
+            <p className="mt-2 text-[10px] font-medium leading-5 text-slate-400">
+              QR setup, AI replies, keyword strategy,
+              Reputation Shield and campaigns.
+            </p>
+          </div>
+
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            type="button"
+            onClick={() =>
+              setVideoOpen(true)
+            }
+            className="mt-auto pt-6"
+          >
+            <span className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-[10px] font-extrabold transition-all group-hover:bg-white/[0.14]">
+              <Play size={12} />
+              Watch tutorial
+            </span>
+          </motion.button>
+        </div>
+      </motion.div>
+
+     
+    </div>
+  </div>
+</section>
+    
+{/* ───────────── REPUTATION + GROWTH HEALTH ───────────── */}
+<section>
+  <SectionTitle
+    icon={
+      <ShieldCheck
+        size={16}
+        className="text-emerald-600"
+      />
+    }
+    title="Reputation & growth health"
+  />
+
+  <div className="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm">
+
+    {/* =====================================================
+        TOP — HEALTH OVERVIEW
+    ====================================================== */}
+    <div className="relative overflow-hidden border-b border-slate-100 p-5 sm:p-6">
+
+      <div
+        className={`pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full blur-3xl ${
+          (stats?.health ?? 0) >= 80
+            ? "bg-emerald-400/10"
+            : (stats?.health ?? 0) >= 60
+              ? "bg-amber-400/10"
+              : "bg-rose-400/10"
+        }`}
+      />
+
+      <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+
+        {/* Health identity */}
+        <div className="flex min-w-0 items-start gap-3">
+          <div
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+              (stats?.health ?? 0) >= 80
+                ? "bg-emerald-50 text-emerald-600"
+                : (stats?.health ?? 0) >= 60
+                  ? "bg-amber-50 text-amber-600"
+                  : "bg-rose-50 text-rose-600"
+            }`}
+          >
+            {(stats?.health ?? 0) >= 80 ? (
+              <CheckCircle2 size={19} />
+            ) : (
+              <ShieldAlert size={19} />
+            )}
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
+                Reputation & growth health
+              </h2>
+
+              <span
+                className={`rounded-full border px-2.5 py-1 text-[8px] font-extrabold ${
+                  (stats?.health ?? 0) >= 80
+                    ? "border-emerald-100 bg-emerald-50 text-emerald-700"
+                    : (stats?.health ?? 0) >= 60
+                      ? "border-amber-100 bg-amber-50 text-amber-700"
+                      : "border-rose-100 bg-rose-50 text-rose-700"
+                }`}
+              >
+                {(stats?.health ?? 0) >= 80
+                  ? "Healthy"
+                  : (stats?.health ?? 0) >= 60
+                    ? "Needs attention"
+                    : "At risk"}
+              </span>
+            </div>
+
+            <p className="mt-1 max-w-2xl text-[10px] font-medium leading-relaxed text-slate-400">
+              A single view of your reputation, customer
+              experience, automation and local growth signals.
+            </p>
           </div>
         </div>
 
-        {/* Live activity */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm flex flex-col">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Live Activity</h2>
-            <Link href="/dashboard/reviews" className="text-[10px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1">
-              View All <ChevronRight size={13} />
-            </Link>
+        {/* Health score */}
+        <div className="flex shrink-0 items-center gap-4">
+          <div className="text-right">
+            <p className="text-[8px] font-bold uppercase tracking-wider text-slate-400">
+              Health score
+            </p>
+
+            <p className="mt-0.5 text-3xl font-black tracking-[-0.05em] text-slate-900">
+              {stats?.health ?? 0}
+              <span className="text-sm font-bold text-slate-300">
+                /100
+              </span>
+            </p>
           </div>
 
-          <div className="flex-1 space-y-2">
-            {loading ? (
-              <div className="text-center py-12">
-                <RefreshCw size={26} className="mx-auto text-slate-200 animate-spin mb-3" />
-                <p className="text-[11px] font-medium text-slate-400">Syncing database logs…</p>
+          <div className="relative h-14 w-14">
+            <svg
+              viewBox="0 0 42 42"
+              className="h-full w-full -rotate-90"
+            >
+              <circle
+                cx="21"
+                cy="21"
+                r="17"
+                fill="none"
+                stroke="#F1F5F9"
+                strokeWidth="4"
+              />
+
+              <circle
+                cx="21"
+                cy="21"
+                r="17"
+                fill="none"
+                stroke={
+                  (stats?.health ?? 0) >= 80
+                    ? "#10B981"
+                    : (stats?.health ?? 0) >= 60
+                      ? "#F59E0B"
+                      : "#EF4444"
+                }
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeDasharray={`${
+                  (stats?.health ?? 0) * 1.068
+                } 108`}
+              />
+            </svg>
+
+            <div className="absolute inset-0 grid place-items-center">
+              <ShieldCheck
+                size={15}
+                className={
+                  (stats?.health ?? 0) >= 80
+                    ? "text-emerald-500"
+                    : (stats?.health ?? 0) >= 60
+                      ? "text-amber-500"
+                      : "text-rose-500"
+                }
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* =====================================================
+        MIDDLE — INSIGHTS + SIGNALS
+    ====================================================== */}
+    <div className="grid gap-5 border-b border-slate-100 p-5 sm:p-6 lg:grid-cols-5">
+
+      {/* ===================================================
+          INSIGHTS / ACTIONS
+      ==================================================== */}
+      <div className="lg:col-span-3">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div>
+            <p className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+              What needs attention
+            </p>
+
+            <p className="mt-0.5 text-[9px] font-medium text-slate-400">
+              Recommended actions for your business
+            </p>
+          </div>
+
+          <Sparkles
+            size={14}
+            className="text-violet-500"
+          />
+        </div>
+
+        {loading ? (
+          <div className="space-y-2.5">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="animate-pulse rounded-2xl border border-slate-100 bg-slate-50 p-4"
+              >
+                <div className="h-3 w-40 rounded bg-slate-200" />
+                <div className="mt-2 h-2.5 w-3/4 rounded bg-slate-200" />
+                <div className="mt-2 h-2.5 w-1/2 rounded bg-slate-200" />
               </div>
-            ) : metrics?.recentActivity?.length > 0 ? (
-              metrics.recentActivity.slice(0, 5).map((signal) => {
-                const isReview = ["REVIEW_SUBMIT", "RATING", "google_review"].includes(signal.actionType);
-                const isShield = signal.actionType === "SHIELDED";
+            ))}
+          </div>
+        ) : recommendations.length > 0 ? (
+          <div className="space-y-2.5">
+            {recommendations.map(
+              (rec, index) => {
+                const RecIcon = rec.icon;
+
                 return (
-                  <div key={signal.id} className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-100 hover:border-slate-200 hover:shadow-sm transition-all group">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                      isShield ? "bg-rose-50 text-rose-500 border-rose-100"
-                        : isReview ? "bg-amber-50 text-amber-500 border-amber-100"
-                        : "bg-blue-50 text-blue-500 border-blue-100"
-                    }`}>
-                      {isShield ? <ShieldCheck size={15} /> : isReview ? <Star size={15} className="fill-current" /> : <Smartphone size={15} />}
+                  <Link
+                    key={`${rec.title}-${index}`}
+                    href={rec.href}
+                    className="group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:border-slate-300 hover:bg-slate-50/60 hover:shadow-sm active:scale-[0.99]"
+                  >
+                    <div
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${rec.tone}`}
+                    >
+                      <RecIcon size={14} />
                     </div>
+
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold text-slate-800 truncate">{activityLabel(signal)}</p>
-                      <p className="text-[9px] text-slate-500 font-medium truncate mt-0.5">
-                        {signal.customerName || "Anonymous"}
-                        {signal.sourceTag && <span className="text-indigo-500"> · via {signal.sourceTag}</span>}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[10px] font-extrabold text-slate-800 sm:text-[11px]">
+                          {rec.title}
+                        </p>
+
+                        {index === 0 && (
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[7px] font-extrabold uppercase tracking-wider text-slate-500">
+                            Priority
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="mt-1 text-[9px] font-medium leading-relaxed text-slate-400 sm:text-[10px]">
+                        {rec.copy}
                       </p>
+
+                      <span className="mt-2 inline-flex items-center gap-1 text-[8px] font-extrabold text-[#3956BC]">
+                        Take action
+                        <ChevronRight
+                          size={11}
+                          className="transition-transform group-hover:translate-x-0.5"
+                        />
+                      </span>
                     </div>
-                    <span className="text-[9px] font-bold text-slate-400 shrink-0 bg-slate-50 px-2 py-1 rounded-md">{timeAgo(signal.createdAt)}</span>
-                  </div>
+                  </Link>
                 );
-              })
-            ) : (
-              <div className="text-center py-12">
-                <Activity size={30} className="mx-auto text-slate-200 mb-3" />
-                <p className="text-[11px] font-medium text-slate-400">No activity yet.</p>
+              }
+            )}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm">
+                <CheckCircle2 size={16} />
               </div>
+
+              <div>
+                <p className="text-[11px] font-extrabold text-emerald-800">
+                  Everything looks healthy
+                </p>
+
+                <p className="mt-1 text-[9px] font-medium leading-relaxed text-emerald-700/70">
+                  No high-priority issues were detected from your
+                  current business activity.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ===================================================
+          CURRENT SIGNALS
+      ==================================================== */}
+      <div className="lg:col-span-2">
+        <div className="mb-3">
+          <p className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+            Current signals
+          </p>
+
+          <p className="mt-0.5 text-[9px] font-medium text-slate-400">
+            Key reputation indicators
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <HealthSignal
+            label="Rating"
+            value={`${stats?.avgRating ?? "0.0"}★`}
+            good={
+              Number(
+                stats?.avgRating ?? 0
+              ) >= 4
+            }
+            icon={<Star size={13} />}
+          />
+
+          <HealthSignal
+            label="Conversion"
+            value={`${stats?.conversionRate ?? 0}%`}
+            good={
+              Number(
+                stats?.conversionRate ?? 0
+              ) >= 30
+            }
+            icon={<TrendingUp size={13} />}
+          />
+
+          <HealthSignal
+            label="Open complaints"
+            value={
+              stats?.unresolvedCount ?? 0
+            }
+            good={
+              Number(
+                stats?.unresolvedCount ?? 0
+              ) === 0
+            }
+            icon={
+              <ShieldAlert size={13} />
+            }
+          />
+
+          <HealthSignal
+            label="Pending replies"
+            value={
+              stats?.pendingReplies ?? 0
+            }
+            good={
+              Number(
+                stats?.pendingReplies ?? 0
+              ) === 0
+            }
+            icon={<Bot size={13} />}
+          />
+        </div>
+      </div>
+    </div>
+
+    {/* =====================================================
+        BOTTOM — SOCIAL + BRANCHES
+    ====================================================== */}
+    <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-5">
+
+      {/* ===================================================
+          SOCIAL PRESENCE
+      ==================================================== */}
+      <div className="lg:col-span-3">
+
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <motion.div
+              animate={{
+                rotate: [0, -4, 4, 0],
+              }}
+              transition={{
+                duration: 5,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-600"
+            >
+              <Megaphone size={14} />
+            </motion.div>
+
+            <div className="min-w-0">
+              <h3 className="text-[10px] font-extrabold text-slate-800 sm:text-[11px]">
+                Social presence
+              </h3>
+
+              <p className="mt-0.5 text-[8px] font-medium text-slate-400">
+                Customer-facing channels
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="text-sm font-black text-slate-900">
+              {workspace?.socialProfile?.connected || 0}
+              <span className="text-[10px] font-semibold text-slate-300">
+                /
+                {workspace?.socialProfile?.total || 3}
+              </span>
+            </span>
+
+            {(workspace?.socialProfile?.missing
+              ?.length || 0) > 0 ? (
+              <span className="rounded-full bg-amber-50 px-2 py-1 text-[7px] font-extrabold text-amber-600">
+                Needs setup
+              </span>
+            ) : (
+              <span className="rounded-full bg-emerald-50 px-2 py-1 text-[7px] font-extrabold text-emerald-600">
+                Connected
+              </span>
             )}
           </div>
         </div>
-      </div>
 
- 
-  
-      {/* ───────────── DAILY GROWTH WORKSPACE ───────────── */}
-      <div>
-        <SectionTitle icon={<CalendarDays size={16} className="text-emerald-600" />} title="Today's Growth Workspace" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
-          {/* Automatic day-wise post */}
-          <div className="lg:col-span-5 bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className={`h-32 sm:h-40 bg-gradient-to-br ${workspace?.dailyPost?.tone || "from-blue-500 to-violet-600"} p-5 sm:p-6 text-white relative overflow-hidden`}>
-              <div className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-white/10"></div><div className="absolute -left-8 -bottom-14 w-36 h-36 rounded-full bg-black/10"></div>
-              <div className="relative z-10 flex justify-between items-start"><span className="inline-flex items-center gap-1 text-[8px] font-extrabold uppercase tracking-widest bg-white/15 border border-white/20 px-2 py-1 rounded-full"><Sparkles size={9} /> Auto-generated today</span><span className="text-[9px] font-bold opacity-70">{workspace?.dailyPost ? new Date(workspace.dailyPost.date).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) : "Today"}</span></div>
-              <h3 className="relative z-10 text-xl sm:text-2xl font-extrabold mt-5">{workspace?.dailyPost?.theme || "Daily Brand Post"}</h3><p className="relative z-10 text-[10px] font-medium text-white/75 mt-1">Ready for Instagram, Facebook, or WhatsApp.</p>
-            </div>
-            <div className="p-5"><p className="text-[11px] text-slate-600 font-medium leading-relaxed whitespace-pre-line line-clamp-6">{workspace?.dailyPost?.caption || "Your automatic daily caption is being prepared…"}</p>{workspace?.dailyPost?.keyword && <div className="mt-3 inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-100 px-2.5 py-1.5 rounded-lg text-[9px] font-bold"><KeyRound size={10} />SEO phrase: {workspace.dailyPost.keyword}</div>}<div className="flex gap-2 mt-4"><button onClick={copyDailyPost} disabled={!workspace?.dailyPost} className={`flex-1 py-3 rounded-xl text-[10px] font-extrabold flex items-center justify-center gap-1.5 ${copiedPost ? "bg-emerald-500 text-white" : "bg-slate-900 text-white"}`}>{copiedPost ? <Check size={13} /> : <Copy size={13} />}{copiedPost ? "Copied" : "Copy today's post"}</button><Link href="/dashboard/brandpost" className="px-4 py-3 bg-slate-100 text-slate-600 rounded-xl text-[10px] font-bold grid place-items-center">Edit</Link></div></div>
-          </div>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {(
+            workspace?.socialProfile?.items || [
+              {
+                key: "instagram",
+                label: "Instagram",
+                connected: false,
+              },
+              {
+                key: "facebook",
+                label: "Facebook",
+                connected: false,
+              },
+              {
+                key: "website",
+                label: "Website",
+                connected: false,
+              },
+            ]
+          ).map((socialItem) => {
+            const Icon =
+              socialItem.key === "instagram"
+                ? Camera
+                : socialItem.key === "facebook"
+                  ? Share2
+                  : Globe2;
 
-          {/* How-to video */}
-          <div className="lg:col-span-4 bg-slate-950 rounded-2xl sm:rounded-3xl border border-slate-800 shadow-xl p-5 sm:p-6 text-white relative overflow-hidden flex flex-col justify-between min-h-[310px]">
-            <div className="absolute -right-20 -top-24 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl"></div><div className="relative z-10"><div className="flex items-center justify-between"><span className="inline-flex items-center gap-1.5 text-[8px] font-extrabold uppercase tracking-widest text-blue-300 bg-blue-500/10 border border-blue-400/20 px-2.5 py-1 rounded-full"><Video size={10} /> Getting started</span><span className="text-[9px] font-bold text-slate-500">{workspace?.tutorial?.duration || "4 min"}</span></div><div className="mt-8 w-14 h-14 rounded-2xl bg-white text-slate-950 grid place-items-center shadow-2xl shadow-blue-500/20"><Play size={22} fill="currentColor" /></div><h3 className="text-xl font-extrabold mt-5">How to use BrandSync</h3><p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-2">Learn QR placement, keyword setup, AI replies, Reputation Shield, and campaign automation in one quick walkthrough.</p></div><button onClick={() => setVideoOpen(true)} className="relative z-10 mt-5 w-full bg-white/10 border border-white/10 hover:bg-white/15 rounded-xl py-3 text-[10px] font-extrabold flex items-center justify-center gap-2"><Play size={12} />Watch tutorial</button>
-          </div>
-
-          {/* Social profile assistant */}
-          <div className="lg:col-span-3 bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
-            <div className="flex items-center justify-between"><div className="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 grid place-items-center"><Megaphone size={17} /></div><span className="text-lg font-extrabold text-slate-900">{workspace?.socialProfile?.connected || 0}/{workspace?.socialProfile?.total || 3}</span></div><h3 className="text-sm font-extrabold text-slate-900 mt-4">Social Presence</h3><p className="text-[9px] font-medium text-slate-400 leading-relaxed mt-1">Connect every channel so customers can discover and trust your brand.</p>
-            <div className="space-y-2 mt-4">{(workspace?.socialProfile?.items || [{ key: "instagram", label: "Instagram", connected: false }, { key: "facebook", label: "Facebook", connected: false }, { key: "website", label: "Website", connected: false }]).map((item) => { const Icon = item.key === "instagram" ? Camera : item.key === "facebook" ? Share2 : Globe2; return <div key={item.key} className={`flex items-center gap-2.5 border rounded-xl p-2.5 ${item.connected ? "bg-emerald-50/50 border-emerald-100" : "bg-amber-50/50 border-amber-100"}`}><Icon size={14} className={item.connected ? "text-emerald-600" : "text-amber-500"} /><span className="text-[10px] font-bold text-slate-700 flex-1">{item.label}</span>{item.connected ? <CheckCircle2 size={13} className="text-emerald-500" /> : <span className="text-[8px] font-extrabold text-amber-600">Missing</span>}</div>; })}</div>
-            {(workspace?.socialProfile?.missing?.length || 0) > 0 ? <Link href="/dashboard/settings" className="mt-4 w-full bg-amber-500 text-white rounded-xl py-3 text-[10px] font-extrabold flex items-center justify-center gap-1.5">Complete profile <ChevronRight size={12} /></Link> : <div className="mt-4 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-xl p-3 text-[9px] font-bold text-center">All social links connected ✓</div>}
-          </div>
-        </div>
-      </div>
-
-      {/* ───────────── AUTOMATION + SHIELD ───────────── */}
-      <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
-
-        {/* Automation health */}
-        <div className="lg:col-span-2 bg-slate-950 rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-xl border border-slate-800 relative overflow-hidden">
-          <div className="absolute -right-16 -top-20 w-64 h-64 rounded-full bg-violet-500/20 blur-3xl"></div>
-          <div className="relative z-10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-[#3956BC] grid place-items-center shadow-lg shadow-violet-500/25">
-                  <BrainCircuit size={20} />
+            return (
+              <motion.div
+                key={socialItem.key}
+                initial={{
+                  opacity: 0,
+                  y: 4,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{
+                  duration: 0.25,
+                }}
+                className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 ${
+                  socialItem.connected
+                    ? "border-emerald-100 bg-emerald-50/50"
+                    : "border-amber-100 bg-amber-50/50"
+                }`}
+              >
+                <div
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white ${
+                    socialItem.connected
+                      ? "text-emerald-600"
+                      : "text-amber-500"
+                  }`}
+                >
+                  <Icon size={12} />
                 </div>
-                <div>
-                  <h2 className="text-base font-extrabold">AI Automation Engine</h2>
-                  <p className="text-[10px] text-slate-400 font-medium mt-0.5 capitalize">
-                    Mode: {business?.automationMode || "assisted"} · {business?.aiLanguage || "English"}
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[9px] font-bold text-slate-700">
+                    {socialItem.label}
+                  </p>
+
+                  <p
+                    className={`mt-0.5 text-[7px] font-semibold ${
+                      socialItem.connected
+                        ? "text-emerald-600"
+                        : "text-amber-600"
+                    }`}
+                  >
+                    {socialItem.connected
+                      ? "Connected"
+                      : "Not connected"}
                   </p>
                 </div>
-              </div>
-              <div className="flex items-center gap-3 bg-white/[0.06] border border-white/10 px-4 py-2.5 rounded-2xl w-fit">
-                <div>
-                  <p className="text-2xl font-extrabold text-emerald-400 leading-none">{loading ? "–" : stats?.automationHealth ?? 0}</p>
-                  <p className="text-[8px] uppercase tracking-wider text-slate-500 font-bold mt-1">health score</p>
-                </div>
-                <Target size={22} className="text-emerald-400" />
-              </div>
-            </div>
 
-            {/* Mini trend */}
-            <div className="h-[110px] -mx-2">
-              {chartData.length > 0 && (
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 5, right: 10, left: 10, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="scanGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#818cf8" stopOpacity={0.5} />
-                        <stop offset="100%" stopColor="#818cf8" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <Tooltip content={<ChartTooltip brandColor={brandColor} />} cursor={{ stroke: "#475569" }} />
-                    <Area type="monotone" dataKey="scans" stroke="#818cf8" strokeWidth={2} fill="url(#scanGradient)" animationDuration={1200} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              )}
-            </div>
+                {socialItem.connected ? (
+                  <CheckCircle2
+                    size={13}
+                    className="shrink-0 text-emerald-500"
+                  />
+                ) : (
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                )}
+              </motion.div>
+            );
+          })}
+        </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
-              {[
-                { label: "Auto replies", value: stats?.repliedCount ?? 0, icon: Bot },
-                { label: "On Google", value: stats?.googleCount ?? 0, icon: ExternalLink },
-                { label: "Intercepted", value: stats?.shieldedCount ?? 0, icon: ShieldCheck },
-                { label: "Contacts", value: stats?.customerCount ?? 0, icon: Users },
-              ].map((item) => (
-                <div key={item.label} className="bg-white/[0.05] border border-white/10 rounded-xl p-3">
-                  <item.icon size={13} className="text-slate-400" />
-                  <p className="text-lg font-extrabold mt-1.5 leading-none">{loading ? "–" : item.value}</p>
-                  <p className="text-[8px] uppercase tracking-wider text-slate-500 font-bold mt-1">{item.label}</p>
-                </div>
-              ))}
-            </div>
-
-            <Link href="/dashboard/reviews" className="inline-flex items-center gap-2 mt-5 bg-white text-slate-950 text-[11px] font-extrabold px-5 py-3 rounded-xl hover:-translate-y-0.5 transition-transform">
-              Open Command Center <ChevronRight size={14} />
-            </Link>
+        {(workspace?.socialProfile?.missing
+          ?.length || 0) > 0 ? (
+          <Link
+            href="/dashboard/settings"
+            className="mt-3 inline-flex items-center gap-1.5 text-[8px] font-extrabold text-[#3956BC]"
+          >
+            Complete social profile
+            <ChevronRight size={11} />
+          </Link>
+        ) : (
+          <div className="mt-3 flex items-center gap-1.5 text-[8px] font-bold text-emerald-600">
+            <CheckCircle2 size={11} />
+            All customer-facing channels connected
           </div>
-        </div>
-
-        {/* AI recommendations */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
-          <SectionTitle icon={<Sparkles size={15} className="text-violet-600" />} title="AI Recommendations" />
-          {loading ? (
-            <div className="h-40 grid place-items-center text-[11px] text-slate-400 animate-pulse">Analyzing…</div>
-          ) : recommendations.length > 0 ? (
-            <div className="space-y-2.5">
-              {recommendations.map((rec, i) => (
-                <Link href={rec.href} key={i} className={`block border rounded-xl p-3 hover:shadow-sm transition-all ${rec.tone}`}>
-                  <div className="flex items-start gap-2">
-                    <rec.icon size={14} className="shrink-0 mt-0.5" />
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-extrabold leading-snug">{rec.title}</p>
-                      <p className="text-[9px] font-medium opacity-80 leading-relaxed mt-1">{rec.copy}</p>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-10">
-              <CheckCircle2 size={28} className="mx-auto text-emerald-500 mb-2" />
-              <p className="text-[11px] font-bold text-slate-700">Everything looks healthy</p>
-              <p className="text-[9px] text-slate-400 mt-1">Your automation is running smoothly.</p>
-            </div>
-          )}
-
-          {/* Branch status */}
-          {metrics?.locations?.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-slate-100">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-2">Branches</p>
-              <div className="space-y-1.5">
-                {metrics.locations.map((loc) => (
-                  <div key={loc.id} className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-semibold text-slate-600 truncate">{loc.name}</span>
-                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${loc.linked ? "bg-emerald-500" : "bg-amber-400"}`}></span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        )}
       </div>
+
+      {/* ===================================================
+          BRANCH HEALTH
+      ==================================================== */}
+      <div className="lg:col-span-2">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-[#3956BC]">
+              <MapPin size={14} />
+            </div>
+
+            <div>
+              <h3 className="text-[10px] font-extrabold text-slate-800 sm:text-[11px]">
+                Branch health
+              </h3>
+
+              <p className="mt-0.5 text-[8px] font-medium text-slate-400">
+                Location connections
+              </p>
+            </div>
+          </div>
+
+          <span className="rounded-full bg-slate-50 px-2 py-1 text-[7px] font-extrabold text-slate-500">
+            {metrics?.locations?.length || 0} locations
+          </span>
+        </div>
+
+        {metrics?.locations?.length > 0 ? (
+          <div className="mt-3 space-y-2">
+            {metrics.locations.map(
+              (location) => (
+                <div
+                  key={location.id}
+                  className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5"
+                >
+                  <span
+                    className={`h-2 w-2 shrink-0 rounded-full ${
+                      location.linked
+                        ? "bg-emerald-500"
+                        : "bg-amber-400"
+                    }`}
+                  />
+
+                  <span className="min-w-0 flex-1 truncate text-[9px] font-bold text-slate-700">
+                    {location.name}
+                  </span>
+
+                  <span
+                    className={`shrink-0 text-[7px] font-extrabold ${
+                      location.linked
+                        ? "text-emerald-600"
+                        : "text-amber-600"
+                    }`}
+                  >
+                    {location.linked
+                      ? "Connected"
+                      : "Missing"}
+                  </span>
+                </div>
+              )
+            )}
+          </div>
+        ) : (
+          <div className="mt-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-4 text-center">
+            <p className="text-[9px] font-bold text-slate-500">
+              No branches configured
+            </p>
+          </div>
+        )}
+
+        <Link
+          href="/dashboard/settings"
+          className="mt-3 inline-flex items-center gap-1.5 text-[8px] font-extrabold text-[#3956BC]"
+        >
+          Manage locations
+          <ChevronRight size={11} />
+        </Link>
+      </div>
+    </div>
+  </div>
+</section>
 
       
       {/* Persistent support launcher */}
@@ -1528,5 +2935,205 @@ const keywordCount =
         <div className="p-3 sm:p-5"><div className="aspect-video w-full bg-slate-950 rounded-2xl overflow-hidden"><iframe src={workspace?.tutorial?.videoUrl} title="BrandSync tutorial" className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div><div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">{[[QrCode,"Place QR"],[KeyRound,"Add keywords"],[Bot,"Run AI replies"],[ShieldCheck,"Resolve feedback"]].map(([Icon,label],index) => <div key={label} className="bg-slate-50 border border-slate-100 rounded-xl p-3 text-center"><div className="w-6 h-6 bg-white border border-slate-200 rounded-lg grid place-items-center mx-auto text-[#3956BC]"><Icon size={12} /></div><p className="text-[9px] font-bold text-slate-600 mt-1.5">{index+1}. {label}</p></div>)}</div></div>
       </Modal>
     </div>
+{/* =====================================================
+    ALL ACTIVITY MODAL
+===================================================== */}
+{activityModalOpen && (
+  <div
+    className="fixed inset-0 z-[9999] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+    onMouseDown={(event) => {
+      if (event.target === event.currentTarget) {
+        setActivityModalOpen(false);
+      }
+    }}
+  >
+    <div className="flex h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:h-[80vh] sm:rounded-3xl">
+
+      {/* ================= MODAL HEADER ================= */}
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <Activity size={16} />
+
+            <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          </div>
+
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-extrabold text-slate-900">
+              Activity history
+            </h3>
+
+            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-400">
+              Latest customer interactions
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            setActivityModalOpen(false)
+          }
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition-all hover:bg-slate-100 active:scale-95"
+          aria-label="Close activity history"
+        >
+          <X size={16} />
+        </button>
+      </div>
+
+      {/* ================= SCROLLABLE ACTIVITY LIST ================= */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {metrics?.recentActivity?.length > 0 ? (
+          <div className="divide-y divide-slate-100">
+            {metrics.recentActivity.map(
+              (signal) => {
+                const isReview = [
+                  "REVIEW_SUBMIT",
+                  "RATING",
+                  "google_review",
+                ].includes(
+                  signal.actionType
+                );
+
+                const isShield =
+                  signal.actionType ===
+                  "SHIELDED";
+
+                return (
+                  <div
+                    key={signal.id}
+                    className="flex items-start gap-3 px-4 py-4 sm:px-5"
+                  >
+                    {/* Icon */}
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                        isShield
+                          ? "border-rose-100 bg-rose-50 text-rose-500"
+                          : isReview
+                            ? "border-amber-100 bg-amber-50 text-amber-500"
+                            : "border-blue-100 bg-blue-50 text-blue-500"
+                      }`}
+                    >
+                      {isShield ? (
+                        <ShieldCheck size={15} />
+                      ) : isReview ? (
+                        <Star
+                          size={15}
+                          className="fill-current"
+                        />
+                      ) : (
+                        <Smartphone size={15} />
+                      )}
+                    </div>
+
+                    {/* Content */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-[11px] font-extrabold text-slate-800">
+                          {activityLabel(
+                            signal
+                          )}
+                        </p>
+
+                        <span className="w-fit rounded-md bg-slate-50 px-2 py-1 text-[8px] font-bold text-slate-400">
+                          {timeAgo(
+                            signal.createdAt
+                          )}
+                        </span>
+                      </div>
+
+                      <p className="mt-1 text-[10px] font-medium text-slate-500">
+                        {signal.customerName ||
+                          "Anonymous"}
+
+                        {signal.sourceTag && (
+                          <span className="text-indigo-500">
+                            {" "}
+                            · via{" "}
+                            {signal.sourceTag}
+                          </span>
+                        )}
+                      </p>
+
+                      {signal.starRating && (
+                        <div className="mt-2 flex items-center gap-1">
+                          {Array.from({
+                            length: 5,
+                          }).map(
+                            (_, index) => (
+                              <Star
+                                key={index}
+                                size={10}
+                                className={
+                                  index <
+                                  signal.starRating
+                                    ? "fill-amber-400 text-amber-400"
+                                    : "text-slate-200"
+                                }
+                              />
+                            )
+                          )}
+                        </div>
+                      )}
+
+                      {signal.keywordUsed && (
+                        <div className="mt-2 max-w-full">
+                          <span className="inline-flex max-w-full rounded-lg bg-slate-50 px-2 py-1 text-[8px] font-semibold text-slate-500">
+                            <span className="truncate">
+                              Keyword:{" "}
+                              {signal.keywordUsed}
+                            </span>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+            )}
+          </div>
+        ) : (
+          <div className="flex h-full min-h-[300px] items-center justify-center px-5">
+            <div className="text-center">
+              <Activity
+                size={24}
+                className="mx-auto text-slate-200"
+              />
+
+              <p className="mt-3 text-xs font-bold text-slate-600">
+                No activity available
+              </p>
+
+              <p className="mt-1 text-[10px] font-medium text-slate-400">
+                New customer interactions will appear here.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ================= MODAL FOOTER ================= */}
+      <div className="flex shrink-0 items-center justify-between border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
+        <span className="text-[9px] font-medium text-slate-400">
+          {metrics?.recentActivity?.length || 0} activities
+        </span>
+
+        <button
+          type="button"
+          onClick={() =>
+            setActivityModalOpen(false)
+          }
+          className="rounded-xl bg-slate-900 px-4 py-2 text-[9px] font-bold text-white transition-all hover:bg-black active:scale-95"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+</>
+    
   );
+
+
 }
