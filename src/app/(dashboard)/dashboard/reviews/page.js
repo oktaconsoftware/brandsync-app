@@ -1,14 +1,9 @@
 "use client";
 
-/* ============================================================================
-   REVIEW COMMAND CENTER — single-file dashboard
-   Everything lives here: AI insights, QR, automation, inbox, shield, growth.
-   Data comes from GET /api/dashboard
-   ========================================================================== */
-
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { motion } from 'framer-motion';
 import {
   MapPin, ExternalLink, MessageCircle, Zap, Sparkles, QrCode, ShieldCheck,
   Settings, Share2, Smartphone, ChevronRight, Bot, TrendingUp, TrendingDown,
@@ -33,12 +28,40 @@ function timeAgo(iso) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-function RichText({ text }) {
-  const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((p, i) =>
-    p.startsWith("**") && p.endsWith("**")
-      ? <strong key={i} className="font-extrabold text-slate-900">{p.slice(2, -2)}</strong>
-      : <span key={i}>{p}</span>
+function ReviewMetric({
+  label,
+  value,
+  sub,
+  danger = false,
+  trendIcon,
+}) {
+  return (
+    <div className="px-3 py-4 text-center sm:px-4">
+      <div
+        className={`flex items-center justify-center gap-1.5 text-lg font-bold tracking-tight ${
+          danger
+            ? "text-rose-500"
+            : "text-slate-900"
+        }`}
+      >
+        {value}
+        {trendIcon}
+      </div>
+
+      <p className="mt-0.5 text-[8px] font-base uppercase tracking-wider text-slate-400">
+        {label}
+      </p>
+
+      <p
+        className={`mt-0.5 text-[8px] font-bold ${
+          danger
+            ? "text-rose-400"
+            : "text-slate-300"
+        }`}
+      >
+        {sub}
+      </p>
+    </div>
   );
 }
 
@@ -141,7 +164,7 @@ function CommandPalette({ locations, pendingCount, onRefresh }) {
         className="w-full flex items-center gap-2.5 bg-white border border-slate-200/60 rounded-2xl px-4 py-3 text-left hover:border-[#4285F4]/40 hover:shadow-sm transition-all active:scale-[0.99] group shadow-sm"
       >
         <Search size={15} className="text-slate-400 group-hover:text-[#4285F4] transition-colors shrink-0" />
-        <span className="text-xs font-semibold text-slate-400 flex-1 truncate">
+        <span className="text-xs font-base text-slate-400 flex-1 truncate">
           Search actions — reply to all, run automation, open QR studio…
         </span>
         <kbd className="hidden sm:flex items-center gap-0.5 text-[10px] font-bold text-slate-400 bg-slate-100 border border-slate-200 px-1.5 py-1 rounded-md shrink-0">
@@ -159,15 +182,15 @@ function CommandPalette({ locations, pendingCount, onRefresh }) {
               <input autoFocus value={query}
                 onChange={(e) => { setQuery(e.target.value); setCursor(0); }}
                 placeholder="Type a command…"
-                className="flex-1 py-4 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent" />
+                className="flex-1 py-4 text-sm font-base text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent" />
               <kbd className="text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-1 rounded shrink-0">ESC</kbd>
             </div>
             <div className="max-h-[52vh] overflow-y-auto py-2">
               {filtered.length === 0 ? (
-                <p className="text-center text-xs font-semibold text-slate-400 py-10">No commands match “{query}”</p>
+                <p className="text-center text-xs font-base text-slate-400 py-10">No commands match “{query}”</p>
               ) : Object.entries(grouped).map(([group, items]) => (
                 <div key={group} className="px-2 pb-1">
-                  <div className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 px-3 py-2">{group}</div>
+                  <div className="text-[9px] font-base uppercase tracking-widest text-slate-400 px-3 py-2">{group}</div>
                   {items.map((c) => {
                     flat++; const idx = flat; const active = idx === cursor;
                     return (
@@ -220,168 +243,537 @@ function Sparkline({ trend }) {
   );
 }
 
-function SentimentDonut({ sentiment }) {
-  const R = 32, C = 2 * Math.PI * R;
-  const segs = [
-    { pct: sentiment.positivePct, color: "#10B981" },
-    { pct: sentiment.neutralPct, color: "#CBD5E1" },
-    { pct: sentiment.negativePct, color: "#F43F5E" },
-  ];
-  let off = 0;
+function InsightStat({
+  label,
+  value,
+  tone = "blue",
+  suffix,
+}) {
+  const styles = {
+    blue: "bg-blue-50/70 border-blue-100 text-[#3956BC]",
+    amber: "bg-amber-50/70 border-amber-100 text-amber-600",
+    green: "bg-emerald-50/70 border-emerald-100 text-emerald-600",
+    rose: "bg-rose-50/70 border-rose-100 text-rose-600",
+  };
+
   return (
-    <div className="relative w-[88px] h-[88px] shrink-0">
-      <svg viewBox="0 0 80 80" className="w-full h-full -rotate-90">
-        <circle cx="40" cy="40" r={R} fill="none" stroke="#F1F5F9" strokeWidth="12" />
-        {segs.map((s, i) => {
-          const len = (s.pct / 100) * C;
-          const el = <circle key={i} cx="40" cy="40" r={R} fill="none" stroke={s.color} strokeWidth="12"
-            strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-off} />;
-          off += len; return el;
-        })}
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-lg font-extrabold text-slate-900 leading-none">{sentiment.positivePct}%</span>
-        <span className="text-[8px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">positive</span>
+    <div
+      className={`rounded-2xl border px-3 py-3 ${styles[tone]}`}
+    >
+      <div className="flex items-end gap-1">
+        <span className="text-xl font-bold tracking-tight text-slate-900">
+          {value}
+        </span>
+
+        {suffix}
       </div>
+
+      <p className="mt-1 text-[9px] font-base  opacity-90">
+        {label}
+      </p>
     </div>
   );
 }
 
-const PRIORITY = {
-  high: { cls: "bg-rose-50 text-rose-600 border-rose-100", icon: <AlertTriangle size={13} /> },
-  medium: { cls: "bg-amber-50 text-amber-600 border-amber-100", icon: <Lightbulb size={13} /> },
-  low: { cls: "bg-emerald-50 text-emerald-600 border-emerald-100", icon: <CircleCheck size={13} /> },
-};
-
-function AiInsights({ digest, onRefresh }) {
+function AiInsights({
+  reviews = [],
+  funnel = {},
+  insights = {},
+  onRefresh,
+}) {
   const [loading, setLoading] = useState(false);
-  const { stats, sentiment, distribution, topics, trend, recommendations } = digest;
-  const maxDist = Math.max(...distribution.map((d) => d.count), 1);
-  const TrendIcon = stats.ratingDelta > 0.05 ? TrendingUp : stats.ratingDelta < -0.05 ? TrendingDown : Minus;
-  const tc = stats.ratingDelta > 0.05 ? "text-emerald-600" : stats.ratingDelta < -0.05 ? "text-rose-500" : "text-slate-400";
 
-  const regen = async () => {
+  const safeReviews = Array.isArray(reviews) ? reviews : [];
+
+  /* =====================================================
+     REAL REVIEW METRICS
+  ====================================================== */
+
+  const now = Date.now();
+  const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
+  const fourteenDaysAgo = now - 14 * 24 * 60 * 60 * 1000;
+
+  const thisWeek = safeReviews.filter((review) => {
+    const time = new Date(review.createdAt).getTime();
+    return Number.isFinite(time) && time >= sevenDaysAgo;
+  });
+
+  const previousWeek = safeReviews.filter((review) => {
+    const time = new Date(review.createdAt).getTime();
+    return Number.isFinite(time) && time >= fourteenDaysAgo && time < sevenDaysAgo;
+  });
+
+  const ratedReviews = safeReviews.filter(
+    (review) =>
+      Number(review.rating) >= 1 &&
+      Number(review.rating) <= 5 &&
+      review.status !== "shielded"
+  );
+
+  const previousRated = previousWeek.filter(
+    (review) =>
+      Number(review.rating) >= 1 &&
+      Number(review.rating) <= 5 &&
+      review.status !== "shielded"
+  );
+
+  const averageRating =
+    ratedReviews.length > 0
+      ? (
+          ratedReviews.reduce((sum, review) => sum + Number(review.rating), 0) /
+          ratedReviews.length
+        ).toFixed(1)
+      : "—";
+
+  const currentAverage =
+    ratedReviews.length > 0
+      ? ratedReviews.reduce((sum, review) => sum + Number(review.rating), 0) /
+        ratedReviews.length
+      : null;
+
+  const previousAverage =
+    previousRated.length > 0
+      ? previousRated.reduce((sum, review) => sum + Number(review.rating), 0) /
+        previousRated.length
+      : null;
+
+  const ratingDelta =
+    currentAverage !== null && previousAverage !== null
+      ? Number((currentAverage - previousAverage).toFixed(1))
+      : 0;
+
+  const pending = safeReviews.filter((review) => review.status === "pending").length;
+  const replied = safeReviews.filter((review) => review.status === "replied").length;
+  const sentToGoogle = safeReviews.filter((review) => review.status === "sent_to_google").length;
+  const shielded = safeReviews.filter((review) => review.status === "shielded").length;
+
+  const responseRate =
+    safeReviews.length > 0
+      ? Math.round(((replied + sentToGoogle) / safeReviews.length) * 100)
+      : 0;
+
+  /* =====================================================
+     RATING TREND
+  ====================================================== */
+
+  const TrendIcon = ratingDelta > 0 ? TrendingUp : ratingDelta < 0 ? TrendingDown : Minus;
+
+  const trendColor =
+    ratingDelta > 0
+      ? "text-emerald-600"
+      : ratingDelta < 0
+        ? "text-rose-600"
+        : "text-slate-500";
+
+  /* =====================================================
+     14 DAY REVIEW TREND
+  ====================================================== */
+
+  const trend = Array.from({ length: 14 }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (13 - index));
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    const dateKey = `${year}-${month}-${day}`;
+
+    const count = safeReviews.filter((review) => {
+      const reviewDate = new Date(review.createdAt);
+      const reviewKey = `${reviewDate.getFullYear()}-${String(
+        reviewDate.getMonth() + 1
+      ).padStart(2, "0")}-${String(reviewDate.getDate()).padStart(2, "0")}`;
+
+      return reviewKey === dateKey;
+    }).length;
+
+    return {
+      date: date.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+      count,
+    };
+  });
+
+  const total14DayReviews = trend.reduce((sum, item) => sum + item.count, 0);
+
+  /* =====================================================
+     RATING DISTRIBUTION
+  ====================================================== */
+
+  const distribution = [5, 4, 3, 2, 1].map((star) => ({
+    star,
+    count: ratedReviews.filter((review) => Number(review.rating) === star).length,
+  }));
+
+  const maxDistribution = Math.max(...distribution.map((item) => item.count), 1);
+
+  /* =====================================================
+     REVIEW TOPICS
+  ====================================================== */
+
+  const topicMap = {};
+
+  safeReviews.forEach((review) => {
+    if (!Array.isArray(review.chips)) return;
+
+    review.chips.forEach((chip) => {
+      const topic = String(chip || "").trim();
+      if (!topic) return;
+      topicMap[topic] = (topicMap[topic] || 0) + 1;
+    });
+  });
+
+  const topics = Object.entries(topicMap)
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, 6)
+    .map(([topic, count]) => ({ topic, count }));
+
+  /* =====================================================
+     ACTIONABLE INSIGHTS
+  ====================================================== */
+
+  const actions = [];
+
+  if (pending > 0) {
+    actions.push({
+      priority: "high",
+      icon: <MessageSquareReply size={16} />,
+      title: `${pending} review${pending === 1 ? "" : "s"} waiting for reply`,
+      detail: "Reply while the interaction is still fresh.",
+      action: "Open inbox",
+      href: "#review-inbox",
+    });
+  }
+
+  if (shielded > 0) {
+    actions.push({
+      priority: "high",
+      icon: <ShieldAlert size={16} />,
+      title: `${shielded} private issue${shielded === 1 ? "" : "s"} open`,
+      detail: "Review the feedback and resolve the underlying problem.",
+      action: "Review feedback",
+      href: "#private-feedback",
+    });
+  }
+
+  if (responseRate < 80 && safeReviews.length > 0) {
+    actions.push({
+      priority: "medium",
+      icon: <Clock size={16} />,
+      title: `Response rate is ${responseRate}%`,
+      detail: "You can improve the consistency of review responses.",
+      action: "Improve response",
+      href: "#review-inbox",
+    });
+  }
+
+  if (currentAverage !== null && currentAverage < 4) {
+    actions.push({
+      priority: "high",
+      icon: <Star size={16} className="fill-current" />,
+      title: `Average rating is ${currentAverage.toFixed(1)}★`,
+      detail: "Inspect lower-rated reviews and identify recurring problems.",
+      action: "Inspect reviews",
+      href: "#review-inbox",
+    });
+  }
+
+  if (ratingDelta < 0) {
+    actions.push({
+      priority: "medium",
+      icon: <TrendingDown size={16} />,
+      title: `Rating dropped ${Math.abs(ratingDelta).toFixed(1)}★`,
+      detail: "Compare the latest reviews with the previous 7-day period.",
+      action: "View trend",
+      href: "#review-inbox",
+    });
+  }
+
+  if (actions.length === 0) {
+    actions.push({
+      priority: "low",
+      icon: <CircleCheck size={16} />,
+      title: "Everything looks healthy",
+      detail: "No immediate review issue requires attention.",
+      action: "View inbox",
+      href: "#review-inbox",
+    });
+  }
+
+  /* =====================================================
+     REFRESH
+  ====================================================== */
+
+  const refresh = async () => {
     setLoading(true);
-    try { await fetch("/api/insights/digest", { method: "POST" }); await onRefresh(); }
-    finally { setLoading(false); }
+    try {
+      await onRefresh?.();
+    } finally {
+      setLoading(false);
+    }
   };
 
+  /* =====================================================
+     UI / RENDER
+  ====================================================== */
+
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-      <div className="p-5 sm:p-6 pb-4 bg-gradient-to-br from-violet-50 via-white to-blue-50/40 border-b border-slate-100">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-violet-500/25 shrink-0 group">
-              <div className="group-hover:scale-110 transition-transform duration-300"><Brain size={20} /></div>
+    <section className="relative overflow-hidden bg-white border border-slate-200 rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-8 shadow-sm mt-6">
+      
+      {/* Signature Ambient Blur Accent */}
+      <div className="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 rounded-full blur-[100px] opacity-20 pointer-events-none bg-blue-500"></div>
+
+      <div className="relative z-10 flex flex-col gap-6 sm:gap-8">
+        
+        {/* ================= HEADER ================= */}
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5">
+          <div className="flex min-w-0 items-start gap-4">
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-md">
+              <Brain size={20} />
+              <span className="absolute -right-1.5 -top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-400" />
             </div>
-            <div className="min-w-0">
-              <h3 className="font-bold text-slate-900 tracking-tight text-sm flex items-center gap-2 flex-wrap">
-                {digest.headline}
-                <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-violet-600 bg-violet-100 border border-violet-200 px-2 py-0.5 rounded-md">
-                  <Sparkles size={9} /> AI Report
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="px-3 py-1.5 bg-slate-900 text-white text-[9px] font-base  tracking-widest rounded-xl ">
+                  Intelligence
                 </span>
-              </h3>
-              <p className="text-[11px] font-medium text-slate-500 leading-relaxed mt-1.5">
-                <RichText text={digest.narrative} />
+                <span className="flex items-center gap-1.5 text-[9px] font-base  tracking-widest text-emerald-600 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-100">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Live Sync
+                </span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-base text-slate-900 tracking-tight">
+                Review Insights
+              </h2>
+              <p className="text-xs sm:text-sm font-medium text-slate-500 mt-1 max-w-xl leading-relaxed">
+                Understand your performance, spot reputation risks, and act on what matters most.
               </p>
             </div>
           </div>
-          <button onClick={regen} disabled={loading} title="Regenerate report"
-            className="shrink-0 w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 flex items-center justify-center hover:border-violet-400 hover:text-violet-600 transition-colors active:scale-95 disabled:opacity-50">
-            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
-          </button>
-        </div>
-      </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-slate-100 border-b border-slate-100">
-        {[
-          { label: "This week", value: stats.thisWeek, suffix: "reviews" },
-          { label: "Avg rating", value: stats.avgNow || "—", suffix: `${stats.ratingDelta >= 0 ? "+" : ""}${stats.ratingDelta}`, trend: true },
-          { label: "Response rate", value: `${stats.responseRate}%`, suffix: "answered" },
-          { label: "Open issues", value: stats.unresolved, suffix: "to resolve", danger: stats.unresolved > 0 },
-        ].map((m, i) => (
-          <div key={i} className="px-3 py-3.5 text-center">
-            <div className={`text-lg font-extrabold ${m.danger ? "text-rose-500" : "text-slate-900"} flex items-center justify-center gap-1`}>
-              {m.value}{m.trend && <TrendIcon size={13} className={tc} />}
-            </div>
-            <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">{m.label}</div>
-            <div className={`text-[9px] font-bold mt-0.5 ${m.trend ? tc : "text-slate-300"}`}>{m.suffix}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 border-b border-slate-100">
-        <div>
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-              <Activity size={11} /> 14-day review flow
-            </span>
-            <span className="text-[10px] font-bold text-slate-400">{trend.reduce((s, t) => s + t.count, 0)} total</span>
-          </div>
-          <Sparkline trend={trend} />
-          <div className="flex justify-between text-[9px] font-bold text-slate-300 mt-1">
-            <span>{trend[0]?.date}</span><span>{trend[trend.length - 1]?.date}</span>
-          </div>
+         
         </div>
-        <div className="flex items-center gap-5">
-          <SentimentDonut sentiment={sentiment} />
-          <div className="flex-1 min-w-0 space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Rating spread</span>
-            {distribution.map((d) => (
-              <div key={d.star} className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-slate-500 w-6 flex items-center gap-0.5 shrink-0">
-                  {d.star}<Star size={8} className="fill-amber-400 text-amber-400" />
+
+        {/* ================= KPI BENTO ================= */}
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          <InsightStat 
+            label="7-day reviews" 
+            value={thisWeek.length} 
+            tone="blue" 
+          />
+          <InsightStat
+            label="Avg rating"
+            value={averageRating}
+            tone="amber"
+            suffix={
+              ratingDelta !== 0 ? (
+                <span className={`flex items-center gap-0.5 text-[9px] font-base uppercase tracking-widest ${trendColor}`}>
+                  <TrendIcon size={10} />
+                  {Math.abs(ratingDelta)}
                 </span>
-                <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div className={`h-full rounded-full animate-grow-bar ${d.star >= 4 ? "bg-[#4285F4]" : d.star === 3 ? "bg-amber-400" : "bg-rose-400"}`}
-                    style={{ width: `${(d.count / maxDist) * 100}%` }} />
-                </div>
-                <span className="text-[9px] font-bold text-slate-400 w-4 text-right shrink-0">{d.count}</span>
+              ) : null
+            }
+          />
+          <InsightStat
+            label="Response"
+            value={`${responseRate}%`}
+            tone={responseRate >= 80 ? "green" : responseRate > 0 ? "amber" : "blue"}
+          />
+          <InsightStat
+            label="Issues"
+            value={shielded}
+            tone={shielded === 0 ? "green" : "rose"}
+          />
+        </div>
+
+        {/* ================= ANALYTICS BENTO ================= */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          
+          {/* Review activity inner card */}
+          <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 shadow-sm">
+            <div className="flex items-start justify-between gap-3 mb-5">
+              <div>
+                <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                  Review activity
+                </p>
+                <p className="mt-1 text-sm font-base tracking-tight text-slate-900">
+                  Last 14 days
+                </p>
               </div>
-            ))}
+              <span className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-slate-500 shadow-sm">
+                {total14DayReviews} Total
+              </span>
+            </div>
+
+            <div className="h-28 w-full sm:h-32">
+              <Sparkline trend={trend} />
+            </div>
+
+            <div className="mt-3 flex items-center justify-between text-[9px] font-bold uppercase tracking-widest text-slate-400">
+              <span>{trend[0]?.date}</span>
+              <span className="flex items-center gap-1.5 text-slate-600">
+                <span className={`h-1.5 w-1.5 rounded-full ${ratingDelta >= 0 ? "bg-emerald-500" : "bg-rose-500"}`} />
+                {ratingDelta > 0 ? `+${ratingDelta}★` : ratingDelta < 0 ? `${ratingDelta}★` : "Stable"}
+              </span>
+              <span>{trend[trend.length - 1]?.date}</span>
+            </div>
+          </div>
+
+          {/* Rating distribution inner card */}
+          <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 shadow-sm">
+            <div className="flex items-start justify-between gap-3 mb-5">
+              <div>
+                <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                  Rating distribution
+                </p>
+                <p className="mt-1 text-sm font-base tracking-tight text-slate-900">
+                  Customer response
+                </p>
+              </div>
+              <span className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-slate-500 shadow-sm">
+                {ratedReviews.length} Rated
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {distribution.map((item) => (
+                <div key={item.star} className="flex items-center gap-3">
+                  <span className="flex w-8 items-center justify-between text-[10px] font-base text-slate-600">
+                    {item.star} <Star size={10} className="fill-amber-400 text-amber-400" />
+                  </span>
+                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200/50">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${(item.count / maxDistribution) * 100}%` }}
+                      transition={{ duration: 0.7, ease: "easeOut" }}
+                      className={`h-full rounded-full ${item.star >= 4 ? "bg-[#3956BC]" : item.star === 3 ? "bg-amber-400" : "bg-rose-400"}`}
+                    />
+                  </div>
+                  <span className="w-6 text-right text-[10px] font-bold text-slate-500">
+                    {item.count}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      {topics.length > 0 && (
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-100">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2.5">What people talk about</span>
-          <div className="flex flex-wrap gap-1.5">
-            {topics.map((t) => {
-              const good = t.praise >= t.concern;
-              return (
-                <span key={t.topic} className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border ${good ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-rose-50 text-rose-600 border-rose-100"}`}>
-                  {t.topic}<span className="opacity-60">{good ? `+${t.praise}` : `−${t.concern}`}</span>
+        {/* ================= CUSTOMER TOPICS ================= */}
+        {topics.length > 0 && (
+          <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 shadow-sm">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-4">
+              <div>
+                <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                  Customer topics
+                </p>
+                <p className="mt-1 text-sm font-base tracking-tight text-slate-900">
+                  What people are talking about
+                </p>
+              </div>
+              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                Based on tags
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              {topics.map((topic) => (
+                <span
+                  key={topic.topic}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-base uppercase tracking-widest text-slate-700 transition-all hover:border-slate-300 hover:bg-slate-100 shadow-sm"
+                >
+                  {topic.topic}
+                  <span className="rounded-lg bg-slate-100 px-1.5 py-0.5 text-[9px] font-base text-slate-500">
+                    {topic.count}
+                  </span>
                 </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ================= ACTION CENTER ================= */}
+        <div>
+          <div className="flex items-end justify-between gap-3 mb-4 px-1">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                Recommended actions
+              </p>
+              <p className="mt-1 text-sm font-base tracking-tight text-slate-900">
+                Focus on what matters
+              </p>
+            </div>
+            <Lightbulb size={18} className="text-amber-500 mb-0.5" />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {actions.slice(0, 4).map((item, index) => {
+              const isHigh = item.priority === "high";
+              const isMedium = item.priority === "medium";
+
+              return (
+                <a
+                  key={`${item.title}-${index}`}
+                  href={item.href}
+                  className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md active:scale-[0.98] hover:bg-white"
+                >
+                  <span
+                    className={`absolute inset-y-0 left-0 w-1 ${
+                      isHigh ? "bg-rose-400" : isMedium ? "bg-amber-400" : "bg-emerald-400"
+                    }`}
+                  />
+                  
+                  <div className="flex items-start gap-3.5">
+                    <div
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
+                        isHigh
+                          ? "border-rose-200 bg-rose-50 text-rose-500"
+                          : isMedium
+                            ? "border-amber-200 bg-amber-50 text-amber-500"
+                            : "border-emerald-200 bg-emerald-50 text-emerald-500"
+                      }`}
+                    >
+                      {item.icon}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-xs font-base text-slate-900 tracking-tight">
+                          {item.title}
+                        </p>
+                        <ChevronRight
+                          size={14}
+                          className="mt-0.5 shrink-0 text-slate-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-slate-600"
+                        />
+                      </div>
+
+                      <p className="mt-1 text-[10px] font-medium leading-relaxed text-slate-500">
+                        {item.detail}
+                      </p>
+
+                      <span
+                        className={`mt-3.5 inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-widest ${
+                          isHigh
+                            ? "border border-rose-200 bg-rose-50 text-rose-600"
+                            : isMedium
+                              ? "border border-amber-200 bg-amber-50 text-amber-600"
+                              : "border border-emerald-200 bg-emerald-50 text-emerald-600"
+                        }`}
+                      >
+                        {item.action}
+                      </span>
+                    </div>
+                  </div>
+                </a>
               );
             })}
           </div>
         </div>
-      )}
 
-      <div className="p-5 sm:p-6">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-3">
-          <Lightbulb size={11} /> AI recommendations
-        </span>
-        <div className="space-y-2">
-          {recommendations.map((r, i) => {
-            const p = PRIORITY[r.priority] || PRIORITY.low;
-            return (
-              <div key={i} className="flex items-start gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50/60 animate-fade-up" style={{ animationDelay: `${i * 60}ms` }}>
-                <span className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${p.cls}`}>{p.icon}</span>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold tracking-tight text-slate-900">{r.title}</div>
-                  <div className="text-[11px] font-medium text-slate-500 leading-snug mt-0.5">{r.detail}</div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
       </div>
-    </div>
+    </section>
   );
 }
-
 /* ═══════════════════════ 3. QR SWITCHER + SCAN FUNNEL ═════════════════════ */
 
 function QrSwitcher({ locations, standTagline }) {
@@ -664,7 +1056,7 @@ function HighlightedReply({ text, seoPhrase }) {
   return (
     <p className="text-xs text-slate-700 leading-relaxed">
       {text.slice(0, idx)}
-      <mark className="bg-amber-100 text-amber-800 font-semibold rounded px-0.5">{text.slice(idx, idx + seoPhrase.length)}</mark>
+      <mark className="bg-amber-100 text-amber-800 font-base rounded px-0.5">{text.slice(idx, idx + seoPhrase.length)}</mark>
       {text.slice(idx + seoPhrase.length)}
     </p>
   );
@@ -812,7 +1204,7 @@ function ReviewInbox({ initialReviews, seoPhrase, locationsById, onToast }) {
             { label: "Shielded", value: stats.shielded, icon: <ShieldCheck size={13} className="text-rose-500" /> },
           ].map((s) => (
             <div key={s.label} className="bg-slate-50 border border-slate-100 rounded-2xl px-2 py-3 text-center">
-              <div className="flex items-center justify-center gap-1 text-base sm:text-lg font-extrabold text-slate-900">{s.icon} {s.value}</div>
+              <div className="flex items-center justify-center gap-1 text-base sm:text-lg font-base text-slate-900">{s.icon} {s.value}</div>
               <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">{s.label}</div>
             </div>
           ))}
@@ -907,11 +1299,11 @@ function ReviewInbox({ initialReviews, seoPhrase, locationsById, onToast }) {
 
                     {variants[review.id] && (
                       <div className="mt-2.5 space-y-1.5 animate-fade-up">
-                        <span className="text-[9px] font-extrabold uppercase tracking-wider text-violet-500">Pick a tone</span>
+                        <span className="text-[9px] font-base uppercase tracking-wider text-violet-500">Pick a tone</span>
                         {variants[review.id].map((v) => (
                           <button key={v.tone} onClick={() => applyVariant(review.id, v.text)} disabled={busyId === review.id}
                             className="w-full text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] disabled:opacity-50">
-                            <span className="text-[9px] font-extrabold uppercase tracking-wider text-violet-600 flex items-center gap-1 mb-1">{v.emoji} {v.label}</span>
+                            <span className="text-[9px] font-base uppercase tracking-wider text-violet-600 flex items-center gap-1 mb-1">{v.emoji} {v.label}</span>
                             <span className="text-[11px] text-slate-600 leading-snug block">{v.text}</span>
                           </button>
                         ))}
@@ -924,7 +1316,7 @@ function ReviewInbox({ initialReviews, seoPhrase, locationsById, onToast }) {
 
             {review.status === "pending" && (
               <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                <span className="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] font-base text-slate-400 flex items-center gap-1">
                   <Sparkles size={11} className="text-amber-400" /> Uses keyword:
                   <span className="text-slate-600 truncate max-w-[140px] sm:max-w-none">&ldquo;{seoPhrase}&rdquo;</span>
                 </span>
@@ -1096,7 +1488,7 @@ function PrivateFeedbackPanel({ initialFeedback, locationsById }) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <Stars rating={f.rating} size={11} />
                     <span className="text-[10px] font-bold text-slate-400">{timeAgo(f.createdAt)}</span>
-                    <span className="text-[10px] font-semibold text-slate-400 truncate">· {locationsById[f.locationId] || "Branch"}</span>
+                    <span className="text-[10px] font-base text-slate-400 truncate">· {locationsById[f.locationId] || "Branch"}</span>
                   </div>
                   <p className="text-xs text-slate-700 leading-relaxed mt-1.5">{f.feedback}</p>
                   {f.customerPhone && (
@@ -1289,7 +1681,7 @@ export default function ReviewsDashboard() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[110] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl animate-in slide-in-from-top-4 flex items-center gap-2">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[110] bg-slate-900 text-white text-xs font-base px-4 py-2.5 rounded-xl shadow-xl animate-in slide-in-from-top-4 flex items-center gap-2">
           <CheckCircle2 size={14} className="text-emerald-400" /> {toast}
         </div>
       )}
@@ -1302,7 +1694,12 @@ export default function ReviewsDashboard() {
 
       <CommandPalette locations={locations} pendingCount={pendingCount} onRefresh={load} />
 
-      <AiInsights digest={digest} onRefresh={load} />
+      <AiInsights
+  reviews={reviews}
+  funnel={funnel}
+  insights={insights}
+  onRefresh={load}
+/>
 
         <Section icon={<QrCode size={18} />} iconBg="bg-slate-900 text-white" title="Tap-to-Review QR">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">

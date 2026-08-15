@@ -81,7 +81,6 @@ const SIZES = {
   tent:    { label: "Table Tent · A6",  w: 420, h: 594 },
   a5:      { label: "Standee · A5",     w: 500, h: 707 },
   a4:      { label: "Poster · A4",      w: 595, h: 842 },
-  sticker: { label: "Sticker · Square", w: 500, h: 500 },
 };
 
 const THEMES = {
@@ -125,9 +124,10 @@ const StandeeCanvas = forwardRef(function StandeeCanvas(
   const S = SIZES[size] || SIZES.tent;
   const T = THEMES[theme] || THEMES.light;
   const isSquare = size === "sticker";
-  const k = S.w / 510;
+  const k = S.w / 540;
   const px = (n) => `${Math.round(n * k)}px`;
-  const qrBox = Math.round(isSquare ? S.w * 0.46 : S.w * 0.56);
+  
+  const qrBox = Math.round(isSquare ? S.w * 0.44 : S.w * 0.52);
 
   return (
     <div
@@ -137,28 +137,54 @@ const StandeeCanvas = forwardRef(function StandeeCanvas(
         background: theme === "brand" ? `linear-gradient(160deg, ${T.bg} 0%, #FFFFFF 55%)` : T.bg,
         borderRadius: px(28), overflow: "hidden", position: "relative",
         display: "flex", flexDirection: "column", alignItems: "center",
-        justifyContent: isSquare ? "center" : "flex-start",
-        padding: `${px(isSquare ? 26 : 34)} ${px(28)}`, boxSizing: "border-box",
+        justifyContent: "flex-start",
+        padding: `${px(isSquare ? 24 : 32)} ${px(24)}`, boxSizing: "border-box",
         fontFamily: "Manrope, Inter, system-ui, sans-serif",
-        border: `2px solid ${T.line}`,
+        border: `1px solid ${T.line}`,
       }}
     >
+      {/* 1. Top Google Accent Bar */}
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: px(7),
         background: "linear-gradient(90deg, #4285F4 0%, #EA4335 33%, #FBBC04 66%, #34A853 100%)" }} />
 
-      <div style={{ display: "flex", gap: px(6), marginTop: px(isSquare ? 0 : 10), marginBottom: px(14) }}>
-        {GOOGLE_DOTS.map((c) => <div key={c} style={{ width: px(9), height: px(9), borderRadius: "50%", background: c }} />)}
+      {/* 2. Official Google Review Logo (Size Greatly Increased) */}
+      <img 
+        src="/Google_review.png" 
+        alt="Google Review" 
+        style={{ 
+          height: px(isSquare ? 72 : 72), // Much larger now
+          objectFit: "contain",
+          marginTop: px(isSquare ? 4 : 8), 
+          marginBottom: px(8) 
+        }} 
+      />
+
+      {/* 3. Business Name (Fixed alignment and size) */}
+      <div style={{ 
+        fontSize: px(isSquare ? 20 : 26), 
+        fontWeight: 900, 
+        color: T.text,
+        letterSpacing: "-0.02em", 
+        textAlign: "center",
+        lineHeight: 1.2,
+        maxWidth: "95%", 
+        marginBottom: px(14) 
+      }}>
+        {businessName}
       </div>
 
-      <div style={{ fontSize: px(isSquare ? 26 : 30), lineHeight: 1.15, fontWeight: 800, color: T.text,
+      {/* 4. Headline */}
+      {/* <div style={{ fontSize: px(isSquare ? 22 : 26), lineHeight: 1.2, fontWeight: 800, color: T.text,
         textAlign: "center", letterSpacing: "-0.02em", maxWidth: "94%" }}>
         {headline}
-      </div>
+      </div> */}
 
-      <div style={{ display: "flex", gap: px(4), marginTop: px(12), marginBottom: px(isSquare ? 12 : 10) }}>
+      {/* 5. Stars */}
+      <div style={{ display: "flex", gap: px(4), marginTop: px(8), marginBottom: px(isSquare ? 10 : 8) }}>
         {[0, 1, 2, 3, 4].map((i) => <StarGlyph key={i} size={px(isSquare ? 20 : 24)} color="#FBBC04" />)}
       </div>
 
+      {/* 6. Subline */}
       {subline && !isSquare && (
         <div style={{ fontSize: px(13), lineHeight: 1.45, fontWeight: 500, color: T.sub,
           textAlign: "center", maxWidth: "88%", marginBottom: px(16) }}>
@@ -166,33 +192,36 @@ const StandeeCanvas = forwardRef(function StandeeCanvas(
         </div>
       )}
 
-      <div style={{ background: T.qrFrame, padding: px(12), borderRadius: px(20), border: `1px solid ${T.line}`,
+      {/* 7. Centered QR Code Box */}
+      <div style={{ background: T.qrFrame, padding: px(10), borderRadius: px(30), border: `0.2px solid ${T.line}`,
         boxShadow: theme === "midnight" ? "none" : "0 8px 24px rgba(15,23,42,0.08)",
-        display: "flex", alignItems: "center", justifyContent: "center" }}>
+        display: "flex", alignItems: "center", justifyContent: "center", marginTop: px(isSquare ? 4 : 0) }}>
         {qrDataUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={qrDataUrl} alt="Review QR code" width={qrBox} height={qrBox}
-            style={{ display: "block", width: `${qrBox}px`, height: `${qrBox}px` }} />
+            style={{ display: "block", width: `${qrBox}px`, height: `${qrBox}px`, borderRadius: px(8) }} />
         ) : (
           <div style={{ width: `${qrBox}px`, height: `${qrBox}px`, background: "#F1F5F9", borderRadius: px(10) }} />
         )}
       </div>
 
-      <div style={{ marginTop: px(14), background: accent, color: "#FFFFFF", fontSize: px(12), fontWeight: 800,
-        letterSpacing: "0.08em", textTransform: "uppercase", padding: `${px(9)} ${px(18)}`,
+      {/* 8. Scan Tagline Tag */}
+      <div style={{ marginTop: px(16), background: accent, color: "#FFFFFF", fontSize: px(12), fontWeight: 800,
+        letterSpacing: "0.08em", textTransform: "uppercase", padding: `${px(8)} ${px(16)}`,
         borderRadius: px(999), display: "flex", alignItems: "center", gap: px(7) }}>
-        <svg width={px(13)} height={px(13)} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg width={px(14)} height={px(14)} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
         </svg>
         {tagline}
       </div>
 
+      {/* 9. Optional Steps (Desktop/Tent sizes) */}
       {showSteps && !isSquare && (
-        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "center", gap: px(6), marginTop: px(18), width: "100%" }}>
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "center", gap: px(6), marginTop: px(20), width: "100%" }}>
           {[{ n: "1", t: "Scan" }, { n: "2", t: "Rate" }, { n: "3", t: "Post" }].map((s, i) => (
             <div key={s.n} style={{ display: "flex", alignItems: "center", gap: px(6) }}>
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: px(4) }}>
-                <div style={{ width: px(22), height: px(22), borderRadius: "50%",
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: px(5) }}>
+                <div style={{ width: px(24), height: px(24), borderRadius: "50%",
                   background: theme === "midnight" ? T.panel : "#EEF2FF", color: accent,
                   fontSize: px(11), fontWeight: 800, display: "flex", alignItems: "center",
                   justifyContent: "center", border: `1px solid ${T.line}` }}>
@@ -200,34 +229,26 @@ const StandeeCanvas = forwardRef(function StandeeCanvas(
                 </div>
                 <div style={{ fontSize: px(10), fontWeight: 700, color: T.sub, letterSpacing: "0.04em" }}>{s.t}</div>
               </div>
-              {i < 2 && <div style={{ width: px(18), height: "1px", background: T.line, marginBottom: px(14) }} />}
+              {i < 2 && <div style={{ width: px(18), height: "1.5px", background: T.line, marginBottom: px(16) }} />}
             </div>
           ))}
         </div>
       )}
 
-      {showIncentive && !isSquare && (
-        <div style={{ marginTop: px(14), width: "100%",
-          background: theme === "midnight" ? T.panel : "#FFFBEB",
-          border: `1px dashed ${theme === "midnight" ? T.line : "#FCD34D"}`,
-          color: theme === "midnight" ? "#FCD34D" : "#92400E",
-          borderRadius: px(12), padding: `${px(9)} ${px(12)}`, fontSize: px(11),
-          fontWeight: 700, textAlign: "center", lineHeight: 1.35 }}>
-          🎁 {incentiveText}
+      {/* 11. Bottom Footer (Powered By BrandSync) */}
+      <div style={{ marginTop: "auto", width: "100%", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: px(20) }}>
+        <div style={{ height: "1px", width: "100%", background: T.line, marginBottom: px(12) }} />
+        
+        <div style={{ display: "flex", alignItems: "center", gap: px(6) }}>
+          <span style={{ fontSize: px(9), fontWeight: 700, color: T.sub, letterSpacing: "0.1em" }}>
+            Powered by
+          </span>
+          <img 
+            src={theme === "midnight" ? "/blackbglog.png" : "/whitebglogo.png"} 
+            alt="BrandSync" 
+            style={{ height: px(20), objectFit: "contain", opacity: 0.9 }} 
+          />
         </div>
-      )}
-
-      <div style={{ marginTop: "auto", width: "100%", textAlign: "center", paddingTop: px(14) }}>
-        <div style={{ height: "1px", background: T.line, marginBottom: px(12) }} />
-        <div style={{ fontSize: px(isSquare ? 14 : 16), fontWeight: 800, color: T.text,
-          letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {businessName}
-        </div>
-        {showBadge && (
-          <div style={{ fontSize: px(9), fontWeight: 700, color: T.sub, letterSpacing: "0.14em", textTransform: "uppercase", marginTop: px(5) }}>
-            Verified Google Business
-          </div>
-        )}
       </div>
     </div>
   );
@@ -523,7 +544,7 @@ export default function StandeeStudioPage() {
               <div className="pt-1 divide-y divide-slate-100">
                 <Toggle on={showSteps} onClick={() => setShowSteps(!showSteps)} label="Show 1-2-3 how-to steps" />
                 <Toggle on={showBadge} onClick={() => setShowBadge(!showBadge)} label='Show "Verified Google Business"' />
-                <Toggle on={showIncentive} onClick={() => setShowIncentive(!showIncentive)} label="Show reward strip" />
+               
               </div>
 
               {showIncentive && (
