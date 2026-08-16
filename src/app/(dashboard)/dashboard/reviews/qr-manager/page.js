@@ -878,52 +878,206 @@ function StandeeCanvas({
    SMALL UI COMPONENTS
 ========================================================= */
 
-function ThemeButton({
-  theme,
-  active,
-  onClick,
-}) {
-  const T = THEMES[theme];
+const downloadStandee = async () => {
+  const element = standeeRef.current;
 
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-xl border p-2 text-left transition-all hover:-translate-y-0.5 active:scale-[0.98] ${
-        active
-          ? "border-[#3956BC] bg-blue-50/60 shadow-sm"
-          : "border-slate-200 bg-white hover:border-slate-300"
-      }`}
-    >
-      <div
-        className="h-10 rounded-lg border"
-        style={{
-          background: T.bg,
-          borderColor: T.line,
-        }}
-      >
-        <div
-          className="mt-2 ml-2 h-2 w-10 rounded-full"
-          style={{
-            background: T.accent,
-          }}
-        />
+  if (!element) {
+    window.alert(
+      "Standee preview is not ready yet."
+    );
+    return;
+  }
 
-        <div className="ml-2 mt-1 h-1.5 w-7 rounded-full bg-slate-200" />
-      </div>
+  setBusy(true);
 
-      <p
-        className={`mt-1.5 text-[9px] font-semibold ${
-          active
-            ? "text-[#3956BC]"
-            : "text-slate-700"
-        }`}
-      >
-        {T.short}
-      </p>
-    </button>
-  );
-}
+  try {
+    /* ---------------------------------------------
+       Wait for browser fonts
+    ---------------------------------------------- */
+    if (
+      typeof document !== "undefined" &&
+      document.fonts?.ready
+    ) {
+      await document.fonts.ready;
+    }
+
+    /* ---------------------------------------------
+       Wait for all standee images
+    ---------------------------------------------- */
+    const images =
+      element.querySelectorAll("img");
+
+    await Promise.all(
+      Array.from(images).map(
+        (img) => {
+          if (img.complete) {
+            return Promise.resolve();
+          }
+
+          return new Promise(
+            (resolve) => {
+              const done = () => {
+                img.removeEventListener(
+                  "load",
+                  done
+                );
+
+                img.removeEventListener(
+                  "error",
+                  done
+                );
+
+                resolve();
+              };
+
+              img.addEventListener(
+                "load",
+                done
+              );
+
+              img.addEventListener(
+                "error",
+                done
+              );
+            }
+          );
+        }
+      )
+    );
+
+    /* ---------------------------------------------
+       Small render delay.
+       Important for React QR canvas.
+    ---------------------------------------------- */
+    await new Promise(
+      (resolve) =>
+        requestAnimationFrame(
+          () =>
+            requestAnimationFrame(
+              resolve
+            )
+        )
+    );
+
+    /* ---------------------------------------------
+       Capture ONLY the standee.
+    ---------------------------------------------- */
+
+    const dataUrl =
+      await toPng(
+        element,
+        {
+          cacheBust: true,
+
+          backgroundColor:
+            THEMES[theme]?.bg ||
+            "#FFFFFF",
+
+          width:
+            STANDEE.width,
+
+          height:
+            STANDEE.height,
+
+          canvasWidth:
+            STANDEE.exportWidth,
+
+          canvasHeight:
+            STANDEE.exportHeight,
+
+          pixelRatio: 1,
+
+          /*
+           * Prevent html-to-image from trying
+           * to fetch external font CSS.
+           */
+          skipFonts: true,
+
+          style: {
+            transform:
+              "none",
+
+            transformOrigin:
+              "top left",
+
+            margin:
+              "0",
+
+            position:
+              "relative",
+
+            left:
+              "0",
+
+            top:
+              "0",
+          },
+        }
+      );
+
+    if (
+      !dataUrl ||
+      dataUrl.length < 100
+    ) {
+      throw new Error(
+        "The standee image could not be generated."
+      );
+    }
+
+    /* ---------------------------------------------
+       Download
+    ---------------------------------------------- */
+
+    const safeName =
+      businessName
+        .trim()
+        .replace(
+          /[^a-z0-9]+/gi,
+          "_"
+        )
+        .replace(
+          /^_+|_+$/g,
+          "");
+
+    const fileName =
+      `${safeName || "business"}_google_review_standee.png`;
+
+    const link =
+      document.createElement(
+        "a"
+      );
+
+    link.href =
+      dataUrl;
+
+    link.download =
+      fileName;
+
+    link.style.display =
+      "none";
+
+    document.body.appendChild(
+      link
+    );
+
+    link.click();
+
+    link.remove();
+
+  } catch (error) {
+    console.error(
+      "STANDEE_DOWNLOAD_ERROR:",
+      error
+    );
+
+    window.alert(
+      "Unable to create the standee image. Please refresh the page and try again."
+    );
+
+  } finally {
+    setBusy(false);
+  }
+};
 
 function QRStyleButton({
   item,
@@ -1475,124 +1629,70 @@ const downloadStandee = async () => {
 
   <div className="relative w-full">
 
-   {/* Top action bar */}
-<div className="flex items-center justify-between px-2 py-2 sm:px-3 sm:py-3">
+    {/* Top action bar */}
+    <div className="flex items-center justify-between px-2 py-2 sm:px-3 sm:py-3">
 
-  <p className="text-[8px] font-medium text-slate-400">
-    Live preview
-  </p>
+      <p className="text-[8px] font-medium text-slate-400">
+        Live preview
+      </p>
 
-  <button
-    type="button"
-    onClick={downloadStandee}
-    disabled={busy}
-    className="inline-flex items-center gap-1.5 rounded-xl bg-[#3956BC] px-3 py-2 text-[12px] font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#3049A5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:py-2.5"
-  >
-    {busy ? (
-      <Loader2
-        size={13}
-        className="animate-spin"
-      />
-    ) : (
-      <Download size={14} />
-    )}
-
-    {busy
-      ? "Preparing..."
-      : "Download"}
-  </button>
-</div>
-    {/* =================================================
-        MOBILE-SAFE PREVIEW FRAME
-    ================================================== */}
-    <div className="relative flex w-full justify-center overflow-hidden bg-white px-1 pb-2 pt-1 touch-pan-y overscroll-contain sm:px-2 sm:pb-3 sm:pt-3 md:pb-4 md:pt-5 lg:pb-5 lg:pt-7">
-
-     {/* =================================================
-    PREVIEW FRAME
-================================================== */}
-<div
-  className="
-    relative
-    flex
-    w-full
-    justify-center
-    overflow-hidden
-    bg-white
-
-    px-1
-    pb-2
-    pt-1
-
-    sm:px-2
-    sm:pb-3
-    sm:pt-3
-
-    md:pb-4
-    md:pt-5
-
-    lg:pb-5
-    lg:pt-7
-  "
->
-  <div
-    className="
-      relative
-      h-[520px]
-      w-[375px]
-      max-w-full
-      shrink-0
-
-      sm:h-[590px]
-      sm:w-[430px]
-
-      md:h-[650px]
-      md:w-[470px]
-
-      lg:h-[700px]
-      lg:w-[530px]
-
-      xl:h-[750px]
-      xl:w-[560px]
-    "
-  >
-    <div
-      className="
-        pointer-events-none
-        absolute
-        left-1/2
-        top-1/2
-        -translate-x-1/2
-        -translate-y-1/2
-      "
-    >
-      <div
-        className="
-          origin-center
-          scale-[0.48]
-          sm:scale-[0.54]
-          md:scale-[0.59]
-          lg:scale-[0.64]
-          xl:scale-[0.68]
-        "
+      <button
+        type="button"
+        onClick={downloadStandee}
+        disabled={busy}
+        className="inline-flex items-center gap-1.5 rounded-xl bg-[#3956BC] px-3 py-2 text-[12px] font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#3049A5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:py-2.5"
       >
-        <StandeeCanvas
-          innerRef={standeeRef}
-          theme={theme}
-          accent={accent}
-          headline={headline}
-          subline={subline}
-          businessName={businessName}
-          tagline={tagline}
-          gatewayUrl={gatewayUrl}
-          qrColor={qrColor}
-          qrStyle={qrStyle}
-          showBadge={showBadge}
-          showSteps={showSteps}
-        />
-      </div>
+        {busy ? (
+          <Loader2
+            size={13}
+            className="animate-spin"
+          />
+        ) : (
+          <Download size={14} />
+        )}
+
+        {busy
+          ? "Preparing..."
+          : "Download"}
+      </button>
     </div>
+
+    {/* =================================================
+        RESPONSIVE STANDEE STAGE
+    ================================================== */}
+    <div className="flex w-full justify-center overflow-hidden bg-white px-1 pb-2 pt-1 sm:px-2 sm:pb-3 sm:pt-3 lg:px-4 lg:pb-6 lg:pt-6">
+
+      {/* Mobile scale */}
+      <div className="relative h-[403px] w-[288px] shrink-0 sm:h-[454px] sm:w-[324px] md:h-[496px] md:w-[354px] lg:h-[538px] lg:w-[408px] xl:h-[571px] xl:w-[432px]">
+
+        <div className="absolute left-1/2 top-0 -translate-x-1/2">
+
+          <div className="origin-top scale-[0.48] sm:scale-[0.54] md:scale-[0.59] lg:scale-[0.64] xl:scale-[0.68]">
+
+            <div className="relative left-1/2 -translate-x-1/2">
+  <div
+    ref={standeeRef}
+    className="pointer-events-none"
+  >
+    <StandeeCanvas
+      theme={theme}
+      accent={accent}
+      headline={headline}
+      subline={subline}
+      businessName={businessName}
+      tagline={tagline}
+      gatewayUrl={gatewayUrl}
+      qrColor={qrColor}
+      qrStyle={qrStyle}
+      showBadge={showBadge}
+      showSteps={showSteps}
+    />
   </div>
 </div>
+
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
