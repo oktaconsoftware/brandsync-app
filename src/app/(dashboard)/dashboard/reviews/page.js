@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from 'framer-motion';
 import {
-  MapPin, ExternalLink, MessageCircle, Zap, Sparkles, QrCode, ShieldCheck,
-  Settings, Share2, Smartphone, ChevronRight, Bot, TrendingUp, TrendingDown,
+  MapPin, ExternalLink, Palette , Zap, Sparkles, QrCode, ShieldCheck,
+  Settings, Check, ChevronDown , ChevronRight, Bot, TrendingUp, TrendingDown,
   Minus, Star, Copy, CheckCircle2, Inbox, RefreshCw, MessageSquareReply, Clock,
   Radio, Wand2, Brain, Activity, AlertTriangle, CircleCheck, Lightbulb, Bell,
   PartyPopper, ShieldAlert, UserCheck, Loader2, Languages, CalendarClock, Route,
@@ -14,9 +14,6 @@ import {
   Download, Phone, RotateCcw, MessageCircleWarning, Users, Tag, Send,
 } from "lucide-react";
 
-/* ═══════════════════════════════ helpers ══════════════════════════════════ */
-
-const LANGUAGES = ["English", "Hindi", "Marathi", "Hinglish"];
 
 function timeAgo(iso) {
   if (!iso) return "";
@@ -28,42 +25,7 @@ function timeAgo(iso) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-function ReviewMetric({
-  label,
-  value,
-  sub,
-  danger = false,
-  trendIcon,
-}) {
-  return (
-    <div className="px-3 py-4 text-center sm:px-4">
-      <div
-        className={`flex items-center justify-center gap-1.5 text-lg font-bold tracking-tight ${
-          danger
-            ? "text-rose-500"
-            : "text-slate-900"
-        }`}
-      >
-        {value}
-        {trendIcon}
-      </div>
 
-      <p className="mt-0.5 text-[8px] font-base uppercase tracking-wider text-slate-400">
-        {label}
-      </p>
-
-      <p
-        className={`mt-0.5 text-[8px] font-bold ${
-          danger
-            ? "text-rose-400"
-            : "text-slate-300"
-        }`}
-      >
-        {sub}
-      </p>
-    </div>
-  );
-}
 
 function Section({ icon, iconBg, title, count, action, children }) {
   return (
@@ -776,116 +738,223 @@ function AiInsights({
 }
 /* ═══════════════════════ 3. QR SWITCHER + SCAN FUNNEL ═════════════════════ */
 
-function QrSwitcher({ locations, standTagline }) {
-  const [activeId, setActiveId] = useState(locations[0]?.id ?? null);
-  const [copied, setCopied] = useState(false);
-  const active = locations.find((l) => l.id === activeId) || locations[0];
-  if (!active) return null;
+function QrPerformanceCard({
+  locations = [],
+  funnel,
+  funnelByLocation = {},
+}) {
+  const [activeLocationId, setActiveLocationId] = useState(
+    locations[0]?.id ? String(locations[0].id) : ""
+  );
+
+  /*
+   * Keep selection valid when locations change.
+   */
+  useEffect(() => {
+    if (!locations.length) {
+      setActiveLocationId("");
+      return;
+    }
+
+    const exists = locations.some(
+      (location) => String(location.id) === String(activeLocationId)
+    );
+
+    if (!exists) {
+      setActiveLocationId(String(locations[0].id));
+    }
+  }, [locations, activeLocationId]);
+
+  const activeLocation =
+    locations.find(
+      (location) => String(location.id) === String(activeLocationId)
+    ) || locations[0];
+
+  /*
+   * If the API provides location-specific funnel data, use it.
+   * Otherwise safely fall back to the existing aggregate funnel.
+   */
+  const locationFunnel =
+    activeLocation?.id && funnelByLocation?.[String(activeLocation.id)]
+      ? funnelByLocation[String(activeLocation.id)]
+      : funnel;
+
+  const taps = Number(locationFunnel?.taps?.total || 0);
+  const submitted = Number(locationFunnel?.submitted?.total || 0);
+  const shielded = Number(locationFunnel?.shielded?.total || 0);
+
+  const tapsToday = Number(locationFunnel?.taps?.today || 0);
+  const submittedToday = Number(locationFunnel?.submitted?.today || 0);
+  const shieldedToday = Number(locationFunnel?.shielded?.today || 0);
+
+  const conversion =
+    taps > 0 ? Math.round((submitted / taps) * 100) : 0;
+
+  const insight =
+    taps === 0
+      ? "No QR activity has been recorded yet. Place your standee near checkout, billing or reception where customers naturally finish their visit."
+      : conversion < 10
+      ? "Your QR is receiving visits, but few are becoming reviews. Try a stronger placement and a clearer review request."
+      : conversion < 25
+      ? "Your QR is generating useful activity. Test another customer touchpoint to improve review conversion."
+      : "Your QR is performing well. Consider placing it at additional customer touchpoints.";
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5 sm:p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-      <div className="flex gap-2 overflow-x-auto pb-4 -mx-5 px-5 sm:mx-0 sm:px-0 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {locations.map((loc) => (
-          <button key={loc.id} onClick={() => setActiveId(loc.id)}
-            className={`shrink-0 snap-center px-4 py-2 rounded-xl text-[11px] font-bold transition-all active:scale-95 ${loc.id === activeId ? "bg-[#4285F4] text-white shadow-lg shadow-blue-500/25" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}>
-            {loc.name}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-col sm:flex-row items-center gap-5">
-        <div className="relative shrink-0 group">
-          <div className="absolute -inset-1.5 bg-gradient-to-br from-[#4285F4] to-indigo-500 rounded-3xl opacity-20 blur-md group-hover:opacity-40 transition-opacity duration-500"></div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-<img 
-  key={active.id} 
-  src={`https://quickchart.io/qr?text=${encodeURIComponent(active.reviewUrl || `/review/${active.id}`)}&size=400&margin=1`} 
-  alt={`QR for ${active.name}`}
-  className="relative w-40 h-40 sm:w-44 sm:h-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg animate-fade-up" 
-/>
-          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[9px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-md whitespace-nowrap">
-            {standTagline || "Scan → Review"}
+    <div className="relative overflow-hidden rounded-3xl border border-slate-200/60 bg-white p-4 shadow-sm transition-all duration-300 hover:shadow-md sm:p-6">
+      {/* Background accent */}
+      <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-[#3956BC]/5 blur-3xl" />
+
+      {/* =================================================
+          HEADER
+      ================================================= */}
+      <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-blue-50/50 text-[#3956BC]">
+            <QrCode size={18} />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold tracking-tight text-slate-900">
+              Review QR Performance
+            </h3>
+            <p className="mt-0.5 truncate text-[10px] font-medium text-slate-500">
+              {activeLocation?.name || "All locations"}
+            </p>
           </div>
         </div>
-        <div className="flex-1 w-full text-center sm:text-left">
-          <h3 className="font-bold text-slate-900 text-sm tracking-tight">{active.name}</h3>
-          <p className="text-[11px] font-medium text-slate-400 mt-1 break-all">{active.reviewUrl}</p>
-          <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-4">
-            <Link href={`/dashboard/reviews/qr-manager?location=${active.id}`}
-              className="inline-flex items-center gap-1.5 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-[11px] font-bold hover:bg-black transition-all active:scale-95">
-              <Download size={14} /> Standee Studio
-            </Link>
-            <a href={`/review/${active.id}`} target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-1.5 bg-[#4285F4] text-white px-4 py-2.5 rounded-xl text-[11px] font-bold hover:bg-blue-600 transition-all active:scale-95">
-              <ExternalLink size={14} /> Test Page
-            </a>
-           <button
-  onClick={() => {
-    navigator.clipboard.writeText(`${window.location.origin}/review/${active.id}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2200);
-  }}
-  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[11px] font-bold border transition-all active:scale-95 ${copied ? "bg-emerald-50 text-emerald-600 border-emerald-200" : "bg-white text-slate-600 border-slate-200 hover:border-[#4285F4]"}`}
->
-  {copied ? <CheckCircle2 size={14} /> : <Copy size={14} />}{copied ? "Copied!" : "Copy Link"}
-</button>
+
+        {/* Location switcher */}
+        {locations.length > 1 && (
+          <div className="relative w-full sm:w-auto">
+            <select
+              value={activeLocationId}
+              onChange={(event) => setActiveLocationId(event.target.value)}
+              className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2 pl-3 pr-9 text-[10px] font-semibold text-slate-700 outline-none transition-all hover:border-slate-300 focus:border-[#3956BC] focus:ring-2 focus:ring-[#3956BC]/10 sm:min-w-[170px]"
+            >
+              {locations.map((location) => (
+                <option key={location.id} value={String(location.id)}>
+                  {location.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={13}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
           </div>
-          <p className="text-[10px] font-medium text-slate-400 mt-4 leading-relaxed">
-            4–5★ flow straight to Google · 1–3★ are captured privately by your Reputation Shield.
+        )}
+
+        {locations.length <= 1 && (
+          <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1.5 text-[8px] font-medium text-emerald-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Active
+          </span>
+        )}
+      </div>
+
+      {/* =================================================
+          MAIN PERFORMANCE (Minimal 2-col on mobile)
+      ================================================= */}
+      <div className="relative z-10 mt-5 grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
+        
+        {/* QR taps (1 col -> Side-by-side on mobile) */}
+        <div className="col-span-1 flex flex-col justify-center rounded-2xl border border-slate-100 bg-slate-50/50 p-3.5 sm:p-4">
+          <p className="text-[10px] font-medium text-slate-500">QR Taps</p>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <p className="text-xl font-bold tracking-tight text-slate-900">{taps}</p>
+            <span className="text-[9px] font-medium text-slate-400">+{tapsToday}</span>
+          </div>
+        </div>
+
+        {/* Reviews (1 col -> Side-by-side on mobile) */}
+        <div className="col-span-1 flex flex-col justify-center rounded-2xl border border-emerald-50 bg-emerald-50/30 p-3.5 sm:p-4">
+          <p className="text-[10px] font-medium text-emerald-600">Reviews</p>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <p className="text-xl font-bold tracking-tight text-emerald-700">{submitted}</p>
+            <span className="text-[9px] font-medium text-emerald-500/70">+{submittedToday}</span>
+          </div>
+        </div>
+
+        {/* Conversion (Full width row underneath on mobile, 2 cols on desktop) */}
+        <div className="col-span-2 flex flex-col justify-center rounded-2xl border border-slate-100 bg-white p-3.5 sm:p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-medium text-slate-500">QR → Review Conversion</p>
+            <p className="text-[11px] font-bold text-slate-900">{conversion}%</p>
+          </div>
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-[#3956BC] transition-all duration-700"
+              style={{ width: `${Math.min(conversion, 100)}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* =================================================
+          SHIELD (Forced to single row on mobile)
+      ================================================= */}
+      <div className="relative z-10 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-3.5 sm:p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rose-50 text-rose-500">
+            <ShieldCheck size={14} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold text-slate-800">Reputation Shield</p>
+            <p className="hidden truncate text-[9px] font-medium text-slate-400 sm:block">
+              Lower-rated feedback handled privately.
+            </p>
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="text-sm font-bold text-rose-500">{shielded}</p>
+          <p className="text-[8px] font-medium text-slate-400">+{shieldedToday} protected</p>
+        </div>
+      </div>
+
+      {/* =================================================
+          AI INSIGHT
+      ================================================= */}
+      <div className="relative z-10 mt-3 flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/40 p-3.5">
+        <Sparkles size={13} className="mt-0.5 shrink-0 text-[#3956BC]" />
+        <div className="min-w-0">
+          <p className="text-[9px] font-semibold text-[#3956BC]">Recommended next step</p>
+          <p className="mt-0.5 text-[9px] font-medium leading-relaxed text-slate-600">
+            {insight}
           </p>
         </div>
       </div>
-    </div>
-  );
-}
 
-function ScanFunnel({ funnel }) {
-  const stages = [
-    { key: "taps", label: "QR Taps", sub: "ratings started", ...funnel.taps, bar: "bg-[#4285F4]", text: "text-[#4285F4]", chip: "bg-blue-50 text-[#4285F4] border-blue-100" },
-    { key: "submitted", label: "Reviews Captured", sub: "copied → Google", ...funnel.submitted, bar: "bg-emerald-500", text: "text-emerald-600", chip: "bg-emerald-50 text-emerald-600 border-emerald-100" },
-    { key: "shielded", label: "Shielded", sub: "kept off Google", ...funnel.shielded, bar: "bg-rose-500", text: "text-rose-500", chip: "bg-rose-50 text-rose-500 border-rose-100" },
-  ];
-  const max = Math.max(funnel.taps.total, funnel.submitted.total, funnel.shielded.total, 1);
-  const conv = funnel.taps.total > 0 ? Math.round((funnel.submitted.total / funnel.taps.total) * 100) : 0;
+      {/* =================================================
+          ACTIONS (Side-by-side single row on mobile)
+      ================================================= */}
+      <div className="relative z-10 mt-4 flex gap-2">
+        <Link
+          href={
+            activeLocation?.id
+              ? `/dashboard/reviews/qr-manager?location=${activeLocation.id}`
+              : "/dashboard/reviews/qr-manager"
+          }
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-2 py-3 text-[10px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-black active:scale-[0.98]"
+        >
+          <Palette size={13} />
+          Manage Standee
+        </Link>
 
-  return (
-    <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5 sm:p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-      <div className="flex items-center justify-between gap-3 mb-5">
-        <div>
-          <h3 className="font-bold text-slate-900 tracking-tight text-sm flex items-center gap-2">
-            Scan Performance
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-          </h3>
-          <p className="text-[11px] font-medium text-slate-400 mt-0.5">Every standee tap, measured live</p>
-        </div>
-        <div className="text-right shrink-0">
-          <div className="text-xl font-bold tracking-tight text-slate-900">{conv}%</div>
-          <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">tap → review</div>
-        </div>
-      </div>
-      <div className="space-y-4">
-        {stages.map((s, i) => (
-          <div key={s.key}>
-            <div className="flex items-baseline justify-between mb-1.5">
-              <div className="flex items-baseline gap-2">
-                <span className={`text-lg font-bold tracking-tight ${s.text}`}>{s.total}</span>
-                <span className="text-xs font-bold text-slate-700">{s.label}</span>
-                <span className="text-[10px] font-medium text-slate-400 hidden sm:inline">{s.sub}</span>
-              </div>
-              <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md border ${s.chip}`}>today +{s.today}</span>
-            </div>
-            <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div className={`h-full rounded-full ${s.bar} animate-grow-bar`}
-                style={{ width: `${Math.max((s.total / max) * 100, 3)}%`, animationDelay: `${i * 120}ms` }} />
-            </div>
-          </div>
-        ))}
+        {activeLocation?.id && (
+          <a
+            href={`/review/${activeLocation.id}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-3 text-[10px] font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
+          >
+            <ExternalLink size={13} />
+            Test Link
+          </a>
+        )}
       </div>
     </div>
   );
 }
+
 
 /* ═══════════════════════════ 4. AUTOMATION CENTER ═════════════════════════ */
 
@@ -903,527 +972,1812 @@ const FLOW = [
   { icon: <Sparkles size={14} />, title: "Reply", sub: "AI + SEO keyword" },
 ];
 
-function AutomationCenter({ settings = {}, keywords = [], shopName }) {
-  // 🔥 FIX: Default to {} if settings is null/undefined
-  const [state, setState] = useState(settings || {});
-  const safeState = state || {};
-  const [savingKey, setSavingKey] = useState(null);
+function ReviewInbox({
+  initialReviews = [],
+  seoPhrase,
+  locationsById = {},
+  onToast,
+}) {
+  const [reviews, setReviews] =
+    useState(initialReviews);
 
-  const save = async (patch, key) => {
-    setSavingKey(key);
-    const prev = safeState;
-    setState((s) => ({ ...(s || {}), ...patch }));
-    try {
-      const res = await fetch("/api/business/automation", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setState((s) => ({ ...(s || {}), ...(data.settings || {}) }));
-    } catch { setState(prev); }
-    finally { setTimeout(() => setSavingKey(null), 350); }
-  };
+  const [filter, setFilter] =
+    useState("all");
 
-  // 🔥 FIX: Read from safeState instead of state so it never crashes
-  const active = RULES.filter((r) => safeState[r.key]).length + (safeState.fullAutopilot ? 1 : 0);
+  const [busyId, setBusyId] =
+    useState(null);
 
-  return (
-    <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-      <div className={`p-5 sm:p-6 transition-colors duration-500 ${safeState.fullAutopilot ? "bg-gradient-to-br from-[#4285F4] to-indigo-700" : "bg-slate-900"}`}>
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/20 flex items-center justify-center text-white shrink-0 group">
-              <div className="group-hover:scale-110 transition-transform duration-300"><Bot size={22} /></div>
-            </div>
-            <div className="min-w-0">
-              <h3 className="font-bold text-white tracking-tight text-sm flex items-center gap-2">
-                Full Autopilot
-                {safeState.fullAutopilot && (
-                  <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-400/15 border border-emerald-300/30 px-2 py-0.5 rounded-md">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-300"></span>
-                    </span>Running
-                  </span>
-                )}
-              </h3>
-              <p className="text-[11px] font-medium text-white/70 mt-0.5 truncate">
-                {safeState.fullAutopilot ? `Replying for ${shopName} without you lifting a finger` : "Paused — reviews wait for your manual reply"}
-              </p>
-            </div>
-          </div>
-          <button onClick={() => save({ fullAutopilot: !safeState.fullAutopilot }, "fullAutopilot")} aria-label="Toggle autopilot"
-            className={`relative w-14 h-8 rounded-full transition-colors duration-300 shrink-0 ${safeState.fullAutopilot ? "bg-emerald-400" : "bg-white/20"}`}>
-            <span className={`absolute top-1 w-6 h-6 bg-white rounded-full shadow-md transition-all duration-300 flex items-center justify-center ${safeState.fullAutopilot ? "left-7" : "left-1"}`}>
-              {savingKey === "fullAutopilot" && <Loader2 size={12} className="animate-spin text-slate-400" />}
-            </span>
-          </button>
-        </div>
-        <div className="grid grid-cols-4 gap-2 mt-5">
-          {FLOW.map((f, i) => (
-            <div key={i} className="bg-white/10 backdrop-blur border border-white/10 rounded-xl px-2 py-2.5 text-center">
-              <div className="text-white/90 flex justify-center mb-1">{f.icon}</div>
-              <div className="text-[10px] font-bold text-white">{f.title}</div>
-              <div className="text-[8px] font-medium text-white/60 leading-tight mt-0.5">{f.sub}</div>
-            </div>
-          ))}
-        </div>
-      </div>
+  const [copiedId, setCopiedId] =
+    useState(null);
 
-      <div className="p-5 sm:p-6 space-y-1">
-        <div className="flex items-center justify-between mb-3">
-          <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"><Zap size={13} /> Automation Rules</h4>
-          <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{active}/5 active</span>
-        </div>
-        <div className="divide-y divide-slate-100">
-          {RULES.map((rule) => (
-            <div key={rule.key} className="flex items-center gap-3 py-3">
-              <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${rule.tone}`}>{rule.icon}</div>
-              <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold tracking-tight text-slate-900">{rule.title}</div>
-                <div className="text-[10px] font-medium text-slate-400 leading-snug">{rule.desc}</div>
-              </div>
-              <button onClick={() => save({ [rule.key]: !safeState[rule.key] }, rule.key)}
-                className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${safeState[rule.key] ? "bg-emerald-500" : "bg-slate-200"}`}>
-                <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all flex items-center justify-center ${safeState[rule.key] ? "left-[1.375rem]" : "left-0.5"}`}>
-                  {savingKey === rule.key && <Loader2 size={10} className="animate-spin text-slate-400" />}
-                </span>
-              </button>
-            </div>
-          ))}
-        </div>
+  const [editingId, setEditingId] =
+    useState(null);
 
-        <div className="pt-4 mt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-1.5"><Languages size={11} /> Reply Language</span>
-            <select value={safeState.aiLanguage || "English"} onChange={(e) => save({ aiLanguage: e.target.value }, "aiLanguage")}
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4285F4]">
-              {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
-            </select>
-          </div>
-          {[{ k: "revisitDays", label: "Revisit After" }, { k: "cooldownPeriod", label: "Cooldown" }].map((f) => (
-            <div key={f.k}>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-1.5"><CalendarClock size={11} /> {f.label}</span>
-              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                <input type="number" min="1" value={safeState[f.k] ?? 30}
-                  onChange={(e) => setState((s) => ({ ...(s || {}), [f.k]: e.target.value }))}
-                  onBlur={(e) => save({ [f.k]: e.target.value }, f.k)}
-                  className="w-full bg-transparent text-xs font-bold text-slate-700 focus:outline-none" />
-                <span className="text-[10px] font-bold text-slate-400 shrink-0">days</span>
-              </div>
-            </div>
-          ))}
-        </div>
+  const [drafts, setDrafts] =
+    useState({});
 
-        {(keywords || []).length > 0 && (
-          <div className="pt-4 mt-2 border-t border-slate-100">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 block">SEO keywords injected into every reply</span>
-            <div className="flex flex-wrap gap-1.5">
-              {(keywords || []).map((k, i) => (
-                <span key={i} className={`text-[11px] font-bold px-3 py-1.5 rounded-lg border ${i === 0 ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-slate-50 text-slate-600 border-slate-200"}`}>
-                  {i === 0 && <Sparkles size={10} className="inline mr-1 -mt-0.5" />}{k}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+  const [variants, setVariants] =
+    useState({});
 
-/* ═════════════════════════════ 5. REVIEW INBOX ════════════════════════════ */
+  const [variantBusy, setVariantBusy] =
+    useState(null);
 
-function StatusBadge({ status }) {
-  const map = {
-    pending: { label: "Needs Reply", cls: "bg-amber-50 text-amber-600 border-amber-100", icon: <Clock size={10} /> },
-    replied: { label: "AI Replied", cls: "bg-emerald-50 text-emerald-600 border-emerald-100", icon: <Bot size={10} /> },
-    shielded: { label: "Shielded · Private", cls: "bg-rose-50 text-rose-500 border-rose-100", icon: <ShieldCheck size={10} /> },
-    sent_to_google: { label: "On Google", cls: "bg-blue-50 text-[#4285F4] border-blue-100", icon: <ExternalLink size={10} /> },
-  };
-  const s = map[status] || map.pending;
-  return (
-    <span className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded-md border ${s.cls}`}>
-      {s.icon} {s.label}
-    </span>
-  );
-}
+  useEffect(() => {
+    setReviews(
+      initialReviews || []
+    );
+  }, [initialReviews]);
 
-function HighlightedReply({ text, seoPhrase }) {
-  if (!seoPhrase) return <p className="text-xs text-slate-700 leading-relaxed">{text}</p>;
-  const idx = text.toLowerCase().indexOf(seoPhrase.toLowerCase());
-  if (idx === -1) return <p className="text-xs text-slate-700 leading-relaxed">{text}</p>;
-  return (
-    <p className="text-xs text-slate-700 leading-relaxed">
-      {text.slice(0, idx)}
-      <mark className="bg-amber-100 text-amber-800 font-base rounded px-0.5">{text.slice(idx, idx + seoPhrase.length)}</mark>
-      {text.slice(idx + seoPhrase.length)}
-    </p>
-  );
-}
+  /*
+   * Only customer-facing reviews.
+   * Keep private/shielded feedback in the
+   * separate Private Feedback Vault.
+   */
+  const customerReviews =
+    useMemo(() => {
+      return reviews.filter(
+        (review) =>
+          review.status !==
+            "shielded"
+      );
+    }, [reviews]);
 
-const AVATARS = ["bg-blue-500", "bg-emerald-500", "bg-amber-500", "bg-rose-500", "bg-indigo-500", "bg-teal-500"];
+  const stats =
+    useMemo(() => {
+      const pending =
+        customerReviews.filter(
+          (review) =>
+            review.status ===
+            "pending"
+        ).length;
 
-function ReviewInbox({ initialReviews, seoPhrase, locationsById, onToast }) {
-  const [reviews, setReviews] = useState(initialReviews);
-  const [filter, setFilter] = useState("all");
-  const [busyId, setBusyId] = useState(null);
-  const [bulkBusy, setBulkBusy] = useState(false);
-  const [simBusy, setSimBusy] = useState(false);
-  const [copiedId, setCopiedId] = useState(null);
-  const [variants, setVariants] = useState({});
-  const [variantBusy, setVariantBusy] = useState(null);
+      const drafted =
+        customerReviews.filter(
+          (review) =>
+            review.replyText
+        ).length;
 
-  useEffect(() => { setReviews(initialReviews); }, [initialReviews]);
+      const replied =
+        customerReviews.filter(
+          (review) =>
+            review.status ===
+            "replied"
+        ).length;
 
-  const stats = useMemo(() => {
-    const pending = reviews.filter((r) => r.status === "pending").length;
-    const replied = reviews.filter((r) => r.status === "replied").length;
-    const shielded = reviews.filter((r) => r.status === "shielded").length;
-    const rated = reviews.filter((r) => r.status !== "shielded" && r.status !== "sent_to_google");
-    const avg = rated.length ? (rated.reduce((s, r) => s + r.rating, 0) / rated.length).toFixed(1) : "—";
-    return { total: reviews.length, pending, replied, shielded, avg };
-  }, [reviews]);
+      const rated =
+        customerReviews.filter(
+          (review) =>
+            typeof review.rating ===
+              "number"
+        );
 
-  const visible = useMemo(() => {
-    if (filter === "all") return reviews;
-    return reviews.filter((r) => r.status === filter);
-  }, [reviews, filter]);
+      const avg =
+        rated.length
+          ? (
+              rated.reduce(
+                (sum, review) =>
+                  sum +
+                  Number(
+                    review.rating ||
+                      0
+                  ),
+                0
+              ) /
+              rated.length
+            ).toFixed(1)
+          : "—";
 
-  const generateReply = async (reviewId) => {
-    setBusyId(reviewId);
-    try {
-      const res = await fetch("/api/reviews/reply", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reviewId }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error();
-      setReviews((prev) => prev.map((r) => (r.id === reviewId ? data.review : r)));
-      onToast("AI reply generated ✓");
-    } catch { onToast("Something went wrong — try again"); }
-    finally { setBusyId(null); }
-  };
+      return {
+        total:
+          customerReviews.length,
 
-  const replyAll = async () => {
-    setBulkBusy(true);
-    try {
-      const res = await fetch("/api/reviews/reply-all", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error();
-      setReviews(data.reviews);
-      onToast(`AI replied to ${data.count} review${data.count === 1 ? "" : "s"} ✓`);
-    } catch { onToast("Something went wrong — try again"); }
-    finally { setBulkBusy(false); }
-  };
+        pending,
 
-  const simulate = async () => {
-    setSimBusy(true);
-    try {
-      const res = await fetch("/api/reviews/simulate", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error();
-      setReviews((prev) => [data.review, ...prev]);
-      onToast(data.autoReplied ? "New Google review — AI replied automatically ✓" : "New Google review landed (autopilot off)");
-    } catch { onToast("Something went wrong — try again"); }
-    finally { setSimBusy(false); }
-  };
+        drafted,
 
-  const loadVariants = async (reviewId) => {
-    if (variants[reviewId]) { setVariants((v) => ({ ...v, [reviewId]: null })); return; }
-    setVariantBusy(reviewId);
-    try {
-      const res = await fetch("/api/reviews/variants", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reviewId }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error();
-      setVariants((v) => ({ ...v, [reviewId]: data.variants }));
-    } catch { onToast("Couldn't load variants"); }
-    finally { setVariantBusy(null); }
-  };
+        replied,
 
-  const applyVariant = async (reviewId, text) => {
-    setBusyId(reviewId);
-    try {
-      const res = await fetch("/api/reviews/reply", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reviewId, replyText: text }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error();
-      setReviews((prev) => prev.map((r) => (r.id === reviewId ? data.review : r)));
-      setVariants((v) => ({ ...v, [reviewId]: null }));
-      onToast("Reply applied ✓");
-    } catch { onToast("Something went wrong — try again"); }
-    finally { setBusyId(null); }
-  };
+        avg,
+      };
+    }, [
+      customerReviews,
+    ]);
 
-  const copyReply = (id, text) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2500);
-    onToast("Reply copied — paste it on Google ✓");
-  };
+  const visibleReviews =
+    useMemo(() => {
+      if (
+        filter ===
+        "pending"
+      ) {
+        return customerReviews.filter(
+          (review) =>
+            review.status ===
+            "pending"
+        );
+      }
+
+      if (
+        filter ===
+        "replied"
+      ) {
+        return customerReviews.filter(
+          (review) =>
+            review.status ===
+            "replied"
+        );
+      }
+
+      if (
+        filter ===
+        "needs_reply"
+      ) {
+        return customerReviews.filter(
+          (review) =>
+            review.status ===
+              "pending" &&
+            !review.replyText
+        );
+      }
+
+      return customerReviews;
+    }, [
+      customerReviews,
+      filter,
+    ]);
+
+  /*
+   * AI reply generation.
+   */
+  const generateReply =
+    async (reviewId) => {
+      setBusyId(
+        reviewId
+      );
+
+      try {
+        const response =
+          await fetch(
+            "/api/reviews/reply",
+            {
+              method:
+                "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
+
+              body:
+                JSON.stringify({
+                  reviewId,
+                }),
+            }
+          );
+
+        const data =
+          await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data?.error ||
+              "Failed to generate reply."
+          );
+        }
+
+        setReviews(
+          (previous) =>
+            previous.map(
+              (review) =>
+                review.id ===
+                reviewId
+                  ? data.review
+                  : review
+            )
+        );
+
+        setDrafts(
+          (previous) => ({
+            ...previous,
+            [reviewId]:
+              data.review
+                ?.replyText ||
+              "",
+          })
+        );
+
+        setEditingId(
+          reviewId
+        );
+
+        onToast?.(
+          "AI reply draft generated."
+        );
+      } catch (error) {
+        console.error(
+          "GENERATE_REPLY_ERROR",
+          error
+        );
+
+        onToast?.(
+          error?.message ||
+            "Unable to generate reply."
+        );
+      } finally {
+        setBusyId(null);
+      }
+    };
+
+  /*
+   * Open editor with existing reply.
+   */
+  const startEditing =
+    (review) => {
+      setEditingId(
+        review.id
+      );
+
+      setDrafts(
+        (previous) => ({
+          ...previous,
+          [review.id]:
+            previous[
+              review.id
+            ] ??
+            review.replyText ??
+            "",
+        })
+      );
+    };
+
+  /*
+   * Save custom reply into local state.
+   * Your current API supports /api/reviews/reply.
+   */
+  const saveCustomReply =
+    async (reviewId) => {
+      const replyText =
+        String(
+          drafts[reviewId] ||
+            ""
+        ).trim();
+
+      if (!replyText) {
+        onToast?.(
+          "Write a reply first."
+        );
+        return;
+      }
+
+      setBusyId(
+        reviewId
+      );
+
+      try {
+        const response =
+          await fetch(
+            "/api/reviews/reply",
+            {
+              method:
+                "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
+
+              body:
+                JSON.stringify({
+                  reviewId,
+                  replyText,
+                }),
+            }
+          );
+
+        const data =
+          await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data?.error ||
+              "Unable to save reply."
+          );
+        }
+
+        setReviews(
+          (previous) =>
+            previous.map(
+              (review) =>
+                review.id ===
+                reviewId
+                  ? data.review
+                  : review
+            )
+        );
+
+        setEditingId(
+          null
+        );
+
+        onToast?.(
+          "Reply saved."
+        );
+      } catch (error) {
+        console.error(
+          "SAVE_REPLY_ERROR",
+          error
+        );
+
+        onToast?.(
+          error?.message ||
+            "Unable to save reply."
+        );
+      } finally {
+        setBusyId(null);
+      }
+    };
+
+  /*
+   * Copy the final owner-approved reply.
+   */
+  const copyReply =
+    async (
+      reviewId,
+      replyText
+    ) => {
+      try {
+        await navigator.clipboard.writeText(
+          replyText
+        );
+
+        setCopiedId(
+          reviewId
+        );
+
+        window.setTimeout(
+          () =>
+            setCopiedId(
+              null
+            ),
+          1800
+        );
+
+        onToast?.(
+          "Reply copied. Paste it into Google."
+        );
+      } catch (error) {
+        console.error(
+          "COPY_REPLY_ERROR",
+          error
+        );
+
+        onToast?.(
+          "Unable to copy reply."
+        );
+      }
+    };
+
+  /*
+   * AI tone variants.
+   */
+  const loadVariants =
+    async (reviewId) => {
+      if (
+        variants[reviewId]
+      ) {
+        setVariants(
+          (previous) => ({
+            ...previous,
+            [reviewId]:
+              null,
+          })
+        );
+
+        return;
+      }
+
+      setVariantBusy(
+        reviewId
+      );
+
+      try {
+        const response =
+          await fetch(
+            "/api/reviews/variants",
+            {
+              method:
+                "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
+
+              body:
+                JSON.stringify({
+                  reviewId,
+                }),
+            }
+          );
+
+        const data =
+          await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data?.error ||
+              "Unable to generate variants."
+          );
+        }
+
+        setVariants(
+          (previous) => ({
+            ...previous,
+            [reviewId]:
+              data.variants ||
+              [],
+          })
+        );
+      } catch (error) {
+        console.error(
+          "VARIANTS_ERROR",
+          error
+        );
+
+        onToast?.(
+          error?.message ||
+            "Couldn't load reply tones."
+        );
+      } finally {
+        setVariantBusy(
+          null
+        );
+      }
+    };
+
+  /*
+   * Choose AI tone.
+   */
+  const applyVariant =
+    (
+      reviewId,
+      text
+    ) => {
+      setDrafts(
+        (previous) => ({
+          ...previous,
+          [reviewId]:
+            text,
+        })
+      );
+
+      setEditingId(
+        reviewId
+      );
+
+      setVariants(
+        (previous) => ({
+          ...previous,
+          [reviewId]:
+            null,
+        })
+      );
+    };
 
   const tabs = [
-    { id: "all", label: "All", count: stats.total },
-    { id: "pending", label: "Pending", count: stats.pending },
-    { id: "replied", label: "Replied", count: stats.replied },
-    { id: "shielded", label: "Shielded", count: stats.shielded },
+    {
+      id: "all",
+      label: "All reviews",
+      count:
+        stats.total,
+    },
+
+    {
+      id: "needs_reply",
+      label: "Needs reply",
+      count:
+        stats.pending,
+    },
+
+    {
+      id: "pending",
+      label: "Pending",
+      count:
+        stats.pending,
+    },
+
+    {
+      id: "replied",
+      label: "Replied",
+      count:
+        stats.replied,
+    },
   ];
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-      <div className="p-5 sm:p-6 pb-0">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5">
-          <div>
-            <h2 className="font-bold text-slate-900 tracking-tight text-base sm:text-lg flex items-center gap-2">
-              <div className="p-1.5 bg-violet-100 text-violet-600 rounded-lg"><MessageSquareReply size={18} /></div>
-              AI Reply Center
-            </h2>
-            <p className="text-xs text-slate-500 font-medium mt-1.5">Every review answered with your SEO keywords — in one tap.</p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button onClick={simulate} disabled={simBusy}
-              className="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-2xl text-xs font-bold hover:border-[#4285F4] hover:text-[#4285F4] transition-all active:scale-95 disabled:opacity-40">
-              {simBusy ? <RefreshCw size={15} className="animate-spin" /> : <Radio size={15} />} Simulate
-            </button>
-            <button onClick={replyAll} disabled={bulkBusy || stats.pending === 0}
-              className="inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-2xl text-xs font-bold hover:bg-black transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
-              {bulkBusy ? <RefreshCw size={16} className="animate-spin" /> : <Sparkles size={16} className="text-amber-300" />}
-              {bulkBusy ? "Replying…" : `AI Reply All (${stats.pending})`}
-            </button>
-          </div>
-        </div>
+    <div className="overflow-hidden rounded-[1.5rem] border border-slate-200/70 bg-white shadow-sm sm:rounded-[2rem]">
 
-        <div className="grid grid-cols-4 gap-2 sm:gap-3 mb-5">
-          {[
-            { label: "Avg Rating", value: stats.avg, icon: <Star size={13} className="text-amber-400 fill-amber-400" /> },
-            { label: "Pending", value: stats.pending, icon: <Clock size={13} className="text-amber-500" /> },
-            { label: "AI Replied", value: stats.replied, icon: <Bot size={13} className="text-emerald-500" /> },
-            { label: "Shielded", value: stats.shielded, icon: <ShieldCheck size={13} className="text-rose-500" /> },
-          ].map((s) => (
-            <div key={s.label} className="bg-slate-50 border border-slate-100 rounded-2xl px-2 py-3 text-center">
-              <div className="flex items-center justify-center gap-1 text-base sm:text-lg font-base text-slate-900">{s.icon} {s.value}</div>
-              <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">{s.label}</div>
-            </div>
-          ))}
-        </div>
+      {/* =================================================
+          HEADER
+      ================================================== */}
 
-        {/* Swipeable Tabs for Mobile */}
-        <div className="flex gap-2 overflow-x-auto pb-4 -mx-5 px-5 sm:mx-0 sm:px-0 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {tabs.map((t) => (
-            <button key={t.id} onClick={() => setFilter(t.id)}
-              className={`shrink-0 snap-center px-4 py-2 rounded-xl text-[11px] font-bold transition-all active:scale-95 ${filter === t.id ? "bg-slate-900 text-white shadow-md" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}>
-              {t.label} <span className={filter === t.id ? "text-slate-300" : "text-slate-400"}>{t.count}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <div className="border-b border-slate-100 p-5 sm:p-6">
 
-      <div className="px-5 sm:px-6 pb-6 space-y-3">
-        {visible.length === 0 ? (
-          <div className="text-center py-10">
-            <div className="w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3"><Inbox size={24} className="text-slate-300" /></div>
-            <p className="text-sm font-bold text-slate-700">All clear here 🎉</p>
-            <p className="text-xs text-slate-400 font-medium mt-1">No reviews in this bucket right now.</p>
-          </div>
-        ) : visible.map((review) => (
-          <div key={review.id} className="border border-slate-100 bg-slate-50/60 rounded-2xl p-4 hover:border-slate-200 hover:bg-white transition-all duration-300 animate-fade-up">
-            <div className="flex items-start gap-3">
-              <div className={`w-9 h-9 rounded-full ${AVATARS[review.reviewerName.length % AVATARS.length]} text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-sm`}>
-                {review.reviewerName.split(" ").map((w) => w[0]).slice(0, 2).join("")}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center flex-wrap gap-y-1">
-                    <span className="text-xs font-bold text-slate-900">{review.reviewerName}</span>
-                    <span className="text-[10px] font-medium text-slate-400 ml-2">{timeAgo(review.createdAt)}</span>
-                    {locationsById?.[review.locationId] && (
-                      <span className="hidden sm:inline text-[10px] font-medium text-slate-400 ml-2">· {locationsById[review.locationId]}</span>
-                    )}
-                    {review.sourceTag && (
-                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded ml-2">via {review.sourceTag}</span>
-                    )}
-                  </div>
-                  <StatusBadge status={review.status} />
-                </div>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 
-                <div className="flex items-center gap-2 mt-1">
-                  <Stars rating={review.rating} />
-                  <span className="text-[10px] font-bold text-slate-400">{review.rating}.0</span>
-                </div>
+          <div className="flex items-start gap-3">
 
-                {review.content && <p className="text-xs text-slate-600 leading-relaxed mt-2">{review.content}</p>}
-
-                {review.chips?.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {review.chips.map((chip, i) => (
-                      <span key={i} className="text-[9px] font-bold text-slate-500 bg-white border border-slate-200 rounded-md px-1.5 py-0.5">#{chip}</span>
-                    ))}
-                  </div>
-                )}
-
-                {review.replyText && (
-                  <div className="mt-3 bg-white border border-emerald-100 rounded-xl p-3">
-                    <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-emerald-600 mb-1.5">
-                      <Bot size={11} /> AI Draft Reply {review.status === "shielded" && "· Private"}
-                    </div>
-                    <HighlightedReply text={review.replyText} seoPhrase={seoPhrase} />
-
-                    {(review.status === "replied" || (review.status === "shielded" && review.replyText)) && (
-                      <div className="flex gap-1.5 mt-2.5 flex-wrap">
-                        <button onClick={() => copyReply(review.id, review.replyText)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all active:scale-95 ${copiedId === review.id ? "bg-emerald-500 text-white" : "bg-slate-900 text-white hover:bg-black"}`}>
-                          {copiedId === review.id ? <CheckCircle2 size={12} /> : <Copy size={12} />}
-                          {copiedId === review.id ? "Copied!" : "Copy Reply"}
-                        </button>
-                        {review.status === "shielded" ? (
-                          <a href={`https://wa.me/?text=${encodeURIComponent(review.replyText)}`} target="_blank" rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold bg-white border border-emerald-200 text-emerald-600 hover:bg-emerald-50 transition-all active:scale-95">
-                            Send on WhatsApp <ExternalLink size={11} />
-                          </a>
-                        ) : (
-                          <a href="https://business.google.com/reviews" target="_blank" rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold bg-white border border-slate-200 text-slate-600 hover:border-[#4285F4] hover:text-[#4285F4] transition-all active:scale-95">
-                            Open Google <ExternalLink size={11} />
-                          </a>
-                        )}
-                        <button onClick={() => loadVariants(review.id)} disabled={variantBusy === review.id}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold bg-white border border-violet-200 text-violet-600 hover:bg-violet-50 transition-all active:scale-95 disabled:opacity-50">
-                          {variantBusy === review.id ? <RefreshCw size={11} className="animate-spin" /> : <Wand2 size={11} />}
-                          {variants[review.id] ? "Hide tones" : "Rewrite"}
-                        </button>
-                      </div>
-                    )}
-
-                    {variants[review.id] && (
-                      <div className="mt-2.5 space-y-1.5 animate-fade-up">
-                        <span className="text-[9px] font-base uppercase tracking-wider text-violet-500">Pick a tone</span>
-                        {variants[review.id].map((v) => (
-                          <button key={v.tone} onClick={() => applyVariant(review.id, v.text)} disabled={busyId === review.id}
-                            className="w-full text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] disabled:opacity-50">
-                            <span className="text-[9px] font-base uppercase tracking-wider text-violet-600 flex items-center gap-1 mb-1">{v.emoji} {v.label}</span>
-                            <span className="text-[11px] text-slate-600 leading-snug block">{v.text}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-blue-50 text-[#4285F4]">
+              <MessageSquareReply
+                size={19}
+              />
             </div>
 
-            {review.status === "pending" && (
-              <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                <span className="text-[10px] font-base text-slate-400 flex items-center gap-1">
-                  <Sparkles size={11} className="text-amber-400" /> Uses keyword:
-                  <span className="text-slate-600 truncate max-w-[140px] sm:max-w-none">&ldquo;{seoPhrase}&rdquo;</span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+
+                <h2 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
+                  Google review replies
+                </h2>
+
+                <span className="rounded-lg border border-blue-100 bg-blue-50 px-2 py-1 text-[8px] font-semibold text-[#4285F4]">
+                  Owner approval
                 </span>
-                <button onClick={() => generateReply(review.id)} disabled={busyId === review.id}
-                  className="shrink-0 inline-flex items-center gap-1.5 bg-[#4285F4] text-white px-4 py-2 rounded-xl text-[11px] font-bold hover:bg-blue-600 transition-all active:scale-95 disabled:opacity-50">
-                  {busyId === review.id ? <RefreshCw size={13} className="animate-spin" /> : <Bot size={13} />}
-                  {busyId === review.id ? "Writing…" : "AI Reply"}
-                </button>
+
               </div>
-            )}
+
+              <p className="mt-1 max-w-2xl text-[10px] font-medium leading-relaxed text-slate-400 sm:text-[11px]">
+                AI writes the draft. You customize it, approve it, then post it on Google.
+              </p>
+            </div>
           </div>
-        ))}
+
+          <div className="grid grid-cols-3 gap-2 sm:min-w-[300px]">
+
+            <div className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-center">
+              <p className="text-lg font-semibold text-slate-900">
+                {stats.avg}
+              </p>
+
+              <p className="text-[8px] font-medium text-slate-400">
+                Avg rating
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-amber-100 bg-amber-50/60 px-3 py-2.5 text-center">
+              <p className="text-lg font-semibold text-amber-600">
+                {stats.pending}
+              </p>
+
+              <p className="text-[8px] font-medium text-amber-600/70">
+                Needs reply
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-2.5 text-center">
+              <p className="text-lg font-semibold text-emerald-600">
+                {stats.replied}
+              </p>
+
+              <p className="text-[8px] font-medium text-emerald-600/70">
+                Replied
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+          {tabs.map(
+            (tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() =>
+                  setFilter(
+                    tab.id
+                  )
+                }
+                className={`shrink-0 rounded-xl px-3.5 py-2 text-[9px] font-semibold transition-all active:scale-[0.98] ${
+                  filter ===
+                  tab.id
+                    ? "bg-slate-900 text-white shadow-sm"
+                    : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                }`}
+              >
+                {tab.label}
+
+                <span
+                  className={
+                    filter ===
+                    tab.id
+                      ? "ml-1.5 text-slate-300"
+                      : "ml-1.5 text-slate-400"
+                  }
+                >
+                  {tab.count}
+                </span>
+              </button>
+            )
+          )}
+
+        </div>
       </div>
-    </div>
-  );
-}
 
-/* ══════════════════════════ 6. AUTOMATION LOG ═════════════════════════════ */
+      {/* =================================================
+          REVIEW LIST
+      ================================================== */}
 
-const TYPE_META = {
-  AI_REPLY: { icon: <Bot size={14} />, cls: "bg-violet-50 text-violet-600 border-violet-100" },
-  REMINDER: { icon: <Bell size={14} />, cls: "bg-blue-50 text-[#4285F4] border-blue-100" },
-  DRY_SPELL: { icon: <ShieldAlert size={14} />, cls: "bg-amber-50 text-amber-600 border-amber-100" },
-  FESTIVAL: { icon: <PartyPopper size={14} />, cls: "bg-pink-50 text-pink-600 border-pink-100" },
-  SHIELD_ALERT: { icon: <Siren size={14} />, cls: "bg-rose-50 text-rose-500 border-rose-100" },
-  DIGEST: { icon: <FileText size={14} />, cls: "bg-slate-100 text-slate-600 border-slate-200" },
-};
-const STATUS_META = {
-  done: { icon: <CheckCircle2 size={11} />, cls: "text-emerald-600", label: "done" },
-  queued: { icon: <Clock size={11} />, cls: "text-amber-600", label: "queued" },
-  skipped: { icon: <MinusCircle size={11} />, cls: "text-slate-400", label: "skipped" },
-};
+      <div className="space-y-3 p-4 sm:p-6">
 
-function AutomationLog({ initialEvents, onRefresh }) {
-  const [events, setEvents] = useState(initialEvents);
-  const [running, setRunning] = useState(false);
-  const [summary, setSummary] = useState(null);
+        {visibleReviews.length ===
+        0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 py-12 text-center">
 
-  useEffect(() => { setEvents(initialEvents); }, [initialEvents]);
+            <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white text-slate-300 shadow-sm">
+              <Inbox
+                size={22}
+              />
+            </div>
 
-  const runEngine = async () => {
-    setRunning(true); setSummary(null);
-    try {
-      const res = await fetch("/api/automation/run", { method: "POST" });
-      const data = await res.json();
-      if (res.ok) {
-        setEvents(data.events);
-        setSummary(data.replied > 0
-          ? `Engine replied to ${data.replied} review${data.replied === 1 ? "" : "s"} · ${data.actions} rules applied`
-          : `${data.actions} rules applied — nothing needed a reply`);
-        setTimeout(() => setSummary(null), 5000);
-        await onRefresh();
-      }
-    } finally { setRunning(false); }
-  };
+            <p className="mt-3 text-sm font-semibold text-slate-700">
+              No reviews in this view
+            </p>
 
-  return (
-    <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5 sm:p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 group">
-            <div className="group-hover:scale-110 transition-transform duration-300"><History size={19} /></div>
+            <p className="mt-1 text-[10px] font-medium text-slate-400">
+              New customer reviews will appear here.
+            </p>
+
           </div>
-          <div className="min-w-0">
-            <h3 className="font-bold text-slate-900 tracking-tight text-sm">Automation Activity</h3>
-            <p className="text-[11px] font-medium text-slate-400 mt-0.5">Everything the engine did for you</p>
-          </div>
-        </div>
-        <button onClick={runEngine} disabled={running}
-          className="shrink-0 inline-flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-2xl text-xs font-bold hover:bg-black transition-all active:scale-95 disabled:opacity-50">
-          {running ? <RefreshCw size={14} className="animate-spin" /> : <Play size={14} />}{running ? "Running…" : "Run Engine"}
-        </button>
-      </div>
+        ) : (
+          visibleReviews.map(
+            (review) => {
+              const currentDraft =
+                drafts[
+                  review.id
+                ] ??
+                review.replyText ??
+                "";
 
-      {summary && (
-        <div className="mb-3 bg-emerald-50 border border-emerald-100 text-emerald-700 text-[11px] font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-2 animate-fade-up">
-          <CheckCircle2 size={13} /> {summary}
-        </div>
-      )}
+              const editing =
+                editingId ===
+                review.id;
 
-      {events.length === 0 ? (
-        <div className="text-center py-8">
-          <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3"><Bot size={20} className="text-slate-300" /></div>
-          <p className="text-xs font-bold text-slate-600">No activity yet</p>
-          <p className="text-[11px] font-medium text-slate-400 mt-1">Hit <span className="font-bold text-slate-600">Run Engine</span> to see automation work.</p>
-        </div>
-      ) : (
-        <div className="relative">
-          <div className="absolute left-[15px] top-2 bottom-2 w-px bg-slate-100" />
-          <div className="space-y-1 max-h-[340px] overflow-y-auto pr-1">
-            {events.map((e, i) => {
-              const meta = TYPE_META[e.type] || TYPE_META.DIGEST;
-              const st = STATUS_META[e.status] || STATUS_META.done;
+              const busy =
+                busyId ===
+                review.id;
+
               return (
-                <div key={e.id ?? i} className="relative flex items-start gap-3 py-2.5 animate-fade-up" style={{ animationDelay: `${Math.min(i * 40, 300)}ms` }}>
-                  <div className={`relative z-10 w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 bg-white ${meta.cls}`}>{meta.icon}</div>
-                  <div className="flex-1 min-w-0 pt-0.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold tracking-tight text-slate-900">{e.title}</span>
-                      <span className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider ${st.cls}`}>{st.icon} {st.label}</span>
+                <div
+                  key={
+                    review.id
+                  }
+                  className="rounded-2xl border border-slate-200 bg-white transition-all hover:border-slate-300 hover:shadow-sm"
+                >
+
+                  {/* Review header */}
+                  <div className="p-4 sm:p-5">
+
+                    <div className="flex items-start gap-3">
+
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[10px] font-semibold text-white">
+                        {String(
+                          review.reviewerName ||
+                            "Customer"
+                        )
+                          .split(
+                            " "
+                          )
+                          .map(
+                            (word) =>
+                              word[0]
+                          )
+                          .slice(
+                            0,
+                            2
+                          )
+                          .join(
+                            ""
+                          )
+                          .toUpperCase()}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+
+                        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+
+                          <div className="min-w-0">
+
+                            <div className="flex flex-wrap items-center gap-2">
+
+                              <span className="text-xs font-semibold text-slate-900">
+                                {review.reviewerName ||
+                                  "Customer"}
+                              </span>
+
+                              <span className="text-[9px] font-medium text-slate-400">
+                                {timeAgo(
+                                  review.createdAt
+                                )}
+                              </span>
+
+                              {locationsById?.[
+                                review
+                                  .locationId
+                              ] && (
+                                <span className="text-[9px] font-medium text-slate-400">
+                                  ·{" "}
+                                  {
+                                    locationsById[
+                                      review.locationId
+                                    ]
+                                  }
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="mt-1 flex items-center gap-2">
+                              <Stars
+                                rating={
+                                  review.rating
+                                }
+                              />
+
+                              <span className="text-[9px] font-medium text-slate-400">
+                                {
+                                  review.rating
+                                }
+                                /5
+                              </span>
+                            </div>
+
+                          </div>
+
+                          <div className="flex items-center gap-2">
+
+                            <span className="inline-flex items-center gap-1 rounded-lg border border-blue-100 bg-blue-50 px-2 py-1 text-[8px] font-semibold text-[#4285F4]">
+                              <ExternalLink
+                                size={
+                                  9
+                                }
+                              />
+                              Google review
+                            </span>
+
+                          </div>
+
+                        </div>
+
+                        {/* Review content */}
+                        {review.content && (
+                          <div className="mt-3 rounded-xl bg-slate-50 px-3.5 py-3">
+
+                            <p className="text-[11px] font-medium leading-relaxed text-slate-700">
+                              {review.content}
+                            </p>
+
+                          </div>
+                        )}
+
+                        {/* =================================================
+                            REPLY WORKSPACE
+                        ================================================== */}
+
+                        <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/60">
+
+                          <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3.5 py-3">
+
+                            <div className="flex items-center gap-2">
+
+                              <div className="grid h-7 w-7 place-items-center rounded-lg bg-violet-50 text-violet-600">
+                                <Sparkles
+                                  size={
+                                    13
+                                  }
+                                />
+                              </div>
+
+                              <div>
+                                <p className="text-[10px] font-semibold text-slate-800">
+                                  Reply workspace
+                                </p>
+
+                                <p className="text-[8px] font-medium text-slate-400">
+                                  Customize before posting
+                                </p>
+                              </div>
+
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                generateReply(
+                                  review.id
+                                )
+                              }
+                              disabled={
+                                busy
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-[9px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-violet-700 active:scale-[0.98] disabled:opacity-50"
+                            >
+                              {busy ? (
+                                <RefreshCw
+                                  size={
+                                    11
+                                  }
+                                  className="animate-spin"
+                                />
+                              ) : (
+                                <Sparkles
+                                  size={
+                                    11
+                                  }
+                                />
+                              )}
+
+                              {busy
+                                ? "Writing..."
+                                : currentDraft
+                                  ? "Regenerate"
+                                  : "Generate AI reply"}
+                            </button>
+
+                          </div>
+
+                          {/* Editor */}
+                          <div className="p-3.5">
+
+                            <textarea
+                              value={
+                                currentDraft
+                              }
+                              onChange={(
+                                event
+                              ) =>
+                                setDrafts(
+                                  (
+                                    previous
+                                  ) => ({
+                                    ...previous,
+                                    [review.id]:
+                                      event
+                                        .target
+                                        .value,
+                                  })
+                                )
+                              }
+                              placeholder="Write a thoughtful reply to this customer..."
+                              rows={4}
+                              className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-3 text-[11px] font-medium leading-relaxed text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:border-[#3956BC] focus:ring-2 focus:ring-[#3956BC]/10"
+                            />
+
+                            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+
+                              <div className="flex flex-wrap gap-1.5">
+
+                                {seoPhrase && (
+                                  <span className="inline-flex items-center gap-1 rounded-lg border border-amber-100 bg-amber-50 px-2 py-1 text-[8px] font-medium text-amber-700">
+                                    <Sparkles
+                                      size={
+                                        9
+                                      }
+                                    />
+                                    SEO:
+                                    {" "}
+                                    {
+                                      seoPhrase
+                                    }
+                                  </span>
+                                )}
+
+                                {currentDraft && (
+                                  <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[8px] font-medium text-slate-500">
+                                    {currentDraft.length}
+                                    {" "}
+                                    characters
+                                  </span>
+                                )}
+
+                              </div>
+
+                              <div className="flex flex-wrap gap-2">
+
+                                {currentDraft && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      copyReply(
+                                        review.id,
+                                        currentDraft
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[9px] font-semibold text-slate-600 transition-all hover:bg-slate-50 active:scale-[0.98]"
+                                  >
+                                    {copiedId ===
+                                    review.id ? (
+                                      <CheckCircle2
+                                        size={
+                                          11
+                                        }
+                                      />
+                                    ) : (
+                                      <Copy
+                                        size={
+                                          11
+                                        }
+                                      />
+                                    )}
+
+                                    {copiedId ===
+                                    review.id
+                                      ? "Copied"
+                                      : "Copy reply"}
+                                  </button>
+                                )}
+
+                                {editing ||
+                                currentDraft ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      saveCustomReply(
+                                        review.id
+                                      )
+                                    }
+                                    disabled={
+                                      busy ||
+                                      !currentDraft.trim()
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-[9px] font-semibold text-white transition-all hover:bg-black active:scale-[0.98] disabled:opacity-50"
+                                  >
+                                    {busy ? (
+                                      <RefreshCw
+                                        size={
+                                          11
+                                        }
+                                        className="animate-spin"
+                                      />
+                                    ) : (
+                                      <Check
+                                        size={
+                                          11
+                                        }
+                                      />
+                                    )}
+
+                                    Save reply
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      startEditing(
+                                        review
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[9px] font-semibold text-slate-600 transition-all hover:bg-slate-50 active:scale-[0.98]"
+                                  >
+                                    Customize
+                                  </button>
+                                )}
+
+                              </div>
+                            </div>
+
+                            {/* AI tones */}
+                            <div className="mt-3">
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  loadVariants(
+                                    review.id
+                                  )
+                                }
+                                disabled={
+                                  variantBusy ===
+                                  review.id
+                                }
+                                className="inline-flex items-center gap-1.5 text-[9px] font-semibold text-violet-600 transition-colors hover:text-violet-700 disabled:opacity-50"
+                              >
+                                {variantBusy ===
+                                review.id ? (
+                                  <RefreshCw
+                                    size={
+                                      11
+                                    }
+                                    className="animate-spin"
+                                  />
+                                ) : (
+                                  <Wand2
+                                    size={
+                                      11
+                                    }
+                                  />
+                                )}
+
+                                {variants[
+                                  review.id
+                                ]
+                                  ? "Hide reply styles"
+                                  : "Try different tones"}
+                              </button>
+
+                            </div>
+
+                            {variants[
+                              review.id
+                            ] && (
+                              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+
+                                {variants[
+                                  review.id
+                                ].map(
+                                  (
+                                    variant
+                                  ) => (
+                                    <button
+                                      key={
+                                        variant.tone
+                                      }
+                                      type="button"
+                                      onClick={() =>
+                                        applyVariant(
+                                          review.id,
+                                          variant.text
+                                        )
+                                      }
+                                      className="rounded-xl border border-slate-200 bg-white p-3 text-left transition-all hover:-translate-y-0.5 hover:border-violet-300 hover:bg-violet-50/40"
+                                    >
+                                      <span className="flex items-center gap-1 text-[8px] font-semibold text-violet-600">
+                                        {
+                                          variant.emoji
+                                        }
+                                        {" "}
+                                        {
+                                          variant.label
+                                        }
+                                      </span>
+
+                                      <span className="mt-1.5 block text-[10px] font-medium leading-relaxed text-slate-600">
+                                        {
+                                          variant.text
+                                        }
+                                      </span>
+                                    </button>
+                                  )
+                                )}
+
+                              </div>
+                            )}
+
+                          </div>
+                        </div>
+
+                        {/* =================================================
+                            POST TO GOOGLE
+                        ================================================== */}
+
+                        {currentDraft && (
+                          <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-blue-100 bg-blue-50/50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+
+                            <div className="flex items-start gap-2.5">
+
+                              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-[#4285F4] shadow-sm">
+                                <ExternalLink
+                                  size={
+                                    13
+                                  }
+                                />
+                              </div>
+
+                              <div>
+                                <p className="text-[10px] font-semibold text-slate-800">
+                                  Ready to post on Google
+                                </p>
+
+                                <p className="mt-0.5 text-[8px] font-medium leading-relaxed text-slate-500">
+                                  Review the reply above, then copy it and open Google Business Profile.
+                                </p>
+                              </div>
+
+                            </div>
+
+                            <div className="flex shrink-0 flex-wrap gap-2">
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  copyReply(
+                                    review.id,
+                                    currentDraft
+                                  )
+                                }
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[9px] font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
+                              >
+                                <Copy
+                                  size={
+                                    11
+                                  }
+                                />
+                                Copy
+                              </button>
+
+                              <a
+                                href="https://business.google.com/reviews"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4285F4] px-3.5 py-2 text-[9px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#3578e5] active:scale-[0.98]"
+                              >
+                                Open Google
+                                <ExternalLink
+                                  size={
+                                    11
+                                  }
+                                />
+                              </a>
+
+                            </div>
+                          </div>
+                        )}
+
+                      </div>
                     </div>
-                    {e.detail && <p className="text-[11px] font-medium text-slate-400 leading-snug mt-0.5">{e.detail}</p>}
                   </div>
-                  <span className="text-[9px] font-bold text-slate-300 shrink-0 pt-1">{timeAgo(e.createdAt)}</span>
                 </div>
               );
-            })}
+            }
+          )
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+function AutomationCenter({
+  settings = {},
+  keywords = [],
+  shopName,
+}) {
+  const [state, setState] =
+    useState(settings || {});
+
+  const safeState =
+    state || {};
+
+  const [savingKey, setSavingKey] =
+    useState(null);
+
+  useEffect(() => {
+    setState(settings || {});
+  }, [settings]);
+
+  const save = async (
+    patch,
+    key
+  ) => {
+    setSavingKey(key);
+
+    const previous =
+      safeState;
+
+    setState((current) => ({
+      ...(current || {}),
+      ...patch,
+    }));
+
+    try {
+      const response =
+        await fetch(
+          "/api/business/automation",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+            body:
+              JSON.stringify(
+                patch
+              ),
+          }
+        );
+
+      const data =
+        await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data?.error ||
+            "Unable to save automation settings."
+        );
+      }
+
+      setState((current) => ({
+        ...(current || {}),
+        ...(data.settings || {}),
+      }));
+    } catch (error) {
+      console.error(
+        "AUTOMATION_SAVE_ERROR",
+        error
+      );
+
+      setState(previous);
+    } finally {
+      window.setTimeout(() => {
+        setSavingKey(null);
+      }, 350);
+    }
+  };
+
+  const activeRules =
+    [
+      "autoReply",
+      "reviewReminder",
+      "keywordInjection",
+      "sentimentRouting",
+    ].filter(
+      (key) => safeState[key]
+    ).length +
+    (safeState.fullAutopilot
+      ? 1
+      : 0);
+
+  return (
+    <div className="overflow-hidden rounded-[1.5rem] border border-slate-200/70 bg-white shadow-sm sm:rounded-[2rem]">
+
+      {/* Header */}
+      <div
+        className={`p-5 sm:p-6 ${
+          safeState.fullAutopilot
+            ? "bg-gradient-to-br from-[#4285F4] to-indigo-700"
+            : "bg-slate-900"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-4">
+
+          <div className="flex min-w-0 items-center gap-3">
+
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/20 bg-white/10 text-white">
+              <Bot size={21} />
+            </div>
+
+            <div className="min-w-0">
+
+              <div className="flex flex-wrap items-center gap-2">
+
+                <h3 className="text-sm font-semibold text-white">
+                  Reputation autopilot
+                </h3>
+
+                {safeState.fullAutopilot && (
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-300/30 bg-emerald-400/15 px-2 py-1 text-[8px] font-medium text-emerald-200">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                    Running
+                  </span>
+                )}
+
+              </div>
+
+              <p className="mt-1 truncate text-[10px] font-medium text-white/70">
+                {safeState.fullAutopilot
+                  ? `Automation is active for ${shopName || "your business"}`
+                  : "Automation is paused — reviews need your approval"}
+              </p>
+
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              save(
+                {
+                  fullAutopilot:
+                    !safeState.fullAutopilot,
+                },
+                "fullAutopilot"
+              )
+            }
+            aria-label="Toggle reputation autopilot"
+            className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
+              safeState.fullAutopilot
+                ? "bg-emerald-400"
+                : "bg-white/20"
+            }`}
+          >
+            <span
+              className={`absolute top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-md transition-all ${
+                safeState.fullAutopilot
+                  ? "left-7"
+                  : "left-1"
+              }`}
+            >
+              {savingKey ===
+                "fullAutopilot" && (
+                <Loader2
+                  size={12}
+                  className="animate-spin text-slate-400"
+                />
+              )}
+            </span>
+          </button>
+
+        </div>
+
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+
+          {[
+            {
+              title: "Detect",
+              sub: "new reviews",
+              icon: <Activity size={13} />,
+            },
+            {
+              title: "Draft",
+              sub: "AI response",
+              icon: <Sparkles size={13} />,
+            },
+            {
+              title: "Customize",
+              sub: "owner review",
+              icon: <Wand2 size={13} />,
+            },
+            {
+              title: "Publish",
+              sub: "via Google",
+              icon: <ExternalLink size={13} />,
+            },
+          ].map(
+            (item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border border-white/10 bg-white/10 px-2.5 py-2.5 text-center"
+              >
+                <div className="mb-1 flex justify-center text-white/90">
+                  {item.icon}
+                </div>
+
+                <p className="text-[9px] font-semibold text-white">
+                  {item.title}
+                </p>
+
+                <p className="mt-0.5 text-[7px] font-medium text-white/60">
+                  {item.sub}
+                </p>
+              </div>
+            )
+          )}
+
+        </div>
+      </div>
+
+      {/* Rules */}
+      <div className="p-5 sm:p-6">
+
+        <div className="mb-3 flex items-center justify-between">
+
+          <h4 className="flex items-center gap-1.5 text-[9px] font-medium text-slate-400">
+            <Zap size={12} />
+            Automation rules
+          </h4>
+
+          <span className="rounded-lg bg-slate-100 px-2 py-1 text-[8px] font-medium text-slate-500">
+            {activeRules} active
+          </span>
+
+        </div>
+
+        <div className="divide-y divide-slate-100">
+
+          {[
+            {
+              key: "autoReply",
+              title: "AI reply drafts",
+              desc: "Generate a suggested response for new customer reviews.",
+              icon: <Bot size={14} />,
+            },
+            {
+              key: "reviewReminder",
+              title: "Review reminders",
+              desc: "Follow up with customers after their visit.",
+              icon: <Bell size={14} />,
+            },
+            {
+              key: "keywordInjection",
+              title: "SEO phrases",
+              desc: "Use your selected business phrases in reply drafts.",
+              icon: <Sparkles size={14} />,
+            },
+            {
+              key: "sentimentRouting",
+              title: "Sentiment routing",
+              desc: "Route sensitive reviews for owner attention.",
+              icon: <ShieldAlert size={14} />,
+            },
+          ].map(
+            (rule) => (
+              <div
+                key={rule.key}
+                className="flex items-center gap-3 py-3"
+              >
+
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
+                  {rule.icon}
+                </div>
+
+                <div className="min-w-0 flex-1">
+
+                  <p className="text-xs font-semibold text-slate-800">
+                    {rule.title}
+                  </p>
+
+                  <p className="mt-0.5 text-[9px] font-medium leading-relaxed text-slate-400">
+                    {rule.desc}
+                  </p>
+
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    save(
+                      {
+                        [rule.key]:
+                          !safeState[
+                            rule.key
+                          ],
+                      },
+                      rule.key
+                    )
+                  }
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                    safeState[
+                      rule.key
+                    ]
+                      ? "bg-emerald-500"
+                      : "bg-slate-200"
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                      safeState[
+                        rule.key
+                      ]
+                        ? "left-[1.375rem]"
+                        : "left-0.5"
+                    }`}
+                  >
+                    {savingKey ===
+                      rule.key && (
+                      <span className="grid h-full w-full place-items-center">
+                        <Loader2
+                          size={10}
+                          className="animate-spin text-slate-400"
+                        />
+                      </span>
+                    )}
+                  </span>
+                </button>
+
+              </div>
+            )
+          )}
+
+        </div>
+
+
+      </div>
+    </div>
+  );
+}
+function AutomationLog({
+  initialEvents = [],
+  onRefresh,
+}) {
+  const [events, setEvents] =
+    useState(initialEvents || []);
+
+  const [running, setRunning] =
+    useState(false);
+
+  const [summary, setSummary] =
+    useState(null);
+
+  useEffect(() => {
+    setEvents(
+      initialEvents || []
+    );
+  }, [initialEvents]);
+
+  const runEngine =
+    async () => {
+      setRunning(true);
+      setSummary(null);
+
+      try {
+        const response =
+          await fetch(
+            "/api/automation/run",
+            {
+              method: "POST",
+            }
+          );
+
+        const data =
+          await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data?.error ||
+              "Automation engine failed."
+          );
+        }
+
+        setEvents(
+          data.events || []
+        );
+
+        setSummary(
+          data.replied > 0
+            ? `Engine replied to ${
+                data.replied
+              } review${
+                data.replied === 1
+                  ? ""
+                  : "s"
+              } · ${
+                data.actions || 0
+              } rules applied`
+            : `${
+                data.actions || 0
+              } rules applied — nothing needed a reply`
+        );
+
+        window.setTimeout(
+          () => {
+            setSummary(null);
+          },
+          5000
+        );
+
+        if (onRefresh) {
+          await onRefresh();
+        }
+      } catch (error) {
+        console.error(
+          "AUTOMATION_ENGINE_ERROR:",
+          error
+        );
+
+        setSummary(
+          error?.message ||
+            "Unable to run automation."
+        );
+      } finally {
+        setRunning(false);
+      }
+    };
+
+  const TYPE_META = {
+    AI_REPLY: {
+      icon: <Bot size={14} />,
+      cls: "border-violet-100 bg-violet-50 text-violet-600",
+    },
+
+    REMINDER: {
+      icon: <Bell size={14} />,
+      cls: "border-blue-100 bg-blue-50 text-[#4285F4]",
+    },
+
+    DRY_SPELL: {
+      icon: <ShieldAlert size={14} />,
+      cls: "border-amber-100 bg-amber-50 text-amber-600",
+    },
+
+    FESTIVAL: {
+      icon: <PartyPopper size={14} />,
+      cls: "border-pink-100 bg-pink-50 text-pink-600",
+    },
+
+    SHIELD_ALERT: {
+      icon: <Siren size={14} />,
+      cls: "border-rose-100 bg-rose-50 text-rose-500",
+    },
+
+    DIGEST: {
+      icon: <FileText size={14} />,
+      cls: "border-slate-200 bg-slate-100 text-slate-600",
+    },
+  };
+
+  const STATUS_META = {
+    done: {
+      icon: <CheckCircle2 size={11} />,
+      cls: "text-emerald-600",
+      label: "done",
+    },
+
+    queued: {
+      icon: <Clock size={11} />,
+      cls: "text-amber-600",
+      label: "queued",
+    },
+
+    skipped: {
+      icon: <MinusCircle size={11} />,
+      cls: "text-slate-400",
+      label: "skipped",
+    },
+  };
+
+  return (
+    <div className="overflow-hidden rounded-[1.5rem] border border-slate-200/70 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-6">
+
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+        <div className="flex min-w-0 items-center gap-3">
+
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-slate-900 text-white">
+            <History size={19} />
+          </div>
+
+          <div className="min-w-0">
+
+            <h3 className="text-sm font-semibold tracking-tight text-slate-900">
+              Automation activity
+            </h3>
+
+            <p className="mt-0.5 text-[9px] font-medium text-slate-400">
+              See what BrandSync did for your reputation
+            </p>
+
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={runEngine}
+          disabled={running}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-[10px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-black active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {running ? (
+            <RefreshCw
+              size={13}
+              className="animate-spin"
+            />
+          ) : (
+            <Play size={13} />
+          )}
+
+          {running
+            ? "Running..."
+            : "Run engine"}
+        </button>
+
+      </div>
+
+      {/* Summary */}
+      {summary && (
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-3.5 py-3 text-[9px] font-medium text-emerald-700">
+          <CheckCircle2
+            size={13}
+            className="mt-0.5 shrink-0"
+          />
+          <span>
+            {summary}
+          </span>
+        </div>
+      )}
+
+      {/* Empty */}
+      {events.length === 0 ? (
+        <div className="py-10 text-center">
+
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-slate-50">
+            <Bot
+              size={20}
+              className="text-slate-300"
+            />
+          </div>
+
+          <p className="mt-3 text-xs font-semibold text-slate-600">
+            No automation activity yet
+          </p>
+
+          <p className="mt-1 text-[9px] font-medium leading-relaxed text-slate-400">
+            Run the engine to see automation activity here.
+          </p>
+
+        </div>
+      ) : (
+        <div className="relative mt-5">
+
+          {/* Timeline */}
+          <div className="absolute bottom-2 left-[15px] top-2 w-px bg-slate-100" />
+
+          <div className="max-h-[340px] space-y-1 overflow-y-auto pr-1">
+
+            {events.map(
+              (event, index) => {
+                const meta =
+                  TYPE_META[
+                    event.type
+                  ] ||
+                  TYPE_META.DIGEST;
+
+                const status =
+                  STATUS_META[
+                    event.status
+                  ] ||
+                  STATUS_META.done;
+
+                return (
+                  <div
+                    key={
+                      event.id ??
+                      index
+                    }
+                    className="relative flex items-start gap-3 py-2.5"
+                  >
+
+                    {/* Icon */}
+                    <div
+                      className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-xl border bg-white ${meta.cls}`}
+                    >
+                      {meta.icon}
+                    </div>
+
+                    {/* Content */}
+                    <div className="min-w-0 flex-1 pt-0.5">
+
+                      <div className="flex flex-wrap items-center gap-2">
+
+                        <span className="text-xs font-semibold tracking-tight text-slate-900">
+                          {event.title ||
+                            "Automation action"}
+                        </span>
+
+                        <span
+                          className={`inline-flex items-center gap-1 text-[8px] font-medium ${status.cls}`}
+                        >
+                          {
+                            status.icon
+                          }
+
+                          {
+                            status.label
+                          }
+                        </span>
+
+                      </div>
+
+                      {event.detail && (
+                        <p className="mt-0.5 text-[9px] font-medium leading-relaxed text-slate-400">
+                          {
+                            event.detail
+                          }
+                        </p>
+                      )}
+
+                    </div>
+
+                    <span className="shrink-0 pt-1 text-[8px] font-medium text-slate-300">
+                      {timeAgo(
+                        event.createdAt
+                      )}
+                    </span>
+
+                  </div>
+                );
+              }
+            )}
+
           </div>
         </div>
       )}
@@ -1431,87 +2785,288 @@ function AutomationLog({ initialEvents, onRefresh }) {
   );
 }
 
-/* ═══════════════════════ 7. PRIVATE FEEDBACK VAULT ════════════════════════ */
+function PrivateFeedbackPanel({
+  initialFeedback = [],
+  locationsById = {},
+}) {
+  const [items, setItems] =
+    useState(initialFeedback || []);
 
-function PrivateFeedbackPanel({ initialFeedback, locationsById }) {
-  const [items, setItems] = useState(initialFeedback);
-  const [busyId, setBusyId] = useState(null);
-  useEffect(() => { setItems(initialFeedback); }, [initialFeedback]);
+  const [busyId, setBusyId] =
+    useState(null);
 
-  const openCount = items.filter((f) => !f.resolved).length;
+  useEffect(() => {
+    setItems(
+      initialFeedback || []
+    );
+  }, [initialFeedback]);
 
-  const toggle = async (item) => {
-    setBusyId(item.id);
-    const next = !item.resolved;
-    try {
-      const res = await fetch("/api/feedback/resolve", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: item.id, resolved: next }),
-      });
-      if (!res.ok) throw new Error();
-      setItems((prev) => prev.map((f) => (f.id === item.id ? { ...f, resolved: next } : f)));
-    } catch {} finally { setBusyId(null); }
-  };
+  const openCount =
+    items.filter(
+      (item) => !item.resolved
+    ).length;
+
+  const toggleResolved =
+    async (item) => {
+      setBusyId(item.id);
+
+      const nextResolved =
+        !item.resolved;
+
+      try {
+        const response =
+          await fetch(
+            "/api/feedback/resolve",
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
+
+              body: JSON.stringify({
+                id: item.id,
+                resolved:
+                  nextResolved,
+              }),
+            }
+          );
+
+        if (!response.ok) {
+          throw new Error(
+            "Unable to update feedback."
+          );
+        }
+
+        setItems(
+          (previous) =>
+            previous.map(
+              (feedback) =>
+                feedback.id ===
+                item.id
+                  ? {
+                      ...feedback,
+                      resolved:
+                        nextResolved,
+                    }
+                  : feedback
+            )
+        );
+      } catch (error) {
+        console.error(
+          "PRIVATE_FEEDBACK_ERROR:",
+          error
+        );
+      } finally {
+        setBusyId(null);
+      }
+    };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5 sm:p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 text-rose-500 flex items-center justify-center shrink-0 group">
-          <div className="group-hover:scale-110 transition-transform duration-300"><ShieldCheck size={20} /></div>
+    <div className="overflow-hidden rounded-[1.5rem] border border-slate-200/70 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-6">
+
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+
+        <div className="flex min-w-0 items-center gap-3">
+
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-rose-100 bg-rose-50 text-rose-500">
+            <ShieldCheck
+              size={20}
+            />
+          </div>
+
+          <div className="min-w-0">
+
+            <div className="flex flex-wrap items-center gap-2">
+
+              <h3 className="text-sm font-semibold tracking-tight text-slate-900">
+                Private feedback
+              </h3>
+
+              {openCount > 0 && (
+                <span className="rounded-lg border border-rose-100 bg-rose-50 px-2 py-1 text-[8px] font-semibold text-rose-500">
+                  {openCount} open
+                </span>
+              )}
+
+            </div>
+
+            <p className="mt-0.5 text-[9px] font-medium leading-relaxed text-slate-400">
+              Lower-rated feedback handled privately before it reaches Google.
+            </p>
+
+          </div>
         </div>
-        <div>
-          <h3 className="font-bold text-slate-900 tracking-tight text-sm flex items-center gap-2">
-            Private Feedback Vault
-            {openCount > 0 && (
-              <span className="text-[9px] font-bold uppercase tracking-wider text-rose-500 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-md">{openCount} open</span>
-            )}
-          </h3>
-          <p className="text-[11px] font-medium text-slate-400 mt-0.5">1–3★ complaints intercepted before Google</p>
-        </div>
+
+        <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-[8px] font-medium text-slate-400">
+          1–3★
+        </span>
+
       </div>
 
+      {/* Empty state */}
       {items.length === 0 ? (
-        <div className="text-center py-8">
-          <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3"><Inbox size={20} className="text-slate-300" /></div>
-          <p className="text-xs font-bold text-slate-600">No private complaints 🛡️</p>
-          <p className="text-[11px] font-medium text-slate-400 mt-1">Your shield is up and nothing slipped through.</p>
+        <div className="py-10 text-center">
+
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-slate-50">
+            <CheckCircle2
+              size={22}
+              className="text-emerald-400"
+            />
+          </div>
+
+          <p className="mt-3 text-xs font-semibold text-slate-700">
+            No private complaints
+          </p>
+
+          <p className="mt-1 text-[9px] font-medium leading-relaxed text-slate-400">
+            Your Reputation Shield has no unresolved feedback.
+          </p>
+
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {items.map((f) => (
-            <div key={f.id} className={`border rounded-2xl p-4 transition-all duration-300 animate-fade-up ${f.resolved ? "border-slate-100 bg-slate-50/50 opacity-70" : "border-rose-100 bg-rose-50/40"}`}>
+        <div className="mt-5 space-y-2.5">
+
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className={`rounded-2xl border p-4 transition-all ${
+                item.resolved
+                  ? "border-slate-100 bg-slate-50/50 opacity-70"
+                  : "border-rose-100 bg-rose-50/40"
+              }`}
+            >
+
               <div className="flex items-start gap-3">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${f.resolved ? "bg-slate-200 text-slate-500" : "bg-rose-100 text-rose-500"}`}>
-                  {f.resolved ? <CheckCircle2 size={15} /> : <MessageCircleWarning size={15} />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Stars rating={f.rating} size={11} />
-                    <span className="text-[10px] font-bold text-slate-400">{timeAgo(f.createdAt)}</span>
-                    <span className="text-[10px] font-base text-slate-400 truncate">· {locationsById[f.locationId] || "Branch"}</span>
-                  </div>
-                  <p className="text-xs text-slate-700 leading-relaxed mt-1.5">{f.feedback}</p>
-                  {f.customerPhone && (
-                    <a href={`https://wa.me/${f.customerPhone.replace(/[^\d]/g, "")}`} target="_blank" rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 mt-2 text-[11px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg hover:bg-emerald-100 transition-colors active:scale-95">
-                      <Phone size={11} /> {f.customerPhone}
-                    </a>
+
+                {/* Status icon */}
+                <div
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${
+                    item.resolved
+                      ? "bg-slate-200 text-slate-500"
+                      : "bg-rose-100 text-rose-500"
+                  }`}
+                >
+                  {item.resolved ? (
+                    <CheckCircle2
+                      size={15}
+                    />
+                  ) : (
+                    <MessageCircleWarning
+                      size={15}
+                    />
                   )}
                 </div>
-                <button onClick={() => toggle(f)} disabled={busyId === f.id}
-                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[10px] font-bold transition-all active:scale-95 disabled:opacity-50 ${f.resolved ? "bg-white border border-slate-200 text-slate-500" : "bg-slate-900 text-white hover:bg-black"}`}>
-                  {f.resolved ? <><RotateCcw size={12} /> Reopen</> : <><CheckCircle2 size={12} /> Resolve</>}
+
+                {/* Content */}
+                <div className="min-w-0 flex-1">
+
+                  <div className="flex flex-wrap items-center gap-2">
+
+                    <Stars
+                      rating={
+                        item.rating
+                      }
+                      size={11}
+                    />
+
+                    <span className="text-[9px] font-medium text-slate-400">
+                      {timeAgo(
+                        item.createdAt
+                      )}
+                    </span>
+
+                    <span className="text-[9px] font-medium text-slate-400">
+                      ·{" "}
+                      {locationsById?.[
+                        item.locationId
+                      ] ||
+                        "Branch"}
+                    </span>
+
+                  </div>
+
+                  {item.feedback && (
+                    <p className="mt-2 text-[11px] font-medium leading-relaxed text-slate-700">
+                      {item.feedback}
+                    </p>
+                  )}
+
+                  {/* Customer phone */}
+                  {item.customerPhone && (
+                    <a
+                      href={`https://wa.me/${String(
+                        item.customerPhone
+                      ).replace(
+                        /[^\d]/g,
+                        ""
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1.5 text-[9px] font-semibold text-emerald-600 transition-all hover:bg-emerald-100 active:scale-[0.98]"
+                    >
+                      <Phone
+                        size={11}
+                      />
+                      Contact customer
+                      <ExternalLink
+                        size={10}
+                      />
+                    </a>
+                  )}
+
+                </div>
+
+                {/* Resolve */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    toggleResolved(
+                      item
+                    )
+                  }
+                  disabled={
+                    busyId === item.id
+                  }
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[9px] font-semibold transition-all active:scale-[0.98] disabled:opacity-50 ${
+                    item.resolved
+                      ? "border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                      : "bg-slate-900 text-white hover:bg-black"
+                  }`}
+                >
+                  {busyId ===
+                  item.id ? (
+                    <RefreshCw
+                      size={11}
+                      className="animate-spin"
+                    />
+                  ) : item.resolved ? (
+                    <RotateCcw
+                      size={11}
+                    />
+                  ) : (
+                    <CheckCircle2
+                      size={11}
+                    />
+                  )}
+
+                  {item.resolved
+                    ? "Reopen"
+                    : "Resolve"}
                 </button>
+
               </div>
             </div>
           ))}
+
         </div>
       )}
+
     </div>
   );
 }
-
-
 
 
 
@@ -1535,6 +3090,7 @@ function Skeleton() {
 /* ══════════════════════════════ 11. THE PAGE ══════════════════════════════ */
 
 export default function ReviewsDashboard() {
+  
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
@@ -1572,6 +3128,8 @@ export default function ReviewsDashboard() {
 
   if (error) {
     const missingRoute = error === "MISSING_ROUTE";
+
+    
     return (
       <div className="min-h-[60vh] flex items-center justify-center px-5 py-10 font-['Poppins',sans-serif]">
         <div className="p-7 bg-white rounded-3xl border border-slate-200/60 shadow-sm max-w-lg w-full">
@@ -1701,26 +3259,66 @@ export default function ReviewsDashboard() {
   onRefresh={load}
 />
 
-        <Section icon={<QrCode size={18} />} iconBg="bg-slate-900 text-white" title="Tap-to-Review QR">
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            <div className="xl:col-span-7"><QrSwitcher locations={qrLocations} standTagline={business.standTagline} /></div>
-            <div className="xl:col-span-5"><ScanFunnel funnel={funnel} /></div>
-          </div>
-        </Section>
 
+{/* =================================================
+    REVIEW QR PERFORMANCE
+================================================== */}
+<Section
+  icon={<QrCode size={18} />}
+  iconBg="bg-slate-900 text-white"
+  title="Review QR Performance"
+>
+  <QrPerformanceCard
+    locations={qrLocations}
+    funnel={funnel}
+    funnelByLocation={
+      data.funnelByLocation || {}
+    }
+  />
+</Section>
 
+{/* =================================================
+    REPUTATION AUTOPILOT
+================================================= */}
+<Section
+  icon={<Bot size={18} />}
+  iconBg="bg-violet-100 text-violet-600"
+  title="Reputation Autopilot"
+>
+  <div className="space-y-5">
 
-      {/* Autopilot */}
-      <Section icon={<Bot size={18} />} iconBg="bg-violet-100 text-violet-600" title="Reputation Autopilot">
-        <div className="space-y-4">
-          <AutomationCenter settings={business.settings} keywords={keywords} shopName={shopName} />
-          <ReviewInbox initialReviews={reviews} seoPhrase={seoPhrase} locationsById={locationsById} onToast={showToast} />
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
-            <AutomationLog initialEvents={events} onRefresh={load} />
-            <PrivateFeedbackPanel initialFeedback={feedback} locationsById={locationsById} />
-          </div>
-        </div>
-      </Section>
+    {/* Automation settings */}
+    {/* <AutomationCenter
+      settings={business.settings}
+      keywords={keywords}
+      shopName={shopName}
+    /> */}
+
+    {/* Customer Google reviews + reply workspace */}
+    <ReviewInbox
+      initialReviews={reviews}
+      seoPhrase={seoPhrase}
+      locationsById={locationsById}
+      onToast={showToast}
+    />
+
+    {/* Internal automation + private feedback */}
+    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+
+      {/* <AutomationLog
+        initialEvents={events}
+        onRefresh={load}
+      /> */}
+
+      <PrivateFeedbackPanel
+        initialFeedback={feedback}
+        locationsById={locationsById}
+      />
+
+    </div>
+
+  </div>
+</Section>
 
 
     </div>
