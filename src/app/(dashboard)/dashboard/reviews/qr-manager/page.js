@@ -575,11 +575,6 @@ function StyledQr({
   );
 }
 
-/* =========================================================
-   EXACT STANDEE DESIGN
-   DO NOT CHANGE THESE SIZES.
-========================================================= */
-
 function StandeeCanvas({
   theme,
   accent,
@@ -590,7 +585,6 @@ function StandeeCanvas({
   gatewayUrl,
   qrColor,
   showBadge,
-  showSteps,
   innerRef,
 }) {
   const T =
@@ -658,7 +652,11 @@ function StandeeCanvas({
           "Manrope, Inter, system-ui, sans-serif",
       }}
     >
-      {/* Google color bar */}
+
+      {/* =========================================
+          GOOGLE COLOR BAR
+      ========================================== */}
+
       {T.googleBar && (
         <div
           style={{
@@ -669,7 +667,8 @@ function StandeeCanvas({
             left: 0,
             right: 0,
 
-            height: "6px",
+            height:
+              "6px",
 
             background:
               "linear-gradient(90deg,#4285F4 0%,#EA4335 33%,#FBBC04 66%,#34A853 100%)",
@@ -677,7 +676,10 @@ function StandeeCanvas({
         />
       )}
 
-      {/* Accent glow */}
+      {/* =========================================
+          ACCENT GLOW
+      ========================================== */}
+
       <div
         style={{
           position:
@@ -709,13 +711,17 @@ function StandeeCanvas({
         }}
       />
 
-      {/* Main content */}
+      {/* =========================================
+          MAIN CONTENT
+      ========================================== */}
+
       <div
         style={{
           position:
             "relative",
 
-          zIndex: 2,
+          zIndex:
+            2,
 
           width:
             "100%",
@@ -730,7 +736,9 @@ function StandeeCanvas({
             "center",
         }}
       >
+
         {/* Google Review logo */}
+
         <img
           src="/Google_review.png"
           alt="Google Review"
@@ -750,6 +758,7 @@ function StandeeCanvas({
         />
 
         {/* Business name */}
+
         <div
           style={{
             width:
@@ -793,6 +802,7 @@ function StandeeCanvas({
         </div>
 
         {/* Headline */}
+
         <div
           style={{
             maxWidth:
@@ -827,6 +837,7 @@ function StandeeCanvas({
         </div>
 
         {/* Stars */}
+
         <div
           style={{
             display:
@@ -870,6 +881,7 @@ function StandeeCanvas({
         </div>
 
         {/* Supporting text */}
+
         {subline && (
           <div
             style={{
@@ -900,6 +912,7 @@ function StandeeCanvas({
         )}
 
         {/* QR */}
+
         <div
           style={{
             display:
@@ -949,6 +962,7 @@ function StandeeCanvas({
         </div>
 
         {/* CTA */}
+
         <div
           style={{
             marginTop:
@@ -985,32 +999,12 @@ function StandeeCanvas({
           {tagline}
         </div>
 
-        {/* Steps */}
-        {showSteps && (
-          <div
-            style={{
-              marginTop:
-                "9px",
-
-              color:
-                T.sub,
-
-              fontSize:
-                "10px",
-
-              fontWeight:
-                500,
-
-              lineHeight:
-                "1",
-            }}
-          >
-            1. Scan • 2. Rate • 3. Share
-          </div>
-        )}
       </div>
 
-      {/* Fixed BrandSync footer */}
+      {/* =========================================
+          FIXED BRANDSYNC FOOTER
+      ========================================== */}
+
       <div
         style={{
           position:
@@ -1082,6 +1076,7 @@ function StandeeCanvas({
           }}
         />
       </div>
+
     </div>
   );
 }
