@@ -16,7 +16,7 @@ import { toPng } from "html-to-image";
 import {
   ArrowLeft,
   Check,
-  CheckCircle2,
+  Type,
   ChevronDown,
   Clipboard,
   Download,
@@ -57,16 +57,22 @@ const STANDEE = {
 ========================================================= */
 
 const THEMES = {
+  /* =====================================================
+     CLEAN WHITE
+  ====================================================== */
   clean: {
     id: "clean",
     label: "Clean White",
-    description: "Minimal professional",
+    description: "Minimal & professional",
 
     bg: "#FFFFFF",
     text: "#111827",
     sub: "#64748B",
     line: "#E2E8F0",
+
     accent: "#3956BC",
+    qrColor: "#111827",
+    ctaText: "#FFFFFF",
 
     qr: {
       module: "square",
@@ -75,22 +81,29 @@ const THEMES = {
       badge: "standard",
       padding: 12,
       radius: 4,
-      shadow: "0 14px 30px rgba(15,23,42,.08)",
+      shadow:
+        "0 14px 30px rgba(15,23,42,.08)",
     },
 
     googleBar: true,
   },
 
+  /* =====================================================
+     BRAND BLUE
+  ====================================================== */
   brand: {
     id: "brand",
     label: "Brand Blue",
-    description: "Modern branded",
+    description: "Modern & branded",
 
     bg: "#F3F7FF",
     text: "#0F172A",
     sub: "#5B6B83",
     line: "#D7E3FF",
+
     accent: "#3956BC",
+    qrColor: "#0F172A",
+    ctaText: "#FFFFFF",
 
     qr: {
       module: "rounded",
@@ -99,12 +112,16 @@ const THEMES = {
       badge: "brand",
       padding: 14,
       radius: 8,
-      shadow: "0 18px 38px rgba(57,86,188,.14)",
+      shadow:
+        "0 18px 38px rgba(57,86,188,.14)",
     },
 
     googleBar: true,
   },
 
+  /* =====================================================
+     GOOGLE
+  ====================================================== */
   google: {
     id: "google",
     label: "Google Style",
@@ -114,7 +131,10 @@ const THEMES = {
     text: "#202124",
     sub: "#5F6368",
     line: "#E8EAED",
+
     accent: "#4285F4",
+    qrColor: "#202124",
+    ctaText: "#FFFFFF",
 
     qr: {
       module: "soft",
@@ -123,12 +143,16 @@ const THEMES = {
       badge: "google",
       padding: 16,
       radius: 10,
-      shadow: "0 16px 34px rgba(66,133,244,.14)",
+      shadow:
+        "0 16px 34px rgba(66,133,244,.14)",
     },
 
     googleBar: true,
   },
 
+  /* =====================================================
+     EMERALD
+  ====================================================== */
   emerald: {
     id: "emerald",
     label: "Emerald",
@@ -138,7 +162,10 @@ const THEMES = {
     text: "#103421",
     sub: "#587565",
     line: "#D6EADB",
+
     accent: "#16834D",
+    qrColor: "#123B28",
+    ctaText: "#FFFFFF",
 
     qr: {
       module: "dot",
@@ -147,12 +174,16 @@ const THEMES = {
       badge: "light",
       padding: 15,
       radius: 10,
-      shadow: "0 18px 36px rgba(22,131,77,.14)",
+      shadow:
+        "0 18px 36px rgba(22,131,77,.14)",
     },
 
     googleBar: false,
   },
 
+  /* =====================================================
+     ROYAL
+  ====================================================== */
   royal: {
     id: "royal",
     label: "Royal",
@@ -162,7 +193,10 @@ const THEMES = {
     text: "#211A45",
     sub: "#6F678A",
     line: "#E3DDF8",
+
     accent: "#6D4AFF",
+    qrColor: "#231653",
+    ctaText: "#FFFFFF",
 
     qr: {
       module: "diamond",
@@ -171,12 +205,16 @@ const THEMES = {
       badge: "premium",
       padding: 16,
       radius: 12,
-      shadow: "0 20px 42px rgba(109,74,255,.18)",
+      shadow:
+        "0 20px 42px rgba(109,74,255,.18)",
     },
 
     googleBar: false,
   },
 
+  /* =====================================================
+     WARM
+  ====================================================== */
   warm: {
     id: "warm",
     label: "Warm",
@@ -186,7 +224,10 @@ const THEMES = {
     text: "#3B2517",
     sub: "#7D6655",
     line: "#F1DED0",
+
     accent: "#C66B2E",
+    qrColor: "#402516",
+    ctaText: "#FFFFFF",
 
     qr: {
       module: "rounded",
@@ -195,12 +236,16 @@ const THEMES = {
       badge: "light",
       padding: 14,
       radius: 9,
-      shadow: "0 18px 36px rgba(198,107,46,.15)",
+      shadow:
+        "0 18px 36px rgba(198,107,46,.15)",
     },
 
     googleBar: false,
   },
 
+  /* =====================================================
+     MIDNIGHT
+  ====================================================== */
   midnight: {
     id: "midnight",
     label: "Midnight",
@@ -210,7 +255,15 @@ const THEMES = {
     text: "#FFFFFF",
     sub: "#A9B6C8",
     line: "#2A3951",
+
     accent: "#5D8BFF",
+
+    /*
+     * QR remains dark on a white QR background.
+     * This is intentional for reliable scanning.
+     */
+    qrColor: "#0F172A",
+    ctaText: "#FFFFFF",
 
     qr: {
       module: "dot",
@@ -219,13 +272,13 @@ const THEMES = {
       badge: "dark",
       padding: 16,
       radius: 12,
-      shadow: "0 20px 44px rgba(0,0,0,.35)",
+      shadow:
+        "0 20px 44px rgba(0,0,0,.35)",
     },
 
     googleBar: true,
   },
 };
-
 
 
 /* =========================================================
@@ -550,37 +603,55 @@ function StandeeCanvas({
   qrStyle,
   showBadge,
   showSteps,
+  innerRef,
 }) {
-  const T = THEMES[theme] || THEMES.brand;
-  const dark = theme === "midnight";
-  
-  // Note: If the QR code itself still looks too big, lower this number (e.g., 200 or 250)
-  const qrSize = 390; 
-  
-  const footerLogo = dark ? "/blackbglog.png" : "/whitebglogo.png";
+  const T =
+    THEMES[theme] ||
+    THEMES.brand;
+
+  const dark =
+    theme === "midnight";
+
+  const qrSize = 390;
+
+  const footerLogo =
+    dark
+      ? "/blackbglog.png"
+      : "/whitebglogo.png";
 
   return (
     <div
+      ref={innerRef}
       style={{
         width: `${STANDEE.width}px`,
         height: `${STANDEE.height}px`,
         position: "relative",
         overflow: "hidden",
         boxSizing: "border-box",
+
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
+
         background:
           theme === "brand"
             ? "linear-gradient(150deg,#F2F6FF 0%,#FFFFFF 74%)"
             : theme === "google"
-            ? "#FFFFFF"
-            : T.bg,
+              ? "#FFFFFF"
+              : T.bg,
+
         color: T.text,
-        border: `1px solid ${T.line}`,
-        borderRadius: "28px",
-        padding: "20px 30px 74px",
-        fontFamily: "Manrope, Inter, system-ui, sans-serif",
+
+        border:
+          `1px solid ${T.line}`,
+
+        borderRadius: "0px",
+
+        padding:
+          "20px 30px 74px",
+
+        fontFamily:
+          "Manrope, Inter, system-ui, sans-serif",
       }}
     >
       {/* Google color bar */}
@@ -958,7 +1029,7 @@ export default function StandeeStudioPage() {
 
   const [tagline, setTagline] = useState(
     searchParams.get("tagline") ||
-      "Scan to share your experience"
+      "Scan to share your Review"
   );
 
   const [sourceTag, setSourceTag] = useState(
@@ -1160,172 +1231,113 @@ export default function StandeeStudioPage() {
      DOWNLOAD
   ======================================================== */
 
-  const downloadStandee = async () => {
-    if (!standeeRef.current) return;
+const downloadStandee = async () => {
+  const standeeElement =
+    standeeRef.current;
 
-    setBusy(true);
-
-    try {
-      const image = await toPng(
-  standeeRef.current,
-  {
-    pixelRatio:
-      STANDEE.exportWidth /
-      STANDEE.width,
-
-    cacheBust: true,
-
-    backgroundColor:
-      THEMES[theme]?.bg ||
-      "#FFFFFF",
-
-    canvasWidth:
-      STANDEE.exportWidth,
-
-    canvasHeight:
-      STANDEE.exportHeight,
+  if (!standeeElement) {
+    window.alert(
+      "Standee is not ready yet."
+    );
+    return;
   }
-);
 
-      const safeName =
-        businessName
-          .trim()
-          .replace(
-            /[^a-z0-9]+/gi,
-            "_"
-          )
-          .replace(
-            /^_+|_+$/g,
-            "");
+  setBusy(true);
 
-      const link =
-        document.createElement("a");
-
-      link.href = image;
-
-      link.download =
-        `${safeName || "business"}_google_review_standee_A5.png`;
-
-      document.body.appendChild(
-        link
-      );
-
-      link.click();
-      link.remove();
-    } catch (err) {
-      console.error(
-        "STANDEE_EXPORT_ERROR:",
-        err
-      );
-
-      window.alert(
-        "Unable to export the standee."
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  /* =======================================================
-     PRINT
-  ======================================================== */
-
-  const printStandee = async () => {
-    if (!standeeRef.current) return;
-
-    setBusy(true);
-
-    try {
-      const image = await toPng(
-        standeeRef.current,
+  try {
+    /*
+     * Capture ONLY the actual standee element.
+     */
+    const image =
+      await toPng(
+        standeeElement,
         {
-          pixelRatio:
-            STANDEE.exportWidth /
-            STANDEE.width,
           cacheBust: true,
+
           backgroundColor:
             THEMES[theme]?.bg ||
             "#FFFFFF",
+
+          /*
+           * Actual standee dimensions
+           */
+          width:
+            STANDEE.width,
+
+          height:
+            STANDEE.height,
+
+          /*
+           * High-resolution export
+           */
           canvasWidth:
             STANDEE.exportWidth,
+
           canvasHeight:
             STANDEE.exportHeight,
+
+          pixelRatio: 1,
+
+          style: {
+            transform:
+              "none",
+
+            transformOrigin:
+              "top left",
+
+            margin:
+              "0",
+          },
         }
       );
 
-      const popup = window.open(
-        "",
-        "_blank"
+    const safeName =
+      businessName
+        .trim()
+        .replace(
+          /[^a-z0-9]+/gi,
+          "_"
+        )
+        .replace(
+          /^_+|_+$/g,
+          "");
+
+    const link =
+      document.createElement(
+        "a"
       );
 
-      if (!popup) {
-        throw new Error(
-          "Please allow popups to print."
-        );
-      }
+    link.href =
+      image;
 
-      popup.document.write(`
-        <!doctype html>
-        <html>
-          <head>
-            <title>
-              ${businessName} Google Review Standee
-            </title>
+    link.download =
+      `${safeName || "business"}_google_review_standee_5x7.png`;
 
-            <style>
-              @page {
-                size: A5 portrait;
-                margin: 0;
-              }
+    document.body.appendChild(
+      link
+    );
 
-              html,
-              body {
-                margin: 0;
-                width: 100%;
-                height: 100%;
-                background: #ffffff;
-              }
+    link.click();
 
-              body {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              }
+    document.body.removeChild(
+      link
+    );
+  } catch (error) {
+    console.error(
+      "STANDEE_EXPORT_ERROR:",
+      error
+    );
 
-              img {
-                display: block;
-                width: 148mm;
-                height: 210mm;
-                object-fit: contain;
-              }
-            </style>
-          </head>
+    window.alert(
+      error?.message ||
+        "Unable to download the standee."
+    );
+  } finally {
+    setBusy(false);
+  }
+};
 
-          <body>
-            <img
-              src="${image}"
-              alt="Google Review Standee"
-              onload="window.focus();window.print();"
-            />
-          </body>
-        </html>
-      `);
 
-      popup.document.close();
-    } catch (err) {
-      console.error(
-        "PRINT_ERROR:",
-        err
-      );
-
-      window.alert(
-        err?.message ||
-          "Unable to print."
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
 
   /* =======================================================
      LOADING
@@ -1459,34 +1471,129 @@ export default function StandeeStudioPage() {
 {/* =================================================
     LEFT — STANDEE PREVIEW
 ================================================== */}
-<div className="order-2 min-w-0 border-t border-slate-100  lg:order-1 lg:col-span-7 lg:border-r lg:border-t-0">
+<div className="order-2 min-w-0 lg:order-1 lg:col-span-7 lg:border-r lg:border-slate-100">
 
-  <div className="flex min-h-[420px] flex-col lg:h-[780px]">
+  <div className="relative w-full">
 
+   {/* Top action bar */}
+<div className="flex items-center justify-between px-2 py-2 sm:px-3 sm:py-3">
 
-   
+  <p className="text-[8px] font-medium text-slate-400">
+    Live preview
+  </p>
 
-      {/* Standee */}
-      <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden">
+  <button
+    type="button"
+    onClick={downloadStandee}
+    disabled={busy}
+    className="inline-flex items-center gap-1.5 rounded-xl bg-[#3956BC] px-3 py-2 text-[12px] font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#3049A5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:py-2.5"
+  >
+    {busy ? (
+      <Loader2
+        size={13}
+        className="animate-spin"
+      />
+    ) : (
+      <Download size={14} />
+    )}
 
-        <div className="origin-center scale-[0.80]">
-          <StandeeCanvas
-            ref={standeeRef}
-            theme={theme}
-            accent={accent}
-            headline={headline}
-            subline={subline}
-            businessName={businessName}
-            tagline={tagline}
-            gatewayUrl={gatewayUrl}
-            qrColor={qrColor}
-            qrStyle={qrStyle}
-            showBadge={showBadge}
-            showSteps={showSteps}
-          />
-        </div>
+    {busy
+      ? "Preparing..."
+      : "Download"}
+  </button>
+</div>
+    {/* =================================================
+        MOBILE-SAFE PREVIEW FRAME
+    ================================================== */}
+    <div className="relative flex w-full justify-center overflow-hidden bg-white px-1 pb-2 pt-1 touch-pan-y overscroll-contain sm:px-2 sm:pb-3 sm:pt-3 md:pb-4 md:pt-5 lg:pb-5 lg:pt-7">
+
+     {/* =================================================
+    PREVIEW FRAME
+================================================== */}
+<div
+  className="
+    relative
+    flex
+    w-full
+    justify-center
+    overflow-hidden
+    bg-white
+
+    px-1
+    pb-2
+    pt-1
+
+    sm:px-2
+    sm:pb-3
+    sm:pt-3
+
+    md:pb-4
+    md:pt-5
+
+    lg:pb-5
+    lg:pt-7
+  "
+>
+  <div
+    className="
+      relative
+      h-[520px]
+      w-[375px]
+      max-w-full
+      shrink-0
+
+      sm:h-[590px]
+      sm:w-[430px]
+
+      md:h-[650px]
+      md:w-[470px]
+
+      lg:h-[700px]
+      lg:w-[530px]
+
+      xl:h-[750px]
+      xl:w-[560px]
+    "
+  >
+    <div
+      className="
+        pointer-events-none
+        absolute
+        left-1/2
+        top-1/2
+        -translate-x-1/2
+        -translate-y-1/2
+      "
+    >
+      <div
+        className="
+          origin-center
+          scale-[0.48]
+          sm:scale-[0.54]
+          md:scale-[0.59]
+          lg:scale-[0.64]
+          xl:scale-[0.68]
+        "
+      >
+        <StandeeCanvas
+          innerRef={standeeRef}
+          theme={theme}
+          accent={accent}
+          headline={headline}
+          subline={subline}
+          businessName={businessName}
+          tagline={tagline}
+          gatewayUrl={gatewayUrl}
+          qrColor={qrColor}
+          qrStyle={qrStyle}
+          showBadge={showBadge}
+          showSteps={showSteps}
+        />
       </div>
-
+    </div>
+  </div>
+</div>
+    </div>
   </div>
 </div>
           {/* =================================================
@@ -1683,37 +1790,51 @@ export default function StandeeStudioPage() {
                       )}
                     </div>
 
-                    {/* QR */}
-                    <div className="mt-[4px] rounded-[4px] bg-white p-[2px] shadow-sm">
-                      <div
-                        className="grid h-[28px] w-[28px] grid-cols-5 gap-[1px]"
-                      >
-                        {[
-                          1,1,1,0,1,
-                          1,0,1,1,0,
-                          1,1,1,0,1,
-                          0,1,0,1,1,
-                          1,0,1,1,1,
-                        ].map(
-                          (cell, index) => (
-                            <span
-                              key={index}
-                              className={
-                                cell
-                                  ? "rounded-[1px]"
-                                  : ""
-                              }
-                              style={{
-                             backgroundColor:
-  cell
-    ? themeItem.qrColor
-    : "transparent"
-                              }}
-                            />
-                          )
-                        )}
-                      </div>
-                    </div>
+           <div className="relative mt-[4px] flex items-center justify-center rounded-[4px] bg-white p-[2px] shadow-sm">
+  <div className="relative h-[28px] w-[28px]">
+    <div
+      className="grid h-full w-full grid-cols-7 gap-[1px]"
+    >
+      {[
+        1,1,1,1,1,0,1,
+        1,0,0,0,1,1,0,
+        1,0,1,0,1,0,1,
+        1,0,0,1,0,1,1,
+        1,1,1,0,1,0,0,
+        0,1,0,1,1,1,0,
+        1,0,1,1,0,1,1,
+      ].map((cell, index) => (
+        <span
+          key={index}
+          className="block"
+          style={{
+            backgroundColor:
+              cell
+                ? themeItem.qrColor
+                : "transparent",
+
+            borderRadius:
+              themeItem.qr?.module ===
+              "dot"
+                ? "999px"
+                : themeItem.qr?.module ===
+                    "rounded"
+                  ? "1px"
+                  : "0px",
+          }}
+        />
+      ))}
+    </div>
+
+    <div className="absolute left-1/2 top-1/2 grid h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[2px] border border-white bg-white shadow-sm">
+      <img
+        src="/Google_review.png"
+        alt=""
+        className="h-[5px] w-[5px] object-contain"
+      />
+    </div>
+  </div>
+</div>
 
                     {/* CTA */}
                     <div
@@ -1839,88 +1960,132 @@ export default function StandeeStudioPage() {
 
             
 
-              {/* Destination */}
-              <div className="mt-5 border-t border-slate-100 pt-5">
+{/* =================================================
+    STANDEE CONTENT
+================================================== */}
+<div className="mt-5 border-t border-slate-100 pt-5">
 
-                <div className="rounded-xl bg-slate-50 p-3">
+  <div className="flex items-start justify-between gap-3">
+    <div>
+      <div className="flex items-center gap-2">
+        <Type size={15} className="text-slate-500" />
 
-                  <p className="text-[8px] font-medium text-slate-400">
-                    Customer review link
-                  </p>
+        <h2 className="text-sm font-semibold text-slate-900">
+          Standee content
+        </h2>
+      </div>
 
-                  <div className="mt-1.5 flex items-center gap-2">
+      <p className="mt-1 text-[9px] font-normal text-slate-400">
+        Update the text customers see on your standee.
+      </p>
+    </div>
 
-                    <p className="min-w-0 flex-1 truncate text-[9px] font-medium text-slate-600">
-                      {gatewayUrl}
-                    </p>
+    <span className="rounded-lg bg-slate-100 px-2 py-1 text-[8px] font-medium text-slate-400">
+      Live
+    </span>
+  </div>
 
-                    <button
-                      type="button"
-                      onClick={copyGateway}
-                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-all active:scale-95 ${
-                        copied
-                          ? "bg-emerald-500 text-white"
-                          : "bg-white text-slate-500 shadow-sm hover:text-[#3956BC]"
-                      }`}
-                    >
-                      {copied ? (
-                        <Check size={12} />
-                      ) : (
-                        <Clipboard size={12} />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
+  <div className="mt-4 space-y-3">
 
-              {/* Actions */}
-              <div className="mt-5 border-t border-slate-100 pt-5">
+    {/* Headline */}
+    <div>
+      <label className="mb-1.5 block text-[9px] font-medium text-slate-500">
+        Headline
+      </label>
 
-                <button
-                  type="button"
-                  onClick={downloadStandee}
-                  disabled={busy}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3956BC] px-4 py-3.5 text-xs font-medium text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#3049A5] active:scale-[0.98] disabled:opacity-60"
-                >
-                  {busy ? (
-                    <Loader2
-                      size={15}
-                      className="animate-spin"
-                    />
-                  ) : (
-                    <Download size={15} />
-                  )}
+      <input
+        value={headline}
+        onChange={(event) =>
+          setHeadline(event.target.value)
+        }
+        placeholder="Review us on Google"
+        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-medium text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:border-[#3956BC] focus:bg-white focus:ring-2 focus:ring-[#3956BC]/10"
+      />
+    </div>
 
-                  {busy
-                    ? "Preparing standee..."
-                    : "Download Standee"}
-                </button>
+    {/* Supporting text */}
+    <div>
+      <label className="mb-1.5 block text-[9px] font-medium text-slate-500">
+        Supporting text
+      </label>
 
-                <div className="mt-2 grid grid-cols-2 gap-2">
+      <textarea
+        value={subline}
+        onChange={(event) =>
+          setSubline(event.target.value)
+        }
+        rows={2}
+        placeholder="Your feedback helps our business grow."
+        className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-medium leading-relaxed text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:border-[#3956BC] focus:bg-white focus:ring-2 focus:ring-[#3956BC]/10"
+      />
+    </div>
 
-                  <button
-                    type="button"
-                    onClick={printStandee}
-                    disabled={busy}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50"
-                  >
-                    <Printer size={15} />
-                    Print
-                  </button>
+    {/* CTA */}
+    <div>
+      <label className="mb-1.5 block text-[9px] font-medium text-slate-500">
+        Scan button text
+      </label>
 
-                  <button
-                    type="button"
-                    onClick={testReview}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
-                  >
-                    <ExternalLink size={15} />
-                    Test QR
-                  </button>
+      <input
+        value={tagline}
+        onChange={(event) =>
+          setTagline(event.target.value)
+        }
+        placeholder="Scan to share your Review"
+        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-medium text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:border-[#3956BC] focus:bg-white focus:ring-2 focus:ring-[#3956BC]/10"
+      />
+    </div>
 
-                </div>
+  </div>
+</div>
 
-              </div>
+{/* =================================================
+    CUSTOMER REVIEW LINK
+================================================== */}
+<div className="mt-5 border-t border-slate-100 pt-5">
 
+  <div className="rounded-xl bg-slate-50 p-3">
+
+    <div className="flex items-center justify-between gap-2">
+
+      <p className="text-[8px] font-medium text-slate-400">
+        Customer review link
+      </p>
+
+      <span className="text-[8px] font-medium text-emerald-600">
+        Active
+      </span>
+
+    </div>
+
+    <div className="mt-1.5 flex items-center gap-2">
+
+      <p className="min-w-0 flex-1 truncate text-[9px] font-medium text-slate-600">
+        {gatewayUrl}
+      </p>
+
+      <button
+        type="button"
+        onClick={copyGateway}
+        className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-all active:scale-95 ${
+          copied
+            ? "bg-emerald-500 text-white"
+            : "bg-white text-slate-500 shadow-sm hover:text-[#3956BC]"
+        }`}
+        title="Copy review link"
+      >
+        {copied ? (
+          <Check size={12} />
+        ) : (
+          <Clipboard size={12} />
+        )}
+      </button>
+
+    </div>
+  </div>
+</div>
+
+            
               {/* Status */}
               <div className="mt-4 flex items-start gap-2 rounded-xl bg-emerald-50 px-3 py-2.5">
 
