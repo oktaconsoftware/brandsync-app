@@ -926,6 +926,10 @@ function StandeeCanvas({
             borderRadius:
               "6px",
 
+            boxShadow:
+              dark
+                ? "0 10px 24px rgba(0, 0, 0, 0.3)"
+                : "0 10px 24px rgba(15, 23, 42, 0.08)",
           }}
         >
           <StyledQr
