@@ -1,29 +1,26 @@
-
-"use client";
-
+"use client"
 import {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  forwardRef,
 } from "react";
+
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+
 import QRCode from "qrcode";
 import { toPng } from "html-to-image";
+
 import {
   ArrowLeft,
   Check,
   CheckCircle2,
   ChevronDown,
-  ChevronRight,
   Clipboard,
   Download,
-  FileImage,
-  Gift,
-  Globe2,
-  LayoutTemplate,
+  ExternalLink,
   Link as LinkIcon,
   Loader2,
   MapPin,
@@ -31,73 +28,231 @@ import {
   Printer,
   QrCode,
   RefreshCw,
-  ScanLine,
   Settings2,
   ShieldCheck,
   Sparkles,
-  Star,
-  Target,
-  Type,
-  Wand2,
-  Zap,
 } from "lucide-react";
 
 /* =========================================================
-   DESIGN TOKENS
+   CORE
 ========================================================= */
 
 const BRAND = "#3956BC";
 
-const SIZES = {
-  tent: {
-    label: "Table Tent",
-    short: "A6",
-    w: 420,
-    h: 594,
+const STANDEE = {
+  width: 600,
+  height: 840,
+
+  // 5 × 7 inch portrait
+  physicalWidth: "127mm",
+  physicalHeight: "178mm",
+
+  exportWidth: 1500,
+  exportHeight: 2100,
+
+  label: "5 × 7 in Counter Standee",
+};
+/* =========================================================
+   INDUSTRY-GRADE THEMES
+========================================================= */
+
+const THEMES = {
+  clean: {
+    id: "clean",
+    label: "Clean White",
+    description: "Minimal professional",
+
+    bg: "#FFFFFF",
+    text: "#111827",
+    sub: "#64748B",
+    line: "#E2E8F0",
+    accent: "#3956BC",
+
+    qr: {
+      module: "square",
+      finder: "square",
+      frame: "none",
+      badge: "standard",
+      padding: 12,
+      radius: 4,
+      shadow: "0 14px 30px rgba(15,23,42,.08)",
+    },
+
+    googleBar: true,
   },
-  a5: {
-    label: "Standee",
-    short: "A5",
-    w: 500,
-    h: 707,
+
+  brand: {
+    id: "brand",
+    label: "Brand Blue",
+    description: "Modern branded",
+
+    bg: "#F3F7FF",
+    text: "#0F172A",
+    sub: "#5B6B83",
+    line: "#D7E3FF",
+    accent: "#3956BC",
+
+    qr: {
+      module: "rounded",
+      finder: "rounded",
+      frame: "soft",
+      badge: "brand",
+      padding: 14,
+      radius: 8,
+      shadow: "0 18px 38px rgba(57,86,188,.14)",
+    },
+
+    googleBar: true,
   },
-  a4: {
-    label: "Poster",
-    short: "A4",
-    w: 595,
-    h: 842,
+
+  google: {
+    id: "google",
+    label: "Google Style",
+    description: "Clean Google-inspired",
+
+    bg: "#FFFFFF",
+    text: "#202124",
+    sub: "#5F6368",
+    line: "#E8EAED",
+    accent: "#4285F4",
+
+    qr: {
+      module: "soft",
+      finder: "google",
+      frame: "google",
+      badge: "google",
+      padding: 16,
+      radius: 10,
+      shadow: "0 16px 34px rgba(66,133,244,.14)",
+    },
+
+    googleBar: true,
+  },
+
+  emerald: {
+    id: "emerald",
+    label: "Emerald",
+    description: "Fresh & trustworthy",
+
+    bg: "#F3FBF6",
+    text: "#103421",
+    sub: "#587565",
+    line: "#D6EADB",
+    accent: "#16834D",
+
+    qr: {
+      module: "dot",
+      finder: "rounded",
+      frame: "soft",
+      badge: "light",
+      padding: 15,
+      radius: 10,
+      shadow: "0 18px 36px rgba(22,131,77,.14)",
+    },
+
+    googleBar: false,
+  },
+
+  royal: {
+    id: "royal",
+    label: "Royal",
+    description: "Premium & elegant",
+
+    bg: "#F7F5FF",
+    text: "#211A45",
+    sub: "#6F678A",
+    line: "#E3DDF8",
+    accent: "#6D4AFF",
+
+    qr: {
+      module: "diamond",
+      finder: "rounded",
+      frame: "premium",
+      badge: "premium",
+      padding: 16,
+      radius: 12,
+      shadow: "0 20px 42px rgba(109,74,255,.18)",
+    },
+
+    googleBar: false,
+  },
+
+  warm: {
+    id: "warm",
+    label: "Warm",
+    description: "Friendly & welcoming",
+
+    bg: "#FFF9F3",
+    text: "#3B2517",
+    sub: "#7D6655",
+    line: "#F1DED0",
+    accent: "#C66B2E",
+
+    qr: {
+      module: "rounded",
+      finder: "soft",
+      frame: "warm",
+      badge: "light",
+      padding: 14,
+      radius: 9,
+      shadow: "0 18px 36px rgba(198,107,46,.15)",
+    },
+
+    googleBar: false,
+  },
+
+  midnight: {
+    id: "midnight",
+    label: "Midnight",
+    description: "Bold & premium",
+
+    bg: "#0B1220",
+    text: "#FFFFFF",
+    sub: "#A9B6C8",
+    line: "#2A3951",
+    accent: "#5D8BFF",
+
+    qr: {
+      module: "dot",
+      finder: "neon",
+      frame: "dark",
+      badge: "dark",
+      padding: 16,
+      radius: 12,
+      shadow: "0 20px 44px rgba(0,0,0,.35)",
+    },
+
+    googleBar: true,
   },
 };
 
-const THEMES = {
-  light: {
-    label: "Clean White",
-    bg: "#FFFFFF",
-    text: "#0F172A",
-    sub: "#64748B",
-    line: "#E2E8F0",
-    panel: "#F8FAFC",
-    qrFrame: "#FFFFFF",
+
+
+/* =========================================================
+   QR STYLES
+========================================================= */
+
+const QR_STYLES = [
+  {
+    id: "soft",
+    label: "Rounded",
+    description: "Soft corners",
   },
-  brand: {
-    label: "Brand Tint",
-    bg: "#F5F8FF",
-    text: "#0F172A",
-    sub: "#64748B",
-    line: "#DCE6FF",
-    panel: "#FFFFFF",
-    qrFrame: "#FFFFFF",
+  {
+    id: "classic",
+    label: "Classic",
+    description: "Crisp blocks",
   },
-  midnight: {
-    label: "Midnight",
-    bg: "#0B1220",
-    text: "#FFFFFF",
-    sub: "#A8B4C7",
-    line: "#2B3850",
-    panel: "#111C2E",
-    qrFrame: "#FFFFFF",
+  {
+    id: "dot",
+    label: "Dots",
+    description: "Rounded dots",
   },
-};
+];
+
+/* =========================================================
+   QR COLORS
+========================================================= */
 
 const QR_COLORS = [
   "#0F172A",
@@ -106,88 +261,9 @@ const QR_COLORS = [
   "#16834D",
 ];
 
-const ACCENTS = [
-  {
-    hex: "#3956BC",
-    label: "Brand Blue",
-  },
-  {
-    hex: "#4285F4",
-    label: "Google Blue",
-  },
-  {
-    hex: "#0F172A",
-    label: "Ink Black",
-  },
-  {
-    hex: "#34A853",
-    label: "Google Green",
-  },
-  {
-    hex: "#EA4335",
-    label: "Signal Red",
-  },
-];
-
-const QR_STYLES = [
-  {
-    id: "soft",
-    label: "Soft",
-    description: "Rounded modules",
-  },
-  {
-    id: "classic",
-    label: "Classic",
-    description: "Crisp square modules",
-  },
-  {
-    id: "dot",
-    label: "Dot",
-    description: "Rounded dot modules",
-  },
-];
-
-const GOOGLE_DOTS = [
-  "#4285F4",
-  "#EA4335",
-  "#FBBC04",
-  "#34A853",
-];
-
-const HEADLINES = [
-  "Review us on Google",
-  "Loved your visit?",
-  "Rate us in 10 seconds",
-  "Your feedback makes a difference",
-];
-
-const CATEGORY_COPY = {
-  restaurant:
-    "Tell us what you loved about your visit.",
-  cafe:
-    "Share your coffee and cafe experience.",
-  salon:
-    "Tell us about your experience with our team.",
-  hotel:
-    "Share your stay experience with us.",
-  clinic:
-    "Tell us about your experience with our care.",
-  hospital:
-    "Your feedback helps us improve our care.",
-  shop:
-    "Tell us how your shopping experience was.",
-  retail:
-    "Share your experience with our store.",
-  gym:
-    "Tell us about your fitness experience.",
-  school:
-    "Share your experience with our team.",
-  default:
-    "Your feedback helps our business grow.",
-};
 
 /* =========================================================
-   SMALL HELPERS
+   HELPERS
 ========================================================= */
 
 function cleanSourceTag(value) {
@@ -199,36 +275,22 @@ function cleanSourceTag(value) {
     .slice(0, 50);
 }
 
-function safeBusinessCategory(business) {
-  const raw =
-    business?.category ||
-    business?.businessCategory ||
-    "";
-
-  return String(raw)
+function getSafeOrigin(baseUrl) {
+  const configured = String(baseUrl || "")
     .trim()
-    .toLowerCase();
-}
+    .replace(/\/+$/, "");
 
-function smartCopyForCategory(category) {
-  const key = String(category || "").toLowerCase();
+  if (configured) return configured;
 
-  const match = Object.keys(CATEGORY_COPY).find(
-    (item) =>
-      item !== "default" && key.includes(item)
-  );
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
 
-  return CATEGORY_COPY[match || "default"];
-}
-
-function shortName(value) {
-  const text = String(value || "").trim();
-  if (text.length <= 26) return text;
-  return `${text.slice(0, 23)}...`;
+  return "";
 }
 
 /* =========================================================
-   QR SVG/CANVAS GENERATOR
+   QR DRAW
 ========================================================= */
 
 function drawStyledQr(
@@ -236,7 +298,6 @@ function drawStyledQr(
   value,
   {
     color = "#0F172A",
-    background = "#FFFFFF",
     style = "soft",
   } = {}
 ) {
@@ -250,7 +311,7 @@ function drawStyledQr(
   const count = modules.size;
 
   const size = 1000;
-  const quiet = 56;
+  const quiet = 58;
   const usable = size - quiet * 2;
   const cell = usable / count;
 
@@ -261,7 +322,7 @@ function drawStyledQr(
   if (!ctx) return;
 
   ctx.clearRect(0, 0, size, size);
-  ctx.fillStyle = background;
+  ctx.fillStyle = "#FFFFFF";
   ctx.fillRect(0, 0, size, size);
 
   const finderPositions = [
@@ -283,46 +344,43 @@ function drawStyledQr(
 
   for (let row = 0; row < count; row += 1) {
     for (let col = 0; col < count; col += 1) {
-      if (!modules.get(row, col) || inFinder(row, col)) {
-        continue;
-      }
+      if (!modules.get(row, col) || inFinder(row, col)) continue;
 
       const x = quiet + col * cell;
       const y = quiet + row * cell;
 
-      const pad =
+      const padding =
         style === "dot"
-          ? cell * 0.22
+          ? cell * 0.20
           : style === "soft"
-            ? cell * 0.08
+            ? cell * 0.07
             : 0;
 
-      const w = cell - pad * 2;
+      const width = cell - padding * 2;
 
-      let radius = 0;
-
-      if (style === "dot") {
-        radius = w / 2;
-      } else if (style === "soft") {
-        radius = Math.min(4, w * 0.22);
-      }
+      const radius =
+        style === "dot"
+          ? width / 2
+          : style === "soft"
+            ? Math.min(5, width * 0.22)
+            : 0;
 
       ctx.beginPath();
 
       if (typeof ctx.roundRect === "function") {
         ctx.roundRect(
-          x + pad,
-          y + pad,
-          w,
-          w,
+          x + padding,
+          y + padding,
+          width,
+          width,
           radius
         );
       } else {
         ctx.rect(
-          x + pad,
-          y + pad,
-          w,
-          w
+          x + padding,
+          y + padding,
+          width,
+          width
         );
       }
 
@@ -344,7 +402,7 @@ function drawStyledQr(
         y,
         outer,
         outer,
-        cell * 1.0
+        cell * 0.9
       );
     } else {
       ctx.rect(x, y, outer, outer);
@@ -352,7 +410,7 @@ function drawStyledQr(
 
     ctx.fill();
 
-    ctx.fillStyle = background;
+    ctx.fillStyle = "#FFFFFF";
 
     const middle = cell * 1.12;
 
@@ -364,7 +422,7 @@ function drawStyledQr(
         y + middle,
         outer - middle * 2,
         outer - middle * 2,
-        cell * 0.65
+        cell * 0.58
       );
     } else {
       ctx.rect(
@@ -389,7 +447,7 @@ function drawStyledQr(
         y + center,
         outer - center * 2,
         outer - center * 2,
-        cell * 0.48
+        cell * 0.45
       );
     } else {
       ctx.rect(
@@ -403,13 +461,11 @@ function drawStyledQr(
     ctx.fill();
   };
 
-  finderPositions.forEach(([x, y]) =>
-    drawFinder(x, y)
-  );
+  finderPositions.forEach(([x, y]) => drawFinder(x, y));
 }
 
 /* =========================================================
-   QR PREVIEW
+   QR
 ========================================================= */
 
 function StyledQr({
@@ -424,47 +480,54 @@ function StyledQr({
   useEffect(() => {
     if (!canvasRef.current || !value) return;
 
-    drawStyledQr(
-      canvasRef.current,
-      value,
-      {
-        color,
-        background: "#FFFFFF",
-        style,
-      }
-    );
+    drawStyledQr(canvasRef.current, value, {
+      color,
+      style,
+    });
   }, [value, color, style]);
 
   return (
     <div
-      className="relative flex items-center justify-center rounded-2xl bg-white p-2"
       style={{
+        position: "relative",
         width: size,
         height: size,
+        background: "#FFFFFF",
       }}
     >
       <canvas
         ref={canvasRef}
-        width={1000}
-        height={1000}
+        width={800}
+        height={700}
         className="block h-full w-full"
       />
 
       {showBadge && value && (
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[18%] border-[5px] border-white bg-white shadow-md"
           style={{
-            width: Math.max(36, Math.round(size * 0.16)),
-            height: Math.max(36, Math.round(size * 0.16)),
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)",
+            width: Math.max(42, size * 0.13),
+            height: Math.max(42, size * 0.13),
+            border: "5px solid white",
+            borderRadius: "18%",
+            background: "#FFFFFF",
+            boxShadow: "0 4px 14px rgba(15,23,42,.12)",
+            display: "grid",
+            placeItems: "center",
           }}
         >
-          <div className="grid h-full w-full place-items-center overflow-hidden rounded-[14%] bg-white">
-            <img
-              src="/Google_review.png"
-              alt=""
-              className="h-[78%] w-[78%] object-contain"
-            />
-          </div>
+          <img
+            src="/Google_review.png"
+            alt=""
+            style={{
+              width: "78%",
+              height: "78%",
+              objectFit: "contain",
+            }}
+          />
         </div>
       )}
     </div>
@@ -472,1640 +535,1419 @@ function StyledQr({
 }
 
 /* =========================================================
-   POSTER
+   INDUSTRY-GRADE COUNTER STANDEE
 ========================================================= */
 
-const StandeeCanvas = forwardRef(
-  function StandeeCanvas(
-    {
-      size,
-      theme,
-      accent,
-      headline,
-      subline,
-      businessName,
-      tagline,
-      gatewayUrl,
-      qrColor,
-      qrStyle,
-      showSteps,
-      showIncentive,
-      incentiveText,
-      showBadge,
-    },
-    ref
-  ) {
-    // Gracefully fallback to A5 if no size is provided
-    const S = SIZES[size] || SIZES.a5;
-    const T = THEMES[theme] || THEMES.light;
-    const isSquare = size === "sticker";
+function StandeeCanvas({
+  theme,
+  accent,
+  headline,
+  subline,
+  businessName,
+  tagline,
+  gatewayUrl,
+  qrColor,
+  qrStyle,
+  showBadge,
+  showSteps,
+}) {
+  const T = THEMES[theme] || THEMES.brand;
+  const dark = theme === "midnight";
+  
+  // Note: If the QR code itself still looks too big, lower this number (e.g., 200 or 250)
+  const qrSize = 390; 
+  
+  const footerLogo = dark ? "/blackbglog.png" : "/whitebglogo.png";
 
-    // Base scale reference (370px wide)
-    const k = S.w / 370;
-    const px = (value) => `${Math.round(value * k)}px`;
-
-    const contentWidth = S.w - Math.round(48 * k);
-    const qrSize = Math.round(Math.min(S.w * 0.45, S.h * 0.25));
-
-    const isDark = theme === "midnight";
-    const footerLogo = isDark ? "/blackbglog.png" : "/whitebglogo.png";
-
-    return (
-      <div
-        ref={ref}
-        style={{
-          width: `${S.w}px`,
-          height: `${S.h}px`,
-          boxSizing: "border-box",
-          position: "relative",
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          padding: `${px(28)} ${px(24)} ${px(20)}`,
-          background: theme === "brand" 
-            ? `linear-gradient(145deg, ${T.bg} 0%, #FFFFFF 72%)` 
+  return (
+    <div
+      style={{
+        width: `${STANDEE.width}px`,
+        height: `${STANDEE.height}px`,
+        position: "relative",
+        overflow: "hidden",
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        background:
+          theme === "brand"
+            ? "linear-gradient(150deg,#F2F6FF 0%,#FFFFFF 74%)"
+            : theme === "google"
+            ? "#FFFFFF"
             : T.bg,
-          color: T.text,
-          fontFamily: "Manrope, Inter, system-ui, sans-serif",
-        }}
-      >
-        {/* Top Google bar */}
+        color: T.text,
+        border: `1px solid ${T.line}`,
+        borderRadius: "28px",
+        padding: "20px 30px 74px",
+        fontFamily: "Manrope, Inter, system-ui, sans-serif",
+      }}
+    >
+      {/* Google color bar */}
+      {T.googleBar && (
         <div
           style={{
             position: "absolute",
+            top: 0,
             left: 0,
             right: 0,
-            top: 0,
-            height: px(6),
+            height: "6px",
             background:
               "linear-gradient(90deg,#4285F4 0%,#EA4335 33%,#FBBC04 66%,#34A853 100%)",
           }}
         />
+      )}
 
-        {/* Ambient accent blur */}
-        <div
+      {/* Accent glow */}
+      <div
+        style={{
+          position: "absolute",
+          right: "-45px",
+          top: "35px",
+          width: "170px",
+          height: "170px",
+          borderRadius: "999px",
+          background: `${accent}12`,
+          filter: "blur(42px)",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Main content */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 2,
+          width: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
+        {/* Google Review logo */}
+        <img
+          src="/Google_review.png"
+          alt="Google Review"
           style={{
-            position: "absolute",
-            width: px(200),
-            height: px(200),
-            right: px(-100),
-            top: px(20),
-            borderRadius: "999px",
-            background: `${accent}15`,
-            filter: "blur(40px)",
-            pointerEvents: "none",
+            width: "190px",
+            height: "120px",
+            objectFit: "contain",
+            display: "block",
           }}
         />
 
-        {/* Main Content Wrapper */}
+        {/* Business name */}
         <div
           style={{
-            position: "relative",
-            zIndex: 2,
             width: "100%",
-            flex: 1, // Allows content to stretch and fill the A4/A5 height
-            maxWidth: `${contentWidth}px`,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "flex-start",
+            marginTop: "8px",
+            textAlign: "center",
+            color: T.text,
+            fontSize: "42px",
+            lineHeight: "1.1",
+            fontWeight: 900,
+            letterSpacing: "-0.04em",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            textShadow: "0px 4px 12px rgba(0, 0, 0, 0.08)",
           }}
         >
-          {/* Google logo */}
-          <img
-            src="/Google_review.png"
-            alt="Google Review"
-            style={{
-              display: "block",
-              width: px(180),
-              height: px(40),
-              objectFit: "contain",
-              marginTop: px(10),
-            }}
-          />
-
-          {/* Business name */}
-          <div
-            style={{
-              marginTop: px(12),
-              width: "100%",
-              textAlign: "center",
-              fontSize: px(24),
-              lineHeight: 1.2,
-              fontWeight: 800,
-              letterSpacing: "-0.02em",
-              color: T.text,
-            }}
-          >
-            {businessName}
-          </div>
-
-          {/* Headline */}
-          <div
-            style={{
-              marginTop: px(8),
-              maxWidth: "92%",
-              textAlign: "center",
-              fontSize: px(16),
-              lineHeight: 1.3,
-              fontWeight: 600,
-              color: T.sub,
-            }}
-          >
-            {headline}
-          </div>
-
-          {/* Stars */}
-          <div
-            style={{
-              display: "flex",
-              gap: px(4),
-              marginTop: px(8),
-              marginBottom: px(4),
-            }}
-          >
-            {[0, 1, 2, 3, 4].map((index) => (
-              <StarGlyph key={index} size={px(20)} color="#FBBC04" />
-            ))}
-          </div>
-
-          {/* Subline */}
-          {subline && !isSquare && (
-            <div
-              style={{
-                marginTop: px(6),
-                maxWidth: "86%",
-                textAlign: "center",
-                fontSize: px(11),
-                lineHeight: 1.4,
-                fontWeight: 500,
-                color: T.sub,
-              }}
-            >
-              {subline}
-            </div>
-          )}
-
-          {/* QR Code Section (Pushed down slightly to balance the page) */}
-          <div
-            style={{
-              position: "relative",
-              marginTop: px(18),
-              padding: px(10),
-              background: T.qrFrame || "#FFFFFF",
-              borderRadius: px(16),
-              border: `1px solid ${T.line}`,
-              boxShadow: isDark
-                ? "0 12px 28px rgba(0,0,0,0.22)"
-                : "0 12px 30px rgba(15,23,42,0.08)",
-            }}
-          >
-            <StyledQr
-              value={gatewayUrl}
-              color={qrColor}
-              style={qrStyle}
-              size={qrSize}
-              showBadge={showBadge}
-            />
-
-            {/* Four accent corners */}
-            {["left-top", "right-top", "left-bottom", "right-bottom"].map((corner) => {
-              const position = corner.split("-");
-              const isLeft = position[0] === "left";
-              const isTop = position[1] === "top";
-
-              return (
-                <span
-                  key={corner}
-                  style={{
-                    position: "absolute",
-                    width: px(14),
-                    height: px(14),
-                    [isLeft ? "left" : "right"]: px(6),
-                    [isTop ? "top" : "bottom"]: px(6),
-                    [isTop ? "borderTop" : "borderBottom"]: `2.5px solid ${accent}`,
-                    [isLeft ? "borderLeft" : "borderRight"]: `2.5px solid ${accent}`,
-                    borderRadius: px(4),
-                  }}
-                />
-              );
-            })}
-          </div>
-
-          {/* CTA Tagline */}
-          <div
-            style={{
-              marginTop: px(14),
-              maxWidth: "86%",
-              padding: `${px(8)} ${px(16)}`,
-              borderRadius: "999px",
-              background: accent,
-              color: "#FFFFFF",
-              fontSize: px(10),
-              fontWeight: 700,
-              textTransform: "uppercase",
-              letterSpacing: "0.05em",
-              textAlign: "center",
-              boxShadow: `0 8px 20px ${accent}33`,
-            }}
-          >
-            {tagline}
-          </div>
-
-          {/* Steps */}
-          {showSteps && !isSquare && (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "100%",
-                gap: px(8),
-                marginTop: px(18),
-              }}
-            >
-              {[{ n: "1", text: "Scan" }, { n: "2", text: "Rate" }, { n: "3", text: "Post" }].map(
-                (step, index) => (
-                  <div
-                    key={step.n}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: px(8),
-                    }}
-                  >
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: px(4) }}>
-                      <div
-                        style={{
-                          width: px(20),
-                          height: px(20),
-                          borderRadius: "999px",
-                          background: isDark ? T.panel : "#F1F5FF",
-                          border: `1px solid ${T.line}`,
-                          color: accent,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: px(10),
-                          fontWeight: 700,
-                        }}
-                      >
-                        {step.n}
-                      </div>
-                      <span style={{ color: T.sub, fontSize: px(7), fontWeight: 600 }}>
-                        {step.text}
-                      </span>
-                    </div>
-
-                    {index < 2 && (
-                      <span
-                        style={{
-                          width: px(18),
-                          height: "1.5px",
-                          background: T.line,
-                          marginBottom: px(14),
-                        }}
-                      />
-                    )}
-                  </div>
-                )
-              )}
-            </div>
-          )}
-
-         
+          {businessName}
         </div>
 
-        {/* Footer (Pinned strictly to bottom) */}
+        {/* Headline */}
         <div
           style={{
-            position: "relative",
-            zIndex: 2,
-            width: "100%",
-            marginTop: "auto", // This guarantees it sits at the bottom of an A4/A5
-            display: "flex",
-            paddingBottom:"80%",
-            flexDirection: "column",
-            alignItems: "center",
+            maxWidth: "96%",
+            margin: "8px auto 0",
+            textAlign: "center",
+            color: T.text,
+            opacity: 0.9,
+            fontSize: "18px",
+            lineHeight: "1.3",
+            fontWeight: 500,
+            letterSpacing: "-0.01em",
           }}
         >
-          <div
-            style={{
-              height: "1px",
-              width: "100%",
-              
-              marginBottom: px(15),
-            }}
-          />
+          {headline}
+        </div>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: px(6),
-            }}
-          >
+        {/* Stars */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "6px",
+            marginTop: "12px",
+          }}
+        >
+          {[0, 1, 2, 3, 4].map((i) => (
             <span
+              key={i}
               style={{
-                color: T.sub,
-                fontSize: px(6),
-                fontWeight: 600,
+                color: "#FFB000",
+                fontSize: "26px",
+                lineHeight: "1",
+                filter: "drop-shadow(0px 2px 4px rgba(255, 176, 0, 0.3))",
               }}
             >
-              Powered by
+              ★
             </span>
+          ))}
+        </div>
 
-            <img
-              src={footerLogo}
-              alt="BrandSync"
-              style={{
-                display: "block",
-                height: px(12),
-                objectFit: "contain",
-                opacity: 0.9,
-              }}
-            />
+        {/* Supporting text */}
+        {subline && (
+          <div
+            style={{
+              maxWidth: "90%",
+              margin: "12px auto 0",
+              textAlign: "center",
+              color: T.sub,
+              fontSize: "15px",
+              lineHeight: "1.4",
+              fontWeight: 400,
+            }}
+          >
+            {subline}
           </div>
+        )}
+
+        {/* QR */}
+        <div
+          style={{
+            display: "inline-flex",
+            justifyContent: "center",
+            alignItems: "center",
+            margin: "6px auto 0",
+            padding: "1px",
+            background: "#FFFFFF",
+            border: `1px solid ${T.line}`,
+            borderRadius: "6px",
+            boxShadow: dark
+              ? "0 10px 24px rgba(0, 0, 0, 0.3)"
+              : "0 10px 24px rgba(15, 23, 42, 0.08)",
+          }}
+        >
+          <StyledQr
+            value={gatewayUrl}
+            color={qrColor}
+            style={qrStyle}
+            size={qrSize}
+            showBadge={showBadge}
+          />
+        </div>
+        
+        {/* CTA */}
+        <div
+          style={{
+            marginTop: "10px",
+            padding: "11px 26px",
+            minWidth: "170px",
+            borderRadius: "999px",
+            
+            background: accent,
+            color: "#fffffe",
+            fontSize: "15px",
+            lineHeight: "1",
+            fontWeight: 600,
+            textAlign: "center",
+          
+          }}
+        >
+          {tagline}
         </div>
       </div>
-    );
-  }
-);
 
-
-function StarGlyph({ size, color }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill={color}
-      style={{ display: "block" }}
-      aria-hidden="true"
-    >
-      <path d="M12 17.27l5.18 3.13-1.37-5.89L20.36 9.6l-6.02-.52L12 3.5 9.66 9.08 3.64 9.6l4.55 4.91-1.37 5.89L12 17.27z" />
-    </svg>
-  );
-}
-
-/* =========================================================
-   UI HELPERS
-========================================================= */
-
-function SectionHeading({
-  icon,
-  title,
-  description,
-}) {
-  return (
-    <div className="flex items-start gap-3">
-      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-50 text-slate-600">
-        {icon}
-      </div>
-
-      <div className="min-w-0">
-        <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
-          {title}
-        </h2>
-
-        {description && (
-          <p className="mt-0.5 text-[9px] font-normal leading-relaxed text-slate-400">
-            {description}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function StudioLabel({
-  icon,
-  children,
-}) {
-  return (
-    <div className="mb-2 flex items-center gap-1.5 text-[10px] font-medium text-slate-500">
-      {icon}
-      <span>{children}</span>
-    </div>
-  );
-}
-
-function Toggle({
-  on,
-  onClick,
-  label,
-  description,
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full items-center justify-between gap-4 rounded-xl px-2 py-3 text-left transition-all hover:bg-slate-50 active:scale-[0.99]"
-    >
-      <span className="min-w-0">
-        <span className="block text-xs font-semibold text-slate-700">
-          {label}
-        </span>
-
-        {description && (
-          <span className="mt-0.5 block text-[9px] font-normal leading-relaxed text-slate-400">
-            {description}
-          </span>
-        )}
-      </span>
-
-      <span
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-          on
-            ? "bg-emerald-500"
-            : "bg-slate-200"
-        }`}
+      {/* Fixed BrandSync footer */}
+      <div
+        style={{
+          position: "absolute",
+          left: "10px",
+          right: "10px",
+          bottom: "12px",
+          paddingTop: "8px",
+          borderTop: `1px solid ${T.line}`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "2px",
+        }}
       >
         <span
-          className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
-            on
-              ? "translate-x-6"
-              : "translate-x-1"
-          }`}
+          style={{
+            color: T.sub,
+            fontSize: "8px",
+            lineHeight: "1",
+            fontWeight: 400,
+          }}
+        >
+          Powered by
+        </span>
+        <img
+          src={footerLogo}
+          alt="BrandSync"
+          style={{
+            width: "105px",
+            height: "18px",
+            objectFit: "contain",
+            display: "block",
+          }}
         />
-      </span>
-    </button>
+      </div>
+    </div>
   );
 }
 
-function QRStyleCard({
+
+
+/* =========================================================
+   SMALL UI COMPONENTS
+========================================================= */
+
+function ThemeButton({
+  theme,
   active,
   onClick,
-  title,
-  description,
-  color,
-  variant,
 }) {
+  const T = THEMES[theme];
+
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-2xl border p-3 text-left transition-all hover:-translate-y-0.5 active:scale-[0.98] ${
+      className={`rounded-xl border p-2 text-left transition-all hover:-translate-y-0.5 active:scale-[0.98] ${
         active
-          ? "border-[#3956BC] bg-blue-50/50 shadow-sm"
+          ? "border-[#3956BC] bg-blue-50/60 shadow-sm"
           : "border-slate-200 bg-white hover:border-slate-300"
       }`}
     >
-      <div className="flex h-14 items-center justify-center rounded-xl bg-slate-50">
-        <MiniQr
-          color={color}
-          variant={variant}
+      <div
+        className="h-10 rounded-lg border"
+        style={{
+          background: T.bg,
+          borderColor: T.line,
+        }}
+      >
+        <div
+          className="mt-2 ml-2 h-2 w-10 rounded-full"
+          style={{
+            background: T.accent,
+          }}
         />
+
+        <div className="ml-2 mt-1 h-1.5 w-7 rounded-full bg-slate-200" />
       </div>
 
       <p
-        className={`mt-2 text-[10px] font-semibold ${
+        className={`mt-1.5 text-[9px] font-semibold ${
           active
             ? "text-[#3956BC]"
             : "text-slate-700"
         }`}
       >
-        {title}
-      </p>
-
-      <p className="mt-0.5 text-[8px] font-normal leading-relaxed text-slate-400">
-        {description}
+        {T.short}
       </p>
     </button>
   );
 }
 
-function MiniQr({
+function QRStyleButton({
+  item,
+  active,
+  onClick,
   color,
-  variant,
 }) {
-  const pattern = [
-    1,1,1,0,1,0,1,1,1,
-    1,0,1,0,1,1,1,0,1,
-    1,1,1,0,1,0,1,1,1,
-    0,1,0,1,1,1,0,1,0,
-    1,1,1,0,0,0,1,1,1,
-    0,1,0,1,1,1,0,1,0,
-    1,1,1,0,1,0,1,1,1,
-    1,0,1,1,0,1,1,0,1,
-    1,1,1,0,1,0,1,1,1,
-  ];
-
   return (
-    <div className="grid h-12 w-12 grid-cols-9 gap-[1px] rounded-lg bg-white p-1">
-      {pattern.map(
-        (active, index) => (
-          <span
-            key={index}
-            className="block"
-            style={{
-              backgroundColor: active
-                ? color
-                : "transparent",
-              borderRadius:
-                variant === "dot"
-                  ? 999
-                  : variant === "soft"
-                    ? 2
-                    : 0,
-            }}
-          />
-        )
-      )}
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-xl border p-2 text-left transition-all hover:-translate-y-0.5 active:scale-[0.98] ${
+        active
+          ? "border-[#3956BC] bg-blue-50/60"
+          : "border-slate-200 bg-white hover:border-slate-300"
+      }`}
+    >
+      <div className="flex h-9 items-center justify-center rounded-lg bg-slate-50">
+        <div className="grid h-7 w-7 grid-cols-5 gap-[2px]">
+          {[
+            1,1,1,0,1,
+            1,0,1,1,0,
+            1,1,1,0,1,
+            0,1,0,1,0,
+            1,0,1,1,1,
+          ].map((cell, index) => (
+            <span
+              key={index}
+              style={{
+                backgroundColor: cell
+                  ? color
+                  : "transparent",
+                borderRadius:
+                  item.id === "dot"
+                    ? 999
+                    : item.id === "soft"
+                      ? 2
+                      : 0,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <p
+        className={`mt-1 text-[8px] font-semibold ${
+          active
+            ? "text-[#3956BC]"
+            : "text-slate-700"
+        }`}
+      >
+        {item.label}
+      </p>
+    </button>
   );
 }
 
 /* =========================================================
-   MAIN PAGE
+   PAGE
 ========================================================= */
 
 export default function StandeeStudioPage() {
-  const [data, setData] =
-    useState(null);
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const [loadError, setLoadError] =
-    useState("");
+  /* =======================================================
+     DESIGN STATE
+  ======================================================== */
 
-  const [selectedLocId, setSelectedLocId] =
-    useState("");
+  const [theme, setTheme] = useState(
+    searchParams.get("theme") || "brand"
+  );
 
-  const [qrDataUrl, setQrDataUrl] =
-    useState("");
+  const [accent, setAccent] = useState(
+    searchParams.get("accent") || BRAND
+  );
 
-  const [copied, setCopied] =
-    useState(false);
+  const [qrColor, setQrColor] = useState(
+    searchParams.get("qrColor") || "#0F172A"
+  );
 
-  const [isBusy, setIsBusy] =
-    useState(false);
+  const [qrStyle, setQrStyle] = useState(
+    searchParams.get("style") || "soft"
+  );
 
-  const [accent, setAccent] =
-    useState(BRAND);
+  const [showBadge, setShowBadge] = useState(
+    searchParams.get("badge") !== "0"
+  );
 
-  const [qrDark, setQrDark] =
-    useState("#0F172A");
+  const [showSteps, setShowSteps] = useState(
+    searchParams.get("steps") !== "0"
+  );
 
-  const [theme, setTheme] =
-    useState("brand");
+  const [headline, setHeadline] = useState(
+    searchParams.get("headline") ||
+      "Review us on Google"
+  );
 
-  const [size, setSize] =
-    useState("a5");
-
-  const [qrStyle, setQrStyle] =
-    useState("soft");
-
-  const [sourceTag, setSourceTag] =
-    useState("");
-
-  const [customName, setCustomName] =
-    useState("Our Business");
-
-  const [headline, setHeadline] =
-    useState("Review us on Google");
-
-  const [subline, setSubline] =
-    useState(
+  const [subline, setSubline] = useState(
+    searchParams.get("subline") ||
       "Your feedback helps our business grow."
-    );
+  );
 
-  const [tagline, setTagline] =
-    useState(
+  const [tagline, setTagline] = useState(
+    searchParams.get("tagline") ||
       "Scan to share your experience"
-    );
+  );
 
-  const [showSteps, setShowSteps] =
-    useState(true);
+  const [sourceTag, setSourceTag] = useState(
+    searchParams.get("source") || ""
+  );
 
-  const [showBadge, setShowBadge] =
-    useState(true);
+  /* =======================================================
+     DATA
+  ======================================================== */
 
-  const [showIncentive, setShowIncentive] =
-    useState(false);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const [incentiveText, setIncentiveText] =
+  const [selectedLocationId, setSelectedLocationId] =
     useState(
-      "Ask our team about today's offer."
+      searchParams.get("location") || ""
     );
 
-  const standeeRef =
-    useRef(null);
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  /* =====================================================
-     LOAD BUSINESS
-  ====================================================== */
+  const standeeRef = useRef(null);
 
-  const loadDashboard =
-    useCallback(async () => {
-      setLoadError("");
+  /* =======================================================
+     LOAD
+  ======================================================== */
 
-      try {
-        const response =
-          await fetch(
-            "/api/dashboard",
-            {
-              cache: "no-store",
-            }
-          );
+  const loadDashboard = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-        if (
-          response.status === 401
-        ) {
-          window.location.href =
-            "/";
-          return;
+      const response = await fetch(
+        "/api/dashboard",
+        {
+          cache: "no-store",
         }
+      );
 
-        const contentType =
-          response.headers.get(
-            "content-type"
-          ) || "";
+      if (response.status === 401) {
+        router.push("/");
+        return;
+      }
 
-        if (
-          !contentType.includes(
-            "application/json"
-          )
-        ) {
-          throw new Error(
-            response.status === 404
-              ? "Missing /api/dashboard route."
-              : `Server returned ${response.status}.`
-          );
-        }
+      const contentType =
+        response.headers.get("content-type") || "";
 
-        const json =
-          await response.json();
-
-        if (json.error) {
-          throw new Error(
-            json.error
-          );
-        }
-
-        setData(json);
-
-        const business =
-          json.business;
-
-        if (business) {
-          setCustomName(
-            business.businessName ||
-              "Our Business"
-          );
-
-          if (
-            business.brandColor
-          ) {
-            setAccent(
-              business.brandColor
-            );
-          }
-
-          if (
-            business.standTagline
-          ) {
-            setTagline(
-              business.standTagline
-            );
-          }
-
-          const category =
-            safeBusinessCategory(
-              business
-            );
-
-          setSubline(
-            smartCopyForCategory(
-              category
-            )
-          );
-        }
-
-        const locations =
-          Array.isArray(
-            json.locations
-          )
-            ? json.locations
-            : [];
-
-        const params =
-          new URLSearchParams(
-            window.location.search
-          );
-
-        const requested =
-          params.get(
-            "location"
-          );
-
-        const matched =
-          locations.find(
-            (location) =>
-              String(
-                location.id
-              ) === requested
-          );
-
-        setSelectedLocId(
-          matched?.id ||
-            locations[0]?.id ||
-            ""
-        );
-      } catch (error) {
-        setLoadError(
-          error?.message ||
-            "Unable to load QR Studio."
+      if (!contentType.includes("application/json")) {
+        throw new Error(
+          "Dashboard API did not return JSON."
         );
       }
-    }, []);
+
+      const json = await response.json();
+
+      if (json.error) {
+        throw new Error(json.error);
+      }
+
+      setData(json);
+
+      const locations = Array.isArray(
+        json.locations
+      )
+        ? json.locations
+        : [];
+
+      const requested =
+        searchParams.get("location");
+
+      const matched = locations.find(
+        (location) =>
+          String(location.id) ===
+          String(requested)
+      );
+
+      setSelectedLocationId(
+        matched?.id ||
+          locations[0]?.id ||
+          ""
+      );
+    } catch (err) {
+      console.error(
+        "QR_STUDIO_ERROR:",
+        err
+      );
+
+      setError(
+        err?.message ||
+          "Unable to load QR Studio."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [router, searchParams]);
 
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
 
-  const locations =
-    Array.isArray(
-      data?.locations
-    )
-      ? data.locations
-      : [];
+  /* =======================================================
+     BUSINESS
+  ======================================================== */
+
+  const locations = Array.isArray(
+    data?.locations
+  )
+    ? data.locations
+    : [];
+
+  const business = data?.business;
 
   const activeLocation =
     locations.find(
       (location) =>
-        String(
-          location.id
-        ) === String(
-          selectedLocId
-        )
+        String(location.id) ===
+        String(selectedLocationId)
     ) ||
     locations[0];
 
-  const baseUrl =
-    data?.baseUrl || "";
+  const businessName =
+    business?.businessName ||
+    business?.name ||
+    "Your Business";
 
-  /* =====================================================
-     TRACKED GATEWAY
-  ====================================================== */
+  const baseUrl = data?.baseUrl || "";
 
-const gatewayUrl = useMemo(() => {
-  if (!activeLocation?.id) {
-    return "";
-  }
+  /* =======================================================
+     REVIEW URL
+  ======================================================== */
 
-  const source = cleanSourceTag(sourceTag);
-
-  const origin =
-    baseUrl?.trim().replace(/\/+$/, "") ||
-    (typeof window !== "undefined"
-      ? window.location.origin
-      : "");
-
-  if (!origin) {
-    return "";
-  }
-
-  const query = source
-    ? `?src=${encodeURIComponent(source)}`
-    : "";
-
-  return `${origin}/review/${activeLocation.id}${query}`;
-}, [
-  activeLocation?.id,
-  baseUrl,
-  sourceTag,
-]);
-
-  /* =====================================================
-     SMART SUGGESTION
-  ====================================================== */
-
-  const applySmartSuggestion =
-    () => {
-      const category =
-        safeBusinessCategory(
-          data?.business
-        );
-
-      const copy =
-        smartCopyForCategory(
-          category
-        );
-
-      setSubline(copy);
-
-      if (
-        category.includes(
-          "restaurant"
-        ) ||
-        category.includes(
-          "cafe"
-        )
-      ) {
-        setHeadline(
-          "Loved your visit?"
-        );
-      } else if (
-        category.includes(
-          "salon"
-        ) ||
-        category.includes(
-          "spa"
-        )
-      ) {
-        setHeadline(
-          "How was your experience?"
-        );
-      } else {
-        setHeadline(
-          "Review us on Google"
-        );
-      }
-    };
-
-  /* =====================================================
-     QR GENERATION
-  ====================================================== */
-
-  useEffect(() => {
-    if (!gatewayUrl) {
-      setQrDataUrl("");
-      return;
+  const gatewayUrl = useMemo(() => {
+    if (!activeLocation?.id) {
+      return "";
     }
 
-    let cancelled = false;
+    const origin =
+      getSafeOrigin(baseUrl);
 
-    QRCode.toDataURL(
-      gatewayUrl,
-      {
-        width: 1000,
-        margin: 2,
-        errorCorrectionLevel: "H",
-        color: {
-          dark: qrDark,
-          light: "#FFFFFF",
-        },
-      }
-    )
-      .then((url) => {
-        if (!cancelled) {
-          setQrDataUrl(url);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setQrDataUrl("");
-        }
-      });
+    if (!origin) {
+      return "";
+    }
 
-    return () => {
-      cancelled = true;
-    };
+    const source =
+      cleanSourceTag(sourceTag);
+
+    const query = source
+      ? `?src=${encodeURIComponent(source)}`
+      : "";
+
+    return `${origin}/review/${activeLocation.id}${query}`;
   }, [
-    gatewayUrl,
-    qrDark,
+    activeLocation?.id,
+    baseUrl,
+    sourceTag,
   ]);
 
-  /* =====================================================
-     EXPORT
-  ====================================================== */
+  /* =======================================================
+     COPY
+  ======================================================== */
 
-  const renderPng =
-    useCallback(async () => {
-      const node =
-        standeeRef.current;
+  const copyGateway = async () => {
+    if (!gatewayUrl) return;
 
-      if (!node) {
-        return null;
-      }
+    try {
+      await navigator.clipboard.writeText(
+        gatewayUrl
+      );
 
-      const options = {
-        pixelRatio: 3,
-        cacheBust: true,
-        backgroundColor:
-          THEMES[theme]?.bg ||
-          "#FFFFFF",
-      };
+      setCopied(true);
 
-      try {
-        return await toPng(
-          node,
-          {
-            ...options,
-            skipFonts: false,
-          }
-        );
-      } catch {
-        return await toPng(
-          node,
-          {
-            ...options,
-            skipFonts: true,
-          }
-        );
-      }
-    }, [theme]);
+      window.setTimeout(
+        () => setCopied(false),
+        2000
+      );
+    } catch {
+      window.alert(
+        "Unable to copy URL."
+      );
+    }
+  };
 
-  const downloadStandee =
-    async () => {
-      setIsBusy(true);
+  /* =======================================================
+     TEST
+  ======================================================== */
 
-      try {
-        const image =
-          await renderPng();
+  const testReview = () => {
+    if (!gatewayUrl) return;
 
-        if (!image) {
-          throw new Error(
-            "Preview is not ready yet."
-          );
+    window.open(
+      gatewayUrl,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  /* =======================================================
+     DOWNLOAD
+  ======================================================== */
+
+  const downloadStandee = async () => {
+    if (!standeeRef.current) return;
+
+    setBusy(true);
+
+    try {
+      const image = await toPng(
+  standeeRef.current,
+  {
+    pixelRatio:
+      STANDEE.exportWidth /
+      STANDEE.width,
+
+    cacheBust: true,
+
+    backgroundColor:
+      THEMES[theme]?.bg ||
+      "#FFFFFF",
+
+    canvasWidth:
+      STANDEE.exportWidth,
+
+    canvasHeight:
+      STANDEE.exportHeight,
+  }
+);
+
+      const safeName =
+        businessName
+          .trim()
+          .replace(
+            /[^a-z0-9]+/gi,
+            "_"
+          )
+          .replace(
+            /^_+|_+$/g,
+            "");
+
+      const link =
+        document.createElement("a");
+
+      link.href = image;
+
+      link.download =
+        `${safeName || "business"}_google_review_standee_A5.png`;
+
+      document.body.appendChild(
+        link
+      );
+
+      link.click();
+      link.remove();
+    } catch (err) {
+      console.error(
+        "STANDEE_EXPORT_ERROR:",
+        err
+      );
+
+      window.alert(
+        "Unable to export the standee."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /* =======================================================
+     PRINT
+  ======================================================== */
+
+  const printStandee = async () => {
+    if (!standeeRef.current) return;
+
+    setBusy(true);
+
+    try {
+      const image = await toPng(
+        standeeRef.current,
+        {
+          pixelRatio:
+            STANDEE.exportWidth /
+            STANDEE.width,
+          cacheBust: true,
+          backgroundColor:
+            THEMES[theme]?.bg ||
+            "#FFFFFF",
+          canvasWidth:
+            STANDEE.exportWidth,
+          canvasHeight:
+            STANDEE.exportHeight,
         }
+      );
 
-        const link =
-          document.createElement(
-            "a"
-          );
+      const popup = window.open(
+        "",
+        "_blank"
+      );
 
-        const safeName =
-          customName
-            .trim()
-            .replace(
-              /[^a-z0-9]+/gi,
-              "_"
-            )
-            .replace(
-              /^_+|_+$/g,
-              ""
-            );
-
-        link.href = image;
-
-        link.download =
-          `${safeName || "business"}_google_review_${size}.png`;
-
-        document.body.appendChild(
-          link
-        );
-
-        link.click();
-
-        link.remove();
-      } catch (error) {
-        window.alert(
-          error?.message ||
-            "Could not export the poster."
-        );
-      } finally {
-        setIsBusy(false);
-      }
-    };
-
-  const printStandee =
-    async () => {
-      setIsBusy(true);
-
-      try {
-        const image =
-          await renderPng();
-
-        if (!image) {
-          throw new Error(
-            "Preview is not ready yet."
-          );
-        }
-
-        const printWindow =
-          window.open(
-            "",
-            "_blank"
-          );
-
-        if (!printWindow) {
-          throw new Error(
-            "Please allow popups to print."
-          );
-        }
-
-        printWindow.document.write(`
-          <!doctype html>
-          <html>
-            <head>
-              <title>
-                ${customName} - Google Review
-              </title>
-              <style>
-                @page { margin: 10mm; }
-                html, body {
-                  margin: 0;
-                  width: 100%;
-                  height: 100%;
-                  background: #fff;
-                }
-                body {
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                }
-                img {
-                  max-width: 100%;
-                  max-height: 100%;
-                  object-fit: contain;
-                }
-              </style>
-            </head>
-            <body>
-              <img
-                src="${image}"
-                onload="window.focus();window.print();"
-              />
-            </body>
-          </html>
-        `);
-
-        printWindow.document.close();
-      } catch (error) {
-        window.alert(
-          error?.message ||
-            "Could not print the poster."
-        );
-      } finally {
-        setIsBusy(false);
-      }
-    };
-
-  const copyGateway =
-    async () => {
-      if (!gatewayUrl) return;
-
-      try {
-        await navigator.clipboard.writeText(
-          gatewayUrl
-        );
-
-        setCopied(true);
-
-        window.setTimeout(
-          () => setCopied(false),
-          2500
-        );
-      } catch {
-        window.alert(
-          "Could not copy the review link."
+      if (!popup) {
+        throw new Error(
+          "Please allow popups to print."
         );
       }
-    };
 
-  /* =====================================================
-     STATES
-  ====================================================== */
+      popup.document.write(`
+        <!doctype html>
+        <html>
+          <head>
+            <title>
+              ${businessName} Google Review Standee
+            </title>
 
-  if (loadError) {
+            <style>
+              @page {
+                size: A5 portrait;
+                margin: 0;
+              }
+
+              html,
+              body {
+                margin: 0;
+                width: 100%;
+                height: 100%;
+                background: #ffffff;
+              }
+
+              body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              }
+
+              img {
+                display: block;
+                width: 148mm;
+                height: 210mm;
+                object-fit: contain;
+              }
+            </style>
+          </head>
+
+          <body>
+            <img
+              src="${image}"
+              alt="Google Review Standee"
+              onload="window.focus();window.print();"
+            />
+          </body>
+        </html>
+      `);
+
+      popup.document.close();
+    } catch (err) {
+      console.error(
+        "PRINT_ERROR:",
+        err
+      );
+
+      window.alert(
+        err?.message ||
+          "Unable to print."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /* =======================================================
+     LOADING
+  ======================================================== */
+
+  if (loading) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="grid gap-5 lg:grid-cols-12">
+          <div className="order-2 h-[700px] animate-pulse rounded-[1.5rem] bg-white lg:order-1 lg:col-span-7" />
+          <div className="order-1 h-[700px] animate-pulse rounded-[1.5rem] bg-white lg:order-2 lg:col-span-5" />
+        </div>
+      </main>
+    );
+  }
+
+  /* =======================================================
+     ERROR
+  ======================================================== */
+
+  if (error) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-        <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm sm:rounded-[2rem] sm:p-8">
+        <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm sm:rounded-[2rem]">
           <div className="grid h-11 w-11 place-items-center rounded-xl bg-rose-50 text-rose-500">
             <QrCode size={19} />
           </div>
 
-          <h1 className="mt-5 text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-xl font-semibold text-slate-900">
             QR Studio could not load
           </h1>
 
-          <p className="mt-2 text-sm font-normal leading-relaxed text-slate-500">
-            {loadError}
+          <p className="mt-2 text-sm text-slate-500">
+            {error}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={loadDashboard}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-slate-800 active:scale-[0.98]"
-            >
-              <RefreshCw size={14} />
-              Try again
-            </button>
-
-            <Link
-              href="/dashboard/reviews"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
-            >
-              <ArrowLeft size={14} />
-              Back to reviews
-            </Link>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  if (!data) {
-    return (
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <div className="animate-pulse space-y-5">
-          <div className="h-32 rounded-[1.5rem] border border-slate-200 bg-white sm:rounded-[2rem]" />
-
-          <div className="grid gap-5 lg:grid-cols-12">
-            <div className="h-[620px] rounded-[1.5rem] border border-slate-200 bg-white sm:rounded-[2rem] lg:col-span-5" />
-            <div className="h-[620px] rounded-[1.5rem] border border-slate-200 bg-slate-100 sm:rounded-[2rem] lg:col-span-7" />
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  if (!data.business) {
-    return (
-      <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-        <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 text-center shadow-sm sm:rounded-[2rem] sm:p-8">
-          <MapPin
-            size={42}
-            className="mx-auto text-slate-300"
-          />
-
-          <h2 className="mt-5 text-xl font-semibold text-slate-900">
-            Business setup required
-          </h2>
-
-          <p className="mx-auto mt-2 max-w-md text-sm font-normal leading-relaxed text-slate-500">
-            Complete your business setup before creating a review QR campaign.
-          </p>
-
-          <Link
-            href="/dashboard/settings"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#3956BC] px-5 py-3 text-xs font-medium text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#3049a5] active:scale-[0.98]"
+          <button
+            type="button"
+            onClick={loadDashboard}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-medium text-white"
           >
-            Open settings
-            <ChevronRight size={15} />
-          </Link>
+            <RefreshCw size={14} />
+            Try again
+          </button>
         </div>
       </main>
     );
   }
 
-  if (locations.length === 0) {
+  /* =======================================================
+     NO LOCATION
+  ======================================================== */
+
+  if (!activeLocation) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-        <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 text-center shadow-sm sm:rounded-[2rem] sm:p-8">
+        <div className="rounded-[1.5rem] border border-slate-200 bg-white p-7 text-center shadow-sm sm:rounded-[2rem]">
           <MapPin
-            size={42}
+            size={40}
             className="mx-auto text-slate-300"
           />
 
-          <h2 className="mt-5 text-xl font-semibold text-slate-900">
+          <h1 className="mt-4 text-xl font-semibold text-slate-900">
             Add a location first
-          </h2>
+          </h1>
 
-          <p className="mx-auto mt-2 max-w-md text-sm font-normal leading-relaxed text-slate-500">
-            Each QR campaign is connected to a specific location so scans can be tracked separately.
+          <p className="mt-2 text-sm text-slate-500">
+            Create a business location before generating a review QR.
           </p>
 
           <Link
             href="/dashboard/settings"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#3956BC] px-5 py-3 text-xs font-medium text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#3049a5] active:scale-[0.98]"
+            className="mt-5 inline-flex items-center rounded-xl bg-[#3956BC] px-5 py-3 text-xs font-medium text-white"
           >
             Add location
-            <ChevronRight size={15} />
           </Link>
         </div>
       </main>
     );
   }
 
-  const swatches = [
-    {
-      hex: accent,
-      label: "Business",
-    },
-    ...ACCENTS,
-  ].filter(
-    (item, index, list) =>
-      list.findIndex(
-        (entry) =>
-          entry.hex.toLowerCase() ===
-          item.hex.toLowerCase()
-      ) === index
-  ).slice(0, 6);
-
-  const previewSize =
-    size === "a4"
-      ? "a4"
-      : size;
-
+  /* =======================================================
+     PAGE
+  ======================================================== */
 
   return (
-    <main className="mx-auto w-full max-w-[1480px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+    <main className="mx-auto w-full max-w-[1380px] px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
 
-      {/* ===================================================
-          HERO
-      ==================================================== */}
+      {/* =================================================
+          HEADER
+      ================================================== */}
 
-      <section className="relative overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-8">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-blue-400/10 blur-[100px]" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-violet-400/10 blur-[100px]" />
+      <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <Link
-              href="/dashboard/reviews"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition-all hover:text-[#3956BC]"
-            >
-              <ArrowLeft size={14} />
-              Reviews
-            </Link>
+        <div className="min-w-0">
+          <Link
+            href="/dashboard/reviews"
+            className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400 transition-colors hover:text-[#3956BC]"
+          >
+            <ArrowLeft size={13} />
+            Reviews
+          </Link>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-1 text-[9px] font-medium text-white">
-                <QrCode size={12} />
-                Smart QR Studio
-              </span>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            Google Review QR
+          </h1>
 
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-1 text-[9px] font-medium text-emerald-600">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Live
-              </span>
-            </div>
-
-            <h1 className="mt-4 max-w-3xl text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-              Create your Google review QR campaign
-            </h1>
-
-            <p className="mt-3 max-w-2xl text-xs font-normal leading-relaxed text-slate-500 sm:text-sm">
-              Build a location-specific, trackable QR standee,
-              preview it instantly, and export the full poster
-              at print resolution.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 sm:flex">
-            <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
-              <p className="text-[9px] font-medium text-slate-400">
-                Location
-              </p>
-              <p className="mt-1 max-w-[150px] truncate text-xs font-semibold text-slate-800">
-                {activeLocation?.name || "—"}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
-              <p className="text-[9px] font-medium text-slate-400">
-                Format
-              </p>
-              <p className="mt-1 text-xs font-semibold text-slate-800">
-                {SIZES[previewSize]?.label}
-              </p>
-            </div>
-          </div>
+          <p className="mt-1 text-xs font-normal leading-relaxed text-slate-500">
+            Create a professional A5 review standee for your customers.
+          </p>
         </div>
-      </section>
 
-      {/* ===================================================
-          MAIN
-      ==================================================== */}
-<section className="relative overflow-hidden  pt-10">
-        {/* LEFT */}
-        <div className="space-y-5 lg:col-span-5">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[9px] font-medium text-emerald-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Ready
+          </span>
 
-       {/* Campaign */}
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-6">
-            <SectionHeading
-              icon={<Target size={18} />}
-              title="Campaign setup"
-              description="Choose the location and placement you want to track."
-            />
+         
+        </div>
+      </header>
 
-            {/* 2-Column Layout Grid */}
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-              
-              {/* Column 1: Location */}
+      {/* =================================================
+          WORKSPACE
+      ================================================== */}
+
+      <section className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm sm:rounded-[2rem]">
+
+        <div className="grid lg:grid-cols-12">
+
+{/* =================================================
+    LEFT — STANDEE PREVIEW
+================================================== */}
+<div className="order-2 min-w-0 border-t border-slate-100  lg:order-1 lg:col-span-7 lg:border-r lg:border-t-0">
+
+  <div className="flex min-h-[420px] flex-col lg:h-[780px]">
+
+
+   
+
+      {/* Standee */}
+      <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden">
+
+        <div className="origin-center scale-[0.80]">
+          <StandeeCanvas
+            ref={standeeRef}
+            theme={theme}
+            accent={accent}
+            headline={headline}
+            subline={subline}
+            businessName={businessName}
+            tagline={tagline}
+            gatewayUrl={gatewayUrl}
+            qrColor={qrColor}
+            qrStyle={qrStyle}
+            showBadge={showBadge}
+            showSteps={showSteps}
+          />
+        </div>
+      </div>
+
+  </div>
+</div>
+          {/* =================================================
+              RIGHT — SIMPLE CONTROLS
+          ================================================== */}
+
+          <div className="order-1 min-w-0 lg:order-2 lg:col-span-5">
+
+            <div className="p-4 sm:p-6">
+
+              {/* Location */}
               <div>
-                <StudioLabel icon={<MapPin size={13} />}>
-                  Location
-                </StudioLabel>
-                <div className="relative mt-2">
+                <div className="flex items-center gap-2">
+                  <MapPin
+                    size={15}
+                    className="text-[#3956BC]"
+                  />
+
+                  <h2 className="text-sm font-semibold text-slate-900">
+                    Location
+                  </h2>
+                </div>
+
+                <div className="relative mt-2.5">
                   <select
-                    value={activeLocation?.id || ""}
-                    onChange={(event) => setSelectedLocId(event.target.value)}
-                    className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-10 text-[12px] sm:text-sm font-medium text-slate-700 outline-none transition-all focus:border-[#3956BC] focus:bg-white focus:ring-2 focus:ring-[#3956BC]/10"
+                    value={activeLocation.id}
+                    onChange={(event) =>
+                      setSelectedLocationId(
+                        event.target.value
+                      )
+                    }
+                    className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 pr-9 text-xs font-medium text-slate-700 outline-none transition-all focus:border-[#3956BC] focus:bg-white"
                   >
                     {locations.map((location) => (
-                      <option key={location.id} value={location.id}>
+                      <option
+                        key={location.id}
+                        value={location.id}
+                      >
                         {location.name}
                       </option>
                     ))}
                   </select>
+
                   <ChevronDown
-                    size={16}
-                    className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    size={14}
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
                   />
                 </div>
               </div>
 
-              {/* Column 2: Placement Tag */}
-              <div>
-                <StudioLabel icon={<LinkIcon size={13} />}>
-                  Placement tag
-                </StudioLabel>
-                <div className="mt-2">
-                  <input
-                    value={sourceTag}
-                    onChange={(event) => setSourceTag(event.target.value)}
-                    placeholder="e.g. counter, table-1"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[12px] sm:text-sm font-medium text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:border-[#3956BC] focus:bg-white focus:ring-2 focus:ring-[#3956BC]/10"
-                  />
+
+        {/* =================================================
+    ADVANCED STANDEE THEMES
+================================================== */}
+<div className="mt-5 border-t border-slate-100 pt-5">
+
+  <div className="flex items-start justify-between gap-3">
+
+    <div className="flex items-center gap-2">
+      <div className="grid h-8 w-8 place-items-center rounded-lg bg-violet-50 text-violet-600">
+        <Sparkles size={14} />
+      </div>
+
+      <div>
+        <h2 className="text-sm font-semibold text-slate-900">
+          Standee theme
+        </h2>
+
+        <p className="mt-0.5 text-[8px] font-medium text-slate-400">
+          Choose a professional visual style
+        </p>
+      </div>
+    </div>
+
+    <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[8px] font-medium text-slate-400 sm:inline-flex">
+      {THEMES[theme]?.label}
+    </span>
+
+  </div>
+
+  {/* Theme gallery */}
+  <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+
+    {Object.entries(THEMES).map(
+      ([themeId, themeItem]) => {
+
+        const active =
+          theme === themeId;
+
+        return (
+          <button
+            key={themeId}
+            type="button"
+     onClick={() => {
+  setTheme(themeId);
+
+  const selectedTheme =
+    THEMES[themeId];
+
+  if (selectedTheme?.accent) {
+    setAccent(
+      selectedTheme.accent
+    );
+  }
+
+  if (selectedTheme?.qrColor) {
+    setQrColor(
+      selectedTheme.qrColor
+    );
+  }
+}}
+            className={`group relative overflow-hidden rounded-2xl border text-left transition-all duration-200 ${
+              active
+                ? "border-[#3956BC] shadow-[0_8px_24px_rgba(57,86,188,0.14)]"
+                : "border-slate-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-sm"
+            }`}
+          >
+
+            {/* Theme preview */}
+            <div
+              className="relative h-[92px] overflow-hidden"
+              style={{
+                background:
+                  themeItem.preview,
+              }}
+            >
+
+              {/* miniature standee */}
+              <div className="absolute left-1/2 top-1/2 w-[62px] -translate-x-1/2 -translate-y-1/2">
+
+                <div
+                  className="relative overflow-hidden rounded-[7px] border shadow-sm"
+                  style={{
+                    background:
+                      themeItem.bg,
+                    borderColor:
+                      themeItem.line,
+                  }}
+                >
+
+                  {/* Google stripe */}
+                  {themeItem.googleBar && (
+                    <div
+                      className="absolute left-0 right-0 top-0 h-[2px]"
+                      style={{
+                        background:
+                          "linear-gradient(90deg,#4285F4 0%,#EA4335 33%,#FBBC04 66%,#34A853 100%)",
+                      }}
+                    />
+                  )}
+
+                  <div className="flex flex-col items-center px-2 pb-2 pt-2">
+
+                    {/* logo placeholder */}
+                    <div
+                      className="mb-1 h-[5px] w-[28px] rounded-full"
+                      style={{
+                        background:
+                          themeItem.accent,
+                        opacity: 0.95,
+                      }}
+                    />
+
+                    {/* heading */}
+                    <div
+                      className="h-[4px] w-[38px] rounded-full"
+                      style={{
+                        background:
+                          themeItem.text,
+                        opacity: 0.9,
+                      }}
+                    />
+
+                    <div
+                      className="mt-[2px] h-[2px] w-[25px] rounded-full"
+                      style={{
+                        background:
+                          themeItem.sub,
+                        opacity: 0.5,
+                      }}
+                    />
+
+                    {/* stars */}
+                    <div className="mt-[3px] flex gap-[1px]">
+                      {[0,1,2,3,4].map(
+                        (star) => (
+                          <span
+                            key={star}
+                            className="text-[5px] leading-none text-[#FBBC04]"
+                          >
+                            ★
+                          </span>
+                        )
+                      )}
+                    </div>
+
+                    {/* QR */}
+                    <div className="mt-[4px] rounded-[4px] bg-white p-[2px] shadow-sm">
+                      <div
+                        className="grid h-[28px] w-[28px] grid-cols-5 gap-[1px]"
+                      >
+                        {[
+                          1,1,1,0,1,
+                          1,0,1,1,0,
+                          1,1,1,0,1,
+                          0,1,0,1,1,
+                          1,0,1,1,1,
+                        ].map(
+                          (cell, index) => (
+                            <span
+                              key={index}
+                              className={
+                                cell
+                                  ? "rounded-[1px]"
+                                  : ""
+                              }
+                              style={{
+                             backgroundColor:
+  cell
+    ? themeItem.qrColor
+    : "transparent"
+                              }}
+                            />
+                          )
+                        )}
+                      </div>
+                    </div>
+
+                    {/* CTA */}
+                    <div
+                      className="mt-[4px] h-[5px] w-[32px] rounded-full"
+                      style={{
+                        background:
+                          themeItem.accent,
+                      }}
+                    />
+
+                  </div>
                 </div>
               </div>
 
+              {/* selected indicator */}
+              {active && (
+                <div className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-[#3956BC] text-white shadow-sm">
+                  <Check size={11} />
+                </div>
+              )}
             </div>
 
-            {/* Tracked URL Preview Box */}
-            <div className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Globe2 size={14} className="text-slate-400" />
-                  <span className="text-[10px] font-base text-slate-500">
-                    Tracked review URL
+            {/* Theme information */}
+            <div className="bg-white px-3 py-2.5">
+
+              <div className="flex items-center justify-between gap-2">
+
+                <p
+                  className={`truncate text-[10px] font-semibold ${
+                    active
+                      ? "text-[#3956BC]"
+                      : "text-slate-700"
+                  }`}
+                >
+                  {themeItem.label}
+                </p>
+
+                <span
+                  className="h-4 w-4 shrink-0 rounded-full border border-white ring-1 ring-slate-200"
+                  style={{
+                    background:
+                      themeItem.accent,
+                  }}
+                />
+
+              </div>
+
+              <p className="mt-0.5 truncate text-[8px] font-medium text-slate-400">
+                {themeItem.description}
+              </p>
+            </div>
+
+          </button>
+        );
+      }
+    )}
+
+  </div>
+</div>
+
+              {/* QR look */}
+              <div className="mt-5 border-t border-slate-100 pt-5">
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <QrCode
+                      size={15}
+                      className="text-slate-500"
+                    />
+
+                    <h2 className="text-sm font-semibold text-slate-900">
+                      QR look
+                    </h2>
+                  </div>
+
+                  <span className="text-[8px] font-medium text-slate-400">
+                    Keep it readable
                   </span>
                 </div>
-                <p className="hidden sm:block text-[10px] font-medium text-slate-400">
-                  Unique link for this placement
-                </p>
-              </div>
 
-              <div className="mt-3 flex items-center gap-2.5 sm:gap-3">
-                <div className="min-w-0 flex-1 truncate rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-medium text-slate-500 shadow-sm">
-                  {gatewayUrl || "Select a location to generate URL"}
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {QR_STYLES.map((item) => (
+                    <QRStyleButton
+                      key={item.id}
+                      item={item}
+                      active={
+                        qrStyle === item.id
+                      }
+                      onClick={() =>
+                        setQrStyle(item.id)
+                      }
+                      color={qrColor}
+                    />
+                  ))}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={copyGateway}
-                  disabled={!gatewayUrl}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-900 text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#3956BC] active:scale-95 disabled:opacity-40"
-                  title="Copy review URL"
-                >
-                  {copied ? <Check size={16} className="text-emerald-400" /> : <Clipboard size={16} />}
-                </button>
-              </div>
-            </div>
-                        <div className="mt-5">
-              <StudioLabel icon={<LayoutTemplate size={13} />}>
-                Theme
-              </StudioLabel>
+                {/* Color row */}
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="mr-1 text-[9px] font-medium text-slate-400">
+                    Color
+                  </span>
 
-              <div className="grid grid-cols-3 gap-2">
-                {Object.entries(
-                  THEMES
-                ).map(
-                  ([key, item]) => (
+                  {QR_COLORS.map((color) => (
                     <button
-                      key={key}
+                      key={color}
                       type="button"
+                      aria-label={`Use QR color ${color}`}
                       onClick={() =>
-                        setTheme(key)
+                        setQrColor(color)
                       }
-                      className={`rounded-xl border px-2 py-3 text-center transition-all hover:-translate-y-0.5 active:scale-[0.98] ${
-                        theme === key
-                          ? "border-slate-900 bg-slate-900 text-white"
-                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-                      }`}
-                    >
-                      <span className="block text-[10px] font-semibold">
-                        {item.label}
-                      </span>
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
-
-            
-
-            <div className="mt-5">
-              <StudioLabel icon={<Palette size={13} />}>
-                Accent
-              </StudioLabel>
-
-              <div className="flex flex-wrap gap-2">
-                {swatches.map(
-                  (item) => (
-                    <button
-                      key={item.hex}
-                      type="button"
-                      onClick={() =>
-                        setAccent(
-                          item.hex
-                        )
-                      }
-                      title={item.label}
-                      className={`h-8 w-8 rounded-full border-2 border-white transition-all hover:scale-105 ${
-                        accent.toLowerCase() ===
-                        item.hex.toLowerCase()
+                      className={`h-7 w-7 rounded-full border-2 border-white transition-all hover:scale-105 ${
+                        qrColor === color
                           ? "ring-2 ring-slate-400 ring-offset-1"
                           : ""
                       }`}
                       style={{
-                        backgroundColor:
-                          item.hex,
+                        backgroundColor: color,
                       }}
                     />
-                  )
-                )}
+                  ))}
+                </div>
               </div>
-            </div>
-          </div>
 
-       
+            
 
-          {/* Copy */}
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <SectionHeading
-                icon={<Sparkles size={18} />}
-                title="Smart content"
-                description="Keep the message concise and location-friendly."
-              />
+              {/* Destination */}
+              <div className="mt-5 border-t border-slate-100 pt-5">
 
-              <button
-                type="button"
-                onClick={applySmartSuggestion}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-[9px] font-medium text-violet-700 transition-all hover:-translate-y-0.5 hover:bg-violet-100 active:scale-[0.98]"
-              >
-                <Wand2 size={12} />
-                Smart suggestion
-              </button>
-            </div>
+                <div className="rounded-xl bg-slate-50 p-3">
 
-            <div className="mt-5">
-              <StudioLabel icon={<Type size={13} />}>
-                Headline
-              </StudioLabel>
+                  <p className="text-[8px] font-medium text-slate-400">
+                    Customer review link
+                  </p>
 
-              <input
-                value={headline}
-                onChange={(event) =>
-                  setHeadline(
-                    event.target.value
-                  )
-                }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-medium text-slate-700 outline-none transition-all focus:border-[#3956BC] focus:bg-white focus:ring-2 focus:ring-[#3956BC]/10"
-              />
+                  <div className="mt-1.5 flex items-center gap-2">
 
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {HEADLINES.map(
-                  (item) => (
+                    <p className="min-w-0 flex-1 truncate text-[9px] font-medium text-slate-600">
+                      {gatewayUrl}
+                    </p>
+
                     <button
-                      key={item}
                       type="button"
-                      onClick={() =>
-                        setHeadline(
-                          item
-                        )
-                      }
-                      className={`rounded-lg border px-2.5 py-1.5 text-[9px] font-medium transition-all active:scale-[0.98] ${
-                        headline === item
-                          ? "border-blue-200 bg-blue-50 text-[#3956BC]"
-                          : "border-slate-200 bg-white text-slate-500 hover:border-slate-300"
+                      onClick={copyGateway}
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-all active:scale-95 ${
+                        copied
+                          ? "bg-emerald-500 text-white"
+                          : "bg-white text-slate-500 shadow-sm hover:text-[#3956BC]"
                       }`}
                     >
-                      {item}
+                      {copied ? (
+                        <Check size={12} />
+                      ) : (
+                        <Clipboard size={12} />
+                      )}
                     </button>
-                  )
-                )}
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <div className="mt-4">
-              <StudioLabel icon={<Type size={13} />}>
-                Supporting text
-              </StudioLabel>
+              {/* Actions */}
+              <div className="mt-5 border-t border-slate-100 pt-5">
 
-              <textarea
-                rows={2}
-                value={subline}
-                onChange={(event) =>
-                  setSubline(
-                    event.target.value
-                  )
-                }
-                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-medium text-slate-700 outline-none transition-all focus:border-[#3956BC] focus:bg-white focus:ring-2 focus:ring-[#3956BC]/10"
-              />
-            </div>
+                <button
+                  type="button"
+                  onClick={downloadStandee}
+                  disabled={busy}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3956BC] px-4 py-3.5 text-xs font-medium text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#3049A5] active:scale-[0.98] disabled:opacity-60"
+                >
+                  {busy ? (
+                    <Loader2
+                      size={15}
+                      className="animate-spin"
+                    />
+                  ) : (
+                    <Download size={15} />
+                  )}
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div>
-                <StudioLabel icon={<Type size={13} />}>
-                  Business name
-                </StudioLabel>
+                  {busy
+                    ? "Preparing standee..."
+                    : "Download Standee"}
+                </button>
 
-                <input
-                  value={customName}
-                  onChange={(event) =>
-                    setCustomName(
-                      event.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs font-medium text-slate-700 outline-none transition-all focus:border-[#3956BC] focus:bg-white"
+                <div className="mt-2 grid grid-cols-2 gap-2">
+
+                  <button
+                    type="button"
+                    onClick={printStandee}
+                    disabled={busy}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50"
+                  >
+                    <Printer size={15} />
+                    Print
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={testReview}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
+                  >
+                    <ExternalLink size={15} />
+                    Test QR
+                  </button>
+
+                </div>
+
+              </div>
+
+              {/* Status */}
+              <div className="mt-4 flex items-start gap-2 rounded-xl bg-emerald-50 px-3 py-2.5">
+
+                <ShieldCheck
+                  size={13}
+                  className="mt-0.5 shrink-0 text-emerald-600"
                 />
+
+                <p className="text-[8px] font-medium leading-relaxed text-emerald-700">
+                   print format with high QR error correction for reliable scanning.
+                </p>
               </div>
 
-              <div>
-                <StudioLabel icon={<QrCode size={13} />}>
-                  Scan CTA
-                </StudioLabel>
-
-                <input
-                  value={tagline}
-                  onChange={(event) =>
-                    setTagline(
-                      event.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs font-medium text-slate-700 outline-none transition-all focus:border-[#3956BC] focus:bg-white"
-                />
-              </div>
-            </div>
-
-            <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100 pt-2">
-              <Toggle
-                on={showSteps}
-                onClick={() =>
-                  setShowSteps(
-                    !showSteps
-                  )
-                }
-                label="Show review steps"
-                description="Scan → Rate → Share"
-              />
-
-              <Toggle
-                on={showBadge}
-                onClick={() =>
-                  setShowBadge(
-                    !showBadge
-                  )
-                }
-                label="Show Google badge"
-                description="Uses the Google review logo in the QR center."
-              />
-
-          
-            </div>
-
-  
-          </div>
-
-        </div>
-
-       {/* RIGHT: PREVIEW PANE */}
-        <div className="sticky top-6 min-w-0 lg:col-span-7 flex flex-col 
-        ">
-          
-          {/* Canvas Area (Subtle background to make the Standee pop) */}
-          <div className="relative z-10 flex-1 flex w-full items-center justify-center overflow-auto bg-slate-50/50 p-6 sm:p-10">
-            <StandeeCanvas
-              ref={standeeRef}
-              size={size}
-              theme={theme}
-              accent={accent}
-              headline={headline}
-              subline={subline}
-              businessName={customName}
-              tagline={tagline}
-              gatewayUrl={gatewayUrl}
-              qrColor={qrDark}
-              qrStyle={qrStyle}
-              showSteps={showSteps}
-              showIncentive={showIncentive}
-              incentiveText={incentiveText}
-              showBadge={showBadge}
-            />
-          </div>
-
-          {/* Action Buttons Footer */}
-          <div className="shrink-0 border-t border-slate-100 bg-white p-5 sm:p-6">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              
-              <button
-                type="button"
-                onClick={downloadStandee}
-                disabled={isBusy}
-                className="col-span-2 sm:col-span-2 flex items-center justify-center gap-2 rounded-xl bg-[#3956BC] px-4 py-3 text-xs font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#3049a5] hover:shadow-lg active:scale-[0.98] disabled:opacity-60 group"
-              >
-                {isBusy ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : (
-                  <Download size={16} className="transition-transform group-hover:-translate-y-0.5" />
-                )}
-                {isBusy ? "Preparing..." : "Download PNG"}
-              </button>
-
-         
-             
             </div>
           </div>
         </div>
       </section>
 
+      {/* =================================================
+          MOBILE FOOTER
+      ================================================== */}
+
+      <div className="mt-3 text-center sm:hidden">
+        <p className="text-[8px] font-normal text-slate-400">
+          A5 standard standee · 148 × 210 mm
+        </p>
+      </div>
     </main>
   );
 }
