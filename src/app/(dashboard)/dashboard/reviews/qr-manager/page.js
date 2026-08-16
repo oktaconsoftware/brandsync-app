@@ -11,7 +11,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import QRCode from "qrcode";
-import { toPng } from "html-to-image";
+import {
+  toBlob,
+} from "html-to-image";
 
 import {
   ArrowLeft,
@@ -879,11 +881,9 @@ function StandeeCanvas({
 ========================================================= */
 
 const downloadStandee = async () => {
-  const element = standeeRef.current;
-
-  if (!element) {
+  if (!gatewayUrl) {
     window.alert(
-      "Standee preview is not ready yet."
+      "Review link is not ready."
     );
     return;
   }
@@ -891,170 +891,71 @@ const downloadStandee = async () => {
   setBusy(true);
 
   try {
-    /* ---------------------------------------------
-       Wait for browser fonts
-    ---------------------------------------------- */
-    if (
-      typeof document !== "undefined" &&
-      document.fonts?.ready
-    ) {
-      await document.fonts.ready;
-    }
-
-    /* ---------------------------------------------
-       Wait for all standee images
-    ---------------------------------------------- */
-    const images =
-      element.querySelectorAll("img");
-
-    await Promise.all(
-      Array.from(images).map(
-        (img) => {
-          if (img.complete) {
-            return Promise.resolve();
-          }
-
-          return new Promise(
-            (resolve) => {
-              const done = () => {
-                img.removeEventListener(
-                  "load",
-                  done
-                );
-
-                img.removeEventListener(
-                  "error",
-                  done
-                );
-
-                resolve();
-              };
-
-              img.addEventListener(
-                "load",
-                done
-              );
-
-              img.addEventListener(
-                "error",
-                done
-              );
-            }
-          );
-        }
-      )
-    );
-
-    /* ---------------------------------------------
-       Small render delay.
-       Important for React QR canvas.
-    ---------------------------------------------- */
-    await new Promise(
-      (resolve) =>
-        requestAnimationFrame(
-          () =>
-            requestAnimationFrame(
-              resolve
-            )
-        )
-    );
-
-    /* ---------------------------------------------
-       Capture ONLY the standee.
-    ---------------------------------------------- */
-
-    const dataUrl =
-      await toPng(
-        element,
+    const response =
+      await fetch(
+        "/api/reviews/standee",
         {
-          cacheBust: true,
-
-          backgroundColor:
-            THEMES[theme]?.bg ||
-            "#FFFFFF",
-
-          width:
-            STANDEE.width,
-
-          height:
-            STANDEE.height,
-
-          canvasWidth:
-            STANDEE.exportWidth,
-
-          canvasHeight:
-            STANDEE.exportHeight,
-
-          pixelRatio: 1,
-
-          /*
-           * Prevent html-to-image from trying
-           * to fetch external font CSS.
-           */
-          skipFonts: true,
-
-          style: {
-            transform:
-              "none",
-
-            transformOrigin:
-              "top left",
-
-            margin:
-              "0",
-
-            position:
-              "relative",
-
-            left:
-              "0",
-
-            top:
-              "0",
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json",
           },
+
+          body: JSON.stringify({
+            gatewayUrl,
+
+            businessName,
+
+            headline,
+
+            subline,
+
+            tagline,
+
+            theme,
+
+            accent,
+
+            qrColor,
+
+            showBadge,
+
+            showSteps,
+          }),
         }
       );
 
-    if (
-      !dataUrl ||
-      dataUrl.length < 100
-    ) {
+    if (!response.ok) {
+      const error =
+        await response
+          .json()
+          .catch(
+            () => null
+          );
+
       throw new Error(
-        "The standee image could not be generated."
+        error?.error ||
+          "Unable to generate standee."
       );
     }
 
-    /* ---------------------------------------------
-       Download
-    ---------------------------------------------- */
+    const blob =
+      await response.blob();
 
-    const safeName =
-      businessName
-        .trim()
-        .replace(
-          /[^a-z0-9]+/gi,
-          "_"
-        )
-        .replace(
-          /^_+|_+$/g,
-          "");
-
-    const fileName =
-      `${safeName || "business"}_google_review_standee.png`;
+    const url =
+      URL.createObjectURL(
+        blob
+      );
 
     const link =
       document.createElement(
         "a"
       );
 
-    link.href =
-      dataUrl;
+    link.href = url;
 
     link.download =
-      fileName;
-
-    link.style.display =
-      "none";
+      `${businessName || "business"}_google_review_standee.png`;
 
     document.body.appendChild(
       link
@@ -1064,16 +965,19 @@ const downloadStandee = async () => {
 
     link.remove();
 
+    URL.revokeObjectURL(
+      url
+    );
   } catch (error) {
     console.error(
-      "STANDEE_DOWNLOAD_ERROR:",
+      "DOWNLOAD_STANDEE_ERROR:",
       error
     );
 
     window.alert(
-      "Unable to create the standee image. Please refresh the page and try again."
+      error?.message ||
+        "Unable to download standee."
     );
-
   } finally {
     setBusy(false);
   }
@@ -1386,12 +1290,23 @@ export default function StandeeStudioPage() {
   ======================================================== */
 
 const downloadStandee = async () => {
+  if (busy) {
+    return;
+  }
+
   const standeeElement =
     standeeRef.current;
 
   if (!standeeElement) {
     window.alert(
-      "Standee is not ready yet."
+      "Standee preview is not ready yet. Please wait a moment and try again."
+    );
+    return;
+  }
+
+  if (!gatewayUrl) {
+    window.alert(
+      "Customer review link is not available."
     );
     return;
   }
@@ -1399,11 +1314,124 @@ const downloadStandee = async () => {
   setBusy(true);
 
   try {
-    /*
-     * Capture ONLY the actual standee element.
-     */
-    const image =
-      await toPng(
+    /* =====================================================
+       1. Wait for browser fonts
+    ====================================================== */
+
+    if (
+      typeof document !== "undefined" &&
+      document.fonts?.ready
+    ) {
+      try {
+        await document.fonts.ready;
+      } catch (fontError) {
+        console.warn(
+          "[STANDEE] Font readiness warning:",
+          fontError
+        );
+      }
+    }
+
+    /* =====================================================
+       2. Wait for all images inside standee
+    ====================================================== */
+
+    const images =
+      Array.from(
+        standeeElement.querySelectorAll(
+          "img"
+        )
+      );
+
+    await Promise.all(
+      images.map(
+        (img) =>
+          new Promise((resolve) => {
+            if (
+              img.complete &&
+              img.naturalWidth > 0
+            ) {
+              resolve();
+              return;
+            }
+
+            const finish = () => {
+              img.removeEventListener(
+                "load",
+                finish
+              );
+
+              img.removeEventListener(
+                "error",
+                finish
+              );
+
+              resolve();
+            };
+
+            img.addEventListener(
+              "load",
+              finish,
+              {
+                once: true,
+              }
+            );
+
+            img.addEventListener(
+              "error",
+              finish,
+              {
+                once: true,
+              }
+            );
+
+            /*
+             * Safety timeout.
+             * An image failure should not block
+             * the download forever.
+             */
+            window.setTimeout(
+              finish,
+              10000
+            );
+          })
+      )
+    );
+
+    /* =====================================================
+       3. Wait for QR canvas / React rendering
+    ====================================================== */
+
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+
+    /* =====================================================
+       4. Make sure standee is actually measurable
+    ====================================================== */
+
+    const rect =
+      standeeElement.getBoundingClientRect();
+
+    if (
+      rect.width <= 0 ||
+      rect.height <= 0
+    ) {
+      throw new Error(
+        "Standee preview has no measurable dimensions."
+      );
+    }
+
+    /* =====================================================
+       5. Export exact standee only
+    ====================================================== */
+
+    const blob =
+      await toBlob(
         standeeElement,
         {
           cacheBust: true,
@@ -1413,7 +1441,7 @@ const downloadStandee = async () => {
             "#FFFFFF",
 
           /*
-           * Actual standee dimensions
+           * The actual component size.
            */
           width:
             STANDEE.width,
@@ -1422,7 +1450,7 @@ const downloadStandee = async () => {
             STANDEE.height,
 
           /*
-           * High-resolution export
+           * Production print resolution.
            */
           canvasWidth:
             STANDEE.exportWidth,
@@ -1432,6 +1460,9 @@ const downloadStandee = async () => {
 
           pixelRatio: 1,
 
+          /*
+           * Never export the responsive preview scale.
+           */
           style: {
             transform:
               "none",
@@ -1441,12 +1472,77 @@ const downloadStandee = async () => {
 
             margin:
               "0",
+
+            left:
+              "0",
+
+            top:
+              "0",
+          },
+
+          /*
+           * Improves image loading behavior.
+           */
+          imagePlaceholder:
+            undefined,
+
+          /*
+           * Keep the output deterministic.
+           */
+          filter: (node) => {
+            /*
+             * Ignore accidental UI elements
+             * if one ever gets rendered inside
+             * the standee container.
+             */
+            if (
+              node?.dataset
+                ?.exportIgnore ===
+              "true"
+            ) {
+              return false;
+            }
+
+            return true;
           },
         }
       );
 
+    if (!blob) {
+      throw new Error(
+        "PNG generation returned no data."
+      );
+    }
+
+    if (blob.size === 0) {
+      throw new Error(
+        "Generated PNG is empty."
+      );
+    }
+
+    /* =====================================================
+       6. Validate MIME type
+    ====================================================== */
+
+    if (
+      blob.type &&
+      blob.type !== "image/png"
+    ) {
+      console.warn(
+        "[STANDEE] Unexpected blob type:",
+        blob.type
+      );
+    }
+
+    /* =====================================================
+       7. Build safe filename
+    ====================================================== */
+
     const safeName =
-      businessName
+      String(
+        businessName ||
+          "business"
+      )
         .trim()
         .replace(
           /[^a-z0-9]+/gi,
@@ -1456,41 +1552,75 @@ const downloadStandee = async () => {
           /^_+|_+$/g,
           "");
 
+    const fileName =
+      `${safeName || "business"}_google_review_standee_5x7.png`;
+
+    /* =====================================================
+       8. Trigger browser download
+    ====================================================== */
+
+    const objectUrl =
+      URL.createObjectURL(blob);
+
     const link =
-      document.createElement(
-        "a"
-      );
+      document.createElement("a");
 
     link.href =
-      image;
+      objectUrl;
 
     link.download =
-      `${safeName || "business"}_google_review_standee_5x7.png`;
+      fileName;
+
+    link.style.display =
+      "none";
+
+    link.setAttribute(
+      "aria-hidden",
+      "true"
+    );
 
     document.body.appendChild(
       link
     );
 
+    /*
+     * Keep click synchronous with the
+     * user's original button interaction
+     * as much as possible.
+     */
     link.click();
 
-    document.body.removeChild(
-      link
-    );
+    link.remove();
+
+    /* =====================================================
+       9. Cleanup
+    ====================================================== */
+
+    window.setTimeout(() => {
+      URL.revokeObjectURL(
+        objectUrl
+      );
+    }, 1500);
+
   } catch (error) {
     console.error(
-      "STANDEE_EXPORT_ERROR:",
+      "[STANDEE_EXPORT_ERROR]",
       error
     );
 
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Unable to create the standee image.";
+
     window.alert(
-      error?.message ||
-        "Unable to download the standee."
+      `Unable to download the standee.\n\n${message}`
     );
+
   } finally {
     setBusy(false);
   }
 };
-
 
 
   /* =======================================================
@@ -1636,25 +1766,23 @@ const downloadStandee = async () => {
         Live preview
       </p>
 
-      <button
-        type="button"
-        onClick={downloadStandee}
-        disabled={busy}
-        className="inline-flex items-center gap-1.5 rounded-xl bg-[#3956BC] px-3 py-2 text-[12px] font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#3049A5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:py-2.5"
-      >
-        {busy ? (
-          <Loader2
-            size={13}
-            className="animate-spin"
-          />
-        ) : (
-          <Download size={14} />
-        )}
+<button
+  type="button"
+  onClick={downloadStandee}
+  disabled={busy}
+  className="inline-flex items-center gap-1.5 rounded-xl bg-[#3956BC] px-3 py-2 text-[12px] font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#3049A5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:py-2.5"
+>
+  {busy ? (
+    <Loader2
+      size={13}
+      className="animate-spin"
+    />
+  ) : (
+    <Download size={14} />
+  )}
 
-        {busy
-          ? "Preparing..."
-          : "Download"}
-      </button>
+  {busy ? "Preparing..." : "Download"}
+</button>
     </div>
 
     {/* =================================================
