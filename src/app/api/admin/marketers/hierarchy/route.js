@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 export async function GET(request) {
   try {
     const session = await auth();
-    if (!session || (session.user.role !== 'admin' && session.user.role !== 'mdirector')) {
-      return NextResponse.json({ message: 'Unauthorized' }, { status: 403 });
+    if (!session) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
     const { searchParams } = new URL(request.url);
@@ -18,6 +18,36 @@ export async function GET(request) {
 
     if (!directorId) {
       return NextResponse.json({ message: 'Director ID is required.' }, { status: 400 });
+    }
+
+    const { role, id: sessionId } = session.user;
+
+    // Admin and mdirector can view any hierarchy.
+    // m_manager and marketing roles can only view their own hierarchy.
+    if (role !== 'admin' && role !== 'mdirector') {
+      let marketerProfile = null;
+      if (role === 'marketing') {
+        [marketerProfile] = await db
+          .select()
+          .from(marketers)
+          .where(
+            and(
+              eq(marketers.userId, sessionId),
+              eq(marketers.role, 'marketing')
+            )
+          )
+          .limit(1);
+      } else if (role === 'm_manager') {
+        [marketerProfile] = await db
+          .select()
+          .from(marketers)
+          .where(eq(marketers.id, sessionId))
+          .limit(1);
+      }
+
+      if (!marketerProfile || marketerProfile.id !== directorId) {
+        return NextResponse.json({ message: 'Unauthorized access to this hierarchy.' }, { status: 403 });
+      }
     }
 
     // 1. Fetch Director profile

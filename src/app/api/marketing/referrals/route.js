@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { marketers, businesses } from "@/db/schema";
+import { marketers, businesses, subscriptions } from "@/db/schema";
 import { eq, and, inArray, desc } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -76,8 +76,23 @@ export async function GET(req) {
 
     // 3. Fetch all businesses referred by anyone in the hierarchy
     const referred = await db
-      .select()
+      .select({
+        id: businesses.id,
+        userId: businesses.userId,
+        slug: businesses.slug,
+        businessName: businesses.businessName,
+        ownerName: businesses.ownerName,
+        whatsappNumber: businesses.whatsappNumber,
+        emailAddress: businesses.emailAddress,
+        createdAt: businesses.createdAt,
+        paymentStatus: businesses.paymentStatus,
+        marketingCode: businesses.marketingCode,
+        isVerified: businesses.isVerified,
+        billingCycle: subscriptions.billingCycle,
+        planType: subscriptions.planType,
+      })
       .from(businesses)
+      .leftJoin(subscriptions, eq(businesses.userId, subscriptions.userId))
       .where(inArray(businesses.marketingCode, hierarchyIds))
       .orderBy(desc(businesses.createdAt));
 
