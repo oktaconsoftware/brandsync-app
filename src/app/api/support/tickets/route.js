@@ -23,18 +23,26 @@ export async function PATCH(req, { params }) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { id } = params;
+    // Await params for Next.js 15+ compatibility
+    const resolvedParams = await params;
+    const { id } = resolvedParams;
+    
     const { status } = await req.json();
 
     if (!status) {
       return NextResponse.json({ error: "Status is required" }, { status: 400 });
     }
 
+    const ticketId = parseInt(id, 10);
+    if (isNaN(ticketId)) {
+      return NextResponse.json({ error: "Invalid ticket ID" }, { status: 400 });
+    }
+
     // Verify ticket exists and belongs to this support person
     const [ticket] = await db
       .select()
       .from(supportTickets)
-      .where(eq(supportTickets.id, parseInt(id)));
+      .where(eq(supportTickets.id, ticketId));
 
     if (!ticket || ticket.assignedSupportId !== currentSupport.id) {
       return NextResponse.json({ error: "Ticket not found or unauthorized" }, { status: 404 });
@@ -47,12 +55,19 @@ export async function PATCH(req, { params }) {
         status,
         updatedAt: new Date(),
       })
-      .where(eq(supportTickets.id, parseInt(id)))
+      .where(eq(supportTickets.id, ticketId))
       .returning();
 
     return NextResponse.json({ success: true, ticket: updatedTicket });
   } catch (error) {
     console.error("Ticket update error:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json(
+      { 
+        error: "Internal Server Error", 
+        details: error.message,
+        stack: error.stack 
+      }, 
+      { status: 500 }
+    );
   }
 }

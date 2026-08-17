@@ -244,11 +244,9 @@ export default function SupportPersonSection() {
                     className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:text-white appearance-none cursor-pointer"
                   >
                     <option value="General">General</option>
-                    <option value="Technical">Technical</option>
-                    <option value="Billing">Billing</option>
-                    <option value="QR & NFC">QR & NFC</option>
-                    <option value="AI Reviews">AI Reviews</option>
-                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Software">Software Team</option>
+                    <option value="Finance">Finance Team</option>
+                    <option value="Technical">Technical Team</option>
                   </select>
                 </div>
               </div>

@@ -673,8 +673,6 @@ export const helpArticles = pgTable("help_articles", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-
-
 export const feedbackSubmissions = pgTable("feedback_submissions", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }),

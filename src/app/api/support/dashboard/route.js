@@ -30,9 +30,11 @@ export async function GET(req) {
       .where(eq(supportTickets.assignedSupportId, currentSupport.id))
       .orderBy(desc(supportTickets.createdAt));
 
-    // Calculate statistics
+    // Calculate statistics (सर्व स्टेट्सचे अचूक कॅल्क्युलेशन)
     const total = tickets.length;
     const open = tickets.filter((t) => t.status === "open").length;
+    const started = tickets.filter((t) => t.status === "started").length;
+    const in_process = tickets.filter((t) => t.status === "in_process").length;
     const closed = tickets.filter((t) => t.status === "closed").length;
 
     // Exclude passwordHash from safe profile response
@@ -40,7 +42,7 @@ export async function GET(req) {
 
     return NextResponse.json({
       profile: safeProfile,
-      stats: { total, open, closed },
+      stats: { total, open, started, in_process, closed },
       tickets,
     });
   } catch (error) {

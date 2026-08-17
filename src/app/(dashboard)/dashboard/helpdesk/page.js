@@ -69,7 +69,7 @@ function TicketForm({ onSubmit, loading }) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="sm:col-span-3">
           <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-            {["General", "Technical", "Billing", "QR & NFC", "AI Reviews", "WhatsApp"].map((c) => <option key={c} value={c}>{c}</option>)}
+            {["General", "Technical", "Software", "Finance"].map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
       </div>
