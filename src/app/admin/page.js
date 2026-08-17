@@ -270,6 +270,9 @@ export default async function AdminDashboard({ searchParams }) {
         {/* ── TAB 6: Support Tickets SETTINGS ── */}
         {tab === "supportTickets" && <SupportTicketSection />}
 
+        {/* ── TAB 6: Support Tickets SETTINGS ── */}
+        {tab === "advertisements" && <SupportTicketSection />}
+
         {/* ── TAB 7: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
 
