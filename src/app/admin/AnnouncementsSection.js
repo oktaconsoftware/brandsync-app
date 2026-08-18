@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   XCircle,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 export default function AnnouncementsSection({ initialAnnouncements = [] }) {
   const [view, setView] = useState("list"); // 'list', 'add', or 'edit'
@@ -60,7 +61,7 @@ export default function AnnouncementsSection({ initialAnnouncements = [] }) {
   // Handle Open Create View
   const handleOpenCreate = () => {
     if (allAnnouncements.length >= 5) {
-      alert("Maximum limit of 5 announcements reached. Please delete or edit an existing announcement.");
+      toast.error("Maximum limit of 5 announcements reached. Please delete or edit an existing announcement.");
       return;
     }
     setEditingId(null);
@@ -106,6 +107,7 @@ export default function AnnouncementsSection({ initialAnnouncements = [] }) {
       : "/api/admin/announcements";
     const method = editingId ? "PUT" : "POST";
 
+    const toastId = toast.loading(editingId ? "Updating announcement..." : "Creating announcement...");
     try {
       const response = await fetch(endpoint, {
         method,
@@ -124,14 +126,17 @@ export default function AnnouncementsSection({ initialAnnouncements = [] }) {
         setAllAnnouncements((prev) =>
           prev.map((item) => (item.id === editingId ? (data.announcement || data) : item))
         );
+        toast.success("Announcement updated successfully", { id: toastId });
       } else {
         setAllAnnouncements((prev) => [...prev, data.announcement || data]);
+        toast.success("Announcement created successfully", { id: toastId });
       }
 
       setView("list");
       setEditingId(null);
     } catch (err) {
       setError(err.message);
+      toast.error(err.message || "Failed to save announcement.", { id: toastId });
     } finally {
       setActionLoading(false);
     }
@@ -141,6 +146,7 @@ export default function AnnouncementsSection({ initialAnnouncements = [] }) {
   const handleDelete = async (id) => {
     if (!confirm("Are you sure you want to delete this announcement?")) return;
 
+    const toastId = toast.loading("Deleting announcement...");
     try {
       const response = await fetch(`/api/admin/announcements/${id}`, {
         method: "DELETE",
@@ -151,8 +157,9 @@ export default function AnnouncementsSection({ initialAnnouncements = [] }) {
       }
 
       setAllAnnouncements((prev) => prev.filter((item) => item.id !== id));
+      toast.success("Announcement deleted successfully", { id: toastId });
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to delete announcement.", { id: toastId });
     }
   };
 
