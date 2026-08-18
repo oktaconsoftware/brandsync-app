@@ -29,6 +29,7 @@ import AnnouncementsSection from "./AnnouncementsSection";
 import SupportPersonSection from "./SupportPersonSection";
 import SupportTicketSection from "./SupportTicketSection";
 import SignOutButton from "../components/SignOutButton";
+import AdvertisementsSection from "./AdvertisementsSection";
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard({ searchParams }) {
@@ -271,7 +272,7 @@ export default async function AdminDashboard({ searchParams }) {
         {tab === "supportTickets" && <SupportTicketSection />}
 
         {/* ── TAB 6: Support Tickets SETTINGS ── */}
-        {tab === "advertisements" && <SupportTicketSection />}
+        {tab === "advertisements" && <AdvertisementsSection />}
 
         {/* ── TAB 7: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
