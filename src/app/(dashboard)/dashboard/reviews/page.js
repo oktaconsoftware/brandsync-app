@@ -1008,6 +1008,8 @@ function ReviewInbox({
     );
   }, [initialReviews]);
 
+
+
   /*
    * Only customer-facing reviews.
    * Keep private/shielded feedback in the
@@ -3095,6 +3097,51 @@ export default function ReviewsDashboard() {
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
 
+  // ... inside your component:
+  const router = useRouter();
+  const [isAutomating, setIsAutomating] = useState(false);
+  const [setupMessage, setSetupMessage] = useState("");
+
+  const handleMagicSetupAndSync = async () => {
+    setIsAutomating(true);
+    setSetupMessage("Finding your Google Location...");
+    
+    try {
+      // Step 1: Auto-Link the Location to the Database
+      const linkResponse = await fetch("/api/google/locations/auto-link", { method: "POST" });
+      const linkData = await linkResponse.json();
+
+      if (!linkResponse.ok) {
+        throw new Error(linkData.error || "Failed to auto-link location.");
+      }
+
+      setSetupMessage(`Linked: ${linkData.message}. Syncing reviews now...`);
+
+      // Step 2: Now that it's linked, instantly trigger the Review Sync!
+      const syncResponse = await fetch("/api/google/reviews/sync", { method: "POST" });
+      const syncData = await syncResponse.json();
+
+      if (!syncResponse.ok) {
+        throw new Error(syncData.error || "Failed to sync reviews.");
+      }
+
+      setSetupMessage(`Success! Synced ${syncData.newReviewsCount} new reviews.`);
+      
+      // Refresh the page to show the new reviews
+      setTimeout(() => {
+        setSetupMessage("");
+        router.refresh();
+      }, 3000);
+
+    } catch (error) {
+      console.error("MAGIC_SETUP_ERROR:", error);
+      setSetupMessage(`❌ Error: ${error.message}`);
+    } finally {
+      setIsAutomating(false);
+    }
+  };
+
+
   const load = useCallback(async () => {
     try {
       setError(null);
@@ -3276,6 +3323,53 @@ export default function ReviewsDashboard() {
     }
   />
 </Section>
+
+{/* =================================================
+          1-CLICK GOOGLE AUTOPILOT SETUP
+      ================================================== */}
+      <div className="mb-6 rounded-[1.5rem] border border-emerald-100 bg-emerald-50/30 p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+              <Zap size={16} className="text-emerald-500 fill-emerald-500" />
+              1-Click Autopilot Setup
+            </h3>
+            <p className="mt-1 text-[11px] text-slate-500 max-w-md">
+              Automatically detect your Google Location ID, save it to your database, and pull in your latest reviews instantly.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleMagicSetupAndSync}
+            disabled={isAutomating}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60 shrink-0"
+          >
+            {isAutomating ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : setupMessage.includes("Success") ? (
+              <CheckCircle2 size={14} />
+            ) : (
+              <RefreshCw size={14} />
+            )}
+            {isAutomating ? "Automating..." : "Auto-Link & Sync Reviews"}
+          </button>
+        </div>
+
+        {/* Live Status Updates */}
+        {setupMessage && (
+          <div className={`mt-4 rounded-xl border px-4 py-3 text-xs font-medium ${
+            setupMessage.includes("❌") 
+              ? "border-rose-100 bg-rose-50 text-rose-600" 
+              : "border-emerald-200 bg-emerald-100/50 text-emerald-700"
+          }`}>
+            {setupMessage}
+          </div>
+        )}
+      </div>
+
+
+
 
 {/* =================================================
     REPUTATION AUTOPILOT

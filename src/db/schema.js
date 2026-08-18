@@ -1,248 +1,4 @@
 
-// import { pgTable, integer, varchar, text, timestamp, uuid,
-//   primaryKey , boolean, jsonb} from "drizzle-orm/pg-core";
-//   import { businesses } from "./schema"; // Ensure you import your existing businesses table
-
-// /* ================= AUTH.JS / GOOGLE TABLES ================= */
-
-// // Updated User table to work with Google Auth and Role-Based Access
-// export const users = pgTable("user", {
-//   id: text("id").notNull().primaryKey().$defaultFn(() => crypto.randomUUID()),
-//   name: text("name"),
-//   email: text("email").notNull().unique(),
-//   emailVerified: timestamp("emailVerified", { mode: "date" }),
-//   image: text("image"),
-//   onboarded: boolean("onboarded").default(false), // Keeps track of onboarding status
-//   passwordHash: text("password_hash"), 
-  
-//   // 🚀 ADDED ROLE FIELD: Defaults to "owner" for all normal sign-ups
-//   role: varchar("role", { length: 20 }).default("owner").notNull(),
-  
-//   createdAt: timestamp("created_at").defaultNow().notNull(),
-// });
-// // Required for OAuth providers like Google
-// export const accounts = pgTable("account", {
-//   userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
-//   type: text("type").notNull(),
-//   provider: text("provider").notNull(),
-//   providerAccountId: text("providerAccountId").notNull(),
-//   refresh_token: text("refresh_token"),
-//   access_token: text("access_token"),
-//   expires_at: integer("expires_at"),
-//   token_type: text("token_type"),
-//   scope: text("scope"),
-//   id_token: text("id_token"),
-//   session_state: text("session_state"),
-// }, (account) => ({
-//   compoundKey: primaryKey({ columns: [account.provider, account.providerAccountId] }),
-// }));
-
-// // Required if you use database sessions
-// export const sessions = pgTable("session", {
-//   sessionToken: text("sessionToken").notNull().primaryKey(),
-//   userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
-//   expires: timestamp("expires", { mode: "date" }).notNull(),
-// });
-
-
-// export const businesses = pgTable("businesses", {
-//   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-//   userId: text("user_id")
-//     .notNull()
-//     .references(() => users.id, { onDelete: "cascade" }),
-//     // 🚀 ADD THESE MISSING FIELDS
-//   slug: varchar("slug", { length: 255 }).unique(),
-//   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-//   marketingCode: varchar("marketing_code", { length: 255 }),
-
-//   // ── STEP 1: IDENTITY & SOCIALS ──────────────────────────────────────────────
-//   businessName:   varchar("business_name",   { length: 255 }), // Captured as form.businessName
-//   ownerName:      varchar("owner_name",      { length: 255 }),
-//   category:       varchar("category",        { length: 100 }).default("Automotive"),
-//   industry:       varchar("industry",        { length: 100 }).default("Food & Beverage"),
-//   businessType: varchar("business_type", { length: 30 }).default("Service Based"),
-//   description:    text("description"),
-//   logoUrl:        text("logo_url"),
-  
-//   // Contact info from Form Step 1
-//   whatsappNumber: varchar("whatsapp_number", { length: 20 }).notNull(),
-//   businessPhone:  varchar("business_phone",  { length: 20 }),
-//   emailAddress:   varchar("email_address",   { length: 255 }),
-
-//   // Social media links
-//   instagramUrl:   text("instagram_url"),
-//   facebookUrl:    text("facebook_url"),
-//   websiteUrl:     text("website_url"),
-
-//   // ── STEP 2: LOCATION & BRANDING ──────────────────────────────────────────
-//   shippingAddress: text("shipping_address").notNull(),
-//   city:            varchar("city",            { length: 100 }),
-//   state:           varchar("state",           { length: 100 }),
-//   shippingPincode: varchar("shipping_pincode", { length: 10 }),
-//   googleMapsUrl:   text("google_maps_url"),
-//   googleReviewUrl: text("google_review_url"),
-
-//   // NEW: Added for auto-review keywords
-//   autoKeywords:    text("auto_keywords"),
-
-//   // Brand identity printed on hardware
-//   brandColor:   varchar("brand_color",   { length: 10 }).default("#3956BC"),
-//   standTagline: varchar("stand_tagline", { length: 100 }).default("Scan to Review"),
-
-//   // ── STEP 3: AI SETTINGS & REPUTATION SHIELD ──────────────────────────────
-//   openTime:   varchar("open_time",  { length: 10 }).default("10:00"),
-//   closeTime:  varchar("close_time", { length: 10 }).default("21:00"),
-//   aiLanguage: varchar("ai_language", { length: 50 }).default("English"),
-  
-//   revisitDays:    integer("revisit_days").default(30),
-//   cooldownPeriod: integer("cooldown_period").default(30),
-
-//   // Automation feature toggles
-//   enableSmartReminders:     boolean("enable_smart_reminders").default(true),
-//   enableFestivalGreetings:   boolean("enable_festival_greetings").default(true),
-//   enableDrySpellProtection: boolean("enable_dry_spell_protection").default(true),
-//   usePersonalization:       boolean("use_personalization").default(true),
-
-//   // Reputation shield — private number for negative-review alerts
-//   ownerPrivateWhatsapp: varchar("owner_private_whatsapp", { length: 20 }),
-
-//   // ── STEP 4 / HARDWARE STATE (Set server-side) ──────────────────────────────
-//   isPrinting:     boolean("is_printing").default(false).notNull(),
-//   isEncoded:      boolean("is_encoded").default(false).notNull(),
-//   isOnboarded:    boolean("is_onboarded").default(false).notNull(),
-//   shippingStatus: text("shipping_status").default("in-production"),
-
-//   // ── GOOGLE / VERIFICATION ─────────────────────────────────────────────────
-//   isVerified:    boolean("is_verified").default(false),
-//   googlePlaceId: text("google_place_id"),
-//   isNewBusiness: boolean("is_new_business").default(false).notNull(),
-
-//   // ── LEGACY / PRESERVED FIELDS (Kept for backward compatibility) ───────────
-//   name:            varchar("name", { length: 255 }), // Older alias for legalName
-//   fullAutopilot:   boolean("full_autopilot").default(false),
-//   locationTwoName: varchar("location_two_name", { length: 255 }),
-//   locationTwoUrl:  text("location_two_url"),
-
-//   // ── TIMESTAMPS ────────────────────────────────────────────────────────────
-//   createdAt: timestamp("created_at").defaultNow().notNull(),
-//   // NEW: Track payment status right on the business profile
-//   paymentStatus: text("payment_status").default("pending"),
-// });
-
-// export const userPlans = pgTable("user_plans", {
-//   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-//   userId: text("user_id").notNull().unique().references(() => users.id),
-//   currentPlan: varchar("current_plan", { length: 20 }).notNull(),
-//   status: varchar("status", { length: 30 }).notNull(),
-//   nextPlan: varchar("next_plan", { length: 20 }),
-//   cycleEndsAt: timestamp("cycle_ends_at"),
-//   createdAt: timestamp("created_at").defaultNow().notNull(),
-//   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-// });
-
-// export const reviewSignals = pgTable("review_signals", {
-//  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-//   businessId: integer("business_id").references(() => businesses.id),
-//   customerName: text("customer_name"),
-//   actionType: text("action_type"), // "SCAN", "GENERATE", "REDIRECT"
-//   starRating: integer("star_rating"),
-//   selectedChips: text("selected_chips"), // Stringified array
-//   createdAt: timestamp("created_at").defaultNow().notNull(),
-// });
-
-
-// //Payment & Subscription Tables
-
-
-// export const subscriptions = pgTable("subscriptions", {
-//   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  
-//   userId: text("user_id").unique().notNull(),
-
-//   // 'smart' or 'pro'
-//   planType: varchar("plan_type", { length: 50 }).notNull(), 
-  
-//   // 'monthly' or 'yearly'
-//   billingCycle: varchar("billing_cycle", { length: 20 }).notNull(), 
-
-//   // 'razorpay', 'stripe', etc.
-//   paymentGateway: varchar("payment_gateway", { length: 50 }).notNull(),
-  
-//   // The universal ID for the recurring profile (Stripe/Razorpay both use sub_xxxxx)
-//   gatewaySubscriptionId: varchar("gateway_subscription_id", { length: 255 }).unique().notNull(),
-
-//   // Standardized Status: 'active', 'past_due', 'canceled', 'completed'
-//   status: varchar("status", { length: 50 }).default("active").notNull(),
-
-//   // Tracks when the next payment is going to happen
-//   currentPeriodStart: timestamp("current_period_start"),
-//   currentPeriodEnd: timestamp("current_period_end"),
-  
-//   // If true, the user canceled, but they still have access until currentPeriodEnd
-//   cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),
-
-//   // Webhook payload dump
-//   gatewayResponse: jsonb("gateway_response"),
-
-//   createdAt: timestamp("created_at").defaultNow().notNull(),
-//   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-// });
-
-// export const payments = pgTable("payments", {
-//   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  
-//   // 🚀 CRITICAL FIX: Removed .unique() from userId so they can make multiple payments over time
-//   userId: text("user_id").notNull(),
-
-//   subscriptionId: integer("subscription_id")
-//     .references(() => subscriptions.id, { onDelete: "set null" }),
-
-//   paymentGateway: varchar("payment_gateway", { length: 50 }).notNull(),
-//   gatewayOrderId: varchar("gateway_order_id", { length: 255 }).unique(),
-//   gatewayPaymentId: varchar("gateway_payment_id", { length: 255 }),
-//   gatewaySignature: text("gateway_signature"),
-//   gatewayResponse: jsonb("gateway_response"),
-  
-//   amount: integer("amount").notNull(), 
-//   currency: varchar("currency", { length: 10 }).default("INR").notNull(),
-//   status: varchar("status", { length: 50 }).default("pending").notNull(), 
-
-//   createdAt: timestamp("created_at").defaultNow().notNull(),
-//   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-// });
-
-// export const plans = pgTable("plans", {
-//   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-//   planName: varchar("plan_name", { length: 50 }).notNull().unique(),
-//   monthlyPrice: integer("monthly_price").notNull().default(399),
-//   yearlyPrice: integer("yearly_price").notNull().default(3999),
-//   isActive: boolean("is_active").default(true),
-//   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-// });
-
-
-// //////////////////// New Functionality: Multi-Location & Shielded Feedback ////////////////////
-
-// export const locations = pgTable("business_locations", {
-//   id: uuid("id").primaryKey().defaultRandom(),
-//   businessId: integer("business_id").references(() => businesses.id).notNull(), 
-//   name: text("name").notNull(), 
-//   googlePlaceId: text("google_place_id"), 
-//   googleReviewLink: text("google_review_link"), 
-//   createdAt: timestamp("created_at").defaultNow(),
-// });
-
-// // Change the database table name from "shielded_feedback" to "private_feedback"
-// export const shieldedFeedback = pgTable("private_feedback", {
-//   id: uuid("id").primaryKey().defaultRandom(),
-//   locationId: uuid("location_id").references(() => locations.id).notNull(), 
-//   rating: integer("rating").notNull(),
-//   feedback: text("feedback"),
-//   customerPhone: text("customer_phone"),
-//   resolved: boolean("resolved").default(false),
-//   createdAt: timestamp("created_at").defaultNow(),
-// });
-
 
 import { 
   pgTable, 
@@ -254,6 +10,7 @@ import {
   primaryKey, 
   boolean, 
   jsonb,
+  date,
   real 
 } from "drizzle-orm/pg-core";
 
@@ -312,7 +69,6 @@ export const businesses = pgTable("businesses", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   marketingCode: varchar("marketing_code", { length: 255 }),
   brandColor: varchar("brand_color", { length: 10 }).default("#3182ce"), 
-
   // ── STEP 1: IDENTITY & SOCIALS ──────────────────────────────────────────────
   businessName:   varchar("business_name",   { length: 255 }), 
   ownerName:      varchar("owner_name",      { length: 255 }),
@@ -320,6 +76,7 @@ export const businesses = pgTable("businesses", {
   businessType:   varchar("business_type",   { length: 30 }).default("Service Based"),
   description:    text("description"),
   logoUrl:        text("logo_url"),
+
   
   // Contact info
   whatsappNumber: varchar("whatsapp_number", { length: 20 }).notNull(),
@@ -381,6 +138,25 @@ export const businesses = pgTable("businesses", {
   paymentStatus: text("payment_status").default("pending"),
 });
 
+/* ================= REVIEWS & LOCATIONS ================= */
+
+export const reviewSignals = pgTable("review_signals", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id),
+  locationId: text("location_id"), 
+  googleReviewId: text("google_review_id").unique(), 
+  customerName: text("customer_name"),
+  actionType: text("action_type"), 
+  starRating: integer("star_rating"),
+  selectedChips: text("selected_chips"), 
+  reviewText: text("review_text"), 
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  keywordUsed: text("keyword_used"),
+  sourceTag: text("source_tag"),
+  status: text("status").default("pending"), 
+  replyText: text("reply_text"),
+});
+
 
 /* ================= PAYMENTS & SUBSCRIPTIONS ================= */
 
@@ -428,24 +204,7 @@ export const plans = pgTable("plans", {
 });
 
 
-/* ================= REVIEWS & LOCATIONS ================= */
 
-export const reviewSignals = pgTable("review_signals", {
-  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  businessId: integer("business_id").references(() => businesses.id),
-  locationId: text("location_id"),  
-  customerName: text("customer_name"),
-  actionType: text("action_type"), 
-  starRating: integer("star_rating"),
-  selectedChips: text("selected_chips"), 
-  reviewText: text("review_text"), 
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  keywordUsed: text("keyword_used"),
-  sourceTag: text("source_tag"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  status: text("status").default("pending"), 
-  replyText: text("reply_text"),
-});
 
 export const locations = pgTable("business_locations", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -701,4 +460,63 @@ export const marketers = pgTable('marketers', {
   phone: text('phone'), // Added phone column
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+
+/* ================= GOOGLE CONNECTIONS ================= */
+
+export const googleBusinessConnections = pgTable("google_business_connections", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+
+export const brandPosts = pgTable("brand_posts", {
+  id: integer("id")
+    .primaryKey()
+    .generatedByDefaultAsIdentity(),
+
+  businessId: integer("business_id")
+    .notNull()
+    .references(() => businesses.id, {
+      onDelete: "cascade",
+    }),
+
+  postDate: date("post_date").notNull(),
+
+  postType: varchar("post_type", {
+    length: 50,
+  }).notNull(),
+
+  headline: varchar("headline", {
+    length: 255,
+  }),
+
+  subtitle: text("subtitle"),
+
+  caption: text("caption"),
+
+  hashtags: jsonb("hashtags"),
+
+  festivalId: integer("festival_id"),
+
+  r2ObjectKey: text("r2_object_key"),
+
+  status: varchar("status", {
+    length: 30,
+  })
+    .default("generated")
+    .notNull(),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
 });
