@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Pencil, Save, X, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
+import toast from "react-hot-toast";
 
 export default function AdminSupportTicketsSection() {
   const [tickets, setTickets] = useState([]);

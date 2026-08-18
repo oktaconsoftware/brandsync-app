@@ -15,6 +15,7 @@ import {
   FolderTree,
   User,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 export default function MarketersSection({ initialMarketers = [] }) {
   const [view, setView] = useState("list"); // 'list', 'add', or 'hierarchy'
@@ -71,10 +72,11 @@ export default function MarketersSection({ initialMarketers = [] }) {
       if (res.ok) {
         setHierarchyData(data);
       } else {
-        alert(data.message || "Failed to load hierarchy");
+        toast.error(data.message || "Failed to load hierarchy");
       }
     } catch (err) {
       console.error("Failed to fetch hierarchy:", err);
+      toast.error("Failed to fetch team hierarchy.");
     } finally {
       setHierarchyLoading(false);
     }
@@ -135,11 +137,14 @@ export default function MarketersSection({ initialMarketers = [] }) {
     setError("");
 
     if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
-      setError("Mobile number must be exactly 10 digits and contain only numbers.");
+      const errMsg = "Mobile number must be exactly 10 digits and contain only numbers.";
+      setError(errMsg);
+      toast.error(errMsg);
       setActionLoading(false);
       return;
     }
 
+    const toastId = toast.loading(editingId ? "Updating Marketing Director..." : "Creating Marketing Director...");
     try {
       const endpoint = "/api/admin/marketers";
       const method = editingId ? "PUT" : "POST";
@@ -161,14 +166,17 @@ export default function MarketersSection({ initialMarketers = [] }) {
         setAllDirectors((prev) =>
           prev.map((m) => (m.id === editingId ? data.marketer : m))
         );
+        toast.success("Marketing Director updated successfully", { id: toastId });
       } else {
         setAllDirectors((prev) => [...prev, data.marketer]);
+        toast.success("Marketing Director created successfully", { id: toastId });
       }
 
       setView("list");
       setEditingId(null);
     } catch (err) {
       setError(err.message);
+      toast.error(err.message || "Failed to save marketing director.", { id: toastId });
     } finally {
       setActionLoading(false);
     }
@@ -178,6 +186,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
     e.stopPropagation();
     if (!confirm("Are you sure you want to delete this Marketing Director?")) return;
 
+    const toastId = toast.loading("Deleting Marketing Director...");
     try {
       const response = await fetch(`/api/admin/marketers?id=${id}`, {
         method: "DELETE",
@@ -190,8 +199,9 @@ export default function MarketersSection({ initialMarketers = [] }) {
       }
 
       setAllDirectors((prev) => prev.filter((user) => user.id !== id));
+      toast.success("Marketing Director deleted successfully", { id: toastId });
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to delete director.", { id: toastId });
     }
   };
 
@@ -670,7 +680,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
                 onClick={() => {
                   const text = `BrandSync Marketing Director Credentials\nName: ${shareModalData.name}\nEmail: ${shareModalData.email}\nRole: Marketing Director\nProfit Share: ${shareModalData.profitSharingPercentage}%`;
                   navigator.clipboard.writeText(text);
-                  alert("Credentials copied to clipboard!");
+                  toast.success("Credentials copied to clipboard!");
                 }}
                 className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold cursor-pointer transition-colors text-center"
               >

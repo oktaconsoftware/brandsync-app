@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X, CreditCard, Lock, Eye, EyeOff, CheckCircle2 } from "lucide-react";
+import { X, CreditCard, Lock, Eye, EyeOff } from "lucide-react";
+import toast from "react-hot-toast";
 
 export function PlansSection({ planRecord }) {
   const [localPlan, setLocalPlan] = useState(planRecord);
@@ -14,9 +15,6 @@ export function PlansSection({ planRecord }) {
   const [adminPassword, setAdminPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-
-  // Toast
-  const [toastMessage, setToastMessage] = useState(null);
 
   // Keep local state synced if parent sends new plan data
   useEffect(() => {
@@ -96,20 +94,10 @@ export function PlansSection({ planRecord }) {
   };
 
   // -----------------------------
-  // TOAST
-  // -----------------------------
-  const triggerToast = (msg) => {
-    setToastMessage(msg);
-
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 3500);
-  };
-
-  // -----------------------------
   // UPDATE PLAN THROUGH API
   // -----------------------------
   const handleUpdate = async () => {
+    const toastId = toast.loading("Updating plan price...");
     try {
       setErrorMessage("");
 
@@ -117,11 +105,13 @@ export function PlansSection({ planRecord }) {
 
       if (isNaN(finalPrice) || finalPrice < 0) {
         setErrorMessage("Invalid price");
+        toast.dismiss(toastId);
         return;
       }
 
       if (!editingCard) {
         setErrorMessage("No plan selected");
+        toast.dismiss(toastId);
         return;
       }
 
@@ -219,14 +209,15 @@ export function PlansSection({ planRecord }) {
       // --------------------------------
       // SUCCESS
       // --------------------------------
-      triggerToast("Plan updated successfully");
+      toast.success("Plan updated successfully", { id: toastId });
 
       // Close modal
       handleClose();
     } catch (error) {
       console.error("Update Plan Error:", error);
-
-      setErrorMessage(error.message || "Something went wrong.");
+      const errMsg = error.message || "Something went wrong.";
+      setErrorMessage(errMsg);
+      toast.error(errMsg, { id: toastId });
     }
   };
 
@@ -516,18 +507,6 @@ export function PlansSection({ planRecord }) {
               </div>
             </form>
           </div>
-        </div>
-      )}
-
-      {/* ================================================== */}
-      {/* SUCCESS TOAST */}
-      {/* ================================================== */}
-
-      {toastMessage && (
-        <div className="fixed top-6 right-6 z-[100] bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300 border border-slate-800">
-          <CheckCircle2 size={20} className="text-emerald-400 shrink-0" />
-
-          <p className="text-sm font-medium">{toastMessage}</p>
         </div>
       )}
     </div>

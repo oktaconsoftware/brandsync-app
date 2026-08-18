@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { UserPlus, Edit, Trash2, Shield, Briefcase, Mail, Phone, User, Lock, X } from "lucide-react";
+import toast from "react-hot-toast";
 
 export default function SupportPersonSection() {
   const [supportPersons, setSupportPersons] = useState([]);
@@ -40,6 +41,7 @@ export default function SupportPersonSection() {
     const method = editId ? "PUT" : "POST";
     const payload = editId ? { id: editId, ...formData } : formData;
 
+    const toastId = toast.loading(editId ? "Updating support account..." : "Creating support account...");
     try {
       const res = await fetch("/api/admin/support", {
         method,
@@ -48,14 +50,15 @@ export default function SupportPersonSection() {
       });
       const result = await res.json();
       if (result.success) {
+        toast.success(editId ? "Support person updated successfully" : "Support person created successfully", { id: toastId });
         fetchSupportPersons();
         closeModal();
       } else {
-        alert(result.error || "Operation failed");
+        toast.error(result.error || "Operation failed", { id: toastId });
       }
     } catch (err) {
       console.error("Error submitting form", err);
-      alert("An unexpected error occurred.");
+      toast.error("An unexpected error occurred.", { id: toastId });
     }
   };
 
@@ -73,16 +76,19 @@ export default function SupportPersonSection() {
 
   const handleDelete = async (id) => {
     if (!confirm("Are you sure you want to delete this support staff member?")) return;
+    const toastId = toast.loading("Deleting support staff...");
     try {
       const res = await fetch(`/api/admin/support?id=${id}`, { method: "DELETE" });
       const result = await res.json();
       if (result.success) {
         setSupportPersons((prev) => prev.filter((p) => p.id !== id));
+        toast.success("Support staff member deleted successfully", { id: toastId });
       } else {
-        alert(result.error || "Failed to delete");
+        toast.error(result.error || "Failed to delete", { id: toastId });
       }
     } catch (err) {
       console.error("Failed to delete", err);
+      toast.error("Failed to delete support staff member.", { id: toastId });
     }
   };
 

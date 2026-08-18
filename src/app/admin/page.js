@@ -21,7 +21,10 @@ import {
   Trash2,
   Shield,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
+import { Toaster } from "react-hot-toast";
 import { PlansSection } from "./PlansSection";
 import { AdminSettingsSection } from "./AdminSettingsSection";
 import MarketersSection from "./MarketersSection";
@@ -59,9 +62,37 @@ export default async function AdminDashboard({ searchParams }) {
 
 
   return (
-    <div className="flex min-h-screen bg-slate-50/50 text-slate-800">
+    <div className="flex min-h-screen bg-slate-50/50 text-slate-800 relative">
+      {/* BrandSync standard toast container styled consistently with the rest of the app */}
+      <Toaster 
+        position="top-center" 
+        toastOptions={{ 
+          style: { 
+            background: "#0f172a", 
+            color: "#fff", 
+            fontSize: "12px", 
+            borderRadius: "14px" 
+          } 
+        }} 
+      />
+
+      {/* Mobile Menu Checkbox Hack */}
+      <input type="checkbox" id="mobile-menu-toggle" className="peer hidden" />
+
+      {/* Mobile Sidebar Backdrop overlay */}
+      <label
+        htmlFor="mobile-menu-toggle"
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden peer-checked:block md:hidden cursor-pointer"
+      />
+
       {/* ── LEFT SIDE PANEL NAVIGATION ── */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 min-h-screen sticky top-0 h-screen">
+      <aside className="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 h-screen transition-transform -translate-x-full peer-checked:translate-x-0 md:translate-x-0 md:sticky md:top-0 md:flex">
+        <div className="p-4 border-b border-slate-100 flex items-center justify-between md:hidden">
+          <span className="font-bold text-slate-900 text-sm">Admin Navigation</span>
+          <label htmlFor="mobile-menu-toggle" className="p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer">
+            <X size={18} />
+          </label>
+        </div>
         <nav className="p-4 space-y-1.5 flex-1 overflow-y-auto">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2">
             Navigation
@@ -109,19 +140,27 @@ export default async function AdminDashboard({ searchParams }) {
             icon={<Lock size={18} />}
           />
         </nav>
-   <SignOutButton/>
+        <SignOutButton/>
       </aside>
 
       {/* ── MAIN CONTENT AREA ── */}
       <main className="flex-1 p-6 md:p-10 max-w-7xl mx-auto w-full overflow-x-hidden">
-        <div className="mb-8 pb-4 border-b border-slate-200/60 flex items-center justify-between">
-          <div>
-            <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
-              Admin Control Panel
-            </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Manage system operations, clients, and platform security.
-            </p>
+        <div className="mb-8 pb-4 border-b border-slate-200/60 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <label
+              htmlFor="mobile-menu-toggle"
+              className="p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-lg md:hidden cursor-pointer border border-slate-200 bg-white shadow-2xs shrink-0 flex items-center justify-center"
+            >
+              <Menu size={18} />
+            </label>
+            <div>
+              <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
+                Admin Control Panel
+              </h1>
+              <p className="text-xs text-slate-500 mt-1">
+                Manage system operations, clients, and platform security.
+              </p>
+            </div>
           </div>
         </div>
 

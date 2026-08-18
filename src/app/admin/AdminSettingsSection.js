@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Shield, Loader2, Eye, EyeOff } from "lucide-react";
+import toast from "react-hot-toast";
 
 export function AdminSettingsSection() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -26,24 +27,29 @@ export function AdminSettingsSection() {
     // Client-side validation
     if (!currentPassword || !newPassword || !confirmPassword) {
       setError("All password fields are required.");
+      toast.error("All password fields are required.");
       return;
     }
 
     if (newPassword !== confirmPassword) {
       setError("New passwords do not match.");
+      toast.error("New passwords do not match.");
       return;
     }
 
     if (newPassword.length < 6) {
       setError("New password must be at least 6 characters long.");
+      toast.error("New password must be at least 6 characters long.");
       return;
     }
 
     if (currentPassword === newPassword) {
       setError("New password must be different from current password.");
+      toast.error("New password must be different from current password.");
       return;
     }
 
+    const toastId = toast.loading("Updating password...");
     setLoading(true);
 
     try {
@@ -68,6 +74,7 @@ export function AdminSettingsSection() {
       }
 
       setSuccess(data.message);
+      toast.success(data.message || "Password updated successfully.", { id: toastId });
 
       // Clear fields and hide passwords
       setCurrentPassword("");
@@ -77,11 +84,9 @@ export function AdminSettingsSection() {
       setShowNew(false);
       setShowConfirm(false);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong."
-      );
+      const errMsg = err instanceof Error ? err.message : "Something went wrong.";
+      setError(errMsg);
+      toast.error(errMsg, { id: toastId });
     } finally {
       setLoading(false);
     }
