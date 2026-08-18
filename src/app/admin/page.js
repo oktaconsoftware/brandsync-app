@@ -23,6 +23,7 @@ import {
   LogOut,
   Menu,
   X,
+  FileSearch,
 } from "lucide-react";
 import { Toaster } from "react-hot-toast";
 import { PlansSection } from "./PlansSection";
@@ -32,6 +33,7 @@ import AnnouncementsSection from "./AnnouncementsSection";
 import SupportPersonSection from "./SupportPersonSection";
 import SupportTicketSection from "./SupportTicketSection";
 import SignOutButton from "../components/SignOutButton";
+import FestivalSync from "./festivalsync";
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard({ searchParams }) {
@@ -138,6 +140,12 @@ export default async function AdminDashboard({ searchParams }) {
             name="settings"
             label="Security"
             icon={<Lock size={18} />}
+          />
+            <SidebarLink
+            currentTab={tab}
+            name="festivalsync"
+            label="Festival Sync"
+            icon={<FileSearch size={18} />}
           />
         </nav>
         <SignOutButton/>
@@ -309,7 +317,7 @@ export default async function AdminDashboard({ searchParams }) {
         {/* ── TAB 6: Support Tickets SETTINGS ── */}
         {tab === "supportTickets" && <SupportTicketSection />}
 
-
+ {tab === "festivalsync" && <FestivalSync />}
         {/* ── TAB 7: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
 
