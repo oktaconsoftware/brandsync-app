@@ -188,20 +188,20 @@ export default function TicketList({
         {displayedTickets.map((t) => (
           <div key={t.id} className="p-5 space-y-4 hover:bg-slate-50/50 dark:hover:bg-slate-950/20 transition-colors">
             <div className="flex items-start justify-between">
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="text-xs font-mono text-slate-400 font-semibold block mb-0.5">#{t.id}</span>
-                <h4 className="font-semibold text-slate-800 dark:text-white text-sm line-clamp-2 leading-snug">{t.subject}</h4>
+                <h4 className="font-semibold text-slate-800 dark:text-white text-sm line-clamp-2 leading-snug break-words">{t.subject}</h4>
               </div>
               <button
                 onClick={() => handleOpenEditModal(t)}
-                className={styles.editBtn}
+                className={`${styles.editBtn} shrink-0 ml-2`}
                 title="Edit Ticket Status"
               >
                 <Pencil size={15} />
               </button>
             </div>
             
-            <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed">{t.message}</p>
+            <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed break-words">{t.message}</p>
 
             <div className="flex flex-wrap items-center gap-2 text-xs pt-1.5 justify-between">
               <div className="flex gap-2 items-center">

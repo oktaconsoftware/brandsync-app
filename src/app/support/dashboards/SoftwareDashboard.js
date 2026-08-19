@@ -42,9 +42,9 @@ export default function SoftwareDashboard({
   }, {}) || {};
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row relative text-slate-800 antialiased font-normal">
+    <div className="h-screen bg-slate-50 flex flex-col md:flex-row relative text-slate-800 antialiased font-normal overflow-hidden">
       {/* Sidebar Navigation */}
-      <aside className="w-full md:w-64 bg-slate-900 border-r border-indigo-950 text-slate-350 flex flex-col justify-between flex-shrink-0">
+      <aside className="hidden md:flex md:w-64 bg-slate-900 border-r border-indigo-950 text-slate-350 flex-col justify-between flex-shrink-0">
         <div>
           <div className="p-6 border-b border-indigo-950/80 flex items-center justify-between md:block">
             <div className="flex items-center gap-2">
@@ -126,17 +126,24 @@ export default function SoftwareDashboard({
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-16 md:pb-0">
         <header className="bg-white border-b border-indigo-50 px-6 md:px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm shadow-indigo-100/10">
           <div>
-            <h2 className="text-lg md:text-xl font-bold text-indigo-950">
+            <h2 className="text-lg md:text-xl font-bold text-indigo-950 text-left">
               {activeTab === "overview" && "SaaS Issue Control Center"}
               {activeTab === "tickets" && "Bug & Module Tickets"}
               {activeTab === "profile" && "Account Preferences"}
               {activeTab === "password" && "Credentials & Keys"}
             </h2>
-            <p className="text-xs text-indigo-500 font-medium">Operator ID: <span className="font-mono text-slate-500">{profile?.email}</span></p>
+            <p className="text-xs text-indigo-500 font-medium text-left">Operator ID: <span className="font-mono text-slate-500">{profile?.email}</span></p>
           </div>
+          <button 
+            onClick={handleLogout}
+            className="md:hidden text-slate-400 hover:text-indigo-650 p-2 rounded-lg cursor-pointer"
+            title="Logout"
+          >
+            <LogOut size={20} />
+          </button>
         </header>
 
         <div className="p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
@@ -327,6 +334,46 @@ export default function SoftwareDashboard({
           )}
         </div>
       </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-indigo-950/85 z-50 p-2 flex justify-around gap-1">
+        <button
+          onClick={() => setActiveTab("overview")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition-all ${
+            activeTab === "overview" ? "bg-indigo-600 text-white shadow-md shadow-indigo-650/10" : "text-slate-405 hover:text-slate-200"
+          }`}
+        >
+          <Layers size={16} className="mb-0.5" />
+          <span>Dashboard</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("tickets")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition-all ${
+            activeTab === "tickets" ? "bg-indigo-600 text-white shadow-md shadow-indigo-650/10" : "text-slate-405 hover:text-slate-200"
+          }`}
+        >
+          <Bug size={16} className="mb-0.5" />
+          <span>Tracker</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("profile")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition-all ${
+            activeTab === "profile" ? "bg-indigo-600 text-white shadow-md shadow-indigo-650/10" : "text-slate-405 hover:text-slate-200"
+          }`}
+        >
+          <User size={16} className="mb-0.5" />
+          <span>Settings</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("password")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition-all ${
+            activeTab === "password" ? "bg-indigo-600 text-white shadow-md shadow-indigo-650/10" : "text-slate-405 hover:text-slate-200"
+          }`}
+        >
+          <KeyRound size={16} className="mb-0.5" />
+          <span>Access</span>
+        </button>
+      </nav>
     </div>
   );
 }

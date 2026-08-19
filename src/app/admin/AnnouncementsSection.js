@@ -400,7 +400,8 @@ export default function AnnouncementsSection({ initialAnnouncements = [] }) {
 
       {/* Main Table Container */}
       <div className="bg-white border border-slate-200/80 rounded-3xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto w-full">
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto w-full">
           <table className="w-full text-left border-collapse min-w-[750px]">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-400 text-xs font-semibold uppercase tracking-wider">
@@ -514,6 +515,110 @@ export default function AnnouncementsSection({ initialAnnouncements = [] }) {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Card List View */}
+        <div className="block md:hidden divide-y divide-slate-100">
+          {loading ? (
+            <div className="p-8 text-center text-slate-500">
+              <Loader2 size={24} className="mx-auto animate-spin text-blue-600 mb-2" />
+              <p className="text-sm">Loading broadcasts...</p>
+            </div>
+          ) : allAnnouncements.length === 0 ? (
+            <div className="p-8 text-center text-slate-500">
+              <Megaphone size={28} className="mx-auto text-slate-300 mb-2" />
+              <p className="font-semibold text-sm">No announcements found</p>
+            </div>
+          ) : (
+            allAnnouncements.map((item) => (
+              <div key={item.id} className="p-4 space-y-4 bg-white">
+                {/* Header: Title, Icon, Actions */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs border border-indigo-100/80 shadow-sm shrink-0">
+                      <Megaphone size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-slate-900 text-sm truncate leading-tight">
+                        {item.title}
+                      </h4>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          item.isActive
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60 shadow-3xs"
+                            : "bg-slate-105 text-slate-500 border border-slate-250"
+                        }`}
+                      >
+                        {item.isActive ? "● Active" : "● Inactive"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => handleOpenEdit(item)}
+                      className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition cursor-pointer"
+                      title="Edit"
+                    >
+                      <Edit size={16} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(item.id)}
+                      className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition cursor-pointer"
+                      title="Delete"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Announcement Message */}
+                <p className="text-xs text-slate-600 leading-relaxed break-words px-1">
+                  {item.message}
+                </p>
+
+                {/* Info Grid details */}
+                <div className="grid grid-cols-2 gap-y-3.5 gap-x-2 pt-3 border-t border-slate-100 text-xs">
+                  <div>
+                    <span className="block text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">
+                      Type
+                    </span>
+                    <span className="inline-flex px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-semibold border border-slate-200/60 shadow-3xs">
+                      {item.type}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="block text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">
+                      Action Link (CTA)
+                    </span>
+                    {item.ctaLabel ? (
+                      <a
+                        href={item.ctaHref || "#"}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100 text-[10px] font-semibold"
+                      >
+                        {item.ctaLabel} ↗
+                      </a>
+                    ) : (
+                      <span className="text-slate-400 italic text-[11px]">None</span>
+                    )}
+                  </div>
+
+                  <div className="col-span-2">
+                    <span className="block text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">
+                      Active Schedule
+                    </span>
+                    <div className="text-[11px] text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 flex flex-col gap-0.5">
+                      <span><strong>Starts:</strong> {formatDateString(item.startsAt)}</span>
+                      <span><strong>Ends:</strong> {formatDateString(item.endsAt)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

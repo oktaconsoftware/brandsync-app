@@ -26,9 +26,9 @@ export default function GeneralDashboard({
   const { stats, tickets, profile } = data || {};
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col md:flex-row relative text-gray-700 antialiased font-normal">
+    <div className="h-screen bg-gray-100 flex flex-col md:flex-row relative text-gray-700 antialiased font-normal overflow-hidden">
       {/* Sidebar Navigation */}
-      <aside className="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col justify-between flex-shrink-0">
+      <aside className="hidden md:flex md:w-64 bg-slate-900 text-slate-300 flex-col justify-between flex-shrink-0">
         <div>
           <div className="p-6 border-b border-slate-800 flex items-center justify-between md:block">
             <div>
@@ -105,17 +105,24 @@ export default function GeneralDashboard({
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-16 md:pb-0">
         <header className="bg-white border-b border-gray-200 px-6 md:px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm">
           <div>
-            <h2 className="text-lg md:text-xl font-bold text-gray-800 capitalize">
+            <h2 className="text-lg md:text-xl font-bold text-gray-800 capitalize text-left">
               {activeTab === "overview" && "General Support Dashboard"}
               {activeTab === "tickets" && "Assigned Support Tickets"}
               {activeTab === "profile" && "Profile Management"}
               {activeTab === "password" && "Security & Password"}
             </h2>
-            <p className="text-xs text-gray-500 font-normal">Welcome back, {profile?.name}</p>
+            <p className="text-xs text-gray-500 font-normal text-left">Welcome back, {profile?.name}</p>
           </div>
+          <button 
+            onClick={handleLogout}
+            className="md:hidden text-gray-400 hover:text-red-650 p-2 rounded-lg cursor-pointer animate-colors"
+            title="Logout"
+          >
+            <LogOut size={20} />
+          </button>
         </header>
 
         <div className="p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
@@ -229,6 +236,46 @@ export default function GeneralDashboard({
           )}
         </div>
       </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 z-50 p-2 flex justify-around gap-1">
+        <button
+          onClick={() => setActiveTab("overview")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[10px] font-semibold transition-colors ${
+            activeTab === "overview" ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800"
+          }`}
+        >
+          <LayoutDashboard size={18} className="mb-0.5" />
+          <span>Overview</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("tickets")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[10px] font-semibold transition-colors ${
+            activeTab === "tickets" ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800"
+          }`}
+        >
+          <Ticket size={18} className="mb-0.5" />
+          <span>Tickets</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("profile")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[10px] font-semibold transition-colors ${
+            activeTab === "profile" ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800"
+          }`}
+        >
+          <User size={18} className="mb-0.5" />
+          <span>Profile</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("password")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[10px] font-semibold transition-colors ${
+            activeTab === "password" ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800"
+          }`}
+        >
+          <KeyRound size={18} className="mb-0.5" />
+          <span>Security</span>
+        </button>
+      </nav>
     </div>
   );
 }

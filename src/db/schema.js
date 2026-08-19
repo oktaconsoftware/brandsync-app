@@ -7,6 +7,7 @@ import {
   text, 
   timestamp, 
   uuid,
+  unique,
   primaryKey, 
   boolean, 
   jsonb,
@@ -474,49 +475,205 @@ export const googleBusinessConnections = pgTable("google_business_connections", 
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Brand Post 
 
-export const brandPosts = pgTable("brand_posts", {
-  id: integer("id")
-    .primaryKey()
-    .generatedByDefaultAsIdentity(),
+export const festivals = pgTable(
+  "festivals",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
 
-  businessId: integer("business_id")
-    .notNull()
-    .references(() => businesses.id, {
-      onDelete: "cascade",
+    name: varchar("name", {
+      length: 150,
+    }).notNull(),
+
+    festivalDate: date("festival_date")
+      .notNull(),
+
+    year: integer("year")
+      .notNull(),
+
+    country: varchar("country", {
+      length: 50,
+    })
+      .default("India")
+      .notNull(),
+
+    type: varchar("type", {
+      length: 50,
     }),
 
-  postDate: date("post_date").notNull(),
+    greeting: text("greeting"),
 
-  postType: varchar("post_type", {
-    length: 50,
-  }).notNull(),
+    apiSource: varchar("api_source", {
+      length: 100,
+    }),
 
-  headline: varchar("headline", {
-    length: 255,
-  }),
+    externalId: varchar("external_id", {
+      length: 255,
+    }),
 
-  subtitle: text("subtitle"),
+    isActive: boolean("is_active")
+      .default(true)
+      .notNull(),
 
-  caption: text("caption"),
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
 
-  hashtags: jsonb("hashtags"),
-
-  festivalId: integer("festival_id"),
-
-  r2ObjectKey: text("r2_object_key"),
-
-  status: varchar("status", {
-    length: 30,
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => ({
+    festivalUnique: unique(
+      "festival_year_date_unique"
+    ).on(
+      table.name,
+      table.festivalDate,
+      table.year
+    ),
   })
-    .default("generated")
-    .notNull(),
+);
 
-  createdAt: timestamp("created_at")
-    .defaultNow()
-    .notNull(),
+export const brandPostTemplates = pgTable(
+  "brand_post_templates",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
 
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .notNull(),
-});
+    name: varchar("name", {
+      length: 150,
+    }).notNull(),
+
+    templateType: varchar("template_type", {
+      length: 50,
+    }).notNull(),
+
+    festivalId: integer("festival_id")
+      .references(() => festivals.id, {
+        onDelete: "set null",
+      }),
+
+    r2ObjectKey: text("r2_object_key").notNull(),
+
+    layout: jsonb("layout")
+      .notNull(),
+
+    width: integer("width")
+      .default(1080)
+      .notNull(),
+
+    height: integer("height")
+      .default(1080)
+      .notNull(),
+
+    isActive: boolean("is_active")
+      .default(true)
+      .notNull(),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .notNull(),
+  }
+);
+
+export const brandPosts = pgTable(
+  "brand_posts",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    businessId: integer("business_id")
+      .notNull()
+      .references(() => businesses.id, {
+        onDelete: "cascade",
+      }),
+
+    postDate: date("post_date")
+      .notNull(),
+
+    // 1 or 2
+    postNumber: integer("post_number")
+      .notNull()
+      .default(1),
+
+    postType: varchar("post_type", {
+      length: 50,
+    }).notNull(),
+
+    templateId: integer("template_id")
+      .references(() => brandPostTemplates.id, {
+        onDelete: "set null",
+      }),
+
+    festivalId: integer("festival_id")
+      .references(() => festivals.id, {
+        onDelete: "set null",
+      }),
+
+    // Which R2 background was used
+    backgroundR2Key: text("background_r2_key"),
+
+    // Which positioning/layout was used
+    layoutStyle: varchar("layout_style", {
+      length: 50,
+    }),
+
+    headline: varchar("headline", {
+      length: 255,
+    }),
+
+    subtitle: text("subtitle"),
+
+    caption: text("caption"),
+
+    hashtags: jsonb("hashtags"),
+
+    primaryKeyword: varchar("primary_keyword", {
+      length: 255,
+    }),
+
+    secondaryKeywords: jsonb(
+      "secondary_keywords"
+    ),
+
+    cta: varchar("cta", {
+      length: 150,
+    }),
+
+    r2ObjectKey: text("r2_object_key"),
+
+    status: varchar("status", {
+      length: 30,
+    })
+      .default("generated")
+      .notNull(),
+
+    errorMessage: text("error_message"),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => ({
+    businessDateNumberUnique: unique(
+      "brand_posts_business_date_number_unique"
+    ).on(
+      table.businessId,
+      table.postDate,
+      table.postNumber
+    ),
+  })
+);
