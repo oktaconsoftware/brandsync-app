@@ -36,7 +36,7 @@ export default function TicketActions({
   const styles = themeStyles[theme] || themeStyles.general;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <select
         value={status}
         onChange={(e) => onChangeStatus(e.target.value)}
