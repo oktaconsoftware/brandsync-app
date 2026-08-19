@@ -841,7 +841,7 @@ export default function FestivalSync() {
                     </div>
 
                     {festival.greeting && (
-                      <div className="text-[11px] text-slate-400 mt-1 truncate max-w-[450px]">
+                      <div className="text-[11px] text-slate-400 mt-1 break-words md:truncate max-w-[450px]">
                         {festival.greeting}
                       </div>
                     )}
@@ -850,13 +850,16 @@ export default function FestivalSync() {
 
                   {/* DATE */}
                   <div className="text-xs text-slate-500 flex items-center">
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider md:hidden mr-1.5">Date:</span>
                     {festival.festivalDate}
                   </div>
 
                   {/* TYPE */}
                   <div className="text-xs text-slate-500 capitalize flex items-center">
-                    {festival.type ||
-                      "Festival"}
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider md:hidden mr-1.5">Type:</span>
+                    <span className="inline-flex items-center px-2 py-0.5 md:p-0 bg-slate-100 md:bg-transparent text-slate-650 md:text-slate-500 rounded text-[10px] md:text-xs font-semibold md:font-normal">
+                      {festival.type || "Festival"}
+                    </span>
                   </div>
 
                   {/* ACTIONS */}
@@ -869,7 +872,7 @@ export default function FestivalSync() {
                           festival
                         )
                       }
-                      className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 grid place-items-center"
+                      className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 grid place-items-center cursor-pointer"
                       title="Edit festival"
                     >
                       <Pencil
@@ -889,7 +892,7 @@ export default function FestivalSync() {
                         deletingId ===
                         festival.id
                       }
-                      className="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100 grid place-items-center disabled:opacity-50"
+                      className="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100 grid place-items-center disabled:opacity-50 cursor-pointer"
                       title="Delete festival"
                     >
                       {deletingId ===
