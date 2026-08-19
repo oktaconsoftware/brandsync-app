@@ -39,7 +39,7 @@ function getIndiaDate() {
 
 /*
 |--------------------------------------------------------------------------
-| XML
+| BASIC HELPERS
 |--------------------------------------------------------------------------
 */
 
@@ -52,9 +52,24 @@ function escapeXml(value = "") {
     .replace(/'/g, "&apos;");
 }
 
+function hashString(value) {
+  let hash = 0;
+
+  for (let i = 0; i < value.length; i++) {
+    hash =
+      (hash << 5) -
+      hash +
+      value.charCodeAt(i);
+
+    hash |= 0;
+  }
+
+  return Math.abs(hash);
+}
+
 /*
 |--------------------------------------------------------------------------
-| TEXT WRAP
+| TEXT WRAPPING
 |--------------------------------------------------------------------------
 */
 
@@ -92,10 +107,7 @@ function wrapText(
     lines.push(current);
   }
 
-  return lines.slice(
-    0,
-    maxLines
-  );
+  return lines.slice(0, maxLines);
 }
 
 /*
@@ -131,12 +143,16 @@ function createTextLines({
   let anchor = "start";
 
   if (align === "center") {
-    finalX = x + width / 2;
+    finalX =
+      x + width / 2;
+
     anchor = "middle";
   }
 
   if (align === "right") {
-    finalX = x + width;
+    finalX =
+      x + width;
+
     anchor = "end";
   }
 
@@ -151,9 +167,7 @@ function createTextLines({
           font-size="${fontSize}px"
           font-weight="${weight}"
           fill="${escapeXml(fill)}"
-        >
-          ${escapeXml(line)}
-        </text>
+        >${escapeXml(line)}</text>
       `
     )
     .join("");
@@ -161,203 +175,158 @@ function createTextLines({
 
 /*
 |--------------------------------------------------------------------------
-| CONTENT LIBRARY
+| NORMAL CONTENT LIBRARY
 |--------------------------------------------------------------------------
 |
-| No AI yet.
-| This gives different business-related content.
+| This is your current non-AI BrandSync
+| content strategy.
+|
+| Later, this can be moved completely into
+| contentGenerator.js / AI.
 |
 */
 
 const NORMAL_CONTENT = [
   {
     type: "motivation",
-
     headline:
       "Small Steps, Better Results",
-
     subtitle:
       "[BUSINESS_NAME] believes that better choices today can create better results tomorrow.",
-
     cta:
       "Get Started",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "educational",
-
     headline:
       "Make An Informed Choice",
-
     subtitle:
       "Understanding your [CATEGORY] options can help you make a more confident decision.",
-
     cta:
       "Learn More",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "service",
-
     headline:
       "Professional [CATEGORY] Services",
-
     subtitle:
       "[BUSINESS_NAME] provides dependable [CATEGORY] services for customers in [CITY].",
-
     cta:
       "Contact Us",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "local",
-
     headline:
       "[CATEGORY] You Can Trust in [CITY]",
-
     subtitle:
       "Looking for reliable [CATEGORY] services in [CITY]? [BUSINESS_NAME] is here to help.",
-
     cta:
       "Get in Touch",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "trust",
-
     headline:
       "Built on Trust",
-
     subtitle:
       "[BUSINESS_NAME] focuses on quality service, clear communication and a better customer experience.",
-
     cta:
       "Talk to Us",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "customer_value",
-
     headline:
       "Your Needs Come First",
-
     subtitle:
       "Great service starts with understanding what customers actually need.",
-
     cta:
       "Speak With Us",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "tip",
-
     headline:
       "One Simple Tip",
-
     subtitle:
       "Taking the right step at the right time can make your [CATEGORY] experience easier and more effective.",
-
     cta:
       "Save This Tip",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "growth",
-
     headline:
       "Keep Moving Forward",
-
     subtitle:
       "Every day is an opportunity to improve, grow and make a better choice.",
-
     cta:
       "Move Forward",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "problem_solution",
-
     headline:
       "Don't Ignore the Problem",
-
     subtitle:
       "Getting professional guidance early can help you avoid unnecessary complications later.",
-
     cta:
       "Get Help",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "community",
-
     headline:
       "Proud to Serve [CITY]",
-
     subtitle:
       "[BUSINESS_NAME] is proud to support customers and the local community in [CITY].",
-
     cta:
       "Visit Us",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "quality",
-
     headline:
       "Quality Makes a Difference",
-
     subtitle:
       "When choosing [CATEGORY], look for quality, reliability and service you can depend on.",
-
     cta:
       "Choose Quality",
-
     primaryKeyword:
       "[KEYWORD]",
   },
 
   {
     type: "expertise",
-
     headline:
       "Experience Matters",
-
     subtitle:
       "Professional knowledge can make all the difference when choosing the right [CATEGORY] solution.",
-
     cta:
       "Ask Our Team",
-
     primaryKeyword:
       "[KEYWORD]",
   },
@@ -365,9 +334,33 @@ const NORMAL_CONTENT = [
 
 /*
 |--------------------------------------------------------------------------
-| REPLACE BUSINESS VARIABLES
+| BUSINESS VARIABLES
 |--------------------------------------------------------------------------
 */
+
+function getBusinessKeyword(
+  business
+) {
+  if (business.autoKeywords) {
+    const values = String(
+      business.autoKeywords
+    )
+      .split(",")
+      .map((item) =>
+        item.trim()
+      )
+      .filter(Boolean);
+
+    if (values.length) {
+      return values[0];
+    }
+  }
+
+  return (
+    business.category ||
+    "professional service"
+  );
+}
 
 function replaceVariables(
   value,
@@ -387,14 +380,9 @@ function replaceVariables(
     "your city";
 
   const keyword =
-    business.autoKeywords
-      ? String(
-          business.autoKeywords
-        )
-          .split(",")[0]
-          ?.trim() ||
-        category
-      : category;
+    getBusinessKeyword(
+      business
+    );
 
   return String(value || "")
     .replaceAll(
@@ -417,28 +405,7 @@ function replaceVariables(
 
 /*
 |--------------------------------------------------------------------------
-| HASH
-|--------------------------------------------------------------------------
-*/
-
-function hashString(value) {
-  let hash = 0;
-
-  for (let i = 0; i < value.length; i++) {
-    hash =
-      (hash << 5) -
-      hash +
-      value.charCodeAt(i);
-
-    hash |= 0;
-  }
-
-  return Math.abs(hash);
-}
-
-/*
-|--------------------------------------------------------------------------
-| NORMAL CONTENT
+| NORMAL POST CONTENT
 |--------------------------------------------------------------------------
 */
 
@@ -447,48 +414,36 @@ function createNormalContent({
   date,
   postNumber,
 }) {
+  /*
+   * Use date + business + postNumber
+   * so Post 1 and Post 2 are different.
+   */
   const seed =
-    `${business.id}-${date}-${postNumber}`;
+    `${business.id}-${date}-${postNumber}-${Date.now()}`;
 
-  const startIndex =
+  const index =
     hashString(seed) %
     NORMAL_CONTENT.length;
 
-  /*
-   * Rotate the library based on:
-   * business + date + post number.
-   */
-  const ordered = [
-    ...NORMAL_CONTENT.slice(
-      startIndex
-    ),
-    ...NORMAL_CONTENT.slice(
-      0,
-      startIndex
-    ),
-  ];
-
   const selected =
-    ordered[0];
+    NORMAL_CONTENT[index];
 
-  const secondaryKeywords =
-    [
-      business.autoKeywords,
-      business.category,
-      business.city
-        ? `${business.category || ""} ${business.city}`
-        : null,
-    ]
-      .flatMap(
-        (value) =>
-          String(value || "")
-            .split(",")
-            .map((item) =>
-              item.trim()
-            )
-      )
-      .filter(Boolean)
-      .slice(0, 5);
+  const secondaryKeywords = [
+    business.autoKeywords,
+    business.category,
+    business.city
+      ? `${business.category || ""} ${business.city}`
+      : "",
+  ]
+    .flatMap((value) =>
+      String(value || "")
+        .split(",")
+        .map((item) =>
+          item.trim()
+        )
+    )
+    .filter(Boolean)
+    .slice(0, 8);
 
   return {
     postType:
@@ -546,25 +501,23 @@ function createFestivalContent({
     business.category ||
     "business";
 
-  const keywords =
-    [
-      business.autoKeywords,
-      category,
-      city
-        ? `${category} ${city}`
-        : null,
-      festival.name,
-    ]
-      .flatMap(
-        (value) =>
-          String(value || "")
-            .split(",")
-            .map((item) =>
-              item.trim()
-            )
-      )
-      .filter(Boolean)
-      .slice(0, 5);
+  const keywords = [
+    business.autoKeywords,
+    category,
+    city
+      ? `${category} ${city}`
+      : "",
+    festival.name,
+  ]
+    .flatMap((value) =>
+      String(value || "")
+        .split(",")
+        .map((item) =>
+          item.trim()
+        )
+    )
+    .filter(Boolean)
+    .slice(0, 8);
 
   if (postNumber === 1) {
     return {
@@ -597,7 +550,9 @@ function createFestivalContent({
       `${festival.name} Wishes from ${businessName}`,
 
     subtitle:
-      `Celebrating this special occasion with our customers and community in ${city || "our community"}.`,
+      `Celebrating this special occasion with our customers and community in ${
+        city || "our community"
+      }.`,
 
     cta:
       `Visit ${businessName}`,
@@ -687,6 +642,14 @@ function createCaption({
   }
 
   if (
+    business.emailAddress
+  ) {
+    lines.push(
+      `✉️ ${business.emailAddress}`
+    );
+  }
+
+  if (
     business.websiteUrl
   ) {
     lines.push(
@@ -695,12 +658,7 @@ function createCaption({
   }
 
   return lines
-    .filter(
-      (item) =>
-        item !== null &&
-        item !== undefined &&
-        item !== ""
-    )
+    .filter(Boolean)
     .join("\n");
 }
 
@@ -743,7 +701,8 @@ function createHashtags({
     )
     .filter(Boolean)
     .map(
-      (value) => `#${value}`
+      (value) =>
+        `#${value}`
     );
 
   return [
@@ -760,10 +719,6 @@ function createHashtags({
 |--------------------------------------------------------------------------
 | LAYOUTS
 |--------------------------------------------------------------------------
-|
-| Each generated post gets a different
-| placement style.
-|
 */
 
 const LAYOUTS = [
@@ -826,7 +781,6 @@ const LAYOUTS = [
     footer: {
       x: 70,
       width: 900,
-      align: "left",
     },
   },
 
@@ -889,7 +843,6 @@ const LAYOUTS = [
     footer: {
       x: 70,
       width: 900,
-      align: "left",
     },
   },
 
@@ -952,59 +905,262 @@ const LAYOUTS = [
     footer: {
       x: 70,
       width: 900,
-      align: "left",
     },
   },
 ];
 
-function getLayout({
-  postNumber,
-  businessId,
-  date,
-}) {
-  const seed =
-    `${businessId}-${date}-${postNumber}`;
-
-  return LAYOUTS[
-    hashString(seed) %
-      LAYOUTS.length
-  ];
-}
-
 /*
 |--------------------------------------------------------------------------
-| PICK RANDOM BACKGROUND
+| RANDOM LAYOUT
 |--------------------------------------------------------------------------
 */
 
-async function pickBackground(
-  previousKey = null
+function getRandomLayout(
+  excludeLayout = null
 ) {
-  let key =
-    await getRandomBackgroundKey();
+  let candidates =
+    LAYOUTS.filter(
+      (layout) =>
+        layout.name !==
+        excludeLayout
+    );
 
-  /*
-   * Try to avoid same background
-   * for Post 1 and Post 2.
-   */
-  let attempts = 0;
-
-  while (
-    key === previousKey &&
-    attempts < 5
-  ) {
-    key =
-      await getRandomBackgroundKey();
-
-    attempts++;
+  if (!candidates.length) {
+    candidates = LAYOUTS;
   }
 
-  return key;
+  const index =
+    Math.floor(
+      Math.random() *
+        candidates.length
+    );
+
+  return candidates[index];
 }
 
 /*
 |--------------------------------------------------------------------------
-| CREATE OVERLAY
+| SAFE COLOR
+|--------------------------------------------------------------------------
+*/
+
+function safeColor(
+  value,
+  fallback
+) {
+  if (
+    typeof value ===
+      "string" &&
+    /^#[0-9A-Fa-f]{6}$/.test(
+      value
+    )
+  ) {
+    return value;
+  }
+
+  return fallback;
+}
+
+/*
+|--------------------------------------------------------------------------
+| NUMBER
+|--------------------------------------------------------------------------
+*/
+
+function safeNumber(
+  value,
+  fallback,
+  min = 0,
+  max = 1080
+) {
+  const number =
+    Number(value);
+
+  if (
+    !Number.isFinite(
+      number
+    )
+  ) {
+    return fallback;
+  }
+
+  return Math.min(
+    Math.max(
+      number,
+      min
+    ),
+    max
+  );
+}
+
+/*
+|--------------------------------------------------------------------------
+| APPLY USER SETTINGS TO LAYOUT
+|--------------------------------------------------------------------------
+*/
+
+function buildLayout({
+  baseLayout,
+  settings = {},
+}) {
+  const layout = {
+    ...baseLayout,
+
+    logo: {
+      ...baseLayout.logo,
+    },
+
+    businessName: {
+      ...baseLayout.businessName,
+    },
+
+    category: {
+      ...baseLayout.category,
+    },
+
+    headline: {
+      ...baseLayout.headline,
+    },
+
+    subtitle: {
+      ...baseLayout.subtitle,
+    },
+
+    cta: {
+      ...baseLayout.cta,
+    },
+
+    footer: {
+      ...baseLayout.footer,
+    },
+  };
+
+  /*
+   * User controls
+   */
+
+  if (
+    settings.businessNameX !==
+    undefined
+  ) {
+    layout.businessName.x =
+      safeNumber(
+        settings.businessNameX,
+        layout.businessName.x
+      );
+  }
+
+  if (
+    settings.businessNameY !==
+    undefined
+  ) {
+    layout.businessName.y =
+      safeNumber(
+        settings.businessNameY,
+        layout.businessName.y
+      );
+  }
+
+  if (
+    settings.headlineX !==
+    undefined
+  ) {
+    layout.headline.x =
+      safeNumber(
+        settings.headlineX,
+        layout.headline.x
+      );
+  }
+
+  if (
+    settings.headlineY !==
+    undefined
+  ) {
+    layout.headline.y =
+      safeNumber(
+        settings.headlineY,
+        layout.headline.y
+      );
+  }
+
+  if (
+    settings.subtitleX !==
+    undefined
+  ) {
+    layout.subtitle.x =
+      safeNumber(
+        settings.subtitleX,
+        layout.subtitle.x
+      );
+  }
+
+  if (
+    settings.subtitleY !==
+    undefined
+  ) {
+    layout.subtitle.y =
+      safeNumber(
+        settings.subtitleY,
+        layout.subtitle.y
+      );
+  }
+
+  if (
+    settings.logoX !==
+    undefined
+  ) {
+    layout.logo.x =
+      safeNumber(
+        settings.logoX,
+        layout.logo.x,
+        0,
+        960
+      );
+  }
+
+  if (
+    settings.logoY !==
+    undefined
+  ) {
+    layout.logo.y =
+      safeNumber(
+        settings.logoY,
+        layout.logo.y,
+        0,
+        960
+      );
+  }
+
+  if (
+    settings.ctaX !==
+    undefined
+  ) {
+    layout.cta.x =
+      safeNumber(
+        settings.ctaX,
+        layout.cta.x,
+        0,
+        780
+      );
+  }
+
+  if (
+    settings.ctaY !==
+    undefined
+  ) {
+    layout.cta.y =
+      safeNumber(
+        settings.ctaY,
+        layout.cta.y
+      );
+  }
+
+  return layout;
+}
+
+/*
+|--------------------------------------------------------------------------
+| OVERLAY SVG
 |--------------------------------------------------------------------------
 */
 
@@ -1012,6 +1168,7 @@ function createOverlaySvg({
   business,
   content,
   layout,
+  settings,
 }) {
   const businessName =
     business.businessName ||
@@ -1033,155 +1190,223 @@ function createOverlaySvg({
     "";
 
   const brandColor =
-    /^#[0-9A-Fa-f]{6}$/.test(
+    safeColor(
+      settings?.accentColor,
       business.brandColor ||
-        ""
-    )
-      ? business.brandColor
-      : "#3182ce";
+        "#3182ce"
+    );
 
-  const category =
-    business.category ||
-    "";
+  const textColor =
+    safeColor(
+      settings?.textColor,
+      "#111827"
+    );
 
+  const secondaryTextColor =
+    safeColor(
+      settings?.secondaryTextColor,
+      "#475569"
+    );
+
+  /*
+   * Business name
+   */
   const businessNameSvg =
     createTextLines({
       text:
         businessName,
+
       x:
         layout.businessName.x,
+
       y:
         layout.businessName.y,
+
       width:
         layout.businessName.width,
+
       maxChars: 28,
+
       maxLines: 2,
+
       fontSize:
         layout.businessName.fontSize,
+
       lineHeight: 34,
+
       fill:
-        "#111827",
+        textColor,
+
       weight:
         800,
+
       align:
         layout.businessName.align,
     });
 
+  /*
+   * Category
+   */
   const categorySvg =
     createTextLines({
       text:
         String(
-          category
+          business.category ||
+            ""
         ).toUpperCase(),
+
       x:
         layout.category.x,
+
       y:
         layout.category.y,
+
       width:
         layout.category.width,
+
       maxChars: 45,
+
       maxLines: 1,
+
       fontSize:
         layout.category.fontSize,
+
       lineHeight: 22,
+
       fill:
         brandColor,
+
       weight:
         800,
+
       align:
         layout.category.align,
     });
 
+  /*
+   * Headline
+   */
   const headlineSvg =
     createTextLines({
       text:
         content.headline,
+
       x:
         layout.headline.x,
+
       y:
         layout.headline.y,
+
       width:
         layout.headline.width,
+
       maxChars:
         layout.headline.maxChars,
+
       maxLines:
         layout.headline.maxLines,
+
       fontSize:
         layout.headline.fontSize,
+
       lineHeight:
         layout.headline.lineHeight,
+
       fill:
-        "#111827",
+        textColor,
+
       weight:
         900,
+
       align:
         layout.headline.align,
     });
 
+  /*
+   * Subtitle
+   */
   const subtitleSvg =
     createTextLines({
       text:
         content.subtitle,
+
       x:
         layout.subtitle.x,
+
       y:
         layout.subtitle.y,
+
       width:
         layout.subtitle.width,
+
       maxChars:
         layout.subtitle.maxChars,
+
       maxLines:
         layout.subtitle.maxLines,
+
       fontSize:
         layout.subtitle.fontSize,
+
       lineHeight:
         layout.subtitle.lineHeight,
+
       fill:
-        "#475569",
+        secondaryTextColor,
+
       weight:
         500,
+
       align:
         layout.subtitle.align,
     });
 
-  const cta = layout.cta;
+  /*
+   * CTA
+   */
+  const cta =
+    layout.cta;
 
-  const ctaSvg = content.cta
-    ? `
-      <rect
-        x="${cta.x}"
-        y="${cta.y}"
-        width="${cta.width}"
-        height="${cta.height}"
-        rx="30"
-        fill="${escapeXml(
-          brandColor
-        )}"
-      />
+  const ctaSvg =
+    content.cta
+      ? `
+        <rect
+          x="${cta.x}"
+          y="${cta.y}"
+          width="${cta.width}"
+          height="${cta.height}"
+          rx="30"
+          fill="${escapeXml(
+            brandColor
+          )}"
+        />
 
-      <text
-        x="${
-          cta.x +
-          cta.width / 2
-        }"
-        y="${
-          cta.y +
-          cta.height / 2 +
-          cta.fontSize / 3
-        }"
-        text-anchor="middle"
-        font-family="Arial, Helvetica, sans-serif"
-        font-size="${cta.fontSize}px"
-        font-weight="800"
-        fill="#ffffff"
-      >
-        ${escapeXml(
-          content.cta
-        )}
-      </text>
-    `
-    : "";
+        <text
+          x="${
+            cta.x +
+            cta.width / 2
+          }"
+          y="${
+            cta.y +
+            cta.height / 2 +
+            cta.fontSize / 3
+          }"
+          text-anchor="middle"
+          font-family="Arial, Helvetica, sans-serif"
+          font-size="${cta.fontSize}px"
+          font-weight="800"
+          fill="#ffffff"
+        >
+          ${escapeXml(
+            content.cta
+          )}
+        </text>
+      `
+      : "";
 
+  /*
+   * Footer
+   */
   const footerAddress =
     address
       ? `📍 ${address}`
@@ -1224,7 +1449,9 @@ function createOverlaySvg({
               font-family="Arial, Helvetica, sans-serif"
               font-size="17px"
               font-weight="600"
-              fill="#334155"
+              fill="${escapeXml(
+                secondaryTextColor
+              )}"
             >
               ${escapeXml(
                 footerAddress
@@ -1243,7 +1470,9 @@ function createOverlaySvg({
               font-family="Arial, Helvetica, sans-serif"
               font-size="17px"
               font-weight="600"
-              fill="#334155"
+              fill="${escapeXml(
+                secondaryTextColor
+              )}"
             >
               ${escapeXml(
                 footerPhone
@@ -1280,7 +1509,7 @@ function createOverlaySvg({
 
 /*
 |--------------------------------------------------------------------------
-| DOWNLOAD BUSINESS LOGO
+| LOGO
 |--------------------------------------------------------------------------
 */
 
@@ -1302,6 +1531,11 @@ async function getLogoBuffer(
       );
 
     if (!response.ok) {
+      console.warn(
+        "BUSINESS LOGO REQUEST FAILED:",
+        response.status
+      );
+
       return null;
     }
 
@@ -1310,7 +1544,7 @@ async function getLogoBuffer(
     );
   } catch (error) {
     console.error(
-      "LOGO FETCH ERROR:",
+      "BUSINESS LOGO ERROR:",
       error
     );
 
@@ -1320,7 +1554,7 @@ async function getLogoBuffer(
 
 /*
 |--------------------------------------------------------------------------
-| CREATE FINAL POSTER
+| FINAL POSTER
 |--------------------------------------------------------------------------
 */
 
@@ -1329,29 +1563,35 @@ async function createFinalPoster({
   content,
   layout,
   backgroundKey,
+  settings,
 }) {
   /*
-   * Get selected background
+   * Background comes from your public R2
+   * background URL through getBackgroundBuffer.
    */
-const backgroundBuffer =
-  await getBackgroundBuffer(
-    backgroundKey
-  );
+  const backgroundBuffer =
+    await getBackgroundBuffer(
+      backgroundKey
+    );
 
-  if (!backgroundBuffer) {
+  if (
+    !backgroundBuffer ||
+    !backgroundBuffer.length
+  ) {
     throw new Error(
-      "Background image could not be loaded."
+      `Background image could not be loaded: ${backgroundKey}`
     );
   }
 
   /*
-   * Overlay
+   * Dynamic text layer
    */
   const overlaySvg =
     createOverlaySvg({
       business,
       content,
       layout,
+      settings,
     });
 
   const layers = [
@@ -1360,13 +1600,15 @@ const backgroundBuffer =
         Buffer.from(
           overlaySvg
         ),
+
       left: 0,
+
       top: 0,
     },
   ];
 
   /*
-   * Business logo
+   * Logo
    */
   const logoBuffer =
     await getLogoBuffer(
@@ -1382,9 +1624,13 @@ const backgroundBuffer =
           .resize({
             width:
               layout.logo.width,
+
             height:
               layout.logo.height,
-            fit: "contain",
+
+            fit:
+              "contain",
+
             background: {
               r: 255,
               g: 255,
@@ -1396,9 +1642,12 @@ const backgroundBuffer =
           .toBuffer();
 
       layers.push({
-        input: logo,
+        input:
+          logo,
+
         left:
           layout.logo.x,
+
         top:
           layout.logo.y,
       });
@@ -1411,27 +1660,169 @@ const backgroundBuffer =
   }
 
   /*
-   * Final WebP
+   * Render PNG
    */
   return sharp(
     backgroundBuffer
   )
-    .resize(1080, 1080, {
-      fit: "cover",
-      position: "centre",
-    })
+    .resize(
+      1080,
+      1080,
+      {
+        fit: "cover",
+        position: "centre",
+      }
+    )
     .composite(
       layers
     )
-    .webp({
-      quality: 88,
+    .png({
+      compressionLevel: 8,
+      quality: 100,
     })
     .toBuffer();
 }
 
 /*
 |--------------------------------------------------------------------------
-| POST /api/brandpost/generate
+| RESOLVE CONTENT
+|--------------------------------------------------------------------------
+*/
+
+function resolveContent({
+  business,
+  festival,
+  postNumber,
+  date,
+  customContent,
+}) {
+  /*
+   * When Apply Changes sends edited
+   * headline/subtitle/cta, preserve them.
+   */
+  if (
+    customContent &&
+    typeof customContent ===
+      "object" &&
+    (
+      customContent.headline ||
+      customContent.subtitle ||
+      customContent.cta
+    )
+  ) {
+    const primaryKeyword =
+      customContent.primaryKeyword ||
+      getBusinessKeyword(
+        business
+      );
+
+    return {
+      postType:
+        customContent.postType ||
+        (
+          festival
+            ? "festival"
+            : "custom"
+        ),
+
+      headline:
+        customContent.headline ||
+        "Today's Update",
+
+      subtitle:
+        customContent.subtitle ||
+        "",
+
+      cta:
+        customContent.cta ||
+        "Contact Us",
+
+      primaryKeyword,
+
+      secondaryKeywords:
+        Array.isArray(
+          customContent.secondaryKeywords
+        )
+          ? customContent.secondaryKeywords
+          : [],
+    };
+  }
+
+  /*
+   * Festival
+   */
+  if (festival) {
+    return createFestivalContent({
+      business,
+      festival,
+      postNumber,
+    });
+  }
+
+  /*
+   * Normal
+   */
+  return createNormalContent({
+    business,
+    date,
+    postNumber,
+  });
+}
+
+/*
+|--------------------------------------------------------------------------
+| PICK BACKGROUND
+|--------------------------------------------------------------------------
+*/
+
+async function pickBackground({
+  settings,
+  previousBackgroundKey,
+}) {
+  /*
+   * USER UPLOADED BACKGROUND
+   */
+  if (
+    settings?.backgroundMode ===
+      "custom" &&
+    settings?.backgroundKey
+  ) {
+    return settings.backgroundKey;
+  }
+
+  /*
+   * RANDOM BRANDSYNC BACKGROUND
+   */
+  let selected =
+    await getRandomBackgroundKey(
+      previousBackgroundKey
+    );
+
+  /*
+   * Make sure Post 1 and Post 2
+   * don't get the same background.
+   */
+  let attempts = 0;
+
+  while (
+    selected ===
+      previousBackgroundKey &&
+    attempts < 5
+  ) {
+    selected =
+      await getRandomBackgroundKey(
+        previousBackgroundKey
+      );
+
+    attempts++;
+  }
+
+  return selected;
+}
+
+/*
+|--------------------------------------------------------------------------
+| MAIN API
 |--------------------------------------------------------------------------
 */
 
@@ -1451,23 +1842,41 @@ export async function POST(
         body.businessId
       );
 
-    const requestedCount =
+    /*
+     * NO MAXIMUM LIMIT.
+     *
+     * Default = 2.
+     */
+    const postCount = Math.max(
+      1,
       Number(
         body.postCount
-      ) || 2;
+      ) || 2
+    );
+
+    const regenerate =
+      Boolean(
+        body.regenerate
+      );
+
+    const regeneratePostNumber =
+      body.regeneratePostNumber
+        ? Number(
+            body.regeneratePostNumber
+          )
+        : null;
+
+    const customContent =
+      body.content || null;
+
+    const incomingSettings =
+      body.settings || {};
 
     /*
-     * BrandSync always creates
-     * maximum 2 posts/day.
+     * --------------------------------------------------------
+     * VALIDATE BUSINESS
+     * --------------------------------------------------------
      */
-    const postCount =
-      Math.min(
-        Math.max(
-          requestedCount,
-          1
-        ),
-        2
-      );
 
     if (
       !businessId ||
@@ -1523,7 +1932,7 @@ export async function POST(
 
     /*
      * --------------------------------------------------------
-     * TODAY
+     * DATE
      * --------------------------------------------------------
      */
 
@@ -1559,7 +1968,7 @@ export async function POST(
 
     /*
      * --------------------------------------------------------
-     * GET EXISTING POSTS
+     * EXISTING POSTS
      * --------------------------------------------------------
      */
 
@@ -1584,135 +1993,134 @@ export async function POST(
 
     /*
      * --------------------------------------------------------
-     * If today's 2 posts already exist,
-     * return them.
-     * This prevents refresh from creating
-     * new content.
+     * IMPORTANT
+     *
+     * NO "ALREADY EXISTS" RETURN HERE.
+     *
+     * This is the main fix.
+     *
+     * Every POST to this endpoint is
+     * allowed to generate/replace posts.
      * --------------------------------------------------------
      */
-
-    if (
-      existingPosts.length >=
-      postCount
-    ) {
-      const resultPosts =
-        [];
-
-      for (
-        const post of existingPosts
-          .sort(
-            (a, b) =>
-              a.postNumber -
-              b.postNumber
-          )
-      ) {
-        let imageUrl =
-          null;
-
-        if (
-          post.r2ObjectKey
-        ) {
-          imageUrl =
-            await getR2SignedUrl(
-              post.r2ObjectKey,
-              900
-            );
-        }
-
-        resultPosts.push({
-          ...post,
-          imageUrl,
-        });
-      }
-
-      return NextResponse.json({
-        success: true,
-        alreadyExists: true,
-        generated: false,
-        date: today,
-        posts: resultPosts,
-      });
-    }
 
     /*
      * --------------------------------------------------------
-     * Generate missing posts
+     * Which post numbers should be generated?
+     *
+     * Regenerate selected:
+     *   only selected number.
+     *
+     * Normal generation:
+     *   post 1..postCount.
      * --------------------------------------------------------
      */
+
+    const postNumbers =
+      regenerate &&
+      regeneratePostNumber
+        ? [
+            regeneratePostNumber,
+          ]
+        : Array.from(
+            {
+              length:
+                postCount,
+            },
+            (_, index) =>
+              index + 1
+          );
+
+    /*
+     * --------------------------------------------------------
+     * SORT EXISTING
+     * --------------------------------------------------------
+     */
+
+    const sortedExisting =
+      [...existingPosts].sort(
+        (a, b) =>
+          Number(
+            a.postNumber || 1
+          ) -
+          Number(
+            b.postNumber || 1
+          )
+      );
+
+    /*
+     * Previous background used by
+     * another post.
+     */
+    let previousBackgroundKey =
+      null;
 
     const generatedPosts =
       [];
 
-    let previousBackground =
-      null;
+    /*
+     * --------------------------------------------------------
+     * GENERATE
+     * --------------------------------------------------------
+     */
 
     for (
-      let postNumber = 1;
-      postNumber <=
-        postCount;
-      postNumber++
+      const postNumber of
+        postNumbers
     ) {
-      /*
-       * Check if this specific post
-       * already exists.
-       */
       const existingPost =
-        existingPosts.find(
+        sortedExisting.find(
           (item) =>
             Number(
               item.postNumber
             ) ===
-            postNumber
+            Number(
+              postNumber
+            )
         );
 
       /*
-       * If the post already exists
-       * and has an image, return it.
+       * For regenerate, we NEVER reuse
+       * the existing image/content.
+       *
+       * This is the second major fix.
+       */
+
+      /*
+       * ------------------------------------------------------
+       * CONTENT
+       * ------------------------------------------------------
+       */
+
+      let customForThisPost =
+        null;
+
+      /*
+       * If page is applying changes to
+       * selected post, use its edited text.
        */
       if (
-        existingPost &&
-        existingPost.r2ObjectKey
+        regenerate &&
+        regeneratePostNumber ===
+          postNumber
       ) {
-        const imageUrl =
-          await getR2SignedUrl(
-            existingPost.r2ObjectKey,
-            900
-          );
-
-        generatedPosts.push({
-          ...existingPost,
-          imageUrl,
-        });
-
-        previousBackground =
-          existingPost.backgroundR2Key ||
-          null;
-
-        continue;
+        customForThisPost =
+          customContent;
       }
 
-      /*
-       * ------------------------------------------------------
-       * Content
-       * ------------------------------------------------------
-       */
-
       const content =
-        festival
-          ? createFestivalContent({
-              business,
-              festival,
-              postNumber,
-            })
-          : createNormalContent({
-              business,
-              date: today,
-              postNumber,
-            });
+        resolveContent({
+          business,
+          festival,
+          postNumber,
+          date: today,
+          customContent:
+            customForThisPost,
+        });
 
       /*
        * ------------------------------------------------------
-       * Caption
+       * CAPTION
        * ------------------------------------------------------
        */
 
@@ -1725,7 +2133,7 @@ export async function POST(
 
       /*
        * ------------------------------------------------------
-       * Hashtags
+       * HASHTAGS
        * ------------------------------------------------------
        */
 
@@ -1738,43 +2146,91 @@ export async function POST(
 
       /*
        * ------------------------------------------------------
-       * Layout
+       * LAYOUT
+       *
+       * If the user passes layoutStyle
+       * we use it.
+       *
+       * Otherwise randomize.
        * ------------------------------------------------------
        */
 
+      let baseLayout =
+        getRandomLayout(
+          postNumber === 2
+            ? null
+            : undefined
+        );
+
+      const requestedLayout =
+        incomingSettings.layout;
+
+      if (
+        requestedLayout &&
+        requestedLayout !==
+          "auto" &&
+        requestedLayout !==
+          "custom" &&
+        requestedLayout !==
+          "random"
+      ) {
+        const matchingLayout =
+          LAYOUTS.find(
+            (layout) =>
+              layout.name ===
+              requestedLayout
+          );
+
+        if (
+          matchingLayout
+        ) {
+          baseLayout =
+            matchingLayout;
+        }
+      }
+
       const layout =
-        getLayout({
-          businessId,
-          date: today,
-          postNumber,
+        buildLayout({
+          baseLayout,
+          settings:
+            incomingSettings,
         });
 
       /*
        * ------------------------------------------------------
-       * Background
+       * BACKGROUND
        * ------------------------------------------------------
        */
 
       const backgroundKey =
-        await pickBackground(
-          previousBackground
-        );
+        await pickBackground({
+          settings:
+            incomingSettings,
 
-      previousBackground =
+          previousBackgroundKey,
+        });
+
+      previousBackgroundKey =
         backgroundKey;
 
       /*
        * ------------------------------------------------------
-       * Render
+       * RENDER PNG
        * ------------------------------------------------------
        */
 
       const finalImage =
         await createFinalPoster({
           business,
+
           content,
+
           layout,
+
           backgroundKey,
+
+          settings:
+            incomingSettings,
         });
 
       if (
@@ -1783,13 +2239,18 @@ export async function POST(
           0
       ) {
         throw new Error(
-          `Failed to generate poster ${postNumber}.`
+          `Poster renderer returned an empty image for post ${postNumber}.`
         );
       }
 
       /*
        * ------------------------------------------------------
-       * R2 final key
+       * UNIQUE R2 NAME
+       *
+       * Every regeneration gets a brand
+       * new object.
+       *
+       * This eliminates stale preview/cache.
        * ------------------------------------------------------
        */
 
@@ -1801,12 +2262,17 @@ export async function POST(
         "-"
       );
 
+      const version =
+        `${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}`;
+
       const r2ObjectKey =
-        `generated/business/${businessId}/${year}/${month}/${day}-${postNumber}.webp`;
+        `generated/business/${businessId}/${year}/${month}/${day}-post-${postNumber}-${version}.png`;
 
       /*
        * ------------------------------------------------------
-       * Upload
+       * UPLOAD
        * ------------------------------------------------------
        */
 
@@ -1818,44 +2284,156 @@ export async function POST(
           finalImage,
 
         contentType:
-          "image/webp",
+          "image/png",
 
         cacheControl:
-          "public, max-age=31536000, immutable",
+          "no-cache, no-store, must-revalidate",
       });
 
       /*
        * ------------------------------------------------------
-       * Save database
+       * DATABASE
        * ------------------------------------------------------
        */
 
       let savedPost;
 
+      /*
+       * Design fields.
+       *
+       * These will be saved only if your schema
+       * contains these columns.
+       */
+      const designFields = {
+        backgroundR2Key:
+          backgroundKey,
+
+        layoutStyle:
+          layout.name,
+
+        /*
+         * These fields assume you added them
+         * to brand_posts:
+         *
+         * textColor
+         * secondaryTextColor
+         * accentColor
+         * headlineX
+         * headlineY
+         * subtitleX
+         * subtitleY
+         * businessNameX
+         * businessNameY
+         * logoX
+         * logoY
+         * ctaX
+         * ctaY
+         */
+        textColor:
+          safeColor(
+            incomingSettings.textColor,
+            "#111827"
+          ),
+
+        secondaryTextColor:
+          safeColor(
+            incomingSettings.secondaryTextColor,
+            "#475569"
+          ),
+
+        accentColor:
+          safeColor(
+            incomingSettings.accentColor,
+            business.brandColor ||
+              "#3182ce"
+          ),
+
+        headlineX:
+          safeNumber(
+            incomingSettings.headlineX,
+            layout.headline.x
+          ),
+
+        headlineY:
+          safeNumber(
+            incomingSettings.headlineY,
+            layout.headline.y
+          ),
+
+        subtitleX:
+          safeNumber(
+            incomingSettings.subtitleX,
+            layout.subtitle.x
+          ),
+
+        subtitleY:
+          safeNumber(
+            incomingSettings.subtitleY,
+            layout.subtitle.y
+          ),
+
+        businessNameX:
+          safeNumber(
+            incomingSettings.businessNameX,
+            layout.businessName.x
+          ),
+
+        businessNameY:
+          safeNumber(
+            incomingSettings.businessNameY,
+            layout.businessName.y
+          ),
+
+        logoX:
+          safeNumber(
+            incomingSettings.logoX,
+            layout.logo.x,
+            0,
+            960
+          ),
+
+        logoY:
+          safeNumber(
+            incomingSettings.logoY,
+            layout.logo.y,
+            0,
+            960
+          ),
+
+        ctaX:
+          safeNumber(
+            incomingSettings.ctaX,
+            layout.cta.x,
+            0,
+            780
+          ),
+
+        ctaY:
+          safeNumber(
+            incomingSettings.ctaY,
+            layout.cta.y
+          ),
+      };
+
       if (
         existingPost
       ) {
+        /*
+         * Replace the current Post 1/2.
+         */
         const [
-          updated,
+          updatedPost,
         ] = await db
           .update(
             brandPosts
           )
           .set({
-            postNumber,
-
             postType:
               content.postType,
 
             festivalId:
               festival?.id ||
               null,
-
-            backgroundR2Key:
-              backgroundKey,
-
-            layoutStyle:
-              layout.name,
 
             headline:
               content.headline,
@@ -1889,6 +2467,8 @@ export async function POST(
 
             updatedAt:
               new Date(),
+
+            ...designFields,
           })
           .where(
             eq(
@@ -1899,10 +2479,13 @@ export async function POST(
           .returning();
 
         savedPost =
-          updated;
+          updatedPost;
       } else {
+        /*
+         * Create new Post 1/2/etc.
+         */
         const [
-          inserted,
+          insertedPost,
         ] = await db
           .insert(
             brandPosts
@@ -1924,12 +2507,6 @@ export async function POST(
             festivalId:
               festival?.id ||
               null,
-
-            backgroundR2Key:
-              backgroundKey,
-
-            layoutStyle:
-              layout.name,
 
             headline:
               content.headline,
@@ -1960,16 +2537,18 @@ export async function POST(
 
             errorMessage:
               null,
+
+            ...designFields,
           })
           .returning();
 
         savedPost =
-          inserted;
+          insertedPost;
       }
 
       /*
        * ------------------------------------------------------
-       * Signed URL
+       * NEW SIGNED URL
        * ------------------------------------------------------
        */
 
@@ -1981,22 +2560,106 @@ export async function POST(
 
       generatedPosts.push({
         ...savedPost,
+
         imageUrl,
+
+        imageType:
+          "image/png",
+
+        imageSize:
+          finalImage.length,
+
+        generatedAt:
+          new Date().toISOString(),
       });
     }
 
     /*
      * --------------------------------------------------------
-     * RESULT
+     * RETURN
      * --------------------------------------------------------
      */
+
+    /*
+     * If selected regeneration was requested,
+     * also return the other existing posts so
+     * the page can immediately display both.
+     */
+    let allTodayPosts =
+      [];
+
+    if (
+      regenerate &&
+      regeneratePostNumber
+    ) {
+      const refreshedPosts =
+        await db
+          .select()
+          .from(
+            brandPosts
+          )
+          .where(
+            and(
+              eq(
+                brandPosts.businessId,
+                businessId
+              ),
+              eq(
+                brandPosts.postDate,
+                today
+              )
+            )
+          );
+
+      allTodayPosts =
+        await Promise.all(
+          refreshedPosts
+            .sort(
+              (a, b) =>
+                Number(
+                  a.postNumber ||
+                    1
+                ) -
+                Number(
+                  b.postNumber ||
+                    1
+                )
+            )
+            .map(
+              async (post) => ({
+                ...post,
+
+                imageUrl:
+                  post.r2ObjectKey
+                    ? await getR2SignedUrl(
+                        post.r2ObjectKey,
+                        900
+                      )
+                    : null,
+              })
+            )
+        );
+    } else {
+      allTodayPosts =
+        generatedPosts.sort(
+          (a, b) =>
+            Number(
+              a.postNumber
+            ) -
+            Number(
+              b.postNumber
+            )
+        );
+    }
 
     return NextResponse.json({
       success: true,
 
-      alreadyExists: false,
-
       generated: true,
+
+      regenerate,
+
+      regeneratePostNumber,
 
       date: today,
 
@@ -2010,6 +2673,9 @@ export async function POST(
 
             date:
               festival.festivalDate,
+
+            greeting:
+              festival.greeting,
           }
         : null,
 
@@ -2031,11 +2697,12 @@ export async function POST(
       },
 
       posts:
-        generatedPosts.sort(
-          (a, b) =>
-            a.postNumber -
-            b.postNumber
-        ),
+        allTodayPosts,
+
+      message:
+        regenerate
+          ? `Post ${regeneratePostNumber || ""} regenerated successfully.`
+          : `${postNumbers.length} post(s) generated successfully.`,
     });
   } catch (error) {
     console.error(
@@ -2049,7 +2716,13 @@ export async function POST(
 
         error:
           error?.message ||
-          "Failed to generate today's BrandSync posts.",
+          "Failed to generate BrandSync posts.",
+
+        details:
+          process.env.NODE_ENV ===
+          "development"
+            ? String(error?.stack || "")
+            : undefined,
       },
       {
         status: 500,
