@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { businesses, users, plans } from "@/db/schema";
+import { users, plans } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import {
@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { Toaster } from "react-hot-toast";
 import { PlansSection } from "./PlansSection";
+import BusinessSection from "./BusinessSection";
 import { AdminSettingsSection } from "./AdminSettingsSection";
 import MarketersSection from "./MarketersSection";
 import AnnouncementsSection from "./AnnouncementsSection";
@@ -40,16 +41,10 @@ export default async function AdminDashboard({ searchParams }) {
   const resolvedParams = await searchParams;
   const tab = resolvedParams?.tab || "businesses";
 
-  let allBusinesses = [];
   let allMarketers = [];
   let allPlans = [];
 
-  if (tab === "businesses") {
-    allBusinesses = await db
-      .select()
-      .from(businesses)
-      .orderBy(desc(businesses.createdAt));
-  } else if (tab === "marketers") {
+  if (tab === "marketers") {
     allMarketers = await db
       .select()
       .from(users)
@@ -64,7 +59,7 @@ export default async function AdminDashboard({ searchParams }) {
 
 
   return (
-    <div className="flex min-h-screen bg-slate-50/50 text-slate-800 relative">
+    <div className="flex h-screen overflow-hidden bg-slate-50/50 text-slate-800 relative">
       {/* BrandSync standard toast container styled consistently with the rest of the app */}
       <Toaster 
         position="top-center" 
@@ -137,22 +132,22 @@ export default async function AdminDashboard({ searchParams }) {
           />
           <SidebarLink
             currentTab={tab}
-            name="settings"
-            label="Security"
-            icon={<Lock size={18} />}
-          />
-            <SidebarLink
-            currentTab={tab}
             name="festivalsync"
             label="Festival Sync"
             icon={<FileSearch size={18} />}
+          />
+          <SidebarLink
+            currentTab={tab}
+            name="settings"
+            label="Security"
+            icon={<Lock size={18} />}
           />
         </nav>
         <SignOutButton/>
       </aside>
 
       {/* ── MAIN CONTENT AREA ── */}
-      <main className="flex-1 p-6 md:p-10 max-w-7xl mx-auto w-full overflow-x-hidden">
+      <main className="flex-1 p-6 md:p-10 max-w-7xl mx-auto w-full overflow-y-auto overflow-x-hidden h-full">
         <div className="mb-8 pb-4 border-b border-slate-200/60 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <label
@@ -173,131 +168,8 @@ export default async function AdminDashboard({ searchParams }) {
         </div>
 
         {/* ── TAB 1: BUSINESSES ── */}
-        {tab === "businesses" && (
-          <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-slate-800">
-                Client Directory
-              </h2>
-              <div className="relative max-w-xs w-full">
-                <Search
-                  size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-                <input
-                  type="text"
-                  placeholder="Search businesses..."
-                  className="w-full h-9 pl-9 pr-4 bg-white rounded-lg border border-slate-200 text-sm focus:border-blue-500 outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm whitespace-nowrap">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
-                    <tr>
-                      <th className="px-6 py-4">Business Detail</th>
-                      <th className="px-6 py-4">Plan & Google</th>
-                      <th className="px-6 py-4">Contact Info</th>
-                      <th className="px-6 py-4">Hardware Status</th>
-                      <th className="px-6 py-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {allBusinesses.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan="5"
-                          className="px-6 py-12 text-center text-slate-500"
-                        >
-                          <Store
-                            size={32}
-                            className="mx-auto text-slate-300 mb-3"
-                          />
-                          <p className="font-medium text-slate-900">
-                            No businesses yet
-                          </p>
-                        </td>
-                      </tr>
-                    ) : (
-                      allBusinesses.map((biz) => (
-                        <tr
-                          key={biz.id}
-                          className="hover:bg-slate-50/50 transition-colors"
-                        >
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-3">
-                              <div
-                                className="h-full w-30  object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
-                              
-                              >
-                                {biz.logoUrl ? (
-                                  <img
-                                    src={biz.logoUrl}
-                                    alt="Logo"
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <Store
-                                    size={18}
-                                    
-                                  />
-                                )}
-                              </div>
-                              <div>
-                                <p className="font-bold text-slate-900 truncate max-w-[200px]">
-                                  {biz.businessName}
-                                </p>
-                                <p className="text-xs text-slate-500 truncate max-w-[200px]">
-                                  {biz.category} · {biz.industry}
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100 mb-1 block w-fit">
-                              {biz.planTier || "smart"}
-                            </span>
-                            {biz.isVerified ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-medium">
-                                <CheckCircle2 size={12} /> Google Linked
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-amber-600 font-medium">
-                                <Clock size={12} /> Pending
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="font-medium text-slate-900 text-[13px]">
-                              {biz.ownerName}
-                            </p>
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                              <Phone size={11} /> {biz.whatsappNumber}
-                            </div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
-                              <Package size={13} />{" "}
-                              {biz.shippingStatus || "in-production"}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 text-right">
-                            <button className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer">
-                              <MoreVertical size={18} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
+        {tab === "businesses" && <BusinessSection />}
+        
         {/* ── TAB 2: PLANS ── */}
         {tab === "plans" && (
           <PlansSection
@@ -317,7 +189,8 @@ export default async function AdminDashboard({ searchParams }) {
         {/* ── TAB 6: Support Tickets SETTINGS ── */}
         {tab === "supportTickets" && <SupportTicketSection />}
 
- {tab === "festivalsync" && <FestivalSync />}
+        {/* ── TAB 7: Festival Sync SETTINGS ── */}
+        {tab === "festivalsync" && <FestivalSync />}
         {/* ── TAB 7: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
 

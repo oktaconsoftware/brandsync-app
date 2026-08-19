@@ -125,54 +125,131 @@ export default function SupportPersonSection() {
           ) : supportPersons.length === 0 ? (
             <div className="p-8 text-center text-gray-500">No support persons found. Click &apos;Add Support Person&apos; to create one.</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs uppercase tracking-wider">
-                    <th className="p-4">Name</th>
-                    <th className="p-4">Designation</th>
-                    <th className="p-4">Contact</th>
-                    <th className="p-4">Role</th>
-                    <th className="p-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-800 text-sm">
-                  {supportPersons.map((person) => (
-                    <tr key={person.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
-                      <td className="p-4 font-medium text-gray-900 dark:text-white flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+            <div className="w-full">
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs uppercase tracking-wider">
+                      <th className="p-4">Name</th>
+                      <th className="p-4">Designation</th>
+                      <th className="p-4">Contact</th>
+                      <th className="p-4">Role</th>
+                      <th className="p-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200 dark:divide-gray-800 text-sm">
+                    {supportPersons.map((person) => (
+                      <tr key={person.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
+                        <td className="p-4 font-medium text-gray-900 dark:text-white flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+                            {person.name ? person.name.charAt(0).toUpperCase() : "U"}
+                          </div>
+                          <div>
+                            <div>{person.name}</div>
+                            <div className="text-xs text-gray-500">{person.email}</div>
+                          </div>
+                        </td>
+                        <td className="p-4 text-gray-600 dark:text-gray-300">
+                          <span className="inline-flex items-center gap-1 bg-gray-100 dark:bg-gray-800 px-2.5 py-1 rounded-md text-xs">
+                            <Briefcase size={14} /> {person.designation}
+                          </span>
+                        </td>
+                        <td className="p-4 text-gray-600 dark:text-gray-300">
+                          <div className="flex items-center gap-1 text-xs"><Phone size={13} /> {person.mobileNo}</div>
+                        </td>
+                        <td className="p-4 text-gray-600 dark:text-gray-300">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 px-2 py-0.5 rounded-full">
+                            <Shield size={12} /> {person.role || "support"}
+                          </span>
+                        </td>
+                        <td className="p-4 text-right space-x-2">
+                          <button onClick={() => handleEdit(person)} className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition cursor-pointer" title="Edit">
+                            <Edit size={16} />
+                          </button>
+                          <button onClick={() => handleDelete(person.id)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition cursor-pointer" title="Delete">
+                            <Trash2 size={16} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Card List View */}
+              <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-800">
+                {supportPersons.map((person) => (
+                  <div key={person.id} className="p-4 space-y-4 bg-white dark:bg-gray-900">
+                    {/* Card Header: Avatar, Name, Email, Action Buttons */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm shrink-0">
                           {person.name ? person.name.charAt(0).toUpperCase() : "U"}
                         </div>
-                        <div>
-                          <div>{person.name}</div>
-                          <div className="text-xs text-gray-500">{person.email}</div>
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-gray-900 dark:text-white text-sm truncate leading-tight">
+                            {person.name}
+                          </h4>
+                          <p className="text-xs text-gray-500 dark:text-gray-450 truncate">
+                            {person.email}
+                          </p>
                         </div>
-                      </td>
-                      <td className="p-4 text-gray-600 dark:text-gray-300">
-                        <span className="inline-flex items-center gap-1 bg-gray-100 dark:bg-gray-800 px-2.5 py-1 rounded-md text-xs">
-                          <Briefcase size={14} /> {person.designation}
-                        </span>
-                      </td>
-                      <td className="p-4 text-gray-600 dark:text-gray-300">
-                        <div className="flex items-center gap-1 text-xs"><Phone size={13} /> {person.mobileNo}</div>
-                      </td>
-                      <td className="p-4 text-gray-600 dark:text-gray-300">
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 px-2 py-0.5 rounded-full">
-                          <Shield size={12} /> {person.role || "support"}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right space-x-2">
-                        <button onClick={() => handleEdit(person)} className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition" title="Edit">
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          onClick={() => handleEdit(person)}
+                          className="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition cursor-pointer"
+                          title="Edit"
+                        >
                           <Edit size={16} />
                         </button>
-                        <button onClick={() => handleDelete(person.id)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition" title="Delete">
+                        <button
+                          onClick={() => handleDelete(person.id)}
+                          className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition cursor-pointer"
+                          title="Delete"
+                        >
                           <Trash2 size={16} />
                         </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                    </div>
+
+                    {/* Card Body details */}
+                    <div className="grid grid-cols-2 gap-y-3.5 gap-x-2 pt-3 border-t border-gray-100 dark:border-gray-850 text-xs">
+                      <div>
+                        <span className="block text-[10px] text-gray-450 uppercase font-bold tracking-wider mb-0.5">
+                          Designation
+                        </span>
+                        <span className="inline-flex items-center gap-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded text-[11px] font-semibold border border-gray-150 dark:border-gray-750">
+                          <Briefcase size={12} className="text-gray-400 shrink-0" />
+                          {person.designation}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="block text-[10px] text-gray-450 uppercase font-bold tracking-wider mb-0.5">
+                          Contact No
+                        </span>
+                        <span className="text-gray-750 dark:text-gray-300 font-semibold text-xs flex items-center gap-1">
+                          <Phone size={12} className="text-gray-400 shrink-0" />
+                          {person.mobileNo}
+                        </span>
+                      </div>
+
+                      <div className="col-span-2">
+                        <span className="block text-[10px] text-gray-450 uppercase font-bold tracking-wider mb-0.5">
+                          System Role
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 px-2.5 py-0.5 rounded-full border border-emerald-200/50">
+                          <Shield size={11} className="shrink-0" />
+                          {person.role || "support"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

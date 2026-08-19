@@ -544,7 +544,8 @@ export default function MarketersSection({ initialMarketers = [] }) {
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
               <tr>
@@ -653,6 +654,134 @@ export default function MarketersSection({ initialMarketers = [] }) {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Card List View */}
+        <div className="block md:hidden divide-y divide-slate-100">
+          {loading ? (
+            <div className="p-8 text-center text-slate-500">
+              <Loader2 size={24} className="mx-auto animate-spin text-blue-600 mb-2" />
+              <p className="text-sm">Loading marketing directors...</p>
+            </div>
+          ) : allDirectors.length === 0 ? (
+            <div className="p-8 text-center text-slate-500">
+              <Users size={32} className="mx-auto text-slate-300 mb-2" />
+              <p className="font-semibold text-sm">No Marketing Directors added yet.</p>
+            </div>
+          ) : (
+            allDirectors.map((user) => (
+              <div
+                key={user.id}
+                onClick={(e) => handleRowClick(user, e)}
+                className="p-4 space-y-4 bg-white hover:bg-slate-50/50 cursor-pointer transition-colors active:bg-slate-100"
+              >
+                {/* Header: Avatar, Name/Email and Actions */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    {user.profilePicture ? (
+                      <img
+                        src={user.profilePicture}
+                        alt=""
+                        className="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs border border-blue-100 shrink-0">
+                        {user.name?.[0]?.toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-slate-900 text-sm truncate leading-tight flex items-center gap-1">
+                        {user.name}
+                        <ChevronRight size={14} className="text-slate-400 shrink-0" />
+                      </h4>
+                      <p className="text-xs text-slate-500 truncate mt-0.5">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShareModalData(user);
+                      }}
+                      className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer"
+                      title="Share credentials"
+                    >
+                      <Share2 size={16} />
+                    </button>
+                    <button
+                      onClick={(e) => handleOpenEdit(user, e)}
+                      className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer"
+                      title="Edit"
+                    >
+                      <Edit size={16} />
+                    </button>
+                    <button
+                      onClick={(e) => handleDelete(user.id, e)}
+                      className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
+                      title="Delete"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Info Grid details */}
+                <div className="grid grid-cols-2 gap-y-3.5 gap-x-2 pt-3 border-t border-slate-100 text-xs">
+                  <div>
+                    <span className="block text-[10px] text-slate-405 uppercase font-bold tracking-wider mb-0.5">
+                      Role
+                    </span>
+                    <span className="inline-flex px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px] font-bold uppercase tracking-wider border border-blue-100">
+                      Marketing Director
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="block text-[10px] text-slate-405 uppercase font-bold tracking-wider mb-0.5">
+                      Profit Share
+                    </span>
+                    <span className="text-slate-900 font-bold text-xs bg-slate-100 px-2 py-0.5 rounded border border-slate-150">
+                      {user.profitSharingPercentage}%
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="block text-[10px] text-slate-405 uppercase font-bold tracking-wider mb-0.5">
+                      UPI ID
+                    </span>
+                    <span className="text-slate-700 font-mono text-xs block truncate max-w-[130px]">
+                      {user.upiId || "—"}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="block text-[10px] text-slate-405 uppercase font-bold tracking-wider mb-0.5">
+                      Date Added
+                    </span>
+                    <span className="text-slate-500 font-semibold text-xs block">
+                      {user.createdAt
+                        ? new Date(user.createdAt).toLocaleDateString()
+                        : "N/A"}
+                    </span>
+                  </div>
+
+                  {user.phone && (
+                    <div className="col-span-2">
+                      <span className="block text-[10px] text-slate-405 uppercase font-bold tracking-wider mb-0.5">
+                        Mobile Number
+                      </span>
+                      <span className="text-slate-750 font-mono text-xs block">
+                        {user.phone}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
