@@ -6,7 +6,7 @@ import {
   MapPin, Phone, Plus, UserPlus, ShieldAlert, KeyRound, 
   Percent, Mail, User, Eye, EyeOff, Clipboard, RefreshCw,
   LogOut, Shield, ChevronRight, Copy, Save, Lock, Camera, Download,
-  FolderTree, ArrowLeft, Building, Loader2, Share2, Coins, CreditCard, Wallet
+  FolderTree, ArrowLeft, Building, Loader2, Share2, Coins, CreditCard, Wallet, Network
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import CopyLinkBox from "./CopyLinkBox";
@@ -630,34 +630,109 @@ export default function MarketingDashboardClient({ session }) {
   const activeGoogleLinks = referrals.filter(b => b.isVerified).length;
   const conversionRate = referrals.length > 0 ? Math.round((activeGoogleLinks / referrals.length) * 100) : 0;
 
+  const grossBalance = Math.round(calculateTotalBalance(currentUser.id));
+  const netOverride = marketerRole === "marketing" ? Math.round(calculateDirectorNetBalance()) : grossBalance;
+
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-700 font-sans antialiased pb-12 font-normal">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-700 font-sans antialiased flex flex-col md:flex-row pb-20 md:pb-0 font-normal">
       <Toaster position="top-center" />
 
-      {/* HEADER SECTION */}
-      <header className="bg-white border-b border-slate-200/85 sticky top-0 z-30 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center font-semibold shadow-md shadow-blue-500/20 text-base sm:text-lg shrink-0">BS</div>
+      {/* DESKTOP SIDEBAR */}
+      <aside className="hidden md:flex flex-col w-64 bg-slate-900 text-slate-350 border-r border-slate-800 shrink-0 sticky top-0 h-screen justify-between p-6">
+        <div className="space-y-6">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 bg-blue-600 text-white rounded-xl flex items-center justify-center font-semibold shadow-md shadow-blue-500/20 text-base shrink-0">BS</div>
             <div>
-              <h1 className="text-sm sm:text-lg font-semibold text-slate-900 tracking-tight leading-tight">BrandSync Partner</h1>
-              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mt-0.5">
+              <h1 className="text-sm font-semibold text-white tracking-tight leading-tight">BrandSync Partner</h1>
+              <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mt-0.5">
                 <Shield size={11} className="text-blue-500" />
-                {marketerRole === "marketing" ? "Marketing Partner" : "Marketing Manager"}
+                {marketerRole === "marketing" ? "Director" : "Manager"}
               </span>
             </div>
           </div>
-          
-          <button 
+
+          <nav className="space-y-1 pt-4">
+            <button
+              onClick={() => { setView("dashboard"); setActiveTab("referrals"); }}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                view === "dashboard" && activeTab === "referrals" ? "bg-blue-600 text-white shadow-md shadow-blue-500/10" : "hover:bg-slate-800 hover:text-slate-200"
+              }`}
+            >
+              <Store size={16} /> Referred Clients
+            </button>
+            <button
+              onClick={() => { setView("dashboard"); setActiveTab("team"); }}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                view === "dashboard" && activeTab === "team" ? "bg-blue-600 text-white shadow-md shadow-blue-500/10" : "hover:bg-slate-800 hover:text-slate-200"
+              }`}
+            >
+              <Users size={16} /> Team Network ({team.length})
+            </button>
+            <button
+              onClick={() => { setView("dashboard"); setActiveTab("payments"); }}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                view === "dashboard" && activeTab === "payments" ? "bg-blue-600 text-white shadow-md shadow-blue-500/10" : "hover:bg-slate-800 hover:text-slate-200"
+              }`}
+            >
+              <Coins size={16} /> Payments
+            </button>
+            <button
+              onClick={() => {
+                setProfileForm({ name: currentUser.name, email: currentUser.email, image: currentUser.image, phone: currentUser.phone, upiId: currentUser.upiId });
+                setView("dashboard");
+                setActiveTab("profile");
+              }}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                view === "dashboard" && activeTab === "profile" ? "bg-blue-600 text-white shadow-md shadow-blue-500/10" : "hover:bg-slate-800 hover:text-slate-200"
+              }`}
+            >
+              <User size={16} /> My Profile
+            </button>
+          </nav>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center gap-3 p-3 bg-slate-800/50 rounded-xl border border-slate-800">
+            {currentUser.image ? (
+              <img src={currentUser.image} className="w-8 h-8 rounded-lg object-cover" alt="" />
+            ) : (
+              <div className="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center font-semibold text-xs">{currentUser.name?.[0]?.toUpperCase()}</div>
+            )}
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-200 truncate">{currentUser.name}</p>
+              <p className="text-[10px] text-slate-500 truncate">{currentUser.email}</p>
+            </div>
+          </div>
+
+          <button
             onClick={() => signOut({ callbackUrl: "/auth" })}
-            className="flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2 border border-slate-200 text-slate-655 rounded-xl hover:bg-slate-50 transition-colors active:scale-95 text-xs font-semibold shrink-0"
+            className="w-full flex items-center justify-center gap-2 py-2.5 border border-slate-800 text-slate-400 rounded-xl hover:bg-slate-800 hover:text-white transition-all active:scale-95 text-xs font-semibold cursor-pointer"
           >
             <LogOut size={13} /> Sign Out
           </button>
         </div>
+      </aside>
+
+      {/* MOBILE TOP BAR */}
+      <header className="md:hidden bg-white border-b border-slate-200/80 px-4 py-3 sticky top-0 z-30 shadow-sm flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center font-semibold text-sm shrink-0">BS</div>
+          <div>
+            <h1 className="text-xs font-semibold text-slate-900 tracking-tight leading-none">BrandSync Partner</h1>
+            <span className="text-[8px] font-semibold text-slate-400 block mt-0.5">{marketerRole === "marketing" ? "Director" : "Manager"}</span>
+          </div>
+        </div>
+        <button
+          onClick={() => signOut({ callbackUrl: "/auth" })}
+          className="flex items-center gap-1 px-2.5 py-1.5 border border-slate-200 text-slate-505 rounded-lg hover:bg-slate-50 transition-colors text-xs font-semibold shrink-0 cursor-pointer"
+        >
+          <LogOut size={11} /> Exit
+        </button>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 mt-6 sm:mt-8 space-y-5 sm:space-y-6">
+      {/* MAIN VIEWPORT */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto max-h-screen">
+        <main className="max-w-5xl w-full mx-auto px-4 md:px-8 py-6 md:py-8 space-y-6">
         {view === "hierarchy" ? (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <button
@@ -811,21 +886,21 @@ export default function MarketingDashboardClient({ session }) {
           </div>
         ) : (
           <>
-            <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden border border-slate-800 shadow-xl shadow-slate-950/20">
-              {/* Ambient Glows */}
-              <div className="absolute right-0 top-0 -mt-12 -mr-12 w-64 h-64 bg-indigo-500/10 rounded-full blur-[80px] pointer-events-none"></div>
-              <div className="absolute left-0 bottom-0 -mb-12 -ml-12 w-64 h-64 bg-blue-500/5 rounded-full blur-[80px] pointer-events-none"></div>
+            {activeTab === "referrals" && (
+              <>
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden shadow-md">
+              <div className="absolute right-0 top-0 -mt-8 -mr-8 w-48 h-48 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
               
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left min-w-0 flex-1">
                   {currentUser.image ? (
                     <img 
                       src={currentUser.image} 
                       alt="Profile" 
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-white/10 object-cover bg-slate-800 shrink-0 shadow-md"
+                      className="w-14 h-14 rounded-xl border border-white/10 object-cover bg-slate-800 shrink-0 shadow-sm"
                     />
                   ) : (
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-white/10 bg-slate-800 flex items-center justify-center text-white/50 text-2xl font-semibold shrink-0 shadow-md">
+                    <div className="w-14 h-14 rounded-xl border border-white/10 bg-slate-800 flex items-center justify-center text-slate-400 text-lg font-semibold shrink-0">
                       {marketerName.substring(0, 1).toUpperCase()}
                     </div>
                   )}
@@ -833,32 +908,32 @@ export default function MarketingDashboardClient({ session }) {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-center sm:justify-start gap-2">
                       <h2 
                         onClick={handleViewHierarchy}
-                        className="text-2xl sm:text-3xl font-semibold tracking-tight hover:text-indigo-300 cursor-pointer flex items-center justify-center sm:justify-start gap-2 group transition-colors select-none"
+                        className="text-xl sm:text-2xl font-semibold tracking-tight hover:text-blue-400 cursor-pointer flex items-center justify-center sm:justify-start gap-2 group transition-colors select-none"
                         title="Click to view complete team hierarchy"
                       >
                         Welcome back, {marketerName}
-                        <FolderTree size={20} className="text-slate-400 group-hover:text-indigo-300 transition-colors shrink-0" />
+                        <FolderTree size={18} className="text-slate-500 group-hover:text-blue-400 transition-colors shrink-0" />
                       </h2>
-                      <span className="px-2.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 w-fit mx-auto sm:mx-0">
+                      <span className="px-2.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20 w-fit mx-auto sm:mx-0">
                         {marketerRole === "marketing" ? "Director" : "Manager"}
                       </span>
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-400 font-normal leading-relaxed truncate">
+                    <p className="text-xs text-slate-400 font-normal truncate">
                       {currentUser.email} {currentUser.phone ? `• ${currentUser.phone}` : ""}
                     </p>
-                    <p className="text-[11px] sm:text-xs text-slate-500 font-normal leading-relaxed max-w-xl">
+                    <p className="text-[11px] sm:text-xs text-slate-400 font-normal leading-relaxed max-w-xl">
                       Manage your affiliate network hierarchy, track commission shares, and monitor hardware onboarding metrics. Click your name to view full team hierarchy.
                     </p>
                   </div>
                 </div>
                 
-                <div className="flex sm:flex-row flex-col gap-2.5 sm:gap-3 w-full md:w-auto shrink-0">
+                <div className="flex sm:flex-row flex-col gap-2.5 w-full lg:w-auto shrink-0">
                   <button 
                     onClick={() => { fetchReferrals(); fetchTeam(); toast.success("Refreshed data!"); }}
-                    className="w-full sm:w-11 sm:h-11 py-2.5 sm:py-0 bg-white/5 hover:bg-white/10 text-white rounded-xl flex items-center justify-center border border-white/10 transition-all active:scale-95 cursor-pointer shrink-0 font-semibold text-xs"
+                    className="w-full sm:w-auto px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-95 cursor-pointer font-semibold text-xs"
                     title="Refresh stats"
                   >
-                    <RefreshCw size={15} className="mr-2 sm:mr-0" /> <span className="inline sm:hidden">Refresh Stats</span>
+                    <RefreshCw size={13} /> Refresh Stats
                   </button>
                   <button
                     onClick={() => {
@@ -874,9 +949,9 @@ export default function MarketingDashboardClient({ session }) {
                       });
                       setShowAddModal(true);
                     }}
-                    className="w-full sm:w-auto px-5 py-2.5 sm:py-0 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer border border-blue-500"
+                    className="w-full sm:w-auto px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer border border-blue-600"
                   >
-                    <Plus size={15} /> Add Team Member
+                    <Plus size={14} /> Add Team Member
                   </button>
                 </div>
               </div>
@@ -885,91 +960,105 @@ export default function MarketingDashboardClient({ session }) {
         {/* UNIQUE REFERRAL LINK BOX */}
         <CopyLinkBox marketingCode={marketerId} marketerName={currentUser.name} />
 
-        {/* METRICS DASHBOARD */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
-          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/70 shadow-sm flex items-center gap-4 hover:border-slate-350 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-50 text-blue-600 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm shrink-0">
-              <Users size={20} className="sm:w-6 sm:h-6" />
+        {/* MOBILE COMPACT STATS GRID */}
+        <div className="grid grid-cols-2 md:hidden gap-3.5">
+          <div className="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm flex items-center gap-3">
+            <div className="w-9 h-9 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
+              <Users size={16} />
             </div>
             <div>
-              <p className="text-[9px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-0.5">Hierarchy Signups</p>
-              <p className="text-2xl sm:text-3xl font-semibold text-slate-900 leading-none mt-0.5 font-sans">
-                {loadingReferrals ? <span className="inline-block w-8 h-5 bg-slate-100 rounded animate-pulse" /> : referrals.length}
-              </p>
+              <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Signups</p>
+              <p className="text-base font-semibold text-slate-900 leading-none">{loadingReferrals ? "..." : referrals.length}</p>
+            </div>
+          </div>
+          <div className="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm flex items-center gap-3">
+            <div className="w-9 h-9 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center shrink-0">
+              <CheckCircle2 size={16} />
+            </div>
+            <div>
+              <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Deployments</p>
+              <p className="text-base font-semibold text-slate-900 leading-none">{loadingReferrals ? "..." : activeGoogleLinks}</p>
             </div>
           </div>
           
-          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/70 shadow-sm flex items-center gap-4 hover:border-slate-350 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-50 text-emerald-600 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm shrink-0">
-              <CheckCircle2 size={20} className="sm:w-6 sm:h-6" />
+          <div className="bg-slate-900 text-white p-4 rounded-xl border border-slate-800 shadow-sm col-span-2 flex justify-between items-center relative overflow-hidden">
+            <div className="absolute right-0 top-0 opacity-10 -mr-4 pointer-events-none">
+              <Coins size={80} />
             </div>
             <div>
-              <p className="text-[9px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-0.5">Active Deployments</p>
-              <p className="text-2xl sm:text-3xl font-semibold text-slate-900 leading-none mt-0.5 font-sans">
-                {loadingReferrals ? <span className="inline-block w-8 h-5 bg-slate-100 rounded animate-pulse" /> : activeGoogleLinks}
+              <p className="text-[8px] font-semibold text-indigo-200 uppercase tracking-wider mb-0.5">
+                {marketerRole === "marketing" ? "Net Director Share" : "Calculated Balance"}
+              </p>
+              <p className="text-xl font-semibold text-white leading-none mt-1">₹{netOverride.toLocaleString()}</p>
+            </div>
+            {marketerRole === "marketing" && (
+              <div className="text-right">
+                <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Gross Pool</p>
+                <p className="text-xs font-semibold text-indigo-300 leading-none mt-1">₹{grossBalance.toLocaleString()}</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* DESKTOP RESPONSIVE STATS GRID */}
+        <div className="hidden md:grid grid-cols-4 gap-6">
+          <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm flex items-center gap-4 hover:border-slate-350 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300">
+            <div className="w-11 h-11 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-sm shrink-0">
+              <Coins size={20} />
+            </div>
+            <div>
+              <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest mb-0.5">Gross Balance</p>
+              <p className="text-2xl font-semibold text-slate-900 leading-none mt-0.5">
+                ₹{grossBalance.toLocaleString()}
               </p>
             </div>
           </div>
 
-          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/70 shadow-sm flex items-center gap-4 hover:border-slate-350 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 col-span-2 sm:col-span-1">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-50 text-purple-600 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm shrink-0">
-              <TrendingUp size={20} className="sm:w-6 sm:h-6" />
+          <div className="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 shadow-sm flex items-center gap-4 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 relative overflow-hidden">
+            <div className="absolute right-0 top-0 opacity-10 -mr-4 pointer-events-none">
+              <Coins size={70} />
+            </div>
+            <div className="w-11 h-11 bg-white/10 text-indigo-300 rounded-xl flex items-center justify-center shrink-0">
+              <TrendingUp size={20} />
+            </div>
+            <div className="relative z-10">
+              <p className="text-[9px] font-semibold text-indigo-200 uppercase tracking-widest mb-0.5">
+                {marketerRole === "marketing" ? "Net Override" : "Net Balance"}
+              </p>
+              <p className="text-2xl font-semibold text-white leading-none mt-0.5">
+                ₹{netOverride.toLocaleString()}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm flex items-center gap-4 hover:border-slate-350 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300">
+            <div className="w-11 h-11 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center shadow-sm shrink-0">
+              <Users size={20} />
             </div>
             <div>
-              <p className="text-[9px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-0.5">Conversion Share</p>
-              <p className="text-2xl sm:text-3xl font-semibold text-slate-900 leading-none mt-0.5 font-sans">
-                {loadingReferrals ? <span className="inline-block w-8 h-5 bg-slate-100 rounded animate-pulse" /> : `${conversionRate}%`}
+              <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest mb-0.5">Hierarchy Signups</p>
+              <p className="text-2xl font-semibold text-slate-900 leading-none mt-0.5">
+                {loadingReferrals ? "..." : referrals.length}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm flex items-center gap-4 hover:border-slate-350 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300">
+            <div className="w-11 h-11 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shadow-sm shrink-0">
+              <CheckCircle2 size={20} />
+            </div>
+            <div>
+              <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest mb-0.5">Active Deployments</p>
+              <p className="text-2xl font-semibold text-slate-900 leading-none mt-0.5">
+                {loadingReferrals ? "..." : activeGoogleLinks}
               </p>
             </div>
           </div>
         </div>
+              </>
+            )}
 
-        {/* TABS SELECTOR */}
-        <div className="bg-slate-100/90 p-1.5 rounded-2xl flex gap-1.5 overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-1.5 whitespace-nowrap border border-slate-200/40 shadow-inner">
-          <button
-            onClick={() => setActiveTab("referrals")}
-            className={`py-2 px-4 sm:px-6 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer shrink-0 rounded-xl ${
-              activeTab === "referrals"
-                ? "bg-white text-blue-600 shadow-sm border border-slate-200/50"
-                : "text-slate-500 hover:text-slate-800 hover:bg-slate-200/50"
-            }`}
-          >
-            <Store size={15} /> Referred Clients
-          </button>
-          <button
-            onClick={() => setActiveTab("team")}
-            className={`py-2 px-4 sm:px-6 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer shrink-0 rounded-xl ${
-              activeTab === "team"
-                ? "bg-white text-blue-600 shadow-sm border border-slate-200/50"
-                : "text-slate-500 hover:text-slate-800 hover:bg-slate-200/50"
-            }`}
-          >
-            <Users size={15} /> Team Network ({team.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("payments")}
-            className={`py-2 px-4 sm:px-6 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer shrink-0 rounded-xl ${
-              activeTab === "payments"
-                ? "bg-white text-blue-600 shadow-sm border border-slate-200/50"
-                : "text-slate-500 hover:text-slate-800 hover:bg-slate-200/50"
-            }`}
-          >
-            <Coins size={15} /> Payments
-          </button>
-          <button
-            onClick={() => {
-              setProfileForm({ name: currentUser.name, email: currentUser.email, image: currentUser.image, phone: currentUser.phone, upiId: currentUser.upiId });
-              setActiveTab("profile");
-            }}
-            className={`py-2 px-4 sm:px-6 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer shrink-0 rounded-xl ${
-              activeTab === "profile"
-                ? "bg-white text-blue-600 shadow-sm border border-slate-200/50"
-                : "text-slate-500 hover:text-slate-800 hover:bg-slate-200/50"
-            }`}
-          >
-            <User size={15} /> My Profile
-          </button>
-        </div>
+
 
         {/* TAB CONTENTS */}
         <div className="bg-transparent sm:bg-white sm:border sm:border-slate-200/80 sm:rounded-2xl sm:shadow-sm overflow-hidden">
@@ -1757,6 +1846,7 @@ export default function MarketingDashboardClient({ session }) {
           </>
         )}
       </main>
+      </div>
 
       {/* ADD MEMBER MODAL */}
       {showAddModal && (
@@ -2154,6 +2244,63 @@ export default function MarketingDashboardClient({ session }) {
           />
         </div>
       )}
+
+      {/* MOBILE BOTTOM NAVBAR */}
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 md:hidden bg-slate-950/85 backdrop-blur-lg border border-white/10 rounded-full shadow-2xl h-14 px-3 flex justify-between items-center w-[90%] max-w-[360px] transition-all">
+        <button
+          onClick={() => setActiveTab("referrals")}
+          className={`flex items-center justify-center h-10 w-16 rounded-full transition-all duration-300 cursor-pointer ${
+            activeTab === "referrals" ? "bg-white/15 text-white" : "text-slate-400 hover:text-slate-200"
+          }`}
+          title="Referred Clients"
+        >
+          <Users size={20} />
+        </button>
+        <button
+          onClick={() => setActiveTab("team")}
+          className={`flex items-center justify-center h-10 w-16 rounded-full transition-all duration-300 cursor-pointer ${
+            activeTab === "team" ? "bg-white/15 text-white" : "text-slate-400 hover:text-slate-200"
+          }`}
+          title="Team Network"
+        >
+          <Network size={20} />
+        </button>
+        <button
+          onClick={() => setActiveTab("payments")}
+          className={`flex items-center justify-center h-10 w-16 rounded-full transition-all duration-300 cursor-pointer ${
+            activeTab === "payments" ? "bg-white/15 text-white" : "text-slate-400 hover:text-slate-200"
+          }`}
+          title="Payments"
+        >
+          <Wallet size={20} />
+        </button>
+        <button
+          onClick={() => {
+            setProfileForm({ name: currentUser.name, email: currentUser.email, image: currentUser.image, phone: currentUser.phone, upiId: currentUser.upiId });
+            setActiveTab("profile");
+          }}
+          className={`flex items-center justify-center h-10 w-16 rounded-full transition-all duration-300 cursor-pointer ${
+            activeTab === "profile" ? "bg-white/15 text-white" : "text-slate-400 hover:text-slate-200"
+          }`}
+          title="Profile"
+        >
+          {currentUser.image ? (
+            <img 
+              src={currentUser.image} 
+              className={`w-6 h-6 rounded-full object-cover border transition-all ${
+                activeTab === "profile" ? "border-white" : "border-white/20"
+              }`} 
+              alt="" 
+            />
+          ) : (
+            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold transition-all ${
+              activeTab === "profile" ? "bg-white text-slate-900 border border-white" : "bg-slate-800 text-slate-300 border border-white/10"
+            }`}>
+              {currentUser.name?.[0]?.toUpperCase()}
+            </div>
+          )}
+        </button>
+      </div>
 
     </div>
   );
