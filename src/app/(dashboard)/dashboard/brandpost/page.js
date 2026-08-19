@@ -1,14 +1,6 @@
 
 "use client";
 
-/* ============================================================================
-   BRANDPOST STUDIO — Real Photo Backgrounds + Direct Social Sharing
-   - Upload your own shop photos as background
-   - Converts photo into a branded post (text + overlay)
-   - Direct share via Web Share API (Instagram / WhatsApp / Facebook)
-   - No fake/dummy stats — only your real business data
-   ========================================================================== */
-
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   Sparkles, Calendar, Gift, Lightbulb, Heart, Rocket, Copy, Download, Share2,
@@ -497,6 +489,10 @@ export default function BrandPostStudio() {
     </div>
   );
 }
+
+
+
+
 
 // "use client";
 
@@ -2603,6 +2599,2329 @@ export default function BrandPostStudio() {
 //           )
 //         }
 //         className="w-full mt-3 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"
+//       />
+//     </div>
+//   );
+// }
+
+
+
+// "use client";
+
+// import {
+//   useEffect,
+//   useMemo,
+//   useRef,
+//   useState,
+// } from "react";
+
+// import {
+//   Sparkles,
+//   Calendar,
+//   Copy,
+//   Download,
+//   Share2,
+//   CheckCircle2,
+//   MessageCircle,
+//   RefreshCw,
+//   KeyRound,
+//   MapPin,
+//   Palette,
+//   LayoutTemplate,
+//   Upload,
+//   X,
+//   Sliders,
+//   Image as ImageIcon,
+//   Send,
+//   Instagram,
+//   Facebook,
+//   Loader2,
+//   Wand2,
+//   Type,
+//   Search,
+//   Hash,
+//   Phone,
+//   Globe,
+//   RotateCcw,
+//   Move,
+//   Save,
+//   ChevronRight,
+// } from "lucide-react";
+
+// /*
+// |--------------------------------------------------------------------------
+// | DEFAULT DESIGN SETTINGS
+// |--------------------------------------------------------------------------
+// */
+
+// const DEFAULT_SETTINGS = {
+//   backgroundMode: "random",
+//   backgroundKey: "",
+
+//   textColor: "#111827",
+//   secondaryTextColor: "#475569",
+//   accentColor: "#3182ce",
+
+//   headlineX: 540,
+//   headlineY: 420,
+
+//   subtitleX: 540,
+//   subtitleY: 610,
+
+//   businessNameX: 235,
+//   businessNameY: 90,
+
+//   logoX: 75,
+//   logoY: 55,
+
+//   ctaX: 390,
+//   ctaY: 730,
+// };
+
+// /*
+// |--------------------------------------------------------------------------
+// | POSITION LIMITS
+// |--------------------------------------------------------------------------
+// */
+
+// const POSITION_LIMITS = {
+//   headlineX: {
+//     min: 0,
+//     max: 1080,
+//   },
+
+//   headlineY: {
+//     min: 0,
+//     max: 1000,
+//   },
+
+//   subtitleX: {
+//     min: 0,
+//     max: 1080,
+//   },
+
+//   subtitleY: {
+//     min: 0,
+//     max: 1000,
+//   },
+
+//   businessNameX: {
+//     min: 0,
+//     max: 1080,
+//   },
+
+//   businessNameY: {
+//     min: 0,
+//     max: 1000,
+//   },
+
+//   logoX: {
+//     min: 0,
+//     max: 960,
+//   },
+
+//   logoY: {
+//     min: 0,
+//     max: 960,
+//   },
+
+//   ctaX: {
+//     min: 0,
+//     max: 780,
+//   },
+
+//   ctaY: {
+//     min: 0,
+//     max: 1000,
+//   },
+// };
+
+// /*
+// |--------------------------------------------------------------------------
+// | PAGE
+// |--------------------------------------------------------------------------
+// */
+
+// export default function BrandPostStudio() {
+//   const fileInputRef =
+//     useRef(null);
+
+//   const [business, setBusiness] =
+//     useState(null);
+
+//   const [posts, setPosts] =
+//     useState([]);
+
+//   const [selectedPostIndex, setSelectedPostIndex] =
+//     useState(0);
+
+//   const [settings, setSettings] =
+//     useState(DEFAULT_SETTINGS);
+
+//   const [headline, setHeadline] =
+//     useState("");
+
+//   const [subtitle, setSubtitle] =
+//     useState("");
+
+//   const [cta, setCta] =
+//     useState("");
+
+//   const [loading, setLoading] =
+//     useState(true);
+
+//   const [loadingPosts, setLoadingPosts] =
+//     useState(false);
+
+//   const [generating, setGenerating] =
+//     useState(false);
+
+//   const [uploading, setUploading] =
+//     useState(false);
+
+//   const [sharing, setSharing] =
+//     useState("");
+
+//   const [toast, setToast] =
+//     useState("");
+
+//   const [error, setError] =
+//     useState("");
+
+//   const [showDesign, setShowDesign] =
+//     useState(true);
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | CURRENT POST
+//   |--------------------------------------------------------------------------
+//   */
+
+//   const currentPost =
+//     posts[
+//       selectedPostIndex
+//     ] || null;
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | INITIAL LOAD
+//   |--------------------------------------------------------------------------
+//   */
+
+//   useEffect(() => {
+//     initialize();
+//   }, []);
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | SYNC SELECTED POST -> EDITOR
+//   |--------------------------------------------------------------------------
+//   */
+
+//   useEffect(() => {
+//     if (!currentPost) {
+//       return;
+//     }
+
+//     setHeadline(
+//       currentPost.headline ||
+//         ""
+//     );
+
+//     setSubtitle(
+//       currentPost.subtitle ||
+//         ""
+//     );
+
+//     setCta(
+//       currentPost.cta ||
+//         ""
+//     );
+
+//     setSettings((previous) => ({
+//       ...previous,
+
+//       backgroundKey:
+//         currentPost.backgroundR2Key ||
+//         "",
+
+//       textColor:
+//         currentPost.textColor ||
+//         previous.textColor,
+
+//       secondaryTextColor:
+//         currentPost.secondaryTextColor ||
+//         previous.secondaryTextColor,
+
+//       accentColor:
+//         currentPost.accentColor ||
+//         business?.brandColor ||
+//         previous.accentColor,
+
+//       headlineX:
+//         currentPost.headlineX ??
+//         previous.headlineX,
+
+//       headlineY:
+//         currentPost.headlineY ??
+//         previous.headlineY,
+
+//       subtitleX:
+//         currentPost.subtitleX ??
+//         previous.subtitleX,
+
+//       subtitleY:
+//         currentPost.subtitleY ??
+//         previous.subtitleY,
+
+//       businessNameX:
+//         currentPost.businessNameX ??
+//         previous.businessNameX,
+
+//       businessNameY:
+//         currentPost.businessNameY ??
+//         previous.businessNameY,
+
+//       logoX:
+//         currentPost.logoX ??
+//         previous.logoX,
+
+//       logoY:
+//         currentPost.logoY ??
+//         previous.logoY,
+
+//       ctaX:
+//         currentPost.ctaX ??
+//         previous.ctaX,
+
+//       ctaY:
+//         currentPost.ctaY ??
+//         previous.ctaY,
+//     }));
+//   }, [
+//     currentPost,
+//     business,
+//   ]);
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | INITIALIZE
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function initialize() {
+//     try {
+//       setLoading(true);
+//       setError("");
+
+//       const response =
+//         await fetch(
+//           "/api/dashboard/metrics",
+//           {
+//             credentials:
+//               "same-origin",
+//             cache: "no-store",
+//           }
+//         );
+
+//       const data =
+//         await response.json();
+
+//       if (
+//         !response.ok ||
+//         !data.business?.id
+//       ) {
+//         throw new Error(
+//           data?.error ||
+//             "Unable to load business."
+//         );
+//       }
+
+//       setBusiness(
+//         data.business
+//       );
+
+//       await loadPosts(
+//         data.business.id,
+//         true
+//       );
+//     } catch (err) {
+//       console.error(
+//         "BRANDPOST INIT:",
+//         err
+//       );
+
+//       setError(
+//         err?.message ||
+//           "Unable to load BrandPost Studio."
+//       );
+//     } finally {
+//       setLoading(false);
+//     }
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | LOAD TODAY'S POSTS
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function loadPosts(
+//     businessId,
+//     autoGenerate = false
+//   ) {
+//     try {
+//       setLoadingPosts(true);
+//       setError("");
+
+//       const response =
+//         await fetch(
+//           `/api/brandpost/today?businessId=${businessId}`,
+//           {
+//             credentials:
+//               "same-origin",
+//             cache: "no-store",
+//           }
+//         );
+
+//       const data =
+//         await response.json();
+
+//       if (
+//         !response.ok ||
+//         !data.success
+//       ) {
+//         throw new Error(
+//           data?.error ||
+//             "Unable to load today's posts."
+//         );
+//       }
+
+//       const result =
+//         Array.isArray(
+//           data.posts
+//         )
+//           ? data.posts
+//           : data.post
+//             ? [data.post]
+//             : [];
+
+//       const ordered =
+//         [...result].sort(
+//           (a, b) =>
+//             Number(
+//               a.postNumber || 1
+//             ) -
+//             Number(
+//               b.postNumber || 1
+//             )
+//         );
+
+//       setPosts(ordered);
+
+//       if (ordered.length) {
+//         setSelectedPostIndex(
+//           (current) =>
+//             Math.min(
+//               current,
+//               ordered.length - 1
+//             )
+//         );
+
+//         return;
+//       }
+
+//       if (autoGenerate) {
+//         await generatePosts(
+//           businessId,
+//           false
+//         );
+//       }
+//     } catch (err) {
+//       console.error(
+//         "LOAD POSTS:",
+//         err
+//       );
+
+//       setError(
+//         err?.message ||
+//           "Unable to load today's posts."
+//       );
+//     } finally {
+//       setLoadingPosts(false);
+//     }
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | GENERATE POSTS
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function generatePosts(
+//     businessId,
+//     regenerate = false,
+//     selectedPostNumber = null
+//   ) {
+//     try {
+//       setGenerating(true);
+//       setError("");
+//       setToast("");
+
+//       const response =
+//         await fetch(
+//           "/api/brandpost/generate",
+//           {
+//             method: "POST",
+//             headers: {
+//               "Content-Type":
+//                 "application/json",
+//             },
+//             credentials:
+//               "same-origin",
+//             body: JSON.stringify({
+//               businessId,
+
+//               postCount: 2,
+
+//               regenerate,
+
+//               regeneratePostNumber:
+//                 selectedPostNumber,
+
+//               /*
+//                * User's content changes.
+//                * The backend should use these
+//                * only for the selected post.
+//                */
+//               content:
+//                 regenerate
+//                   ? {
+//                       headline,
+//                       subtitle,
+//                       cta,
+//                     }
+//                   : undefined,
+
+//               /*
+//                * User's design settings.
+//                */
+//               settings: {
+//                 ...settings,
+
+//                 /*
+//                  * Random means backend
+//                  * chooses a BrandSync background.
+//                  */
+//                 backgroundMode:
+//                   settings.backgroundMode,
+
+//                 backgroundKey:
+//                   settings.backgroundKey ||
+//                   null,
+//               },
+//             }),
+//           }
+//         );
+
+//       const data =
+//         await response.json();
+
+//       if (
+//         !response.ok ||
+//         !data.success
+//       ) {
+//         throw new Error(
+//           data?.error ||
+//             "Post generation failed."
+//         );
+//       }
+
+//       await reloadPosts(
+//         businessId
+//       );
+
+//       showToast(
+//         regenerate
+//           ? "Post regenerated successfully."
+//           : "Today's posts are ready."
+//       );
+//     } catch (err) {
+//       console.error(
+//         "GENERATE POSTS:",
+//         err
+//       );
+
+//       setError(
+//         err?.message ||
+//           "Unable to generate posts."
+//       );
+//     } finally {
+//       setGenerating(false);
+//     }
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | RELOAD
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function reloadPosts(
+//     businessId
+//   ) {
+//     const response =
+//       await fetch(
+//         `/api/brandpost/today?businessId=${businessId}`,
+//         {
+//           credentials:
+//             "same-origin",
+//           cache: "no-store",
+//         }
+//       );
+
+//     const data =
+//       await response.json();
+
+//     if (
+//       !response.ok ||
+//       !data.success
+//     ) {
+//       return;
+//     }
+
+//     const result =
+//       Array.isArray(
+//         data.posts
+//       )
+//         ? data.posts
+//         : data.post
+//           ? [data.post]
+//           : [];
+
+//     const ordered =
+//       [...result].sort(
+//         (a, b) =>
+//           Number(
+//             a.postNumber || 1
+//           ) -
+//           Number(
+//             b.postNumber || 1
+//           )
+//       );
+
+//     setPosts(ordered);
+
+//     setSelectedPostIndex(
+//       (current) =>
+//         Math.min(
+//           current,
+//           Math.max(
+//             ordered.length - 1,
+//             0
+//           )
+//         )
+//     );
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | REFRESH
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function refresh() {
+//     if (!business?.id) {
+//       return;
+//     }
+
+//     setError("");
+//     setToast("");
+
+//     await reloadPosts(
+//       business.id
+//     );
+
+//     showToast(
+//       "Today's posts refreshed."
+//     );
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | REGENERATE SELECTED
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function regenerateSelected() {
+//     if (
+//       !business?.id ||
+//       !currentPost
+//     ) {
+//       return;
+//     }
+
+//     await generatePosts(
+//       business.id,
+//       true,
+//       currentPost.postNumber
+//     );
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | APPLY DESIGN / CONTENT
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function applyChanges() {
+//     if (
+//       !business?.id ||
+//       !currentPost
+//     ) {
+//       return;
+//     }
+
+//     await generatePosts(
+//       business.id,
+//       true,
+//       currentPost.postNumber
+//     );
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | CONTENT CHANGE
+//   |--------------------------------------------------------------------------
+//   */
+
+//   function updateContent(
+//     field,
+//     value
+//   ) {
+//     if (field === "headline") {
+//       setHeadline(value);
+//     }
+
+//     if (field === "subtitle") {
+//       setSubtitle(value);
+//     }
+
+//     if (field === "cta") {
+//       setCta(value);
+//     }
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | SETTINGS
+//   |--------------------------------------------------------------------------
+//   */
+
+//   function updateSetting(
+//     field,
+//     value
+//   ) {
+//     setSettings(
+//       (previous) => ({
+//         ...previous,
+//         [field]: value,
+//       })
+//     );
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | UPLOAD CUSTOM BACKGROUND
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function uploadCustomBackground(
+//     event
+//   ) {
+//     const file =
+//       event.target.files?.[0];
+
+//     if (!file) {
+//       return;
+//     }
+
+//     try {
+//       setUploading(true);
+//       setError("");
+
+//       if (
+//         !file.type.startsWith(
+//           "image/"
+//         )
+//       ) {
+//         throw new Error(
+//           "Please select a valid image."
+//         );
+//       }
+
+//       if (
+//         file.size >
+//         10 * 1024 * 1024
+//       ) {
+//         throw new Error(
+//           "Maximum background size is 10MB."
+//         );
+//       }
+
+// const formData =
+//   new FormData();
+
+// formData.append(
+//   "file",
+//   file
+// );
+
+// formData.append(
+//   "businessId",
+//   String(business.id)
+// );
+
+// const response =
+//   await fetch(
+//     "/api/brandpost/backgrounds/upload",
+//     {
+//       method: "POST",
+//       body: formData,
+//       credentials: "same-origin",
+//     }
+//   );
+
+//       const data =
+//         await response.json();
+
+//       if (
+//         !response.ok ||
+//         !data.success
+//       ) {
+//         throw new Error(
+//           data?.error ||
+//             "Background upload failed."
+//         );
+//       }
+
+//       updateSetting(
+//         "backgroundMode",
+//         "custom"
+//       );
+
+//       updateSetting(
+//         "backgroundKey",
+//         data.key ||
+//           data.r2ObjectKey
+//       );
+
+//       showToast(
+//         "Your background was uploaded."
+//       );
+//     } catch (err) {
+//       console.error(
+//         "BACKGROUND UPLOAD:",
+//         err
+//       );
+
+//       setError(
+//         err?.message ||
+//           "Unable to upload background."
+//       );
+//     } finally {
+//       setUploading(false);
+
+//       event.target.value = "";
+//     }
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | RESET DESIGN
+//   |--------------------------------------------------------------------------
+//   */
+
+//   function resetDesign() {
+//     setSettings({
+//       ...DEFAULT_SETTINGS,
+
+//       accentColor:
+//         business?.brandColor ||
+//         DEFAULT_SETTINGS.accentColor,
+//     });
+
+//     showToast(
+//       "Design settings reset."
+//     );
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | DOWNLOAD PNG
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function downloadPng(
+//     post = currentPost
+//   ) {
+//     if (!post?.id) {
+//       setError(
+//         "Poster is not ready."
+//       );
+//       return;
+//     }
+
+//     try {
+//       setError("");
+
+//       const response =
+//         await fetch(
+//           `/api/brandpost/image/${post.id}?format=png`,
+//           {
+//             cache: "no-store",
+//           }
+//         );
+
+//       if (!response.ok) {
+//         throw new Error(
+//           "PNG download failed."
+//         );
+//       }
+
+//       const blob =
+//         await response.blob();
+
+//       const url =
+//         URL.createObjectURL(
+//           blob
+//         );
+
+//       const link =
+//         document.createElement(
+//           "a"
+//         );
+
+//       link.href = url;
+
+//       link.download =
+//         `brandsync-${post.postDate}-post-${post.postNumber || 1}.png`;
+
+//       document.body.appendChild(
+//         link
+//       );
+
+//       link.click();
+
+//       link.remove();
+
+//       URL.revokeObjectURL(url);
+
+//       showToast(
+//         "PNG downloaded."
+//       );
+//     } catch (err) {
+//       setError(
+//         err?.message ||
+//           "Unable to download PNG."
+//       );
+//     }
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | CAPTION
+//   |--------------------------------------------------------------------------
+//   */
+
+//   function buildShareText(
+//     post
+//   ) {
+//     return [
+//       post?.caption,
+
+//       Array.isArray(
+//         post?.hashtags
+//       )
+//         ? post.hashtags.join(
+//             " "
+//           )
+//         : "",
+//     ]
+//       .filter(Boolean)
+//       .join("\n\n");
+//   }
+
+//   async function copyCaption() {
+//     try {
+//       await navigator.clipboard.writeText(
+//         buildShareText(
+//           currentPost
+//         )
+//       );
+
+//       showToast(
+//         "Caption copied."
+//       );
+//     } catch {
+//       setError(
+//         "Unable to copy caption."
+//       );
+//     }
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | NATIVE SHARE
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function nativeShare(
+//     post = currentPost
+//   ) {
+//     if (!post?.id) {
+//       return;
+//     }
+
+//     try {
+//       setSharing("native");
+
+//       const response =
+//         await fetch(
+//           `/api/brandpost/image/${post.id}?format=png`,
+//           {
+//             cache: "no-store",
+//           }
+//         );
+
+//       if (!response.ok) {
+//         throw new Error(
+//           "Unable to prepare image."
+//         );
+//       }
+
+//       const blob =
+//         await response.blob();
+
+//       const file =
+//         new File(
+//           [blob],
+//           `brandsync-${post.postNumber || 1}.png`,
+//           {
+//             type:
+//               "image/png",
+//           }
+//         );
+
+//       const shareData = {
+//         files: [file],
+//         title:
+//           post.headline ||
+//           "BrandSync Post",
+//         text:
+//           buildShareText(post),
+//       };
+
+//       if (
+//         navigator.canShare &&
+//         navigator.canShare({
+//           files: [file],
+//         })
+//       ) {
+//         await navigator.share(
+//           shareData
+//         );
+
+//         showToast(
+//           "Share sheet opened."
+//         );
+
+//         return;
+//       }
+
+//       await navigator.clipboard.writeText(
+//         buildShareText(post)
+//       );
+
+//       showToast(
+//         "Caption copied. Download the PNG to share the image."
+//       );
+//     } catch (err) {
+//       if (
+//         err?.name ===
+//         "AbortError"
+//       ) {
+//         return;
+//       }
+
+//       setError(
+//         err?.message ||
+//           "Unable to share."
+//       );
+//     } finally {
+//       setSharing("");
+//     }
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | WHATSAPP
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function shareWhatsApp(
+//     post = currentPost
+//   ) {
+//     try {
+//       await nativeShare(
+//         post
+//       );
+//     } catch {
+//       window.open(
+//         `https://wa.me/?text=${encodeURIComponent(
+//           buildShareText(post)
+//         )}`,
+//         "_blank",
+//         "noopener,noreferrer"
+//       );
+//     }
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | FACEBOOK
+//   |--------------------------------------------------------------------------
+//   */
+
+//   function shareFacebook(
+//     post = currentPost
+//   ) {
+//     const publicUrl =
+//       post?.publicImageUrl ||
+//       window.location.href;
+
+//     window.open(
+//       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+//         publicUrl
+//       )}`,
+//       "_blank",
+//       "noopener,noreferrer,width=720,height=640"
+//     );
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | INSTAGRAM
+//   |--------------------------------------------------------------------------
+//   */
+
+//   async function shareInstagram(
+//     post = currentPost
+//   ) {
+//     await nativeShare(post);
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | TOAST
+//   |--------------------------------------------------------------------------
+//   */
+
+//   function showToast(
+//     message
+//   ) {
+//     setToast(message);
+
+//     setTimeout(() => {
+//       setToast("");
+//     }, 3000);
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | BUSINESS KEYWORDS
+//   |--------------------------------------------------------------------------
+//   */
+
+//   const keywords =
+//     useMemo(() => {
+//       if (
+//         !business?.autoKeywords
+//       ) {
+//         return [];
+//       }
+
+//       try {
+//         const parsed =
+//           JSON.parse(
+//             business.autoKeywords
+//           );
+
+//         if (
+//           Array.isArray(
+//             parsed
+//           )
+//         ) {
+//           return parsed;
+//         }
+//       } catch {
+//         // CSV fallback
+//       }
+
+//       return String(
+//         business.autoKeywords
+//       )
+//         .split(",")
+//         .map(
+//           (item) =>
+//             item.trim()
+//         )
+//         .filter(Boolean);
+//     }, [business]);
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | DATE
+//   |--------------------------------------------------------------------------
+//   */
+
+//   const dateLabel =
+//     new Intl.DateTimeFormat(
+//       "en-IN",
+//       {
+//         timeZone:
+//           "Asia/Kolkata",
+//         day: "numeric",
+//         month: "short",
+//         year: "numeric",
+//       }
+//     ).format(new Date());
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | LOADING
+//   |--------------------------------------------------------------------------
+//   */
+
+//   if (loading) {
+//     return (
+//       <main className="w-full max-w-[1450px] mx-auto px-4 sm:px-6 py-16">
+//         <div className="min-h-[500px] flex items-center justify-center flex-col">
+//           <Loader2
+//             size={34}
+//             className="animate-spin text-[#3182ce]"
+//           />
+
+//           <p className="mt-4 text-sm font-bold text-slate-500">
+//             Loading BrandPost Studio...
+//           </p>
+//         </div>
+//       </main>
+//     );
+//   }
+
+//   /*
+//   |--------------------------------------------------------------------------
+//   | MAIN
+//   |--------------------------------------------------------------------------
+//   */
+
+//   return (
+//     <div className="w-full max-w-[1450px] mx-auto px-4 sm:px-6 pb-20">
+
+//       {/* TOAST */}
+//       {toast && (
+//         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[100] bg-slate-950 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2">
+//           <CheckCircle2
+//             size={14}
+//             className="text-emerald-400"
+//           />
+//           {toast}
+//         </div>
+//       )}
+
+//       {/* ERROR */}
+//       {error && (
+//         <div className="mb-5 rounded-xl bg-rose-50 border border-rose-100 px-4 py-3 text-xs font-bold text-rose-700">
+//           {error}
+
+//           <button
+//             type="button"
+//             onClick={() =>
+//               setError("")
+//             }
+//             className="ml-3"
+//           >
+//             <X size={13} />
+//           </button>
+//         </div>
+//       )}
+
+//       {/* HEADER */}
+//       <div className="pt-3 pb-6">
+
+//         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+
+//           <div>
+
+//             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-600 border border-violet-100 rounded-full text-[10px] font-extrabold uppercase tracking-widest">
+//               <Sparkles size={12} />
+//               BrandPost Studio
+//             </div>
+
+//             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-3">
+//               Create Your Daily Posts
+//             </h1>
+
+//             <p className="text-xs sm:text-sm text-slate-500 font-medium mt-2 max-w-2xl">
+//               Two business-specific posts every day using your BrandSync content strategy and R2 design backgrounds.
+//             </p>
+
+//           </div>
+
+//           <div className="flex flex-wrap gap-2">
+
+//             <div className="px-3 py-2 rounded-xl bg-white border border-slate-200 flex items-center gap-2">
+//               <Calendar
+//                 size={13}
+//                 className="text-[#3182ce]"
+//               />
+
+//               <span className="text-[10px] font-bold text-slate-500">
+//                 {dateLabel}
+//               </span>
+//             </div>
+
+//             <button
+//               type="button"
+//               onClick={refresh}
+//               disabled={
+//                 loadingPosts ||
+//                 generating
+//               }
+//               className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-2 disabled:opacity-50"
+//             >
+//               <RefreshCw
+//                 size={13}
+//               />
+//               Refresh
+//             </button>
+
+//           </div>
+
+//         </div>
+
+//       </div>
+
+//       {/* BUSINESS */}
+//       <div className="mb-5 bg-white rounded-3xl border border-slate-200 p-5">
+
+//         <div className="flex flex-col md:flex-row md:items-center gap-4">
+
+//           <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center overflow-hidden">
+
+//             {business?.logoUrl ? (
+//               <img
+//                 src={
+//                   business.logoUrl
+//                 }
+//                 alt={
+//                   business.businessName ||
+//                   "Business"
+//                 }
+//                 className="w-full h-full object-contain"
+//               />
+//             ) : (
+//               <span className="text-lg font-black text-slate-400">
+//                 {String(
+//                   business?.businessName ||
+//                     "B"
+//                 )
+//                   .split(/\s+/)
+//                   .slice(0, 2)
+//                   .map(
+//                     (word) =>
+//                       word[0]
+//                   )
+//                   .join("")
+//                   .toUpperCase()}
+//               </span>
+//             )}
+
+//           </div>
+
+//           <div className="flex-1">
+
+//             <h2 className="text-base font-black text-slate-900">
+//               {
+//                 business?.businessName
+//               }
+//             </h2>
+
+//             <p className="text-xs text-slate-500 mt-1">
+//               {
+//                 business?.category
+//               }
+
+//               {business?.city
+//                 ? ` · ${business.city}`
+//                 : ""}
+
+//               {business?.state
+//                 ? `, ${business.state}`
+//                 : ""}
+//             </p>
+
+//           </div>
+
+//           <div className="flex flex-wrap gap-2">
+
+//             {business?.businessPhone && (
+//               <span className="px-3 py-2 rounded-xl bg-slate-50 text-[10px] font-bold text-slate-600 flex items-center gap-1.5">
+//                 <Phone size={12} />
+//                 {
+//                   business.businessPhone
+//                 }
+//               </span>
+//             )}
+
+//             {business?.websiteUrl && (
+//               <span className="px-3 py-2 rounded-xl bg-slate-50 text-[10px] font-bold text-slate-600 flex items-center gap-1.5">
+//                 <Globe size={12} />
+//                 Website
+//               </span>
+//             )}
+
+//           </div>
+
+//         </div>
+
+//       </div>
+
+//       {/* GENERATING */}
+//       {(loadingPosts ||
+//         generating) &&
+//         posts.length === 0 && (
+//           <div className="mb-6 bg-white rounded-3xl border border-slate-200 p-12 text-center">
+
+//             <Loader2
+//               size={34}
+//               className="mx-auto animate-spin text-[#3182ce]"
+//             />
+
+//             <h2 className="text-lg font-black text-slate-900 mt-4">
+//               Creating today's posts
+//             </h2>
+
+//             <p className="text-xs text-slate-500 mt-2">
+//               BrandSync is preparing content, background and business details.
+//             </p>
+
+//           </div>
+//         )}
+
+//       {posts.length > 0 && (
+//         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+//           {/* LEFT */}
+//           <div className="xl:col-span-4 space-y-4 xl:sticky xl:top-5">
+
+//             {/* POST SELECTOR */}
+//             <div className="bg-white rounded-3xl border border-slate-200 p-4">
+
+//               <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-3">
+//                 Today's Posts
+//               </p>
+
+//               <div className="grid grid-cols-2 gap-2">
+
+//                 {posts.map(
+//                   (post, index) => (
+//                     <button
+//                       key={
+//                         post.id ||
+//                         index
+//                       }
+//                       type="button"
+//                       onClick={() =>
+//                         setSelectedPostIndex(
+//                           index
+//                         )
+//                       }
+//                       className={`p-3 rounded-2xl border text-left ${
+//                         selectedPostIndex ===
+//                         index
+//                           ? "bg-slate-950 text-white border-slate-950"
+//                           : "bg-slate-50 text-slate-700 border-slate-100"
+//                       }`}
+//                     >
+//                       <p className="text-[9px] uppercase tracking-widest opacity-50 font-extrabold">
+//                         Post
+//                       </p>
+
+//                       <p className="text-sm font-black mt-1">
+//                         {index + 1}
+//                       </p>
+
+//                       <p className="text-[9px] opacity-60 mt-1 truncate">
+//                         {
+//                           post.postType
+//                         }
+//                       </p>
+//                     </button>
+//                   )
+//                 )}
+
+//               </div>
+
+//             </div>
+
+//             {/* CONTENT */}
+//             <div className="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
+
+//               <div className="flex items-center justify-between mb-3">
+
+//                 <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+//                   <Type size={12} />
+//                   Content
+//                 </p>
+
+//                 <button
+//                   type="button"
+//                   onClick={
+//                     regenerateSelected
+//                   }
+//                   disabled={
+//                     generating
+//                   }
+//                   className="text-[10px] font-bold text-[#3182ce] flex items-center gap-1"
+//                 >
+//                   <Wand2
+//                     size={11}
+//                   />
+//                   Regenerate
+//                 </button>
+
+//               </div>
+
+//               <div className="space-y-3">
+
+//                 <input
+//                   value={
+//                     headline
+//                   }
+//                   onChange={(e) =>
+//                     updateContent(
+//                       "headline",
+//                       e.target.value
+//                     )
+//                   }
+//                   placeholder="Headline"
+//                   className="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-100"
+//                 />
+
+//                 <textarea
+//                   value={
+//                     subtitle
+//                   }
+//                   onChange={(e) =>
+//                     updateContent(
+//                       "subtitle",
+//                       e.target.value
+//                     )
+//                   }
+//                   rows={4}
+//                   placeholder="Post message"
+//                   className="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-blue-100 resize-none"
+//                 />
+
+//                 <input
+//                   value={
+//                     cta
+//                   }
+//                   onChange={(e) =>
+//                     updateContent(
+//                       "cta",
+//                       e.target.value
+//                     )
+//                   }
+//                   placeholder="CTA"
+//                   className="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-blue-100"
+//                 />
+
+//               </div>
+
+//             </div>
+
+//             {/* SEO */}
+//             <div className="bg-white rounded-3xl border border-slate-200 p-4">
+
+//               <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+//                 <KeyRound size={12} />
+//                 SEO Keywords
+//               </p>
+
+//               <div className="flex flex-wrap gap-1.5 mt-3">
+
+//                 {keywords.length ? (
+//                   keywords
+//                     .slice(
+//                       0,
+//                       10
+//                     )
+//                     .map(
+//                       (
+//                         keyword,
+//                         index
+//                       ) => (
+//                         <span
+//                           key={`${keyword}-${index}`}
+//                           className="px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#3182ce] text-[10px] font-bold"
+//                         >
+//                           {
+//                             keyword
+//                           }
+//                         </span>
+//                       )
+//                     )
+//                 ) : (
+//                   <span className="text-xs text-slate-400">
+//                     No SEO keywords configured.
+//                   </span>
+//                 )}
+
+//               </div>
+
+//             </div>
+
+//             {/* DESIGN */}
+//             <div className="bg-white rounded-3xl border border-slate-200 p-4">
+
+//               <button
+//                 type="button"
+//                 onClick={() =>
+//                   setShowDesign(
+//                     (value) =>
+//                       !value
+//                   )
+//                 }
+//                 className="w-full flex items-center justify-between"
+//               >
+
+//                 <span className="text-[10px] uppercase tracking-widest text-slate-400 font-extrabold flex items-center gap-1.5">
+//                   <Palette size={12} />
+//                   Design & Placement
+//                 </span>
+
+//                 <ChevronRight
+//                   size={14}
+//                   className={
+//                     showDesign
+//                       ? "rotate-90"
+//                       : ""
+//                   }
+//                 />
+
+//               </button>
+
+//               {showDesign && (
+//                 <div className="mt-4 space-y-4">
+
+//                   {/* BACKGROUND */}
+//                   <div>
+
+//                     <p className="text-[9px] uppercase tracking-wider text-slate-400 font-extrabold">
+//                       Background
+//                     </p>
+
+//                     <div className="grid grid-cols-2 gap-2 mt-2">
+
+//                       <button
+//                         type="button"
+//                         onClick={() => {
+//                           updateSetting(
+//                             "backgroundMode",
+//                             "random"
+//                           );
+
+//                           updateSetting(
+//                             "backgroundKey",
+//                             ""
+//                           );
+//                         }}
+//                         className={`p-3 rounded-xl border text-xs font-bold ${
+//                           settings.backgroundMode ===
+//                           "random"
+//                             ? "bg-slate-950 text-white border-slate-950"
+//                             : "bg-slate-50 border-slate-200 text-slate-600"
+//                         }`}
+//                       >
+//                         Random R2
+//                       </button>
+
+//                       <label className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer ${
+//                         settings.backgroundMode ===
+//                         "custom"
+//                           ? "bg-blue-600 text-white border-blue-600"
+//                           : "bg-slate-50 border-slate-200 text-slate-600"
+//                       }`}>
+
+//                         <Upload
+//                           size={13}
+//                         />
+
+//                         {uploading
+//                           ? "Uploading..."
+//                           : "My Image"}
+
+//                         <input
+//                           type="file"
+//                           hidden
+//                           accept="image/png,image/jpeg,image/webp"
+//                           onChange={
+//                             uploadCustomBackground
+//                           }
+//                         />
+
+//                       </label>
+
+//                     </div>
+
+//                     {settings.backgroundKey && (
+//                       <p className="text-[9px] text-slate-400 mt-2 break-all">
+//                         {
+//                           settings.backgroundKey
+//                         }
+//                       </p>
+//                     )}
+
+//                   </div>
+
+//                   {/* COLORS */}
+//                   <div className="grid grid-cols-1 gap-3">
+
+//                     <ColorInput
+//                       label="Headline Color"
+//                       value={
+//                         settings.textColor
+//                       }
+//                       onChange={(value) =>
+//                         updateSetting(
+//                           "textColor",
+//                           value
+//                         )
+//                       }
+//                     />
+
+//                     <ColorInput
+//                       label="Subtitle Color"
+//                       value={
+//                         settings.secondaryTextColor
+//                       }
+//                       onChange={(value) =>
+//                         updateSetting(
+//                           "secondaryTextColor",
+//                           value
+//                         )
+//                       }
+//                     />
+
+//                     <ColorInput
+//                       label="CTA Color"
+//                       value={
+//                         settings.accentColor
+//                       }
+//                       onChange={(value) =>
+//                         updateSetting(
+//                           "accentColor",
+//                           value
+//                         )
+//                       }
+//                     />
+
+//                   </div>
+
+//                   {/* POSITIONS */}
+//                   <div>
+
+//                     <p className="text-[9px] uppercase tracking-wider text-slate-400 font-extrabold mb-2">
+//                       Placement
+//                     </p>
+
+//                     <div className="grid grid-cols-2 gap-2">
+
+//                       <PositionInput
+//                         label="Headline X"
+//                         value={
+//                           settings.headlineX
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "headlineX",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                       <PositionInput
+//                         label="Headline Y"
+//                         value={
+//                           settings.headlineY
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "headlineY",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                       <PositionInput
+//                         label="Subtitle X"
+//                         value={
+//                           settings.subtitleX
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "subtitleX",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                       <PositionInput
+//                         label="Subtitle Y"
+//                         value={
+//                           settings.subtitleY
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "subtitleY",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                       <PositionInput
+//                         label="Business X"
+//                         value={
+//                           settings.businessNameX
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "businessNameX",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                       <PositionInput
+//                         label="Business Y"
+//                         value={
+//                           settings.businessNameY
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "businessNameY",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                       <PositionInput
+//                         label="Logo X"
+//                         value={
+//                           settings.logoX
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "logoX",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                       <PositionInput
+//                         label="Logo Y"
+//                         value={
+//                           settings.logoY
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "logoY",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                       <PositionInput
+//                         label="CTA X"
+//                         value={
+//                           settings.ctaX
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "ctaX",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                       <PositionInput
+//                         label="CTA Y"
+//                         value={
+//                           settings.ctaY
+//                         }
+//                         onChange={(value) =>
+//                           updateSetting(
+//                             "ctaY",
+//                             value
+//                           )
+//                         }
+//                       />
+
+//                     </div>
+
+//                   </div>
+
+//                   {/* RESET */}
+//                   <button
+//                     type="button"
+//                     onClick={
+//                       resetDesign
+//                     }
+//                     className="w-full py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center gap-2"
+//                   >
+//                     <RotateCcw
+//                       size={13}
+//                     />
+//                     Reset Design
+//                   </button>
+
+//                   {/* APPLY */}
+//                   <button
+//                     type="button"
+//                     onClick={
+//                       applyChanges
+//                     }
+//                     disabled={
+//                       generating
+//                     }
+//                     className="w-full py-3 rounded-xl bg-[#3182ce] text-white text-xs font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+//                   >
+//                     {generating ? (
+//                       <Loader2
+//                         size={14}
+//                         className="animate-spin"
+//                       />
+//                     ) : (
+//                       <Save
+//                         size={14}
+//                       />
+//                     )}
+
+//                     Apply Changes
+//                   </button>
+
+//                 </div>
+//               )}
+
+//             </div>
+
+//           </div>
+
+//           {/* CENTER PREVIEW */}
+//           <div className="xl:col-span-5">
+
+//             <div className="bg-slate-200/60 rounded-3xl border border-slate-200 p-4 sm:p-7">
+
+//               <div className="flex items-center justify-between mb-4">
+
+//                 <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+
+//                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
+
+//                   Generated Poster
+
+//                 </div>
+
+//                 <span className="text-[9px] text-slate-400 font-bold">
+//                   1080 × 1080
+//                 </span>
+
+//               </div>
+
+//               <div className="flex justify-center">
+
+//                 <div className="w-full max-w-[620px] aspect-square rounded-3xl overflow-hidden shadow-2xl bg-white">
+
+//                   {currentPost?.imageUrl ? (
+//                     <img
+//                       src={
+//                         currentPost.imageUrl
+//                       }
+//                       alt={
+//                         currentPost.headline ||
+//                         "BrandSync poster"
+//                       }
+//                       className="w-full h-full object-contain"
+//                     />
+//                   ) : (
+//                     <div className="w-full h-full flex flex-col items-center justify-center">
+
+//                       <Loader2
+//                         size={32}
+//                         className="animate-spin text-[#3182ce]"
+//                       />
+
+//                       <p className="text-xs text-slate-400 mt-3">
+//                         Generating poster...
+//                       </p>
+
+//                     </div>
+//                   )}
+
+//                 </div>
+
+//               </div>
+
+//               {/* ACTIONS */}
+//               <div className="grid grid-cols-2 gap-2 mt-5">
+
+//                 <button
+//                   type="button"
+//                   onClick={() =>
+//                     downloadPng()
+//                   }
+//                   className="py-3 rounded-xl bg-[#3182ce] text-white text-xs font-bold flex items-center justify-center gap-2"
+//                 >
+//                   <Download
+//                     size={14}
+//                   />
+//                   Download PNG
+//                 </button>
+
+//                 <button
+//                   type="button"
+//                   onClick={() =>
+//                     regenerateSelected()
+//                   }
+//                   disabled={
+//                     generating
+//                   }
+//                   className="py-3 rounded-xl bg-slate-950 text-white text-xs font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+//                 >
+//                   <Wand2
+//                     size={14}
+//                   />
+//                   Regenerate
+//                 </button>
+
+//               </div>
+
+//             </div>
+
+//           </div>
+
+//           {/* RIGHT */}
+//           <div className="xl:col-span-3 space-y-4">
+
+//             {/* CAPTION */}
+//             <div className="bg-white rounded-3xl border border-slate-200 p-5">
+
+//               <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5 mb-3">
+//                 <Type size={12} />
+//                 Caption
+//               </p>
+
+//               <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 text-[11px] leading-relaxed whitespace-pre-wrap max-h-[300px] overflow-y-auto text-slate-600">
+//                 {
+//                   currentPost?.caption ||
+//                   "Caption is being prepared."
+//                 }
+//               </div>
+
+//               <button
+//                 type="button"
+//                 onClick={
+//                   copyCaption
+//                 }
+//                 className="w-full mt-3 py-2.5 bg-slate-950 text-white rounded-xl text-[11px] font-bold flex items-center justify-center gap-2"
+//               >
+//                 <Copy size={12} />
+//                 Copy Caption
+//               </button>
+
+//             </div>
+
+//             {/* SEO */}
+//             <div className="bg-white rounded-3xl border border-slate-200 p-5">
+
+//               <p className="text-[10px] uppercase tracking-widest text-slate-400 font-extrabold flex items-center gap-1.5 mb-3">
+//                 <Search size={12} />
+//                 SEO
+//               </p>
+
+//               <div className="flex flex-wrap gap-1.5">
+
+//                 {Array.isArray(
+//                   currentPost?.secondaryKeywords
+//                 ) &&
+//                   currentPost.secondaryKeywords.map(
+//                     (
+//                       keyword,
+//                       index
+//                     ) => (
+//                       <span
+//                         key={`${keyword}-${index}`}
+//                         className="px-2.5 py-1.5 bg-blue-50 text-[#3182ce] rounded-lg text-[9px] font-bold"
+//                       >
+//                         {keyword}
+//                       </span>
+//                     )
+//                   )}
+
+//               </div>
+
+//               {currentPost?.primaryKeyword && (
+//                 <div className="mt-3 px-3 py-2.5 rounded-xl bg-slate-50 text-xs font-bold text-slate-700">
+//                   Primary:
+//                   {" "}
+//                   {
+//                     currentPost.primaryKeyword
+//                   }
+//                 </div>
+//               )}
+
+//             </div>
+
+//             {/* SHARE */}
+//             <div className="bg-slate-950 text-white rounded-3xl p-5">
+
+//               <p className="text-[10px] font-extrabold uppercase tracking-widest text-violet-300 flex items-center gap-1.5">
+//                 <Share2 size={12} />
+//                 Share
+//               </p>
+
+//               <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
+//                 On supported mobile devices, Share can send the actual PNG file through the native share sheet.
+//               </p>
+
+//               <div className="grid grid-cols-1 gap-2 mt-4">
+
+//                 <button
+//                   type="button"
+//                   onClick={() =>
+//                     shareWhatsApp(
+//                       currentPost
+//                     )
+//                   }
+//                   disabled={
+//                     !!sharing
+//                   }
+//                   className="w-full py-3.5 rounded-xl bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+//                 >
+//                   <MessageCircle
+//                     size={14}
+//                   />
+//                   WhatsApp
+//                 </button>
+
+//                 <button
+//                   type="button"
+//                   onClick={() =>
+//                     shareInstagram(
+//                       currentPost
+//                     )
+//                   }
+//                   disabled={
+//                     !!sharing
+//                   }
+//                   className="w-full py-3.5 rounded-xl bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 text-white text-xs font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+//                 >
+//                   <Instagram
+//                     size={14}
+//                   />
+//                   Instagram
+//                 </button>
+
+//                 <button
+//                   type="button"
+//                   onClick={() =>
+//                     shareFacebook(
+//                       currentPost
+//                     )
+//                   }
+//                   className="w-full py-3.5 rounded-xl bg-[#1877F2] text-white text-xs font-bold flex items-center justify-center gap-2"
+//                 >
+//                   <Facebook
+//                     size={14}
+//                   />
+//                   Facebook
+//                 </button>
+
+//               </div>
+
+//             </div>
+
+//             {/* BUSINESS */}
+//             <div className="bg-white rounded-3xl border border-slate-200 p-5">
+
+//               <p className="text-[10px] uppercase tracking-widest text-slate-400 font-extrabold mb-3">
+//                 Business Details
+//               </p>
+
+//               <div className="space-y-3">
+
+//                 {business?.shippingAddress && (
+//                   <div className="flex gap-2">
+//                     <MapPin
+//                       size={14}
+//                       className="text-slate-400 shrink-0 mt-0.5"
+//                     />
+
+//                     <span className="text-xs text-slate-600 leading-5">
+//                       {
+//                         business.shippingAddress
+//                       }
+//                     </span>
+//                   </div>
+//                 )}
+
+//                 {business?.businessPhone && (
+//                   <div className="flex gap-2">
+//                     <Phone
+//                       size={14}
+//                       className="text-slate-400"
+//                     />
+
+//                     <span className="text-xs text-slate-600">
+//                       {
+//                         business.businessPhone
+//                       }
+//                     </span>
+//                   </div>
+//                 )}
+
+//                 {business?.whatsappNumber && (
+//                   <div className="flex gap-2">
+//                     <MessageCircle
+//                       size={14}
+//                       className="text-emerald-500"
+//                     />
+
+//                     <span className="text-xs text-slate-600">
+//                       {
+//                         business.whatsappNumber
+//                       }
+//                     </span>
+//                   </div>
+//                 )}
+
+//                 {business?.websiteUrl && (
+//                   <div className="flex gap-2">
+//                     <Globe
+//                       size={14}
+//                       className="text-slate-400"
+//                     />
+
+//                     <span className="text-xs text-slate-600 break-all">
+//                       {
+//                         business.websiteUrl
+//                       }
+//                     </span>
+//                   </div>
+//                 )}
+
+//               </div>
+
+//             </div>
+
+//           </div>
+
+//         </div>
+//       )}
+
+//     </div>
+//   );
+// }
+
+// /*
+// |--------------------------------------------------------------------------
+// | COLOR INPUT
+// |--------------------------------------------------------------------------
+// */
+
+// function ColorInput({
+//   label,
+//   value,
+//   onChange,
+// }) {
+//   return (
+//     <div>
+//       <label className="text-[9px] uppercase tracking-wider text-slate-400 font-extrabold">
+//         {label}
+//       </label>
+
+//       <div className="flex items-center gap-2 mt-1.5">
+
+//         <input
+//           type="color"
+//           value={value}
+//           onChange={(e) =>
+//             onChange(
+//               e.target.value
+//             )
+//           }
+//           className="w-10 h-10 rounded-lg border border-slate-200 cursor-pointer"
+//         />
+
+//         <input
+//           type="text"
+//           value={value}
+//           onChange={(e) =>
+//             onChange(
+//               e.target.value
+//             )
+//           }
+//           className="flex-1 px-3 py-2.5 rounded-lg border border-slate-200 text-[11px] font-mono"
+//         />
+
+//       </div>
+//     </div>
+//   );
+// }
+
+// /*
+// |--------------------------------------------------------------------------
+// | POSITION INPUT
+// |--------------------------------------------------------------------------
+// */
+
+// function PositionInput({
+//   label,
+//   value,
+//   onChange,
+// }) {
+//   return (
+//     <div>
+//       <label className="text-[9px] uppercase tracking-wider text-slate-400 font-extrabold">
+//         {label}
+//       </label>
+
+//       <input
+//         type="number"
+//         min="0"
+//         max="1080"
+//         value={value}
+//         onChange={(e) =>
+//           onChange(
+//             Number(
+//               e.target.value
+//             )
+//           )
+//         }
+//         className="w-full mt-1.5 px-3 py-2.5 rounded-lg border border-slate-200 text-[11px] font-bold"
 //       />
 //     </div>
 //   );
