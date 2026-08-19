@@ -27,9 +27,9 @@ export default function TechnicalDashboard({
   const { stats, tickets, profile } = data || {};
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col md:flex-row relative text-slate-300 font-mono antialiased pb-6">
+    <div className="h-screen bg-slate-950 flex flex-col md:flex-row relative text-slate-300 font-mono antialiased overflow-hidden">
       {/* Sidebar Navigation */}
-      <aside className="w-full md:w-64 bg-slate-900 border-r border-slate-800 text-slate-400 flex flex-col justify-between flex-shrink-0">
+      <aside className="hidden md:flex md:w-64 bg-slate-900 border-r border-slate-800 text-slate-400 flex-col justify-between flex-shrink-0">
         <div>
           <div className="p-6 border-b border-slate-800 flex items-center justify-between md:block">
             <div className="flex items-center gap-2">
@@ -109,25 +109,34 @@ export default function TechnicalDashboard({
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-20 md:pb-6">
         <header className="bg-slate-900 border-b border-slate-800 px-6 md:px-8 py-4 flex items-center justify-between sticky top-0 z-10">
           <div>
-            <h2 className="text-sm font-bold text-emerald-400 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-emerald-400 flex items-center gap-2 text-left">
               <span className="text-emerald-600">admin@root:~$</span>
               {activeTab === "overview" && "cat /var/log/syslog"}
               {activeTab === "tickets" && "ls /dev/tickets"}
               {activeTab === "profile" && "vi ~/.profile"}
               {activeTab === "password" && "passwd"}
             </h2>
-            <p className="text-[10px] text-slate-500 mt-0.5">Logged in as {profile?.name}</p>
+            <p className="text-[10px] text-slate-500 mt-0.5 text-left">Logged in as {profile?.name}</p>
           </div>
-          <button 
-            onClick={onRefresh}
-            className="flex items-center gap-2 text-xs text-slate-400 hover:text-emerald-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 transition-colors cursor-pointer"
-            title="Refresh Data"
-          >
-            <RefreshCw size={12} /> <span>sys.sync()</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button 
+              onClick={onRefresh}
+              className="flex items-center gap-2 text-xs text-slate-400 hover:text-emerald-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 transition-colors cursor-pointer"
+              title="Refresh Data"
+            >
+              <RefreshCw size={12} /> <span>sys.sync()</span>
+            </button>
+            <button 
+              onClick={handleLogout}
+              className="md:hidden text-slate-400 hover:text-rose-400 p-2 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-slate-800"
+              title="Logout"
+            >
+              <LogOut size={16} />
+            </button>
+          </div>
         </header>
 
         <div className="p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
@@ -181,11 +190,11 @@ export default function TechnicalDashboard({
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 lg:col-span-2 space-y-3">
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block border-b border-slate-800 pb-2">Diagnostic Output</span>
-                  <div className="font-mono text-xs bg-slate-950 p-4 rounded-lg border border-slate-800 space-y-1 text-slate-400 overflow-x-auto">
-                    <p className="text-emerald-500 flex items-center gap-1.5"><GitBranch size={12} className="shrink-0" /> [OK] Drizzle ORM connected to brandsync_db</p>
-                    <p className="text-blue-400 flex items-center gap-1.5"><Server size={12} className="shrink-0" /> [STATUS] Total thread pool capacity active</p>
-                    <p className="text-purple-400 flex items-center gap-1.5"><Code2 size={12} className="shrink-0" /> [MODULES] Categories registered: {Array.from(new Set(tickets?.map(t => t.category))).join(', ') || "None"}</p>
-                    <p className="text-slate-500 flex items-center gap-1.5"><Terminal size={12} className="shrink-0" /> [LOG] Loaded {tickets?.length || 0} assigned support packets from queue</p>
+                  <div className="font-mono text-xs bg-slate-950 p-4 rounded-lg border border-slate-800 space-y-2 text-slate-400 whitespace-pre-wrap break-words overflow-wrap-anywhere">
+                    <p className="text-emerald-500 flex items-start gap-1.5"><GitBranch size={12} className="shrink-0 mt-0.5" /> <span>[OK] Drizzle ORM connected to brandsync_db</span></p>
+                    <p className="text-blue-400 flex items-start gap-1.5"><Server size={12} className="shrink-0 mt-0.5" /> <span>[STATUS] Total thread pool capacity active</span></p>
+                    <p className="text-purple-400 flex items-start gap-1.5"><Code2 size={12} className="shrink-0 mt-0.5" /> <span>[MODULES] Categories registered: {Array.from(new Set(tickets?.map(t => t.category))).join(', ') || "None"}</span></p>
+                    <p className="text-slate-500 flex items-start gap-1.5"><Terminal size={12} className="shrink-0 mt-0.5" /> <span>[LOG] Loaded {tickets?.length || 0} assigned support packets from queue</span></p>
                   </div>
                 </div>
 
@@ -268,6 +277,46 @@ export default function TechnicalDashboard({
           )}
         </div>
       </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 z-50 p-2 flex justify-around gap-1 font-mono">
+        <button
+          onClick={() => setActiveTab("overview")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider transition-all ${
+            activeTab === "overview" ? "bg-slate-950 text-emerald-400 border border-emerald-900/40 shadow-md" : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <Cpu size={14} className="mb-0.5" />
+          <span>sys.overview</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("tickets")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider transition-all ${
+            activeTab === "tickets" ? "bg-slate-950 text-emerald-400 border border-emerald-900/40 shadow-md" : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <Database size={14} className="mb-0.5" />
+          <span>db.tickets</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("profile")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider transition-all ${
+            activeTab === "profile" ? "bg-slate-950 text-emerald-400 border border-emerald-900/40 shadow-md" : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <User size={14} className="mb-0.5" />
+          <span>usr.profile</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("password")}
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider transition-all ${
+            activeTab === "password" ? "bg-slate-950 text-emerald-400 border border-emerald-900/40 shadow-md" : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <KeyRound size={14} className="mb-0.5" />
+          <span>sys.access</span>
+        </button>
+      </nav>
     </div>
   );
 }

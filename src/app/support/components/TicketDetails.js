@@ -48,12 +48,12 @@ export default function TicketDetails({ ticket, theme = "general" }) {
     <div className={styles.container}>
       <div>
         <span className={styles.metaLabel}>Subject</span>
-        <h4 className={styles.title}>{ticket.subject}</h4>
+        <h4 className={`${styles.title} break-words`}>{ticket.subject}</h4>
       </div>
 
       <div>
         <span className={styles.metaLabel}>Description</span>
-        <div className={styles.message}>{ticket.message}</div>
+        <div className={`${styles.message} break-words`}>{ticket.message}</div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 dark:border-slate-800 pt-4">
