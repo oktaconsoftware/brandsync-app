@@ -33,7 +33,7 @@ export async function GET(request) {
           .where(
             and(
               eq(marketers.userId, sessionId),
-              eq(marketers.role, 'marketing')
+              or(eq(marketers.role, 'marketing'), eq(marketers.role, 'mdirector'))
             )
           )
           .limit(1);

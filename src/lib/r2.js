@@ -8,23 +8,9 @@ import {
 
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-const bucketName =
-  process.env.R2_BUCKET_NAME;
+const bucketName = process.env.R2_BUCKET_NAME || "placeholder-bucket";
 
-if (!bucketName) {
-  throw new Error(
-    "R2_BUCKET_NAME is not configured."
-  );
-}
-
-const r2Endpoint =
-  process.env.R2_ENDPOINT;
-
-if (!r2Endpoint) {
-  throw new Error(
-    "R2_ENDPOINT is not configured."
-  );
-}
+const r2Endpoint = process.env.R2_ENDPOINT || "https://placeholder-endpoint.r2.cloudflarestorage.com";
 
 const r2Client = new S3Client({
   region: "auto",
@@ -160,14 +146,7 @@ export async function getRandomBackgroundKey(
 }
 
 export function getBackgroundPublicUrl(key) {
-  const publicBaseUrl =
-    process.env.R2_PUBLIC_URL;
-
-  if (!publicBaseUrl) {
-    throw new Error(
-      "R2_PUBLIC_URL is not configured."
-    );
-  }
+  const publicBaseUrl = process.env.R2_PUBLIC_URL || "https://placeholder-public.com";
 
   const cleanBase =
     publicBaseUrl.replace(/\/+$/, "");

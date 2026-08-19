@@ -86,11 +86,12 @@ export async function POST(req) {
 
     const { role, id: sessionId } = session.user;
     const userEmail = session.user.email;
-    const { name, email, targetRole, password, profitSharingPercentage, managerId, phone } = await req.json();
+    const { name, email, targetRole, password, profitSharingPercentage, managerId, phone, upiId } = await req.json();
     const phoneClean = phone?.trim() ? phone.trim() : null;
+    const upiIdClean = upiId?.trim() ? upiId.trim() : null;
 
-    if (phoneClean && !/^\d{10}$/.test(phoneClean)) {
-      return NextResponse.json({ error: "Mobile number must be exactly 10 digits and contain only numbers" }, { status: 400 });
+    if (!phoneClean || !/^\d{10}$/.test(phoneClean)) {
+      return NextResponse.json({ error: "Mobile number is required and must be exactly 10 digits" }, { status: 400 });
     }
 
     if (!name || !email || !targetRole) {
@@ -176,6 +177,7 @@ export async function POST(req) {
       meid: targetRole === "m_executive" ? newId : null,
       parentId: managerId || marketerProfile.id,
       phone: phoneClean,
+      upiId: upiIdClean,
       onboarded: true,
     };
 

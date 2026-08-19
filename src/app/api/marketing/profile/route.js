@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/db";
 import { users, marketers } from "@/db/schema";
-import { eq, and, ne } from "drizzle-orm";
+import { eq, and, ne, or } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +66,7 @@ export async function POST(req) {
       await db.update(users).set(userUpdate).where(eq(users.id, sessionId));
 
       // Update marketers table (does not need image column update since marketing person picture is stored in user table)
-      await db.update(marketers).set({ name, email: emailLower, phone: phoneClean, upiId: upiClean }).where(and(eq(marketers.userId, sessionId), eq(marketers.role, "marketing")));
+      await db.update(marketers).set({ name, email: emailLower, phone: phoneClean, upiId: upiClean }).where(and(eq(marketers.userId, sessionId), or(eq(marketers.role, "marketing"), eq(marketers.role, "mdirector"))));
     } else if (role === "m_manager") {
       // Update marketers table only (since managers are not in the users table, and stores image in marketers.image)
       const marketerUpdate = { name, email: emailLower, phone: phoneClean, upiId: upiClean };
@@ -108,7 +108,7 @@ export async function GET(req) {
         email = dbUser.email;
         image = dbUser.image;
         
-        const [dbMarketer] = await db.select().from(marketers).where(and(eq(marketers.userId, sessionId), eq(marketers.role, "marketing"))).limit(1);
+        const [dbMarketer] = await db.select().from(marketers).where(and(eq(marketers.userId, sessionId), or(eq(marketers.role, "marketing"), eq(marketers.role, "mdirector")))).limit(1);
         if (dbMarketer) {
           phone = dbMarketer.phone;
           marketerProfileId = dbMarketer.id;

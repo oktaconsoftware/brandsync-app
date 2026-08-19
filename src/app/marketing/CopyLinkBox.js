@@ -28,7 +28,7 @@ export default function CopyLinkBox({ marketingCode, marketerName }) {
         <Megaphone size={140} />
       </div>
 
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1 max-w-xl">
           <h3 className="font-semibold text-slate-900 text-base sm:text-lg">Your Unique Signup Link</h3>
           <p className="text-xs sm:text-sm text-slate-500 font-normal leading-relaxed">

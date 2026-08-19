@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/db";
 import { marketers, businesses, subscriptions } from "@/db/schema";
-import { eq, and, inArray, desc } from "drizzle-orm";
+import { eq, and, inArray, desc, or } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ export async function GET(req) {
         .where(
           and(
             eq(marketers.userId, sessionId),
-            eq(marketers.role, "marketing")
+            or(eq(marketers.role, "marketing"), eq(marketers.role, "mdirector"))
           )
         )
         .limit(1);
