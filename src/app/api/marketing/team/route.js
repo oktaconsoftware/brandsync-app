@@ -94,6 +94,10 @@ export async function POST(req) {
       return NextResponse.json({ error: "Mobile number is required and must be exactly 10 digits" }, { status: 400 });
     }
 
+    if (!upiIdClean) {
+      return NextResponse.json({ error: "Payout UPI ID is required" }, { status: 400 });
+    }
+
     if (!name || !email || !targetRole) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }

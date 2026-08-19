@@ -409,6 +409,11 @@ export default function MarketingDashboardClient({ session }) {
       return;
     }
 
+    if (!formData.upiId || !formData.upiId.trim()) {
+      toast.error("Payout UPI ID is required");
+      return;
+    }
+
     if (
       formData.targetRole === "m_manager" &&
       (!formData.password || formData.password.length < 8)
