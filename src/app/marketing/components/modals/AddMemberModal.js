@@ -275,7 +275,7 @@ export default function AddMemberModal({
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none bg-white"
                       >
                         <option value="">
-                          Direct (No Manager / Under You)
+                          Direct (No Manager / Under You.)
                         </option>
                         {managers.map((m) => (
                           <option key={m.id} value={m.id}>
