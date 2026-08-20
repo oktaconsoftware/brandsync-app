@@ -1,14 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { UserPlus, Edit, Trash2, Shield, Briefcase, Mail, Phone, User, Lock, X } from "lucide-react";
+import { UserPlus, Edit, Trash2, Shield, Briefcase, Mail, Phone, User, Lock, X, Eye } from "lucide-react";
 import toast from "react-hot-toast";
+import SupportIdCard from "./SupportIdCard";
+import SupportIdCardModal from "./SupportIdCardModal";
 
 export default function SupportPersonSection() {
   const [supportPersons, setSupportPersons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editId, setEditId] = useState(null);
+  const [previewPerson, setPreviewPerson] = useState(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -164,6 +167,9 @@ export default function SupportPersonSection() {
                           </span>
                         </td>
                         <td className="p-4 text-right space-x-2">
+                          <button onClick={() => setPreviewPerson(person)} className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded-lg transition cursor-pointer" title="Support ID Card">
+                            <Eye size={16} />
+                          </button>
                           <button onClick={() => handleEdit(person)} className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition cursor-pointer" title="Edit">
                             <Edit size={16} />
                           </button>
@@ -198,6 +204,13 @@ export default function SupportPersonSection() {
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          onClick={() => setPreviewPerson(person)}
+                          className="p-2 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded-lg transition cursor-pointer"
+                          title="Support ID Card"
+                        >
+                          <Eye size={16} />
+                        </button>
                         <button
                           onClick={() => handleEdit(person)}
                           className="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition cursor-pointer"
@@ -257,119 +270,148 @@ export default function SupportPersonSection() {
 
       {/* Perfectly Centered Professional Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-[2px]">
-          <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-800 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-center p-5 border-b border-gray-200 dark:border-gray-800">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                {editId ? "Edit Support Person" : "Add New Support Person"}
-              </h3>
-              <button type="button" onClick={closeModal} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden border border-gray-200 animate-in fade-in zoom-in-95 duration-200 my-8">
+            <div className="flex justify-between items-center p-5 border-b border-gray-200 bg-white">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">
+                  {editId ? "Edit Support Person" : "Add New Support Person"}
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Configure account credentials and view their live Support ID pass.
+                </p>
+              </div>
+              <button type="button" onClick={closeModal} className="text-gray-400 hover:text-gray-600 transition">
                 <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><User size={16} /></span>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:text-white"
-                    placeholder="John Doe"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8 items-start bg-white">
+              {/* Form (Left side) */}
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Full Name</label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><Mail size={16} /></span>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:text-white"
-                      placeholder="john@example.com"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Mobile No</label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><Phone size={16} /></span>
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><User size={16} /></span>
                     <input
                       type="text"
                       required
-                      value={formData.mobileNo}
-                      onChange={(e) => setFormData({ ...formData, mobileNo: e.target.value })}
-                      className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:text-white"
-                      placeholder="+1 234 567 890"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-gray-900"
+                      placeholder="John Doe"
                     />
                   </div>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Designation</label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 pointer-events-none z-10"><Briefcase size={16} /></span>
-                  <select
-                    required
-                    value={formData.designation}
-                    onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:text-white appearance-none cursor-pointer"
-                  >
-                    <option value="General">General</option>
-                    <option value="Software">Software Team</option>
-                    <option value="Finance">Finance Team</option>
-                    <option value="Technical">Technical Team</option>
-                  </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">Email Address</label>
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><Mail size={16} /></span>
+                      <input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-gray-900"
+                        placeholder="john@example.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">Mobile No</label>
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><Phone size={16} /></span>
+                      <input
+                        type="text"
+                        required
+                        value={formData.mobileNo}
+                        onChange={(e) => setFormData({ ...formData, mobileNo: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-gray-900"
+                        placeholder="+91 9876543210"
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Password {editId && <span className="text-gray-400 font-normal">(Leave blank to keep current)</span>}
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><Lock size={16} /></span>
-                  <input
-                    type="password"
-                    {...(!editId ? { required: true } : {})}
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:text-white"
-                    placeholder="••••••••"
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Designation / Role</label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 pointer-events-none z-10"><Briefcase size={16} /></span>
+                    <select
+                      required
+                      value={formData.designation}
+                      onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
+                      className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-gray-900 appearance-none cursor-pointer"
+                    >
+                      <option value="General">General Support</option>
+                      <option value="Software">Software Support</option>
+                      <option value="Technical">Technical Support</option>
+                      <option value="Finance">Finance Support</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Password {editId && <span className="text-gray-400 font-normal">(Leave blank to keep current)</span>}
+                  </label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><Lock size={16} /></span>
+                    <input
+                      type="password"
+                      {...(!editId ? { required: true } : {})}
+                      value={formData.password}
+                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                      className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-gray-900"
+                      placeholder="••••••••"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition shadow-sm cursor-pointer"
+                  >
+                    {editId ? "Update Account" : "Save Account"}
+                  </button>
+                </div>
+              </form>
+
+              {/* Live Support ID Card Preview (Right side) - Pure White */}
+              <div className="flex flex-col items-center justify-center border-t md:border-t-0 md:border-l border-gray-100 pt-6 md:pt-0 md:pl-8 bg-white rounded-2xl p-4 overflow-hidden">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
+                  Live Support Pass Preview
+                </p>
+                <div className="scale-[0.82] min-[375px]:scale-[0.88] sm:scale-95 origin-center shrink-0">
+                  <SupportIdCard
+                    name={formData.name}
+                    mobileNo={formData.mobileNo}
+                    designation={formData.designation}
+                    id={editId}
                   />
                 </div>
               </div>
-
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition shadow-sm"
-                >
-                  {editId ? "Update Account" : "Save Account"}
-                </button>
-              </div>
-            </form>
+            </div>
           </div>
         </div>
       )}
+
+      {/* Support ID Card Pass Modal */}
+      <SupportIdCardModal
+        previewPerson={previewPerson}
+        setPreviewPerson={setPreviewPerson}
+      />
     </div>
   );
 }

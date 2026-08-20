@@ -10,6 +10,7 @@ import {
   Phone,
   Clock,
   Eye,
+  Pencil,
 } from "lucide-react";
 
 export default function TeamTab({
@@ -21,13 +22,27 @@ export default function TeamTab({
   onPreviewIdCard,
   onTriggerDownload,
   onCopyRefLink,
+  onEditMember,
+  onAddMemberClick,
 }) {
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       {/* Header bar */}
-      <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-        <h3 className="font-semibold text-gray-800 text-sm md:text-base">Team Network</h3>
-        <span className="text-xs text-gray-500 font-medium">Members: {team.length}</span>
+      <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-center gap-3">
+          <h3 className="font-semibold text-gray-800 text-sm md:text-base">Team Network</h3>
+          <span className="text-xs bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full font-medium">
+            {team.length} {team.length === 1 ? "Member" : "Members"}
+          </span>
+        </div>
+        {onAddMemberClick && (
+          <button
+            onClick={onAddMemberClick}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer"
+          >
+            <UserPlus size={14} /> Add Member
+          </button>
+        )}
       </div>
 
       {/* DESKTOP TABLE */}
@@ -161,15 +176,22 @@ export default function TeamTab({
                   </td>
                   <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
                     <button
+                      onClick={() => onEditMember?.(member)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-lg text-xs font-medium transition-colors border border-gray-200 cursor-pointer shadow-xs"
+                      title="Edit Representative Information"
+                    >
+                      <Pencil size={12} /> Edit
+                    </button>
+                    <button
                       onClick={() => (onPreviewIdCard ? onPreviewIdCard(member) : onTriggerDownload?.(member))}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-medium transition-colors border border-emerald-200 cursor-pointer shadow-sm"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-medium transition-colors border border-emerald-200 cursor-pointer shadow-xs"
                       title="Preview and download official Member ID card"
                     >
                       <Eye size={13} /> ID Card
                     </button>
                     <button
                       onClick={() => onCopyRefLink(member.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-medium transition-colors border border-blue-200 cursor-pointer shadow-sm"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-medium transition-colors border border-blue-200 cursor-pointer shadow-xs"
                     >
                       <Copy size={12} /> Link
                     </button>
@@ -290,22 +312,28 @@ export default function TeamTab({
               </div>
 
               {/* Action Buttons for Mobile Card */}
-              <div className="flex gap-2 pt-3 border-t border-gray-100">
+              <div className="grid grid-cols-4 gap-2 pt-3 border-t border-gray-100">
+                <button
+                  onClick={() => onEditMember?.(member)}
+                  className="inline-flex items-center justify-center gap-1 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-lg text-xs font-medium border border-gray-200 transition-colors cursor-pointer"
+                >
+                  <Pencil size={12} /> Edit
+                </button>
                 <button
                   onClick={() => (onPreviewIdCard ? onPreviewIdCard(member) : onTriggerDownload?.(member))}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-medium border border-emerald-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-medium border border-emerald-200 transition-colors cursor-pointer"
                 >
-                  <Eye size={13} /> ID Card
+                  <Eye size={12} /> ID Pass
                 </button>
                 <button
                   onClick={() => onShareCredentials(member)}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 bg-gray-50 text-gray-700 hover:bg-gray-100 rounded-lg text-xs font-medium border border-gray-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 py-2 bg-gray-50 text-gray-700 hover:bg-gray-100 rounded-lg text-xs font-medium border border-gray-200 transition-colors cursor-pointer"
                 >
                   <Share2 size={12} /> Share
                 </button>
                 <button
                   onClick={() => onCopyRefLink(member.id)}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-medium border border-blue-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-medium border border-blue-200 transition-colors cursor-pointer"
                 >
                   <Copy size={12} /> Link
                 </button>

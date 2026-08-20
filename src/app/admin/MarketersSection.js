@@ -14,8 +14,11 @@ import {
   Building,
   FolderTree,
   User,
+  Eye,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import MemberIdCard from "../marketing/components/MemberIdCard";
+import IdCardPreviewModal from "../marketing/components/modals/IdCardPreviewModal";
 
 export default function MarketersSection({ initialMarketers = [] }) {
   const [view, setView] = useState("list"); // 'list', 'add', or 'hierarchy'
@@ -30,8 +33,9 @@ export default function MarketersSection({ initialMarketers = [] }) {
   const [hierarchyData, setHierarchyData] = useState(null);
   const [hierarchyLoading, setHierarchyLoading] = useState(false);
 
-  // Share modal state
+  // Share & ID Pass modal state
   const [shareModalData, setShareModalData] = useState(null);
+  const [previewDirector, setPreviewDirector] = useState(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -349,7 +353,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
   // ── VIEW 2: ADD/EDIT MARKETER FORM ──
   if (view === "add") {
     return (
-      <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-xl mx-auto px-4 sm:px-0">
+      <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-4xl mx-auto px-4 sm:px-0">
         <button
           onClick={() => {
             setView("list");
@@ -379,147 +383,167 @@ export default function MarketersSection({ initialMarketers = [] }) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Full Name *
-              </label>
-              <input
-                type="text"
-                name="name"
-                required
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="e.g. John Doe"
-                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+            {/* Form (Left side) */}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="e.g. John Doe"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Email Address *
-              </label>
-              <input
-                type="email"
-                name="email"
-                required
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="john@example.com"
-                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="john@example.com"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                {editingId ? "New Password (Leave blank to keep current)" : "Temporary Password *"}
-              </label>
-              <input
-                type="password"
-                name="password"
-                {...(!editingId ? { required: true } : {})}
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="••••••••"
-                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  {editingId ? "New Password (Leave blank to keep current)" : "Temporary Password *"}
+                </label>
+                <input
+                  type="password"
+                  name="password"
+                  {...(!editingId ? { required: true } : {})}
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="••••••••"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                UPI ID (Optional)
-              </label>
-              <input
-                type="text"
-                name="upiId"
-                value={formData.upiId}
-                onChange={handleChange}
-                placeholder="username@upi"
-                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  UPI ID (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="upiId"
+                  value={formData.upiId}
+                  onChange={handleChange}
+                  placeholder="username@upi"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Mobile Number (Optional)
-              </label>
-              <input
-                type="text"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="e.g. 9876543210"
-                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-              <p className="text-[11px] text-slate-400 mt-1">
-                Must be exactly 10 digits containing only numbers (e.g. 9898989898)
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Mobile Number (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  placeholder="e.g. 9876543210"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Must be exactly 10 digits containing only numbers (e.g. 9898989898)
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Profit Sharing (%) *
+                </label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="5"
+                  max="80"
+                  name="profitSharingPercentage"
+                  required
+                  value={formData.profitSharingPercentage}
+                  onChange={handleChange}
+                  placeholder="5 - 80"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+                <p className="text-xs text-red-500 mt-1">
+                  Enter a value between 5% to 80%
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Profile Picture URL (Optional)
+                </label>
+                <input
+                  type="url"
+                  name="profilePicture"
+                  value={formData.profilePicture}
+                  onChange={handleChange}
+                  placeholder="https://example.com/avatar.jpg"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div className="pt-4 flex flex-col-reverse sm:flex-row justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView("list");
+                    setEditingId(null);
+                    setError("");
+                  }}
+                  className="w-full sm:w-auto px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer text-center"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionLoading}
+                  className="w-full sm:w-auto bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  {actionLoading ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" /> Saving...
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus size={16} /> {editingId ? "Update Director" : "Create Director"}
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+
+            {/* Live ID Card Preview (Right side) */}
+            <div className="flex flex-col items-center justify-center border-t md:border-t-0 md:border-l border-slate-100 pt-6 md:pt-0 md:pl-8 bg-slate-50/50 rounded-2xl p-4 overflow-hidden">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">
+                Live Director Pass Preview
               </p>
+              <div className="scale-[0.82] min-[375px]:scale-[0.9] sm:scale-100 origin-center shrink-0">
+                <MemberIdCard
+                  name={formData.name}
+                  email={formData.email}
+                  phone={formData.phone}
+                  role="mdirector"
+                  memberId={editingId}
+                  profitSharingPercentage={formData.profitSharingPercentage}
+                />
+              </div>
             </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Profit Sharing (%) *
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                min="5"
-                max="80"
-                name="profitSharingPercentage"
-                required
-                value={formData.profitSharingPercentage}
-                onChange={handleChange}
-                placeholder="5 - 80"
-                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-              <p className="text-xs text-red-500 mt-1">
-                Enter a value between 5% to 80%
-              </p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Profile Picture URL (Optional)
-              </label>
-              <input
-                type="url"
-                name="profilePicture"
-                value={formData.profilePicture}
-                onChange={handleChange}
-                placeholder="https://example.com/avatar.jpg"
-                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div className="pt-4 flex flex-col-reverse sm:flex-row justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setView("list");
-                  setEditingId(null);
-                  setError("");
-                }}
-                className="w-full sm:w-auto px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer text-center"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={actionLoading}
-                className="w-full sm:w-auto bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-              >
-                {actionLoading ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" /> Saving...
-                  </>
-                ) : (
-                  <>
-                    <UserPlus size={16} /> {editingId ? "Update Director" : "Create Director"}
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
+          </div>
         </div>
       </div>
     );
@@ -634,6 +658,16 @@ export default function MarketersSection({ initialMarketers = [] }) {
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
                         <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPreviewDirector(user);
+                          }}
+                          title="Preview & Download Director ID Card"
+                          className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
+                        >
+                          <Eye size={16} />
+                        </button>
+                        <button
                           onClick={(e) => handleOpenEdit(user, e)}
                           title="Edit Director"
                           className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
@@ -701,6 +735,16 @@ export default function MarketersSection({ initialMarketers = [] }) {
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPreviewDirector(user);
+                      }}
+                      className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg cursor-pointer"
+                      title="Director ID Card"
+                    >
+                      <Eye size={16} />
+                    </button>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -825,6 +869,12 @@ export default function MarketersSection({ initialMarketers = [] }) {
           </div>
         </div>
       )}
+
+      {/* ID Card Pass Preview Modal */}
+      <IdCardPreviewModal
+        previewMember={previewDirector}
+        setPreviewMember={setPreviewDirector}
+      />
     </div>
   );
 }
