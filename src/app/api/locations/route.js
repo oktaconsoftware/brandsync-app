@@ -78,3 +78,57 @@ export async function POST(req) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+
+
+// 3. Handle DELETE request to remove a location
+export async function DELETE(req) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Extract the ID from the URL search parameters (e.g., /api/locations?id=123)
+    const { searchParams } = new URL(req.url);
+    const locationId = searchParams.get("id");
+
+    if (!locationId) {
+      return NextResponse.json({ error: "Location ID is required" }, { status: 400 });
+    }
+
+    // Find the user's business ID
+    const [userBusiness] = await db
+      .select()
+      .from(businesses)
+      .where(eq(businesses.userId, session.user.id))
+      .limit(1);
+
+    if (!userBusiness) {
+      return NextResponse.json({ error: "Business setup incomplete" }, { status: 400 });
+    }
+
+    // Delete the location, strictly ensuring it belongs to this specific user's business
+    const [deletedLocation] = await db
+      .delete(locations)
+      .where(
+        and(
+          eq(locations.id, locationId),
+          eq(locations.businessId, userBusiness.id)
+        )
+      )
+      .returning();
+
+    if (!deletedLocation) {
+      return NextResponse.json(
+        { error: "Location not found or you do not have permission to delete it" }, 
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, deletedId: deletedLocation.id }, { status: 200 });
+
+  } catch (error) {
+    console.error("DELETE /api/locations error:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
