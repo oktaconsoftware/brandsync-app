@@ -116,7 +116,7 @@ export async function PUT(request, { params }) {
         );
       }
 
-      if (imageR2Key && !imageR2Key.startsWith("brandsync-Ads/")) {
+      if (imageR2Key && !imageR2Key.startsWith("brandsync-Ads/") && !imageR2Key.startsWith("brandsync-posts/brandsync-Ads/")) {
         return NextResponse.json(
           { success: false, message: "Invalid existing advertisement storage path" },
           { status: 400 }
@@ -125,11 +125,8 @@ export async function PUT(request, { params }) {
 
       const ext = imageFile.type === "image/png" ? "png" : "jpg";
       const buffer = Buffer.from(await imageFile.arrayBuffer());
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, "0");
-      const fileUuid = crypto.randomUUID();
-      const newKey = `brandsync-Ads/${year}/${month}/${fileUuid}.${ext}`;
+      const fileUid = crypto.randomUUID();
+      const newKey = `brandsync-posts/brandsync-Ads/${fileUid}.${ext}`;
 
       newUploadedKey = newKey;
 
@@ -143,6 +140,9 @@ export async function PUT(request, { params }) {
       imageUrl = getBackgroundPublicUrl(newKey);
       imageR2Key = newKey;
     }
+
+    console.log("[R2 ADS] imageR2Key:", imageR2Key);
+    console.log("[R2 ADS] imageUrl:", imageUrl);
 
     let updatedAd;
     try {
@@ -173,7 +173,7 @@ export async function PUT(request, { params }) {
     }
 
     if (hasNewImage && existingAd.imageR2Key && existingAd.imageR2Key !== imageR2Key) {
-      if (!existingAd.imageR2Key.startsWith("brandsync-Ads/")) {
+      if (!existingAd.imageR2Key.startsWith("brandsync-Ads/") && !existingAd.imageR2Key.startsWith("brandsync-posts/brandsync-Ads/")) {
         return NextResponse.json(
           { success: false, message: "Invalid storage path safety violation" },
           { status: 400 }
@@ -227,7 +227,7 @@ export async function DELETE(request, { params }) {
     }
 
     if (ad.imageR2Key) {
-      if (!ad.imageR2Key.startsWith("brandsync-Ads/")) {
+      if (!ad.imageR2Key.startsWith("brandsync-Ads/") && !ad.imageR2Key.startsWith("brandsync-posts/brandsync-Ads/")) {
         return NextResponse.json(
           { success: false, message: "Invalid advertisement storage path" },
           { status: 400 }
