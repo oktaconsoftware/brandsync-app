@@ -586,6 +586,7 @@ export const brandPostTemplates = pgTable(
   }
 );
 
+
 export const brandPosts = pgTable(
   "brand_posts",
   {
@@ -593,93 +594,160 @@ export const brandPosts = pgTable(
       .primaryKey()
       .generatedByDefaultAsIdentity(),
 
-    businessId: integer("business_id")
+    businessId: integer(
+      "business_id"
+    )
       .notNull()
-      .references(() => businesses.id, {
-        onDelete: "cascade",
-      }),
+      .references(
+        () => businesses.id,
+        {
+          onDelete: "cascade",
+        }
+      ),
 
-    postDate: date("post_date")
-      .notNull(),
+    postDate: date(
+      "post_date"
+    ).notNull(),
 
-    // 1 or 2
-    postNumber: integer("post_number")
+    /*
+     * 1, 2, 3...
+     */
+    postNumber: integer(
+      "post_number"
+    )
       .notNull()
       .default(1),
 
-    postType: varchar("post_type", {
-      length: 50,
-    }).notNull(),
+    postType: varchar(
+      "post_type",
+      {
+        length: 50,
+      }
+    ).notNull(),
 
-    templateId: integer("template_id")
-      .references(() => brandPostTemplates.id, {
-        onDelete: "set null",
-      }),
-
-    festivalId: integer("festival_id")
-      .references(() => festivals.id, {
-        onDelete: "set null",
-      }),
-
-    // Which R2 background was used
-    backgroundR2Key: text("background_r2_key"),
-
-    // Which positioning/layout was used
-    layoutStyle: varchar("layout_style", {
-      length: 50,
-    }),
-
-    headline: varchar("headline", {
-      length: 255,
-    }),
-
-    subtitle: text("subtitle"),
-
-    caption: text("caption"),
-
-    hashtags: jsonb("hashtags"),
-
-    primaryKeyword: varchar("primary_keyword", {
-      length: 255,
-    }),
-
-    secondaryKeywords: jsonb(
-      "secondary_keywords"
+    templateId: integer(
+      "template_id"
     ),
 
-    cta: varchar("cta", {
-      length: 150,
-    }),
+    festivalId: integer(
+      "festival_id"
+    ).references(
+      () => festivals.id,
+      {
+        onDelete: "set null",
+      }
+    ),
 
-    r2ObjectKey: text("r2_object_key"),
+    headline: varchar(
+      "headline",
+      {
+        length: 255,
+      }
+    ),
 
-    status: varchar("status", {
-      length: 30,
-    })
+    subtitle: text(
+      "subtitle"
+    ),
+
+    caption: text(
+      "caption"
+    ),
+
+    hashtags: jsonb(
+      "hashtags"
+    ),
+
+    primaryKeyword: varchar(
+      "primary_keyword",
+      {
+        length: 255,
+      }
+    ),
+
+    secondaryKeywords:
+      jsonb(
+        "secondary_keywords"
+      ),
+
+    cta: varchar(
+      "cta",
+      {
+        length: 150,
+      }
+    ),
+
+    /*
+     * Example:
+     * backgrounds/bg03.png
+     * backgrounds/custom/business-2/abc.png
+     */
+    backgroundR2Key: text(
+      "background_r2_key"
+    ),
+
+    /*
+     * classic / modern / compact /
+     * premium / minimal
+     */
+    footerStyle: varchar(
+      "footer_style",
+      {
+        length: 50,
+      }
+    ),
+
+    /*
+     * All visual customisation
+     * is stored here.
+     */
+    designConfig: jsonb(
+      "design_config"
+    ),
+
+    /*
+     * Final PNG stored in R2
+     */
+    r2ObjectKey: text(
+      "r2_object_key"
+    ),
+
+    status: varchar(
+      "status",
+      {
+        length: 30,
+      }
+    )
       .default("generated")
       .notNull(),
 
-    errorMessage: text("error_message"),
+    errorMessage: text(
+      "error_message"
+    ),
 
-    createdAt: timestamp("created_at")
+    createdAt: timestamp(
+      "created_at"
+    )
       .defaultNow()
       .notNull(),
 
-    updatedAt: timestamp("updated_at")
+    updatedAt: timestamp(
+      "updated_at"
+    )
       .defaultNow()
       .notNull(),
   },
+
   (table) => ({
-    businessDateNumberUnique: unique(
-      "brand_posts_business_date_number_unique"
-    ).on(
-      table.businessId,
-      table.postDate,
-      table.postNumber
-    ),
+    businessDateNumberUnique:
+      unique(
+        "brand_posts_business_date_number_unique"
+      ).on(
+        table.businessId,
+        table.postDate,
+        table.postNumber
+      ),
   })
 );
-
 
 //New Table brandsyncAds created by Aditya Salokhe to accept ads from admin dashboard and display in on dashboard 
 export const brandsyncAds = pgTable("brandsync_ads", {

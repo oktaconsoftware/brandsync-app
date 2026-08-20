@@ -1,170 +1,446 @@
-const CONTENT_LIBRARY = [
-  {
-    type: "motivation",
-    headline: "Small Steps, Better Results",
-    subtitle:
-      "[BUSINESS_NAME] believes that better choices today can create better results tomorrow.",
-    cta: "Get Started",
-  },
+const NORMAL_CONTENT = [
   {
     type: "educational",
-    headline: "Make An Informed Choice",
+    headline:
+      "Make Better Choices Every Day",
     subtitle:
-      "Understanding your [CATEGORY] options can help you make a more confident decision.",
-    cta: "Learn More",
+      "[BUSINESS_NAME] believes the right guidance can help you make a more confident decision.",
+    cta:
+      "Learn More",
   },
+
   {
     type: "service",
-    headline: "Professional [CATEGORY] Services",
+    headline:
+      "Professional [CATEGORY] Services",
     subtitle:
-      "[BUSINESS_NAME] provides dependable [CATEGORY] services for customers in [CITY].",
-    cta: "Contact Us",
+      "[BUSINESS_NAME] provides dependable service for customers in [CITY].",
+    cta:
+      "Contact Us",
   },
+
   {
     type: "local",
-    headline: "[CATEGORY] You Can Trust in [CITY]",
+    headline:
+      "Trusted [CATEGORY] in [CITY]",
     subtitle:
-      "Looking for reliable [CATEGORY] services in [CITY]? [BUSINESS_NAME] is here to help.",
-    cta: "Get in Touch",
+      "Looking for reliable [CATEGORY] services in [CITY]? We are here to help.",
+    cta:
+      "Get in Touch",
   },
+
   {
     type: "trust",
-    headline: "Built on Trust",
+    headline:
+      "Built on Trust",
     subtitle:
       "[BUSINESS_NAME] focuses on quality service, clear communication and a better customer experience.",
-    cta: "Talk to Us",
+    cta:
+      "Talk to Us",
   },
+
+  {
+    type: "motivation",
+    headline:
+      "Small Steps, Better Results",
+    subtitle:
+      "Every better choice today can create better results tomorrow.",
+    cta:
+      "Get Started",
+  },
+
   {
     type: "customer_value",
-    headline: "Your Needs Come First",
+    headline:
+      "Your Needs Come First",
     subtitle:
       "Great service starts with understanding what customers actually need.",
-    cta: "Speak With Us",
+    cta:
+      "Speak With Us",
   },
+
   {
     type: "tip",
-    headline: "One Simple Tip",
+    headline:
+      "One Simple Tip",
     subtitle:
-      "Taking the right step at the right time can make your [CATEGORY] experience easier and more effective.",
-    cta: "Save This Tip",
+      "The right professional guidance can make your [CATEGORY] experience easier and more effective.",
+    cta:
+      "Save This Tip",
   },
-  {
-    type: "growth",
-    headline: "Keep Moving Forward",
-    subtitle:
-      "Every day is an opportunity to improve, grow and make a better choice.",
-    cta: "Move Forward",
-  },
-  {
-    type: "problem_solution",
-    headline: "Don't Ignore the Problem",
-    subtitle:
-      "Getting professional guidance early can help you avoid unnecessary complications later.",
-    cta: "Get Help",
-  },
-  {
-    type: "community",
-    headline: "Proud to Serve [CITY]",
-    subtitle:
-      "[BUSINESS_NAME] is proud to support customers and the local community in [CITY].",
-    cta: "Visit Us",
-  },
+
   {
     type: "quality",
-    headline: "Quality Makes a Difference",
+    headline:
+      "Quality Makes a Difference",
     subtitle:
       "When choosing [CATEGORY], look for quality, reliability and service you can depend on.",
-    cta: "Choose Quality",
+    cta:
+      "Choose Quality",
   },
+
+  {
+    type: "community",
+    headline:
+      "Proud to Serve [CITY]",
+    subtitle:
+      "[BUSINESS_NAME] is proud to support customers and the local community.",
+    cta:
+      "Visit Us",
+  },
+
   {
     type: "expertise",
-    headline: "Experience Matters",
+    headline:
+      "Experience Matters",
     subtitle:
       "Professional knowledge can make all the difference when choosing the right [CATEGORY] solution.",
-    cta: "Ask Our Team",
+    cta:
+      "Ask Our Team",
   },
 ];
 
-function replaceVariables(text, business) {
+function replaceVariables(
+  text,
+  business
+) {
+  const businessName =
+    business.businessName ||
+    business.name ||
+    "Your Business";
+
+  const category =
+    business.category ||
+    "professional service";
+
+  const city =
+    business.city ||
+    "your city";
+
+  const keyword =
+    business.autoKeywords
+      ? String(
+          business.autoKeywords
+        )
+          .split(",")[0]
+          .trim()
+      : category;
+
   return String(text || "")
     .replaceAll(
       "[BUSINESS_NAME]",
-      business.businessName ||
-        business.name ||
-        "Your Business"
+      businessName
     )
     .replaceAll(
       "[CATEGORY]",
-      business.category ||
-        "professional service"
+      category
     )
     .replaceAll(
       "[CITY]",
-      business.city ||
-        "your city"
+      city
+    )
+    .replaceAll(
+      "[KEYWORD]",
+      keyword
     );
 }
 
-function hash(text) {
-  let value = 0;
+function hashString(value) {
+  let hash = 0;
 
-  for (let i = 0; i < text.length; i++) {
-    value =
-      (value << 5) -
-      value +
-      text.charCodeAt(i);
+  for (
+    let i = 0;
+    i < value.length;
+    i++
+  ) {
+    hash =
+      (hash << 5) -
+      hash +
+      value.charCodeAt(i);
 
-    value |= 0;
+    hash |= 0;
   }
 
-  return Math.abs(value);
+  return Math.abs(hash);
 }
 
-export function generateContent({
+export function generateNormalContent({
   business,
   date,
   postNumber,
-  usedTypes = [],
 }) {
-  /*
-   * Give each business/date/post a different
-   * starting point.
-   */
-  const seed = `${business.id}-${date}-${postNumber}`;
+  const seed =
+    `${business.id}-${date}-${postNumber}-${Date.now()}`;
 
-  const start = hash(seed) % CONTENT_LIBRARY.length;
+  const index =
+    hashString(seed) %
+    NORMAL_CONTENT.length;
 
-  const candidates = [
-    ...CONTENT_LIBRARY.slice(start),
-    ...CONTENT_LIBRARY.slice(0, start),
-  ];
+  const template =
+    NORMAL_CONTENT[index];
 
-  /*
-   * Don't immediately reuse the same content type.
-   */
-  const selected =
-    candidates.find(
-      (item) =>
-        !usedTypes.includes(item.type)
-    ) ||
-    candidates[0];
+  const secondaryKeywords =
+    [
+      business.autoKeywords,
+      business.category,
+      business.city
+        ? `${business.category || ""} ${business.city}`
+        : "",
+    ]
+      .flatMap(
+        (value) =>
+          String(
+            value || ""
+          )
+            .split(",")
+            .map(
+              (item) =>
+                item.trim()
+            )
+      )
+      .filter(Boolean)
+      .slice(0, 8);
 
   return {
-    postType: selected.type,
+    postType:
+      template.type,
 
-    headline: replaceVariables(
-      selected.headline,
-      business
-    ),
+    headline:
+      replaceVariables(
+        template.headline,
+        business
+      ),
 
-    subtitle: replaceVariables(
-      selected.subtitle,
-      business
-    ),
+    subtitle:
+      replaceVariables(
+        template.subtitle,
+        business
+      ),
 
-    cta: replaceVariables(
-      selected.cta,
-      business
-    ),
+    cta:
+      replaceVariables(
+        template.cta,
+        business
+      ),
+
+    primaryKeyword:
+      secondaryKeywords[0] ||
+      business.category ||
+      "",
+
+    secondaryKeywords,
   };
+}
+
+export function generateFestivalContent({
+  business,
+  festival,
+  postNumber,
+}) {
+  const businessName =
+    business.businessName ||
+    business.name ||
+    "Your Business";
+
+  const city =
+    business.city ||
+    "";
+
+  const category =
+    business.category ||
+    "business";
+
+  const keywords = [
+    business.autoKeywords,
+    category,
+    city
+      ? `${category} ${city}`
+      : "",
+    festival.name,
+  ]
+    .flatMap(
+      (value) =>
+        String(value || "")
+          .split(",")
+          .map(
+            (item) =>
+              item.trim()
+          )
+    )
+    .filter(Boolean)
+    .slice(0, 8);
+
+  if (postNumber === 1) {
+    return {
+      postType:
+        "festival",
+
+      headline:
+        `Happy ${festival.name}`,
+
+      subtitle:
+        festival.greeting ||
+        `Warm wishes from ${businessName}. May this special occasion bring happiness, peace and prosperity.`,
+
+      cta:
+        "Best Wishes",
+
+      primaryKeyword:
+        festival.name,
+
+      secondaryKeywords:
+        keywords,
+    };
+  }
+
+  return {
+    postType:
+      "festival_business",
+
+    headline:
+      `${festival.name} Wishes from ${businessName}`,
+
+    subtitle:
+      `Celebrating this special occasion with our customers and community in ${
+        city || "our community"
+      }.`,
+
+    cta:
+      `Visit ${businessName}`,
+
+    primaryKeyword:
+      `${festival.name} ${category}`,
+
+    secondaryKeywords:
+      keywords,
+  };
+}
+
+export function generateCaption({
+  business,
+  content,
+  festival,
+}) {
+  const lines = [
+    content.headline,
+    "",
+    content.subtitle,
+    "",
+  ];
+
+  if (festival) {
+    lines.push(
+      `Warm wishes from ${
+        business.businessName ||
+        business.name ||
+        "Your Business"
+      }.`,
+      ""
+    );
+  } else {
+    lines.push(
+      `Looking for ${
+        content.primaryKeyword ||
+        business.category ||
+        "professional services"
+      }${
+        business.city
+          ? ` in ${business.city}`
+          : ""
+      }?`,
+      ""
+    );
+  }
+
+  if (
+    business.shippingAddress
+  ) {
+    lines.push(
+      `📍 ${business.shippingAddress}`
+    );
+  }
+
+  if (
+    business.businessPhone
+  ) {
+    lines.push(
+      `📞 ${business.businessPhone}`
+    );
+  }
+
+  if (
+    business.whatsappNumber
+  ) {
+    lines.push(
+      `💬 WhatsApp: ${business.whatsappNumber}`
+    );
+  }
+
+  if (
+    business.emailAddress
+  ) {
+    lines.push(
+      `✉️ ${business.emailAddress}`
+    );
+  }
+
+  if (
+    business.websiteUrl
+  ) {
+    lines.push(
+      `🌐 ${business.websiteUrl}`
+    );
+  }
+
+  return lines
+    .filter(Boolean)
+    .join("\n");
+}
+
+export function generateHashtags({
+  business,
+  content,
+  festival,
+}) {
+  const values = [
+    business.category,
+    business.city,
+    content.primaryKeyword,
+    ...(content.secondaryKeywords ||
+      []),
+    festival?.name,
+  ];
+
+  const hashtags =
+    values
+      .flatMap((value) =>
+        String(value || "")
+          .split(",")
+      )
+      .map((value) =>
+        value
+          .trim()
+          .replace(
+            /[^a-zA-Z0-9\s]/g,
+            ""
+          )
+          .replace(
+            /\s+/g,
+            ""
+          )
+      )
+      .filter(Boolean)
+      .map(
+        (value) =>
+          `#${value}`
+      );
+
+  return [
+    "#BrandSync",
+    ...hashtags,
+  ].filter(
+    (item, index, arr) =>
+      arr.indexOf(item) ===
+      index
+  );
 }
