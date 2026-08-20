@@ -454,7 +454,6 @@
 //     </div>
 //   );
 // }
-
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -775,7 +774,7 @@ export default function ReviewGatewayClient({
     <div className="h-[100dvh] w-full flex flex-col items-center justify-center p-3 relative overflow-hidden bg-slate-50 font-sans">
       
       {/* ---------------------------------------------------
-          AMBIENT BACKGROUND GRADIENTS (No shadows)
+          AMBIENT BACKGROUND GRADIENTS
       ---------------------------------------------------- */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-100/40 via-transparent to-transparent pointer-events-none" />
       <div
@@ -787,18 +786,18 @@ export default function ReviewGatewayClient({
       {/* ---------------------------------------------------
           MAIN CONTAINER
       ---------------------------------------------------- */}
-      <div className="relative w-full max-w-[600px] flex flex-col items-center gap-4 z-10">
+      <div className="relative w-full max-w-[600px] flex flex-col items-center z-10">
 
-        {/* CARD */}
-        <div className="w-full rounded-[2rem] flex flex-col max-h-[90vh] overflow-hidden">
+        {/* CONTAINER WITHOUT BACKGROUND OR BORDERS */}
+        <div className="w-full flex flex-col max-h-[90vh] overflow-hidden">
           
           {/* HEADER WITH LOGO INSIDE */}
-          <div className="px-5 pt-2 text-center">
-            <div className="flex justify-center mb-4">
+          <div className={`px-5 text-center transition-all duration-500 ${rating === 0 ? "pt-0 mb-2" : "pt-2"}`}>
+            <div className={`flex justify-center transition-all duration-500 ${rating === 0 ? "mb-6" : "mb-3"}`}>
               <img
                 src="/whitebglogo.png"
                 alt="BrandSync"
-                className="h-8 w-auto object-contain"
+                className="h-9 w-auto object-contain mix-blend-multiply"
               />
             </div>
             <h1 className="text-2xl font-semibold text-slate-900 mb-1">
@@ -810,7 +809,7 @@ export default function ReviewGatewayClient({
           </div>
 
           {/* RATING */}
-          <div className="px-5 pt-4">
+          <div className={`px-5 transition-all duration-500 ${rating === 0 ? "pt-6" : "pt-3"}`}>
             <div className="flex justify-center gap-2">
               {[1, 2, 3, 4, 5].map((star) => {
                 const isActive = star <= (hoveredStar || rating);
@@ -826,13 +825,11 @@ export default function ReviewGatewayClient({
                   >
                     <svg
                       viewBox="0 0 24 24"
-                      className={`h-10 w-10 sm:h-12 sm:w-12 transition-all duration-300 ${
-                        isActive
-                          ? "scale-110"
-                          : "grayscale-[50%] opacity-40 hover:opacity-100"
+                      className={`h-11 w-11 sm:h-12 sm:w-12 transition-transform duration-300 ${
+                        isActive ? "scale-110" : ""
                       }`}
-                      fill={isActive ? "#FBBF24" : "#E2E8F0"}
-                      stroke={isActive ? "#F59E0B" : "#CBD5E1"}
+                      fill={isActive ? "#FBBF24" : "transparent"}
+                      stroke={isActive ? "#F59E0B" : "#94A3B8"}
                       strokeWidth="1.5"
                       strokeLinejoin="round"
                     >
@@ -843,9 +840,9 @@ export default function ReviewGatewayClient({
               })}
             </div>
             <div
-              className={`text-center mt-3 text-sm font-semibold transition-colors duration-300 ${
+              className={`text-center mt-4 text-sm font-semibold transition-colors duration-300 ${
                 rating === 0
-                  ? "text-slate-400"
+                  ? "text-slate-400 animate-pulse"
                   : rating <= 2
                   ? "text-rose-500"
                   : "text-emerald-500"
@@ -855,7 +852,8 @@ export default function ReviewGatewayClient({
             </div>
           </div>
 
-          <div className="mx-5 mt-4 border-t border-slate-100/80" />
+          {/* DIVIDER: Only shows if rating > 0 */}
+          {rating > 0 && <div className="mx-5 mt-4 border-t border-slate-200/80" />}
 
           {/* ===============================================
               3-5 STARS: PUBLIC REVIEW & AI GEN
@@ -870,7 +868,7 @@ export default function ReviewGatewayClient({
                     <User size={14} style={{ color: accent }} />
                     Your Name
                   </label>
-                  <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-medium text-slate-500 bg-slate-200/50 px-2 py-0.5 rounded-full">
                     Optional
                   </span>
                 </div>
@@ -879,7 +877,7 @@ export default function ReviewGatewayClient({
                   value={customerName}
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="Enter your name to personalize..."
-                  className={`w-full rounded-2xl border bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all ${
+                  className={`w-full rounded-2xl border bg-white/60 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all ${
                     nameError
                       ? "border-red-300 ring-2 ring-red-100/50"
                       : "border-slate-200 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-100/50"
@@ -897,7 +895,7 @@ export default function ReviewGatewayClient({
                     </p>
                   </div>
                   {generatedOnce && !isGeneratingReview && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-100 px-2 py-1 text-[10px] text-blue-600">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-100/50 border border-blue-200 px-2 py-1 text-[10px] text-blue-700">
                       <Sparkles size={10} />
                       AI Generated
                     </span>
@@ -933,7 +931,7 @@ export default function ReviewGatewayClient({
                     value={reviewText}
                     onChange={(e) => setReviewText(e.target.value)}
                     placeholder="Your beautifully written review will appear here..."
-                    className="w-full h-[140px] rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm leading-relaxed text-slate-700 placeholder:text-slate-400 outline-none resize-none transition-all focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-slate-100/50"
+                    className="w-full h-[140px] rounded-2xl border border-slate-200 bg-white/60 px-4 py-3 text-sm leading-relaxed text-slate-700 placeholder:text-slate-400 outline-none resize-none transition-all focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-slate-100/50"
                   />
                 )}
 
@@ -942,7 +940,7 @@ export default function ReviewGatewayClient({
                     <p className="text-[11px] text-slate-500">
                       Feel free to edit before continuing.
                     </p>
-                    <span className="text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] text-slate-500 bg-slate-200/50 px-2 py-0.5 rounded-full">
                       {reviewText.length} chars
                     </span>
                   </div>
@@ -982,7 +980,7 @@ export default function ReviewGatewayClient({
                 )}
               </button>
 
-              <div className="flex items-start gap-2.5 rounded-xl bg-blue-50/50 border border-blue-100/50 px-3 py-2.5">
+              <div className="flex items-start gap-2.5 rounded-xl bg-blue-100/30 border border-blue-200/50 px-3 py-2.5">
                 <ShieldCheck size={14} className="text-blue-500 shrink-0 mt-0.5" />
                 <p className="text-[10px] leading-relaxed text-slate-600">
                   Your text has been securely saved. We will copy it to your clipboard and seamlessly redirect you to the Google Review page.
@@ -995,10 +993,10 @@ export default function ReviewGatewayClient({
               1-2 STARS: PRIVATE FEEDBACK
           ================================================ */}
           {rating > 0 && rating <= 2 && (
-            <div className="px-5 py-5 animate-in fade-in slide-in-from-bottom-4 duration-500 flex flex-col gap-4 overflow-y-auto">
+            <div className="px-5 py-4 animate-in fade-in slide-in-from-bottom-4 duration-500 flex flex-col gap-4 overflow-y-auto">
               {submittedPrivate ? (
                 <div className="text-center py-4">
-                  <div className="mx-auto h-12 w-12 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-500 grid place-items-center mb-4">
+                  <div className="mx-auto h-12 w-12 rounded-full bg-emerald-100/50 border border-emerald-200 text-emerald-600 grid place-items-center mb-4">
                     <CheckCircle2 size={24} />
                   </div>
                   <h2 className="text-xl font-semibold text-slate-900 mb-1">
@@ -1008,7 +1006,7 @@ export default function ReviewGatewayClient({
                     Your feedback has been sent directly to our management team. We appreciate you helping us improve.
                   </p>
                   {customerPhone.trim() && (
-                    <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-700">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-700">
                       <MessageSquare size={12} />
                       Expect a WhatsApp reply within 24h
                     </div>
@@ -1017,7 +1015,7 @@ export default function ReviewGatewayClient({
               ) : (
                 <>
                   <div className="text-center mb-2">
-                    <div className="mx-auto h-12 w-12 rounded-full bg-rose-50 border border-rose-100 text-rose-500 grid place-items-center mb-3">
+                    <div className="mx-auto h-12 w-12 rounded-full bg-rose-100/50 border border-rose-200 text-rose-500 grid place-items-center mb-3">
                       <AlertCircle size={22} />
                     </div>
                     <h2 className="text-lg font-semibold text-slate-900">
@@ -1040,7 +1038,7 @@ export default function ReviewGatewayClient({
                           className={`rounded-full border px-3 py-1.5 text-xs transition-all duration-200 ${
                             isSelected
                               ? "bg-rose-500 border-rose-500 text-white"
-                              : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                              : "bg-white/60 border-slate-200 text-slate-600 hover:bg-slate-100/50"
                           }`}
                         >
                           {isSelected && <span className="mr-1 inline-block">✓</span>}
@@ -1055,7 +1053,7 @@ export default function ReviewGatewayClient({
                     value={privateFeedback}
                     onChange={(e) => setPrivateFeedback(e.target.value)}
                     placeholder="Please tell us exactly what happened..."
-                    className="w-full h-[100px] rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm resize-none outline-none focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-slate-100/50 transition-all"
+                    className="w-full h-[100px] rounded-2xl border border-slate-200 bg-white/60 px-4 py-3 text-sm resize-none outline-none focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-slate-100/50 transition-all"
                   />
 
                   {/* PHONE */}
@@ -1064,7 +1062,7 @@ export default function ReviewGatewayClient({
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="Your WhatsApp number (optional)"
-                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-slate-100/50 transition-all"
+                    className="w-full rounded-2xl border border-slate-200 bg-white/60 px-4 py-3 text-sm outline-none focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-slate-100/50 transition-all"
                   />
 
                   {/* SEND */}
@@ -1092,14 +1090,14 @@ export default function ReviewGatewayClient({
           )}
         </div>
 
-        {/* FOOTER / SOURCE */}
-        <div className="text-center">
-          <p className="text-xs text-slate-500 flex items-center justify-center gap-1.5">
+        {/* FOOTER / SOURCE (Dynamically spaced) */}
+        <div className={`text-center transition-all duration-500 ${rating === 0 ? "mt-8" : "mt-2"}`}>
+          <p className="text-xs text-slate-400 flex items-center justify-center gap-1.5">
             <ShieldCheck size={14} />
             Secure feedback gateway
           </p>
           {sourceTag && (
-            <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-slate-400 bg-slate-200/50 px-2 py-0.5 rounded-md">
+            <span className="mt-2 inline-flex items-center gap-1 text-[10px] text-slate-400 bg-slate-200/50 px-2 py-0.5 rounded-md">
               <MapPin size={10} />
               via {sourceTag}
             </span>
