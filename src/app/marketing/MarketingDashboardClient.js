@@ -827,6 +827,8 @@ export default function MarketingDashboardClient({ session }) {
                   setPasswordForm={setPasswordForm}
                   passwordSaving={passwordSaving}
                   handlePasswordChange={handlePasswordChange}
+                  currentUser={currentUser}
+                  marketerRole={marketerRole}
                 />
               )}
             </>
