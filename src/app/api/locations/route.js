@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { locations, businesses } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { locations, businesses, shieldedFeedback } from "@/db/schema";
+import { eq, and } from "drizzle-orm";
 
 // 1. Handle GET request to fetch all locations on page load
 export async function GET(req) {
@@ -75,6 +75,72 @@ export async function POST(req) {
 
   } catch (error) {
     console.error("POST /api/locations error:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
+
+// 3. Handle DELETE request to remove a location
+export async function DELETE(req) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Extract the ID from the URL search parameters (e.g., /api/locations?id=123)
+    const { searchParams } = new URL(req.url);
+    const locationId = searchParams.get("id");
+
+    if (!locationId) {
+      return NextResponse.json({ error: "Location ID is required" }, { status: 400 });
+    }
+
+    // Find the user's business ID
+    const [userBusiness] = await db
+      .select()
+      .from(businesses)
+      .where(eq(businesses.userId, session.user.id))
+      .limit(1);
+
+    if (!userBusiness) {
+      return NextResponse.json({ error: "Business setup incomplete" }, { status: 400 });
+    }
+
+    // SECURITY CHECK: Verify the location actually belongs to this user's business
+    // before we start deleting dependent records.
+    const [targetLocation] = await db
+      .select()
+      .from(locations)
+      .where(
+        and(
+          eq(locations.id, locationId),
+          eq(locations.businessId, userBusiness.id)
+        )
+      )
+      .limit(1);
+
+    if (!targetLocation) {
+      return NextResponse.json(
+        { error: "Location not found or you do not have permission to delete it" }, 
+        { status: 404 }
+      );
+    }
+
+    // 🚀 STEP 1: Delete dependent records in shieldedFeedback to avoid foreign key errors
+    await db
+      .delete(shieldedFeedback)
+      .where(eq(shieldedFeedback.locationId, locationId));
+
+    // 🚀 STEP 2: Now safely delete the location itself
+    const [deletedLocation] = await db
+      .delete(locations)
+      .where(eq(locations.id, locationId))
+      .returning();
+
+    return NextResponse.json({ success: true, deletedId: deletedLocation.id }, { status: 200 });
+
+  } catch (error) {
+    console.error("DELETE /api/locations error:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

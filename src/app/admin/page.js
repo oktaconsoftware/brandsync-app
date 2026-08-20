@@ -24,12 +24,14 @@ import {
   Menu,
   X,
   FileSearch,
+  Tv,
 } from "lucide-react";
 import { Toaster } from "react-hot-toast";
 import { PlansSection } from "./PlansSection";
 import BusinessSection from "./BusinessSection";
 import { AdminSettingsSection } from "./AdminSettingsSection";
 import MarketersSection from "./MarketersSection";
+import AdvertisementsSection from "./AdvertisementsSection";
 import AnnouncementsSection from "./AnnouncementsSection";
 import SupportPersonSection from "./SupportPersonSection";
 import SupportTicketSection from "./SupportTicketSection";
@@ -138,6 +140,12 @@ export default async function AdminDashboard({ searchParams }) {
           />
           <SidebarLink
             currentTab={tab}
+            name="advertisements"
+            label="Advertisements"
+            icon={<Tv size={18} />}
+          />
+          <SidebarLink
+            currentTab={tab}
             name="settings"
             label="Security"
             icon={<Lock size={18} />}
@@ -191,7 +199,11 @@ export default async function AdminDashboard({ searchParams }) {
 
         {/* ── TAB 7: Festival Sync SETTINGS ── */}
         {tab === "festivalsync" && <FestivalSync />}
-        {/* ── TAB 7: ADMIN SETTINGS ── */}
+
+        {/* ── TAB 8: Advertisements SETTINGS ── */}
+        {tab === "advertisements" && <AdvertisementsSection />}
+
+        {/* ── TAB 9: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
 
       </main>
