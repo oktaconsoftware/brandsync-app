@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import Ads from "@/app/(dashboard)/components/Ads";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   AreaChart, Area, ComposedChart, Line,
@@ -958,6 +959,8 @@ const keywordCount =
     <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 bg-[#f8fafc] min-h-screen text-slate-700">
 
 <AnnouncementsBanner announcements={announcements} />
+
+<Ads />
 
 {/* ───────────── HERO ───────────── */}
       <div className="relative overflow-hidden bg-white border border-slate-200 rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-8 shadow-sm">

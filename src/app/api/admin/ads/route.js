@@ -72,11 +72,8 @@ export async function POST(request) {
 
     const ext = imageFile.type === "image/png" ? "png" : "jpg";
     const buffer = Buffer.from(await imageFile.arrayBuffer());
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const fileUuid = crypto.randomUUID();
-    const key = `brandsync-Ads/${year}/${month}/${fileUuid}.${ext}`;
+    const fileUid = crypto.randomUUID();
+    const key = `brandsync-posts/brandsync-Ads/${fileUid}.${ext}`;
 
     uploadedKey = key;
 
@@ -88,6 +85,8 @@ export async function POST(request) {
     });
 
     const imageUrl = getBackgroundPublicUrl(key);
+    console.log("[R2 ADS] imageR2Key:", key);
+    console.log("[R2 ADS] imageUrl:", imageUrl);
 
     let newAd;
     try {
