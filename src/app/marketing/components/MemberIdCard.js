@@ -9,15 +9,41 @@ export default function MemberIdCard({
   profitSharingPercentage,
   cardRef,
 }) {
-  const isManager = role === "m_manager" || role === "marketing";
+  const isDirector = role === "marketing" || role === "mdirector";
+  const isManager = role === "m_manager";
+
+  let roleCode = "EXE";
+  let roleTitle = "Marketing Executive";
+  let roleBadge = "Executive";
+
+  if (isDirector) {
+    roleCode = "DIR";
+    roleTitle = "Marketing Director";
+    roleBadge = "Director";
+  } else if (isManager) {
+    roleCode = "MGR";
+    roleTitle = "Marketing Manager";
+    roleBadge = "Manager";
+  }
+
   const formattedId = memberId
-    ? `BS-${isManager ? "MGR" : "EXE"}-${memberId.substring(0, 8).toUpperCase()}`
-    : `BS-${isManager ? "MGR" : "EXE"}-PREVIEW`;
+    ? `BS-${roleCode}-${memberId.substring(0, 8).toUpperCase()}`
+    : `BS-${roleCode}-PREVIEW`;
 
-  const roleTitle = isManager ? "Marketing Manager" : "Marketing Executive";
-
-  // Role Themes: Light Yellow for Manager, Light Blue for Executive
-  const theme = isManager
+  // Role Themes:
+  // Director: Light Red (Pure Red spectrum)
+  // Manager: Light Yellow / Amber
+  // Executive: Light Blue / Sky
+  const theme = isDirector
+    ? {
+        cardBg: "bg-gradient-to-b from-[#fff6f6] via-[#fecaca]/70 to-[#fca5a5]/35",
+        cardBorder: "border-red-300",
+        arcBorder: "border-red-600/90",
+        badgeBg: "bg-red-100 text-red-950 border-red-300",
+        idBg: "bg-red-50/95 text-red-950 border-red-200",
+        roleText: "text-red-700",
+      }
+    : isManager
     ? {
         cardBg: "bg-gradient-to-b from-[#fffdf0] via-[#fef9c3]/40 to-[#fef08a]/30",
         cardBorder: "border-amber-200",
@@ -46,7 +72,7 @@ export default function MemberIdCard({
         className={`absolute -right-20 top-24 w-52 h-52 rounded-full border-[22px] ${theme.arcBorder} pointer-events-none opacity-90`}
       />
 
-      {/* Top Header: Brand Logo & Role/Share Badge */}
+      {/* Top Header: Brand Logo & Role Badge */}
       <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-900/5 pb-3 shrink-0">
         <div className="h-8 max-w-[140px] flex items-center">
           <img
@@ -56,19 +82,11 @@ export default function MemberIdCard({
           />
         </div>
 
-        {isManager && parseFloat(profitSharingPercentage) > 0 ? (
-          <div
-            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border shadow-2xs whitespace-nowrap ${theme.badgeBg}`}
-          >
-            {profitSharingPercentage}% Share
-          </div>
-        ) : (
-          <div
-            className={`text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs whitespace-nowrap ${theme.badgeBg}`}
-          >
-            {isManager ? "Manager" : "Executive"}
-          </div>
-        )}
+        <div
+          className={`text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs whitespace-nowrap ${theme.badgeBg}`}
+        >
+          {roleBadge}
+        </div>
       </div>
 
       {/* Member Details: Multi-line Wrapping Name & Role */}

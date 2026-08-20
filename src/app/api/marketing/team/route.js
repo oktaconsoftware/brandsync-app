@@ -195,3 +195,143 @@ export async function POST(req) {
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }
+
+export async function PUT(req) {
+  try {
+    const session = await auth();
+    if (!session || !session.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { role, id: sessionId } = session.user;
+    const userEmail = session.user.email;
+    const body = await req.json();
+    const { id, name, email, phone, upiId, profitSharingPercentage, managerId, password } = body;
+
+    if (!id) {
+      return NextResponse.json({ error: "Member ID is required" }, { status: 400 });
+    }
+
+    const phoneClean = phone?.trim() ? phone.trim() : null;
+    const upiIdClean = upiId?.trim() ? upiId.trim() : null;
+
+    if (!phoneClean || !/^\d{10}$/.test(phoneClean)) {
+      return NextResponse.json({ error: "Mobile number is required and must be exactly 10 digits" }, { status: 400 });
+    }
+
+    if (!upiIdClean) {
+      return NextResponse.json({ error: "Payout UPI ID is required" }, { status: 400 });
+    }
+
+    if (!name || !email) {
+      return NextResponse.json({ error: "Name and email are required" }, { status: 400 });
+    }
+
+    const emailLower = email.toLowerCase().trim();
+
+    // 1. Fetch current caller's marketer profile
+    let callerProfile = null;
+    if (userEmail) {
+      [callerProfile] = await db
+        .select()
+        .from(marketers)
+        .where(eq(marketers.email, userEmail))
+        .limit(1);
+    }
+    if (!callerProfile && sessionId) {
+      [callerProfile] = await db
+        .select()
+        .from(marketers)
+        .where(eq(marketers.id, sessionId))
+        .limit(1);
+    }
+
+    if (!callerProfile) {
+      return NextResponse.json({ error: "Marketer profile not found" }, { status: 404 });
+    }
+
+    const callerRole = callerProfile.role || role;
+
+    // 2. Fetch target member to edit
+    const [targetMember] = await db
+      .select()
+      .from(marketers)
+      .where(eq(marketers.id, id))
+      .limit(1);
+
+    if (!targetMember) {
+      return NextResponse.json({ error: "Representative not found" }, { status: 404 });
+    }
+
+    // 3. Permission checks
+    if (callerRole === "m_manager") {
+      if (targetMember.role !== "m_executive" || targetMember.mmid !== callerProfile.id) {
+        return NextResponse.json({ error: "Permission denied: Managers can only edit their own executives" }, { status: 403 });
+      }
+    } else if (callerRole === "marketing" || callerRole === "mdirector") {
+      if (targetMember.userId !== (callerProfile.userId || sessionId)) {
+        return NextResponse.json({ error: "Permission denied" }, { status: 403 });
+      }
+    } else {
+      return NextResponse.json({ error: "Permission denied" }, { status: 403 });
+    }
+
+    // 4. Check if email was changed and is already taken by someone else
+    if (emailLower !== targetMember.email.toLowerCase()) {
+      const [existingMarketer] = await db
+        .select()
+        .from(marketers)
+        .where(and(eq(marketers.email, emailLower), ne(marketers.id, id)))
+        .limit(1);
+
+      if (existingMarketer) {
+        return NextResponse.json({ error: "Email already registered to another marketer" }, { status: 400 });
+      }
+    }
+
+    // 5. Build update payload
+    const updateData = {
+      name,
+      email: emailLower,
+      phone: phoneClean,
+      upiId: upiIdClean,
+      profitSharingPercentage: parseFloat(profitSharingPercentage || 0),
+      updatedAt: new Date(),
+    };
+
+    if (password && password.trim().length >= 8) {
+      updateData.passwordHash = await bcrypt.hash(password.trim(), 10);
+    }
+
+    if (callerRole === "marketing" || callerRole === "mdirector") {
+      if (targetMember.role === "m_executive" && managerId !== undefined) {
+        updateData.mmid = managerId || null;
+        updateData.parentId = managerId || callerProfile.id;
+      }
+    }
+
+    await db.update(marketers).set(updateData).where(eq(marketers.id, id));
+
+    // Also update matching user record if exists
+    if (targetMember.email) {
+      const userUpdate = { name, email: emailLower };
+      if (updateData.passwordHash) {
+        userUpdate.password = updateData.passwordHash;
+      }
+      await db.update(users).set(userUpdate).where(eq(users.email, targetMember.email));
+    }
+
+    const [updatedMember] = await db
+      .select()
+      .from(marketers)
+      .where(eq(marketers.id, id))
+      .limit(1);
+
+    const { passwordHash: _, ...sanitized } = updatedMember;
+
+    return NextResponse.json({ success: true, member: sanitized });
+  } catch (error) {
+    console.error("PUT TEAM ERROR:", error);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}

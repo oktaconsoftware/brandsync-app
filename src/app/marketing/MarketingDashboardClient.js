@@ -18,6 +18,7 @@ import ProfileTab from "./components/ProfileTab";
 
 // Modals
 import AddMemberModal from "./components/modals/AddMemberModal";
+import EditMemberModal from "./components/modals/EditMemberModal";
 import PayUpiModal from "./components/modals/PayUpiModal";
 import ShareCredentialsModal from "./components/modals/ShareCredentialsModal";
 import IdCardPreviewModal from "./components/modals/IdCardPreviewModal";
@@ -51,6 +52,8 @@ export default function MarketingDashboardClient({ session }) {
   const [hierarchyLoading, setHierarchyLoading] = useState(false);
   const [shareModalData, setShareModalData] = useState(null);
   const [previewMember, setPreviewMember] = useState(null);
+  const [editingMember, setEditingMember] = useState(null);
+  const [showEditModal, setShowEditModal] = useState(false);
 
   // Payment States
   const [payModalData, setPayModalData] = useState(null);
@@ -612,6 +615,61 @@ export default function MarketingDashboardClient({ session }) {
     }
   };
 
+  const handleOpenAddMemberModal = () => {
+    setCreatedMember(null);
+    setFormData({
+      name: "",
+      email: "",
+      phone: "",
+      targetRole:
+        marketerRole === "marketing"
+          ? "m_manager"
+          : "m_executive",
+      password: "",
+      profitSharingPercentage: "0",
+      managerId: "",
+      upiId: "",
+    });
+    setShowAddModal(true);
+  };
+
+  const handleEditMember = (member) => {
+    setEditingMember(member);
+    setShowEditModal(true);
+  };
+
+  const handleSaveMember = async (form) => {
+    if (!form.phone || !/^\d{10}$/.test(form.phone.trim())) {
+      toast.error("Mobile number is required and must be exactly 10 digits");
+      throw new Error("Invalid phone");
+    }
+    if (!form.upiId || !form.upiId.trim()) {
+      toast.error("Payout UPI ID is required");
+      throw new Error("Invalid UPI");
+    }
+    if (form.password && form.password.trim().length < 8) {
+      toast.error("New password must be at least 8 characters");
+      throw new Error("Password too short");
+    }
+
+    const res = await fetch("/api/marketing/team", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      toast.error(data.error || "Failed to update representative");
+      throw new Error(data.error || "Update failed");
+    }
+
+    toast.success("Representative details updated successfully!");
+    setTeam((prev) =>
+      prev.map((m) => (m.id === data.member.id ? { ...m, ...data.member } : m))
+    );
+  };
+
   const openProfileTab = () => {
     setProfileForm({
       name: currentUser.name,
@@ -647,7 +705,7 @@ export default function MarketingDashboardClient({ session }) {
       />
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-16 md:pb-0">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-24 md:pb-0">
         <header className="bg-white border-b border-gray-200 px-4 md:px-8 py-3.5 md:py-4 flex items-center justify-between sticky top-0 z-30 shadow-xs shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <img
@@ -708,23 +766,7 @@ export default function MarketingDashboardClient({ session }) {
                     fetchTeam();
                     toast.success("Refreshed data!");
                   }}
-                  onAddMemberClick={() => {
-                    setCreatedMember(null);
-                    setFormData({
-                      name: "",
-                      email: "",
-                      phone: "",
-                      targetRole:
-                        marketerRole === "marketing"
-                          ? "m_manager"
-                          : "m_executive",
-                      password: "",
-                      profitSharingPercentage: "0",
-                      managerId: "",
-                      upiId: "",
-                    });
-                    setShowAddModal(true);
-                  }}
+                  onAddMemberClick={handleOpenAddMemberModal}
                 />
               )}
 
@@ -747,6 +789,8 @@ export default function MarketingDashboardClient({ session }) {
                   onPreviewIdCard={(member) => setPreviewMember(member)}
                   onTriggerDownload={handleTriggerDownload}
                   onCopyRefLink={handleCopyRefLink}
+                  onEditMember={handleEditMember}
+                  onAddMemberClick={handleOpenAddMemberModal}
                 />
               )}
 
@@ -783,6 +827,8 @@ export default function MarketingDashboardClient({ session }) {
                   setPasswordForm={setPasswordForm}
                   passwordSaving={passwordSaving}
                   handlePasswordChange={handlePasswordChange}
+                  currentUser={currentUser}
+                  marketerRole={marketerRole}
                 />
               )}
             </>
@@ -806,6 +852,16 @@ export default function MarketingDashboardClient({ session }) {
         setShowPassword={setShowPassword}
         managers={managers}
         submitting={submitting}
+      />
+
+      {/* EDIT MEMBER MODAL */}
+      <EditMemberModal
+        showEditModal={showEditModal}
+        setShowEditModal={setShowEditModal}
+        member={editingMember}
+        marketerRole={marketerRole}
+        managers={managers}
+        onSaveMember={handleSaveMember}
       />
 
       {/* UPI PAYMENT MODAL */}
