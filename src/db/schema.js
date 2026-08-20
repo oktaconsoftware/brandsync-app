@@ -218,7 +218,9 @@ export const locations = pgTable("business_locations", {
 
 export const shieldedFeedback = pgTable("private_feedback", {
   id: uuid("id").primaryKey().defaultRandom(),
-  locationId: uuid("location_id").references(() => locations.id).notNull(), 
+locationId: uuid("location_id")
+    .references(() => locations.id, { onDelete: "cascade" })
+    .notNull(),
   rating: integer("rating").notNull(),
   feedback: text("feedback"),
   customerPhone: text("customer_phone"),
@@ -679,3 +681,22 @@ export const brandPosts = pgTable(
 );
 
 
+//New Table brandsyncAds created by Aditya Salokhe to accept ads from admin dashboard and display in on dashboard 
+export const brandsyncAds = pgTable("brandsync_ads", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+
+  imageUrl: text("image_url"),
+  imageR2Key: text("image_r2_key"),
+
+  href: text("href"),
+
+  status: varchar("status", { length: 30 })
+    .default("active")
+    .notNull(),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

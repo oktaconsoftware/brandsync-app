@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { locations, businesses } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { locations, businesses, shieldedFeedback } from "@/db/schema";
+import { eq, and } from "drizzle-orm";
 
 // 1. Handle GET request to fetch all locations on page load
 export async function GET(req) {
@@ -79,7 +79,6 @@ export async function POST(req) {
   }
 }
 
-
 // 3. Handle DELETE request to remove a location
 export async function DELETE(req) {
   try {
@@ -107,23 +106,36 @@ export async function DELETE(req) {
       return NextResponse.json({ error: "Business setup incomplete" }, { status: 400 });
     }
 
-    // Delete the location, strictly ensuring it belongs to this specific user's business
-    const [deletedLocation] = await db
-      .delete(locations)
+    // SECURITY CHECK: Verify the location actually belongs to this user's business
+    // before we start deleting dependent records.
+    const [targetLocation] = await db
+      .select()
+      .from(locations)
       .where(
         and(
           eq(locations.id, locationId),
           eq(locations.businessId, userBusiness.id)
         )
       )
-      .returning();
+      .limit(1);
 
-    if (!deletedLocation) {
+    if (!targetLocation) {
       return NextResponse.json(
         { error: "Location not found or you do not have permission to delete it" }, 
         { status: 404 }
       );
     }
+
+    // 🚀 STEP 1: Delete dependent records in shieldedFeedback to avoid foreign key errors
+    await db
+      .delete(shieldedFeedback)
+      .where(eq(shieldedFeedback.locationId, locationId));
+
+    // 🚀 STEP 2: Now safely delete the location itself
+    const [deletedLocation] = await db
+      .delete(locations)
+      .where(eq(locations.id, locationId))
+      .returning();
 
     return NextResponse.json({ success: true, deletedId: deletedLocation.id }, { status: 200 });
 
