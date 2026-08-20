@@ -120,6 +120,10 @@ export default async function DashboardLayout({
     redirect("/auth");
   }
 
+  // Logged-in BrandSync email
+  const userEmail =
+    session.user.email || "";
+
   // =========================
   // 2. ONBOARDING
   // =========================
@@ -130,33 +134,38 @@ export default async function DashboardLayout({
   // =========================
   // 3. FETCH BUSINESS + SUBSCRIPTION
   // =========================
-  const [businessResult, subscriptionResult] =
-    await Promise.all([
-      db
-        .select()
-        .from(businesses)
-        .where(
-          eq(
-            businesses.userId,
-            session.user.id
-          )
+  const [
+    businessResult,
+    subscriptionResult,
+  ] = await Promise.all([
+    db
+      .select()
+      .from(businesses)
+      .where(
+        eq(
+          businesses.userId,
+          session.user.id
         )
-        .limit(1),
+      )
+      .limit(1),
 
-      db
-        .select()
-        .from(subscriptions)
-        .where(
-          eq(
-            subscriptions.userId,
-            session.user.id
-          )
+    db
+      .select()
+      .from(subscriptions)
+      .where(
+        eq(
+          subscriptions.userId,
+          session.user.id
         )
-        .limit(1),
-    ]);
+      )
+      .limit(1),
+  ]);
 
-  const business = businessResult[0];
-  const userSub = subscriptionResult[0];
+  const business =
+    businessResult[0];
+
+  const userSub =
+    subscriptionResult[0];
 
   if (!business) {
     redirect("/onboarding");
@@ -168,30 +177,66 @@ export default async function DashboardLayout({
   const now = new Date();
 
   const isExpired =
-    userSub?.status === "active" &&
+    userSub?.status ===
+      "active" &&
     userSub?.currentPeriodEnd &&
-    new Date(userSub.currentPeriodEnd) <= now;
+    new Date(
+      userSub.currentPeriodEnd
+    ) <= now;
 
   const isActive =
-    userSub?.status === "active" &&
+    userSub?.status ===
+      "active" &&
     !isExpired;
 
   const isPending =
-    userSub?.status === "pending";
+    userSub?.status ===
+    "pending";
 
-  console.log("=================================");
-  console.log("USER:", session.user.id);
-  console.log("SUBSCRIPTION:", userSub);
-  console.log("IS ACTIVE:", isActive);
-  console.log("IS PENDING:", isPending);
-  console.log("IS EXPIRED:", isExpired);
-  console.log("=================================");
+  console.log(
+    "================================="
+  );
+
+  console.log(
+    "USER:",
+    session.user.id
+  );
+
+  console.log(
+    "EMAIL:",
+    userEmail
+  );
+
+  console.log(
+    "SUBSCRIPTION:",
+    userSub
+  );
+
+  console.log(
+    "IS ACTIVE:",
+    isActive
+  );
+
+  console.log(
+    "IS PENDING:",
+    isPending
+  );
+
+  console.log(
+    "IS EXPIRED:",
+    isExpired
+  );
+
+  console.log(
+    "================================="
+  );
 
   // =========================
   // 5. BUSINESS BRANDING
   // =========================
   const brandColor =
-    business.brandColor || "#3b82f6";
+    business.brandColor ||
+    "#3b82f6";
 
   const businessName =
     business.businessName ||
@@ -202,11 +247,11 @@ export default async function DashboardLayout({
   // 6. ACCESS GUARD
   // =========================
   return (
-    <DashboardAccessGuard isActive={isActive} businessName={businessName}>
+    <DashboardAccessGuard
+      isActive={isActive}
+      businessName={businessName}
+    >
       {isActive ? (
-        // ==========================================
-        // ACTIVE SUBSCRIPTION → FULL DASHBOARD
-        // ==========================================
         <div
           className="relative flex min-h-[100dvh] w-full flex-col bg-[#f8fafc] text-[#0f172a] md:h-[100dvh] md:flex-row md:overflow-hidden"
           style={{
@@ -227,6 +272,7 @@ export default async function DashboardLayout({
             brandColor={brandColor}
             businessName={businessName}
             logoUrl={business.logoUrl}
+            userEmail={userEmail}
           />
 
           {/* Main Application */}
@@ -239,9 +285,6 @@ export default async function DashboardLayout({
           </div>
         </div>
       ) : (
-        // ==========================================
-        // PENDING / EXPIRED → UNLOCK PAGE ONLY
-        // ==========================================
         <div className="min-h-screen bg-slate-50">
           {children}
         </div>

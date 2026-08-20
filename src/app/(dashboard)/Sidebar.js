@@ -1,9 +1,15 @@
-
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+} from "react";
+
 import Link from "next/link";
+
 import { usePathname } from "next/navigation";
+
 import {
   HelpCircle,
   Globe,
@@ -15,33 +21,52 @@ import {
   Star,
   Settings,
   X,
-  AirVent,User,
+  AirVent,
+  User,
 } from "lucide-react";
-import { signOut } from "next-auth/react";
 
-export default function Sidebar({ brandColor, businessName }) {
+import {
+  signOut,
+} from "next-auth/react";
 
+export default function Sidebar({
+  brandColor,
+  businessName,
+  logoUrl,
+  userEmail,
+}) {
   const pathname = usePathname();
 
-const isActive = (path) => {
-  if (path === "/dashboard") {
-    return pathname === path;
-  }
+  const isActive = (path) => {
+    if (path === "/dashboard") {
+      return pathname === path;
+    }
 
-  return (
-    pathname === path ||
-    pathname.startsWith(`${path}/`)
-  );
-};
-  const [isOpen, setIsOpen] = useState(false);
+    return (
+      pathname === path ||
+      pathname.startsWith(`${path}/`)
+    );
+  };
 
-  const themeColor = brandColor || "#3b82f6";
-  const closeSidebar = () => setIsOpen(false);
-  const toggleSidebar = () => setIsOpen((prev) => !prev);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-const dropdownRef = useRef(null);
+  const [isOpen, setIsOpen] =
+    useState(false);
 
-// Close dropdown when clicking outside
+  const themeColor =
+    brandColor || "#3b82f6";
+
+  const closeSidebar = () =>
+    setIsOpen(false);
+
+  const toggleSidebar = () =>
+    setIsOpen((prev) => !prev);
+
+  const [
+    isProfileOpen,
+    setIsProfileOpen,
+  ] = useState(false);
+
+  const dropdownRef =
+    useRef(null);
 useEffect(() => {
   const handleClickOutside = (event) => {
     if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -124,27 +149,36 @@ useEffect(() => {
               <User size={18} />
             </button>
 
-            {/* Dropdown Menu */}
-            {isProfileOpen && (
-              <div className="absolute right-0 mt-3 w-56 origin-top-right rounded-2xl border border-slate-200/70 bg-white p-2 shadow-xl ring-1 ring-black/5 focus:outline-none">
-                <div className="px-3 py-2.5 border-b border-slate-100 mb-1">
-                  <p className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
-                    Signed In As
-                  </p>
-                  <p className="truncate text-xs font-bold text-slate-900 mt-1">
-                    hello@yourbusiness.com
-                  </p>
-                </div>
-                
-                <button
-                  onClick={() => signOut({ callbackUrl: "/" })}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-red-600 transition-all hover:bg-red-50 active:scale-[0.98]"
-                >
-                  <LogOut size={14} />
-                  Log Out
-                </button>
-              </div>
-            )}
+{isProfileOpen && (
+  <div className="absolute right-0 mt-3 w-56 origin-top-right rounded-2xl border border-slate-200/70 bg-white p-2 shadow-xl ring-1 ring-black/5">
+
+    <div className="px-3 py-2.5 border-b border-slate-100 mb-1">
+      <p className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
+        Signed In As
+      </p>
+
+      <p
+        className="mt-1 truncate text-xs font-bold text-slate-900"
+        title={userEmail || "Not available"}
+      >
+        {userEmail || "Not available"}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      onClick={() =>
+        signOut({
+          callbackUrl: "/",
+        })
+      }
+      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-red-600 transition-all hover:bg-red-50 active:scale-[0.98]"
+    >
+      <LogOut size={14} />
+      Log Out
+    </button>
+  </div>
+)}
           </div>
 
     {/* Custom Hamburger Menu */}
