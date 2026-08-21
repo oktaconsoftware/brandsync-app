@@ -60,6 +60,8 @@ export const sessions = pgTable("session", {
 
 /* ================= BUSINESS & PLAN TABLES ================= */
 
+/* ================= BUSINESS & PLAN TABLES ================= */
+
 export const businesses = pgTable("businesses", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   userId: text("user_id")
@@ -74,6 +76,23 @@ export const businesses = pgTable("businesses", {
   businessName:   varchar("business_name",   { length: 255 }), 
   ownerName:      varchar("owner_name",      { length: 255 }),
   category:       varchar("category", { length: 100 }).default("Automotive"),
+  categoryId: integer(
+  "category_id"
+).references(
+  () => categories.id,
+  {
+    onDelete: "set null",
+  }
+),
+
+subcategoryId: integer(
+  "subcategory_id"
+).references(
+  () => subcategories.id,
+  {
+    onDelete: "set null",
+  }
+),
   businessType:   varchar("business_type",   { length: 30 }).default("Service Based"),
   description:    text("description"),
   logoUrl:        text("logo_url"),
@@ -138,6 +157,88 @@ export const businesses = pgTable("businesses", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   paymentStatus: text("payment_status").default("pending"),
 });
+
+
+export const categories = pgTable(
+  "categories",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    name: varchar("name", {
+      length: 150,
+    })
+      .notNull()
+      .unique(),
+
+    isActive: boolean(
+      "is_active"
+    )
+      .default(true)
+      .notNull(),
+
+    createdAt: timestamp(
+      "created_at"
+    )
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp(
+      "updated_at"
+    )
+      .defaultNow()
+      .notNull(),
+  }
+);
+
+
+export const subcategories =
+  pgTable(
+    "subcategories",
+    {
+      id: integer("id")
+        .primaryKey()
+        .generatedByDefaultAsIdentity(),
+
+      categoryId: integer(
+        "category_id"
+      )
+        .notNull()
+        .references(
+          () => categories.id,
+          {
+            onDelete:
+              "cascade",
+          }
+        ),
+
+      name: varchar("name", {
+        length: 150,
+      })
+        .notNull(),
+
+
+      isActive: boolean(
+        "is_active"
+      )
+        .default(true)
+        .notNull(),
+
+
+      createdAt: timestamp(
+        "created_at"
+      )
+        .defaultNow()
+        .notNull(),
+
+      updatedAt: timestamp(
+        "updated_at"
+      )
+        .defaultNow()
+        .notNull(),
+    }
+  );
 
 /* ================= REVIEWS & LOCATIONS ================= */
 

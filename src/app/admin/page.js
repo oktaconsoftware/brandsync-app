@@ -7,6 +7,7 @@ import {
   MoreVertical,
   Phone,
   Store,
+  Tag,
   Clock,
   CheckCircle2,
   Package,
@@ -37,6 +38,7 @@ import SupportPersonSection from "./SupportPersonSection";
 import SupportTicketSection from "./SupportTicketSection";
 import SignOutButton from "../components/SignOutButton";
 import FestivalSync from "./festivalsync";
+import CategoriesSection from "./CategoriesSection";
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard({ searchParams }) {
@@ -101,6 +103,12 @@ export default async function AdminDashboard({ searchParams }) {
             name="businesses"
             label="Businesses"
             icon={<Store size={18} />}
+          />
+          <SidebarLink
+            currentTab={tab}
+            name="categories"
+            label="Categories"
+            icon={<Tag size={18} />}
           />
           <SidebarLink
             currentTab={tab}
@@ -178,32 +186,35 @@ export default async function AdminDashboard({ searchParams }) {
         {/* ── TAB 1: BUSINESSES ── */}
         {tab === "businesses" && <BusinessSection />}
         
-        {/* ── TAB 2: PLANS ── */}
+        {/* ── TAB 2: CATEGORIES ── */}
+        {tab === "categories" && <CategoriesSection />}
+
+        {/* ── TAB 3: PLANS ── */}
         {tab === "plans" && (
           <PlansSection
             planRecord={planRecord}
           />
         )}
 
-        {/* ── TAB 3: MARKETING TEAM ── */}
+        {/* ── TAB 4: MARKETING TEAM ── */}
         {tab === "marketers" && <MarketersSection />}
 
-        {/* ── TAB 4: Announcements SETTINGS ── */}
+        {/* ── TAB 5: Announcements SETTINGS ── */}
         {tab === "announcements" && <AnnouncementsSection />}
 
-        {/* ── TAB 5: Support Team SETTINGS ── */}
+        {/* ── TAB 6: Support Team SETTINGS ── */}
         {tab === "supportPerson" && <SupportPersonSection />}
 
-        {/* ── TAB 6: Support Tickets SETTINGS ── */}
+        {/* ── TAB 7: Support Tickets SETTINGS ── */}
         {tab === "supportTickets" && <SupportTicketSection />}
 
-        {/* ── TAB 7: Festival Sync SETTINGS ── */}
+        {/* ── TAB 8: Festival Sync SETTINGS ── */}
         {tab === "festivalsync" && <FestivalSync />}
 
-        {/* ── TAB 8: Advertisements SETTINGS ── */}
+        {/* ── TAB 9: Advertisements SETTINGS ── */}
         {tab === "advertisements" && <AdvertisementsSection />}
 
-        {/* ── TAB 9: ADMIN SETTINGS ── */}
+        {/* ── TAB 10: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
 
       </main>
