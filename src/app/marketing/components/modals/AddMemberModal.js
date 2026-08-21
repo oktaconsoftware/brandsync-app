@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   CheckCircle2,
   Clipboard,
@@ -10,8 +11,13 @@ import {
   Eye,
   EyeOff,
   Percent,
+  Loader2,
+  Download,
 } from "lucide-react";
 import MemberIdCard from "../MemberIdCard";
+import toast from "react-hot-toast";
+import { jsPDF } from "jspdf";
+import * as htmlToImage from "html-to-image";
 
 export default function AddMemberModal({
   showAddModal,
@@ -29,14 +35,88 @@ export default function AddMemberModal({
   managers,
   submitting,
 }) {
+  const [emailing, setEmailing] = useState(false);
+
   if (!showAddModal) return null;
 
+  const handleSendEmail = async () => {
+    if (!createdMember?.email) {
+      toast.error("Created member does not have an email address.");
+      return;
+    }
+
+    const toastId = toast.loading(`Emailing ID Pass to ${createdMember.email}...`);
+    setEmailing(true);
+
+    try {
+      const element = cardRef.current;
+      if (!element) throw new Error("ID Card preview element not found");
+
+      const imgData = await htmlToImage.toPng(element, {
+        backgroundColor: "#ffffff",
+        pixelRatio: 2,
+      });
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: [54, 85.6],
+        compress: true,
+      });
+      pdf.addImage(imgData, "PNG", 0, 0, 54, 85.6, undefined, "FAST");
+      const pdfBase64 = pdf.output("datauristring");
+
+      const roleTitle =
+        createdMember.role === "marketing" || createdMember.role === "mdirector"
+          ? "Marketing Director"
+          : createdMember.role === "m_manager"
+          ? "Marketing Manager"
+          : "Marketing Executive";
+
+      const res = await fetch("/api/send-id-card-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: createdMember.email,
+          name: createdMember.name,
+          role: roleTitle,
+          formattedId: createdMember.id
+            ? `BS-${createdMember.id.substring(0, 8).toUpperCase()}`
+            : "BS-OFFICIAL",
+          pdfBase64,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        if (data.isConfigError) {
+          toast.error(
+            "SMTP is not configured in .env.local. Add SMTP_USER and SMTP_PASSWORD.",
+            { id: toastId, duration: 6000 }
+          );
+        } else {
+          toast.error(data.error || "Failed to send email", { id: toastId });
+        }
+        return;
+      }
+
+      toast.success(`ID Pass emailed successfully to ${createdMember.email}!`, {
+        id: toastId,
+      });
+    } catch (err) {
+      console.error("Email error:", err);
+      toast.error(err.message || "Failed to send email", { id: toastId });
+    } finally {
+      setEmailing(false);
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto pb-28 sm:pb-6">
       <div
         className={`bg-white rounded-2xl border border-gray-200 shadow-xl w-full ${
           createdMember ? "max-w-md" : "max-w-4xl"
-        } overflow-hidden transition-all duration-200 animate-in zoom-in-95`}
+        } overflow-hidden transition-all duration-200 animate-in zoom-in-95 my-auto`}
       >
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between shrink-0">
@@ -65,7 +145,7 @@ export default function AddMemberModal({
                 Team Member Added!
               </h3>
               <p className="text-xs text-gray-500 mt-1 max-w-sm font-normal mx-auto">
-                Their account has been created. Download their official BrandSync Member ID card below.
+                Their account has been created. Send their official BrandSync Member ID card to their email or download below.
               </p>
             </div>
 
@@ -84,22 +164,41 @@ export default function AddMemberModal({
               </div>
             </div>
 
-            <div className="w-full flex gap-3">
+            <div className="w-full space-y-2">
               <button
-                onClick={() => {
-                  setShowAddModal(false);
-                  setCreatedMember(null);
-                }}
-                className="flex-1 py-2 bg-white border border-gray-300 text-gray-700 font-medium text-sm rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                type="button"
+                onClick={handleSendEmail}
+                disabled={emailing || !createdMember?.email}
+                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                Close
+                {emailing ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" /> Emailing ID Pass...
+                  </>
+                ) : (
+                  <>
+                    <Mail size={15} /> Send ID Pass to Member Email
+                  </>
+                )}
               </button>
-              <button
-                onClick={handleDownloadIdCard}
-                className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Clipboard size={14} /> Download Pass
-              </button>
+
+              <div className="w-full flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowAddModal(false);
+                    setCreatedMember(null);
+                  }}
+                  className="flex-1 py-2 bg-white border border-gray-300 text-gray-700 font-medium text-xs rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  onClick={handleDownloadIdCard}
+                  className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs rounded-lg shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Download size={14} /> Download Pass
+                </button>
+              </div>
             </div>
           </div>
         ) : (
