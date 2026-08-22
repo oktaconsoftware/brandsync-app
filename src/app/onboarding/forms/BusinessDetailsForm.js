@@ -15,11 +15,11 @@ import toast, { Toaster } from "react-hot-toast";
 import {
   Loader2,
   Zap,
-  Check,ShieldCheck ,
+  Tags,ShieldCheck ,
   Youtube,
   RefreshCw,
   ArrowRight,
-  ArrowLeft,
+  Check ,
   QrCode,
   Globe,
   ImageIcon,
@@ -147,6 +147,10 @@ export function BusinessForm({
   const [lastSaved, setLastSaved] = useState("Saved");
   const [isFetchingGoogle, setIsFetchingGoogle] = useState(false);
 
+  const [dbCategories, setDbCategories] = useState([]);
+  const [dbSubcategories, setDbSubcategories] = useState([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
+
   const hydrated = useRef(false);
   const lastFetchedUrl = useRef("");
   const fieldRefs = useRef({});
@@ -155,6 +159,8 @@ export function BusinessForm({
     businessName: "",
     ownerName: "",
     category: "",
+    categoryId: "",      // NEW
+    subcategoryIds: [],  // NEW
     businessType: "",
 
     logoUrl: "",
@@ -183,11 +189,43 @@ export function BusinessForm({
      Field helpers
   ========================================================= */
 
+  // const set = useCallback((key, value) => {
+  //   setForm((previous) => ({
+  //     ...previous,
+  //     [key]: value,
+  //   }));
+  // }, []);
+
+   // 1. new Add this useEffect right below your state declarations:
+  useEffect(() => {
+    async function fetchTaxonomy() {
+      try {
+        setIsLoadingCategories(true);
+        const res = await fetch("/api/categories");
+        const data = await res.json();
+        
+        if (data.categories) setDbCategories(data.categories);
+        if (data.subcategories) setDbSubcategories(data.subcategories);
+      } catch (error) {
+        console.error("Failed to load categories:", error);
+      } finally {
+        setIsLoadingCategories(false);
+      }
+    }
+    fetchTaxonomy();
+  }, []);
+
+  // 2. new Update your `set` useCallback to look like this:
   const set = useCallback((key, value) => {
-    setForm((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
+    setForm((previous) => {
+      const updated = { ...previous, [key]: value };
+      
+      // Auto-clear subcategories if main category changes
+      if (key === "categoryId" && previous.categoryId !== value) {
+        updated.subcategoryIds = [];
+      }
+      return updated;
+    });
   }, []);
 
   const focusField = (key) => {
@@ -241,98 +279,221 @@ export function BusinessForm({
     return /^\d{6}$/.test(String(value || "").trim());
   };
 
-  const validateForm = () => {
+//   const validateForm = () => {
+//     const errors = [];
+
+//     const businessName = form.businessName.trim();
+//     const ownerName = form.ownerName.trim();
+//     const category = form.category.trim();
+//     const businessType = form.businessType.trim();
+//     const whatsappNumber = form.whatsappNumber.trim();
+//     const emailAddress = form.emailAddress.trim();
+//     const shippingAddress = form.shippingAddress.trim();
+//     const city = form.city.trim();
+//     const state = form.state.trim();
+//     const pincode = form.shippingPincode.trim();
+
+//     if (!businessName || businessName.length < 2) {
+//       errors.push({
+//         key: "businessName",
+//         message: "Please enter your business name.",
+//       });
+//     }
+
+//     if (!ownerName || ownerName.length < 2) {
+//       errors.push({
+//         key: "ownerName",
+//         message: "Please enter the owner's name.",
+//       });
+//     }
+
+//     if (!category) {
+//       errors.push({
+//         key: "category",
+//         message: "Please select a business category.",
+//       });
+//     }
+
+//     // new Inside validateForm(), replace the old `const category = form.category.trim();` validation with this:
+// // 1. First, check if they selected a main category
+//     if (!form.categoryId) {
+//       errors.push({ key: "categoryId", message: "Please select a business category." });
+//     } else {
+//       // 2. Check if this specific category actually HAS subcategories in the database
+//       const availableSubcategories = dbSubcategories.filter(
+//         (sub) => String(sub.categoryId) === String(form.categoryId)
+//       );
+
+//       // 3. ONLY throw an error if subcategories exist, but the user didn't pick one
+//       if (availableSubcategories.length > 0 && (!form.subcategoryIds || form.subcategoryIds.length === 0)) {
+//         errors.push({ key: "subcategoryIds", message: "Please select at least one subcategory." });
+//       }
+//     }
+
+//     if (!businessType) {
+//       errors.push({
+//         key: "businessType",
+//         message: "Please select your business type.",
+//       });
+//     }
+
+//     if (!whatsappNumber) {
+//       errors.push({
+//         key: "whatsappNumber",
+//         message: "Please enter a WhatsApp number.",
+//       });
+//     } else if (!validatePhone(whatsappNumber)) {
+//       errors.push({
+//         key: "whatsappNumber",
+//         message: "Please enter a valid WhatsApp number.",
+//       });
+//     }
+
+//     if (emailAddress && !validateEmail(emailAddress)) {
+//       errors.push({
+//         key: "emailAddress",
+//         message: "Please enter a valid email address.",
+//       });
+//     }
+
+//     if (!shippingAddress || shippingAddress.length < 8) {
+//       errors.push({
+//         key: "shippingAddress",
+//         message: "Please enter your complete business address.",
+//       });
+//     }
+
+//     if (!city) {
+//       errors.push({
+//         key: "city",
+//         message: "Please enter your city.",
+//       });
+//     }
+
+//     if (!state) {
+//       errors.push({
+//         key: "state",
+//         message: "Please enter your state.",
+//       });
+//     }
+
+//     if (!pincode) {
+//       errors.push({
+//         key: "shippingPincode",
+//         message: "Please enter your 6-digit pincode.",
+//       });
+//     } else if (!validatePincode(pincode)) {
+//       errors.push({
+//         key: "shippingPincode",
+//         message: "Please enter a valid 6-digit pincode.",
+//       });
+//     }
+
+//     const optionalUrls = [
+//       ["instagramUrl", form.instagramUrl, "Instagram link"],
+//       ["facebookUrl", form.facebookUrl, "Facebook link"],
+//       ["youtubeUrl", form.youtubeUrl, "YouTube link"],
+//       ["websiteUrl", form.websiteUrl, "Website link"],
+//     ];
+
+//     for (const [key, value, label] of optionalUrls) {
+//       if (value?.trim() && !validateUrl(value)) {
+//         errors.push({
+//           key,
+//           message: `Please enter a valid ${label}.`,
+//         });
+//       }
+//     }
+
+//     if (
+//       form.googleReviewUrl?.trim() &&
+//       !validateUrl(form.googleReviewUrl)
+//     ) {
+//       errors.push({
+//         key: "googleReviewUrl",
+//         message: "Please enter a valid Google review link.",
+//       });
+//     }
+
+//     if (errors.length > 0) {
+//       const first = errors[0];
+
+//       toast.error(first.message, {
+//         duration: 4000,
+//       });
+
+//       focusField(first.key);
+
+//       return false;
+//     }
+
+//     return true;
+//   };
+
+ 
+const validateForm = () => {
+    console.log("2. STARTING VALIDATION. Current form state:", form);
     const errors = [];
 
-    const businessName = form.businessName.trim();
-    const ownerName = form.ownerName.trim();
-    const category = form.category.trim();
-    const businessType = form.businessType.trim();
-    const whatsappNumber = form.whatsappNumber.trim();
-    const emailAddress = form.emailAddress.trim();
-    const shippingAddress = form.shippingAddress.trim();
-    const city = form.city.trim();
-    const state = form.state.trim();
-    const pincode = form.shippingPincode.trim();
+    const businessName = (form.businessName || "").trim();
+    const ownerName = (form.ownerName || "").trim();
+    const businessType = (form.businessType || "").trim();
+    const whatsappNumber = (form.whatsappNumber || "").trim();
+    const emailAddress = (form.emailAddress || "").trim();
+    const shippingAddress = (form.shippingAddress || "").trim();
+    const city = (form.city || "").trim();
+    const state = (form.state || "").trim();
+    const pincode = String(form.shippingPincode || "").trim();
 
     if (!businessName || businessName.length < 2) {
-      errors.push({
-        key: "businessName",
-        message: "Please enter your business name.",
-      });
+      errors.push({ key: "businessName", message: "Please enter your business name." });
     }
 
     if (!ownerName || ownerName.length < 2) {
-      errors.push({
-        key: "ownerName",
-        message: "Please enter the owner's name.",
-      });
+      errors.push({ key: "ownerName", message: "Please enter the owner's name." });
     }
 
-    if (!category) {
-      errors.push({
-        key: "category",
-        message: "Please select a business category.",
-      });
+    if (!form.categoryId) {
+      errors.push({ key: "categoryId", message: "Please select a business category." });
+    } else {
+      const availableSubcategories = dbSubcategories.filter(
+        (sub) => String(sub.categoryId) === String(form.categoryId)
+      );
+      if (availableSubcategories.length > 0 && (!form.subcategoryIds || form.subcategoryIds.length === 0)) {
+        errors.push({ key: "subcategoryIds", message: "Please select at least one subcategory." });
+      }
     }
 
     if (!businessType) {
-      errors.push({
-        key: "businessType",
-        message: "Please select your business type.",
-      });
+      errors.push({ key: "businessType", message: "Please select your business type." });
     }
 
     if (!whatsappNumber) {
-      errors.push({
-        key: "whatsappNumber",
-        message: "Please enter a WhatsApp number.",
-      });
+      errors.push({ key: "whatsappNumber", message: "Please enter a WhatsApp number." });
     } else if (!validatePhone(whatsappNumber)) {
-      errors.push({
-        key: "whatsappNumber",
-        message: "Please enter a valid WhatsApp number.",
-      });
+      errors.push({ key: "whatsappNumber", message: "Please enter a valid WhatsApp number." });
     }
 
     if (emailAddress && !validateEmail(emailAddress)) {
-      errors.push({
-        key: "emailAddress",
-        message: "Please enter a valid email address.",
-      });
+      errors.push({ key: "emailAddress", message: "Please enter a valid email address." });
     }
 
     if (!shippingAddress || shippingAddress.length < 8) {
-      errors.push({
-        key: "shippingAddress",
-        message: "Please enter your complete business address.",
-      });
+      errors.push({ key: "shippingAddress", message: "Please enter your complete business address." });
     }
 
     if (!city) {
-      errors.push({
-        key: "city",
-        message: "Please enter your city.",
-      });
+      errors.push({ key: "city", message: "Please enter your city." });
     }
 
     if (!state) {
-      errors.push({
-        key: "state",
-        message: "Please enter your state.",
-      });
+      errors.push({ key: "state", message: "Please enter your state." });
     }
 
     if (!pincode) {
-      errors.push({
-        key: "shippingPincode",
-        message: "Please enter your 6-digit pincode.",
-      });
+      errors.push({ key: "shippingPincode", message: "Please enter your 6-digit pincode." });
     } else if (!validatePincode(pincode)) {
-      errors.push({
-        key: "shippingPincode",
-        message: "Please enter a valid 6-digit pincode.",
-      });
+      errors.push({ key: "shippingPincode", message: "Please enter a valid 6-digit pincode." });
     }
 
     const optionalUrls = [
@@ -344,37 +505,26 @@ export function BusinessForm({
 
     for (const [key, value, label] of optionalUrls) {
       if (value?.trim() && !validateUrl(value)) {
-        errors.push({
-          key,
-          message: `Please enter a valid ${label}.`,
-        });
+        errors.push({ key, message: `Please enter a valid ${label}.` });
       }
     }
 
-    if (
-      form.googleReviewUrl?.trim() &&
-      !validateUrl(form.googleReviewUrl)
-    ) {
-      errors.push({
-        key: "googleReviewUrl",
-        message: "Please enter a valid Google review link.",
-      });
+    if (form.googleReviewUrl?.trim() && !validateUrl(form.googleReviewUrl)) {
+      errors.push({ key: "googleReviewUrl", message: "Please enter a valid Google review link." });
     }
 
     if (errors.length > 0) {
+      console.warn("3. VALIDATION FAILED! Errors found:", errors);
       const first = errors[0];
-
-      toast.error(first.message, {
-        duration: 4000,
-      });
-
+      toast.error(first.message, { duration: 4000 });
       focusField(first.key);
-
       return false;
     }
 
+    console.log("3. VALIDATION PASSED!");
     return true;
   };
+
 
   /* =========================================================
      Google auto-fill
@@ -649,172 +799,312 @@ export function BusinessForm({
      Submit
   ========================================================= */
 
-  const handleFinalSubmit = async () => {
-    if (loading) return;
+//   const handleFinalSubmit = async () => {
+//     if (loading) return;
 
-    if (!validateForm()) {
+//     if (!validateForm()) {
+//       return;
+//     }
+
+//     setLoading(true);
+
+//     const toastId = toast.loading(
+//       "Saving your business setup..."
+//     );
+
+//     try {
+//       const sanitizeUrl = (url) => {
+//         if (!url) return "";
+
+//         const trimmed = url.trim();
+
+//         if (/^javascript:/i.test(trimmed)) {
+//           return "";
+//         }
+
+//         if (
+//           !/^https?:\/\//i.test(trimmed)
+//         ) {
+//           return `https://${trimmed}`;
+//         }
+
+//         return trimmed;
+//       };
+
+//       const pendingSignupRaw =
+//         window.sessionStorage.getItem(
+//           "pending_signup"
+//         );
+
+//       let pendingSignup = null;
+
+//       try {
+//         if (pendingSignupRaw) {
+//           pendingSignup =
+//             JSON.parse(pendingSignupRaw);
+//         }
+//       } catch (error) {
+//         console.error(
+//           "Pending signup parse failed:",
+//           error
+//         );
+//       }
+
+//       const safePayload = {
+//         businessName: form.businessName
+//           .replace(/[<>]/g, "")
+//           .trim(),
+
+//         ownerName: form.ownerName
+//           .replace(/[<>]/g, "")
+//           .trim(),
+
+//         category:
+//           form.category || "Automotive",
+
+//           //new  Inside handleFinalSubmit(), replace `category: form.category || "Automotive",` inside `safePayload` with:
+//   categoryId: Number(form.categoryId),
+// subcategoryIds: (form.subcategoryIds || []).map(Number),
+
+//         businessType:
+//           form.businessType ||
+//           "Service Based",
+
+//         description: form.description
+//           ? form.description
+//               .replace(/[<>]/g, "")
+//               .trim()
+//           : "",
+
+//         logoUrl: form.logoUrl || "",
+
+//         whatsappNumber:
+//           form.whatsappNumber.trim(),
+
+//         emailAddress:
+//           form.emailAddress.trim(),
+
+//         instagramUrl:
+//           sanitizeUrl(form.instagramUrl),
+
+//         facebookUrl:
+//           sanitizeUrl(form.facebookUrl),
+
+//         youtubeUrl:
+//           sanitizeUrl(form.youtubeUrl),
+
+//         websiteUrl:
+//           sanitizeUrl(form.websiteUrl),
+
+//         shippingAddress:
+//           form.shippingAddress.trim(),
+
+//         city: form.city.trim(),
+
+//         state: form.state.trim(),
+
+//         shippingPincode:
+//           form.shippingPincode.trim(),
+
+//         googleReviewUrl:
+//           sanitizeUrl(form.googleReviewUrl),
+
+//         googleMapsUrl:
+//           sanitizeUrl(form.googleReviewUrl),
+
+//         openTime:
+//           form.openTime || "10:00",
+
+//         closeTime:
+//           form.closeTime || "21:00",
+
+//         weeklyOff:
+//           form.weeklyOff || "",
+
+//         signupData: pendingSignup,
+
+//         hasGoogle:
+//           Boolean(form.googleReviewUrl),
+//       };
+
+//       const res = await fetch(
+//         "/api/onboarding/complete",
+//         {
+//           method: "POST",
+//           headers: {
+//             "Content-Type": "application/json",
+//           },
+//           body: JSON.stringify(
+//             safePayload
+//           ),
+//         }
+//       );
+
+//       const data = await res
+//         .json()
+//         .catch(() => ({}));
+
+//       if (!res.ok) {
+//         throw new Error(
+//           data.error ||
+//             "Unable to complete your setup."
+//         );
+//       }
+
+//       window.sessionStorage.removeItem(
+//         "pending_signup"
+//       );
+
+//       try {
+//         window.localStorage.removeItem(
+//           DRAFT_KEY
+//         );
+//       } catch {}
+
+//       toast.dismiss(toastId);
+
+//       toast.success(
+//         "Setup complete. Redirecting to pricing...",
+//         {
+//           duration: 2500,
+//         }
+//       );
+
+//       setCompleted(true);
+
+//       if (pendingSignup) {
+//         await signIn("credentials", {
+//           email: pendingSignup.email,
+//           password: pendingSignup.password,
+//           redirect: false,
+//         }).catch(() => {});
+//       }
+
+//       setTimeout(() => {
+//         window.location.href = "/pricing";
+//       }, 800);
+//     } catch (error) {
+//       console.error(
+//         "ONBOARDING_SUBMIT_ERROR:",
+//         error
+//       );
+
+//       toast.dismiss(toastId);
+
+//       toast.error(
+//         error.message ||
+//           "Something went wrong while saving your setup.",
+//         {
+//           duration: 5000,
+//         }
+//       );
+
+//       setLoading(false);
+//     }
+//   };
+
+const handleFinalSubmit = async () => {
+    console.log("1. Submit process started!");
+    
+    if (loading) {
+      console.log("Process stopped: already loading.");
       return;
     }
 
+    console.log("2. Running form validation...");
+    if (!validateForm()) {
+      console.log("Process stopped: Validation failed.");
+      return;
+    }
+
+    console.log("3. Validation passed! Starting API request...");
     setLoading(true);
 
-    const toastId = toast.loading(
-      "Saving your business setup..."
-    );
+    const toastId = toast.loading("Saving your business setup...");
 
     try {
       const sanitizeUrl = (url) => {
         if (!url) return "";
-
-        const trimmed = url.trim();
-
-        if (/^javascript:/i.test(trimmed)) {
-          return "";
-        }
-
-        if (
-          !/^https?:\/\//i.test(trimmed)
-        ) {
-          return `https://${trimmed}`;
-        }
-
+        const trimmed = String(url).trim();
+        if (/^javascript:/i.test(trimmed)) return "";
+        if (!/^https?:\/\//i.test(trimmed)) return `https://${trimmed}`;
         return trimmed;
       };
 
-      const pendingSignupRaw =
-        window.sessionStorage.getItem(
-          "pending_signup"
-        );
-
+      const pendingSignupRaw = window.sessionStorage.getItem("pending_signup");
       let pendingSignup = null;
 
       try {
         if (pendingSignupRaw) {
-          pendingSignup =
-            JSON.parse(pendingSignupRaw);
+          pendingSignup = JSON.parse(pendingSignupRaw);
         }
       } catch (error) {
-        console.error(
-          "Pending signup parse failed:",
-          error
-        );
+        console.error("Pending signup parse failed:", error);
       }
 
+      console.log("4. Building payload securely...");
+      
+      // CRASH-PROOF PAYLOAD: Wrapped everything in String( ... || "")
       const safePayload = {
-        businessName: form.businessName
-          .replace(/[<>]/g, "")
-          .trim(),
+        businessName: String(form.businessName || "").replace(/[<>]/g, "").trim(),
+        ownerName: String(form.ownerName || "").replace(/[<>]/g, "").trim(),
 
-        ownerName: form.ownerName
-          .replace(/[<>]/g, "")
-          .trim(),
+        // NEW: Database IDs mapped correctly
+        categoryId: Number(form.categoryId),
+        subcategoryIds: (form.subcategoryIds || []).map(Number),
 
-        category:
-          form.category || "Automotive",
-
-        businessType:
-          form.businessType ||
-          "Service Based",
-
-        description: form.description
-          ? form.description
-              .replace(/[<>]/g, "")
-              .trim()
-          : "",
-
+        businessType: form.businessType || "Service Based",
+        
+        description: form.description ? String(form.description).replace(/[<>]/g, "").trim() : "",
         logoUrl: form.logoUrl || "",
-
-        whatsappNumber:
-          form.whatsappNumber.trim(),
-
-        emailAddress:
-          form.emailAddress.trim(),
-
-        instagramUrl:
-          sanitizeUrl(form.instagramUrl),
-
-        facebookUrl:
-          sanitizeUrl(form.facebookUrl),
-
-        youtubeUrl:
-          sanitizeUrl(form.youtubeUrl),
-
-        websiteUrl:
-          sanitizeUrl(form.websiteUrl),
-
-        shippingAddress:
-          form.shippingAddress.trim(),
-
-        city: form.city.trim(),
-
-        state: form.state.trim(),
-
-        shippingPincode:
-          form.shippingPincode.trim(),
-
-        googleReviewUrl:
-          sanitizeUrl(form.googleReviewUrl),
-
-        googleMapsUrl:
-          sanitizeUrl(form.googleReviewUrl),
-
-        openTime:
-          form.openTime || "10:00",
-
-        closeTime:
-          form.closeTime || "21:00",
-
-        weeklyOff:
-          form.weeklyOff || "",
-
+        whatsappNumber: String(form.whatsappNumber || "").trim(),
+        emailAddress: String(form.emailAddress || "").trim(),
+        instagramUrl: sanitizeUrl(form.instagramUrl),
+        facebookUrl: sanitizeUrl(form.facebookUrl),
+        youtubeUrl: sanitizeUrl(form.youtubeUrl),
+        websiteUrl: sanitizeUrl(form.websiteUrl),
+        shippingAddress: String(form.shippingAddress || "").trim(),
+        city: String(form.city || "").trim(),
+        state: String(form.state || "").trim(),
+        shippingPincode: String(form.shippingPincode || "").trim(),
+        googleReviewUrl: sanitizeUrl(form.googleReviewUrl),
+        googleMapsUrl: sanitizeUrl(form.googleReviewUrl),
+        openTime: form.openTime || "10:00",
+        closeTime: form.closeTime || "21:00",
+        weeklyOff: form.weeklyOff || "",
         signupData: pendingSignup,
-
-        hasGoogle:
-          Boolean(form.googleReviewUrl),
+        hasGoogle: Boolean(form.googleReviewUrl),
       };
 
-      const res = await fetch(
-        "/api/onboarding/complete",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(
-            safePayload
-          ),
-        }
-      );
+      console.log("5. Payload built successfully:", safePayload);
 
-      const data = await res
-        .json()
-        .catch(() => ({}));
+      const res = await fetch("/api/onboarding/complete", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(safePayload),
+      });
+
+      console.log("6. API response received, status:", res.status);
+
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(
-          data.error ||
-            "Unable to complete your setup."
-        );
+        throw new Error(data.error || "Unable to complete your setup.");
       }
 
-      window.sessionStorage.removeItem(
-        "pending_signup"
-      );
+      console.log("7. Success! Cleaning up...");
+      window.sessionStorage.removeItem("pending_signup");
 
       try {
-        window.localStorage.removeItem(
-          DRAFT_KEY
-        );
+        window.localStorage.removeItem(DRAFT_KEY);
       } catch {}
 
       toast.dismiss(toastId);
-
-      toast.success(
-        "Setup complete. Redirecting to pricing...",
-        {
-          duration: 2500,
-        }
-      );
+      toast.success("Setup complete. Redirecting to pricing...", {
+        duration: 2500,
+      });
 
       setCompleted(true);
 
@@ -829,27 +1119,21 @@ export function BusinessForm({
       setTimeout(() => {
         window.location.href = "/pricing";
       }, 800);
+      
     } catch (error) {
-      console.error(
-        "ONBOARDING_SUBMIT_ERROR:",
-        error
-      );
-
+      console.error("X. ONBOARDING_SUBMIT_ERROR:", error);
       toast.dismiss(toastId);
-
-      toast.error(
-        error.message ||
-          "Something went wrong while saving your setup.",
-        {
-          duration: 5000,
-        }
-      );
-
+      toast.error(error.message || "Something went wrong while saving your setup.", {
+        duration: 5000,
+      });
       setLoading(false);
     }
   };
 
-
+//new Add this right above `return (`
+  const activeSubcategories = dbSubcategories.filter(
+    (sub) => String(sub.categoryId) === String(form.categoryId)
+  );
 
   /* =========================================================
      Main UI
@@ -981,8 +1265,9 @@ export function BusinessForm({
               </div>
             </div>
 
-            {/* Form */}
+      {/* Form */}
             <form
+              noValidate // <--- ADD THIS LINE HERE
               onSubmit={(event) => {
                 event.preventDefault();
                 handleFinalSubmit();
@@ -1019,7 +1304,7 @@ export function BusinessForm({
                     </p>
                   </motion.div>
 
-                  {/* Business info */}
+{/* Business info */}
                   <Reveal>
                     <SectionLabel
                       icon={<Building2 size={14} />}
@@ -1028,78 +1313,68 @@ export function BusinessForm({
                       desc="Tell us how customers identify and understand your business."
                     />
 
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                    {/* CHANGED: Fixed the grid to 2 columns on desktop with better spacing */}
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
+                      
+                      {/* Row 1: Left */}
                       <InputField
                         fieldKey="businessName"
                         label="Business name"
                         leftIcon={<Building2 size={14} />}
                         value={form.businessName}
-                        onChange={(value) =>
-                          set(
-                            "businessName",
-                            value
-                          )
-                        }
+                        onChange={(value) => set("businessName", value)}
                         placeholder="Example: ABB Corp"
                         required
                         refObject={fieldRefs}
                       />
 
+                      {/* Row 1: Right */}
                       <InputField
                         fieldKey="ownerName"
                         label="Owner name"
                         leftIcon={<User size={14} />}
                         value={form.ownerName}
-                        onChange={(value) =>
-                          set(
-                            "ownerName",
-                            value
-                          )
-                        }
+                        onChange={(value) => set("ownerName", value)}
                         placeholder="Your full name"
                         required
                         refObject={fieldRefs}
                       />
 
-                      <div className="flex w-full flex-col gap-2">
+                      {/* Row 2: Left (Category) */}
+                      <div className="flex w-full flex-col gap-2.5">
                         <label className="px-1 text-sm font-semibold text-slate-700">
-                          Business category
-                          <span className="ml-1 text-red-500">
-                            *
-                          </span>
+                          Business category <span className="ml-1 text-red-500">*</span>
                         </label>
-
-                        <div
-                          ref={(element) => {
-                            fieldRefs.current.category =
-                              element;
-                          }}
-                          tabIndex={-1}
-                          className="rounded-xl"
-                        >
-                          <CategorySelector
-                            value={form.category}
-                            onChange={(value) =>
-                              set(
-                                "category",
-                                value
-                              )
-                            }
-                          />
+                        <div className="group relative">
+                          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                            {isLoadingCategories ? <Loader2 size={14} className="animate-spin" /> : <Building2 size={14} />}
+                          </span>
+                          <select
+                            required
+                            ref={(el) => { if (fieldRefs.current) fieldRefs.current["categoryId"] = el; }}
+                            value={form.categoryId}
+                            onChange={(e) => set("categoryId", e.target.value)}
+                            className="w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pl-10 pr-10 text-sm font-semibold text-slate-900 outline-none transition-all focus:border-[#3956BC] focus:bg-white focus:ring-4 focus:ring-[#3956BC]/10 lg:py-3.5 lg:text-base capitalize"
+                            disabled={isLoadingCategories}
+                          >
+                            <option value="">Select a category</option>
+                            {dbCategories.map((cat) => (
+                              <option key={cat.id} value={cat.id}>
+                                {cat.name}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown size={15} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                         </div>
                       </div>
 
+                      {/* Row 2: Right (Business Type) */}
                       <SelectField
                         fieldKey="businessType"
                         label="Business type"
                         leftIcon={<Briefcase size={14} />}
                         value={form.businessType}
-                        onChange={(value) =>
-                          set(
-                            "businessType",
-                            value
-                          )
-                        }
+                        onChange={(value) => set("businessType", value)}
                         options={[
                           "",
                           "Product Based",
@@ -1108,7 +1383,76 @@ export function BusinessForm({
                         ]}
                         required
                         refObject={fieldRefs}
+                        className="lg:mt-0.5" // Minor alignment fix for desktop
                       />
+
+                      {/* Row 3: Full Width Subcategories */}
+                      {form.categoryId && activeSubcategories.length > 0 && (
+                        <motion.div 
+                          initial={{ opacity: 0, y: -10 }} 
+                          animate={{ opacity: 1, y: 0 }} 
+                          // CHANGED: md:col-span-2 makes this box span the full width of the desktop layout!
+                          className="md:col-span-2 mt-2 rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50/50 to-transparent p-4 sm:p-5 lg:p-6 lg:shadow-sm"
+                        >
+                          <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                            <div>
+                              <div className="flex items-center gap-2 mb-1.5">
+                                <Tags size={15} className="text-[#3956BC]" />
+                                <h3 className="text-sm font-semibold text-slate-900">
+                                  Select subcategories <span className="text-red-500">*</span>
+                                </h3>
+                              </div>
+                              <p className="text-xs text-slate-500 ml-6">Select all that apply to your business.</p>
+                            </div>
+
+                            {/* Desktop Selection Counter */}
+                            <div className="ml-6 sm:ml-0 shrink-0">
+                              <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                                form.subcategoryIds.length > 0 
+                                  ? "bg-blue-100 text-[#3956BC]" 
+                                  : "bg-slate-100 text-slate-500"
+                              }`}>
+                                {form.subcategoryIds.length} selected
+                              </span>
+                            </div>
+                          </div>
+                          
+                          <div 
+                            className="flex flex-wrap gap-2.5 ml-0 sm:ml-6"
+                            ref={(el) => { if (fieldRefs.current) fieldRefs.current["subcategoryIds"] = el; }}
+                            tabIndex={-1} 
+                          >
+                            {activeSubcategories.map((sub) => {
+                              const isSelected = form.subcategoryIds.includes(sub.id);
+                              return (
+                                <button
+                                  key={sub.id}
+                                  type="button"
+                                  onClick={() => {
+                                    const next = isSelected
+                                      ? form.subcategoryIds.filter((id) => id !== sub.id)
+                                      : [...form.subcategoryIds, sub.id];
+                                    set("subcategoryIds", next);
+                                  }}
+                                  className={`group relative inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all duration-200 lg:px-4 lg:py-2.5 ${
+                                    isSelected
+                                      ? "border-[#3956BC] bg-[#3956BC] text-white shadow-md shadow-[#3956BC]/20 ring-2 ring-[#3956BC]/20 ring-offset-1"
+                                      : "border-slate-200 bg-white text-slate-600 hover:border-[#3956BC]/40 hover:bg-blue-50/30 hover:text-slate-900"
+                                  }`}
+                                >
+                                  {isSelected ? (
+                                    <Check size={15} strokeWidth={3} className="text-white shrink-0" />
+                                  ) : (
+                                    <div className="h-3.5 w-3.5 shrink-0 rounded border border-slate-300 bg-slate-50 transition-colors group-hover:border-[#3956BC]/50 group-hover:bg-white" />
+                                  )}
+                                  <span className="capitalize">{sub.name}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </motion.div>
+                      )}
+
                     </div>
                   </Reveal>
 
@@ -1529,7 +1873,7 @@ export function BusinessForm({
                             </div>
                           </div>
 
-                          <button
+                          {/* <button
                             type="submit"
                             disabled={loading}
                             className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f172a] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition-all hover:bg-black active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
@@ -1556,7 +1900,32 @@ export function BusinessForm({
                                 />
                               </>
                             )}
-                          </button>
+                          </button> */}
+
+<button
+  type="button"
+  onClick={(e) => {
+    e.preventDefault();
+    console.log("1. FINISH BUTTON CLICKED!");
+    handleFinalSubmit();
+  }}
+  disabled={loading}
+  className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f172a] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition-all hover:bg-black active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+>
+  {loading ? (
+    <>
+      <Loader2 size={16} className="animate-spin" />
+      Setting up
+    </>
+  ) : (
+    <>
+      <Zap size={15} fill="currentColor" className="text-amber-400" />
+      Finish setup
+      <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+    </>
+  )}
+</button>
+
                         </div>
 
                         <div className="mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-slate-400">
@@ -1845,47 +2214,166 @@ function SelectField({
    Logo upload
 ========================================================= */
 
+// function ImageUpload({
+//   label,
+//   value,
+//   onChange,
+// }) {
+//   const handleFile = (event) => {
+//     const file =
+//       event.target.files?.[0];
+
+//     if (!file) return;
+
+//     if (
+//       ![
+//         "image/jpeg",
+//         "image/png",
+//         "image/jpg",
+//       ].includes(file.type)
+//     ) {
+//       toast.error(
+//         "Please upload a PNG or JPG logo."
+//       );
+
+//       return;
+//     }
+
+//     if (
+//       file.size >
+//       2 * 1024 * 1024
+//     ) {
+//       toast.error(
+//         "Your logo must be smaller than 2MB."
+//       );
+
+//       return;
+//     }
+
+//     const reader =
+//       new FileReader();
+
+//     reader.onloadend = () => {
+//       onChange(reader.result);
+//     };
+
+//     reader.readAsDataURL(file);
+//   };
+
+//   return (
+//     <div className="flex flex-col gap-2">
+//       {label && (
+//         <label className="px-1 text-sm font-semibold text-slate-700">
+//           {label}
+//         </label>
+//       )}
+
+//       <label className="group flex cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center transition-all hover:border-[#3956BC] hover:bg-blue-50/40 active:scale-[0.99] sm:p-8">
+//         {value ? (
+//           <img
+//             src={value}
+//             className="h-full w-30  object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
+//             alt="Business logo preview"
+//           />
+//         ) : (
+//           <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#3956BC]/20 bg-[#3956BC]/10 text-[#3956BC] transition-transform duration-300 group-hover:scale-105">
+//             <ImageIcon size={24} />
+//           </span>
+//         )}
+
+//         <span className="flex flex-col items-center gap-1">
+//           <span className="text-sm font-semibold text-slate-900 group-hover:text-[#3956BC]">
+//             {value
+//               ? "Change your logo"
+//               : "Upload your brand logo"}
+//           </span>
+
+//           <span className="text-xs font-medium text-slate-400">
+//             PNG or JPG · Maximum 2MB
+//           </span>
+//         </span>
+
+//         <input
+//           type="file"
+//           accept=".jpg,.jpeg,.png"
+//           onChange={handleFile}
+//           className="hidden"
+//         />
+//       </label>
+//     </div>
+//   );
+// }\
+
+/* =========================================================
+   Logo upload (Auto-compressing) new
+========================================================= */
+
 function ImageUpload({
   label,
   value,
   onChange,
 }) {
   const handleFile = (event) => {
-    const file =
-      event.target.files?.[0];
+    const file = event.target.files?.[0];
+    
+    // Clear the input so the user can select the same file again if needed
+    event.target.value = "";
 
     if (!file) return;
 
-    if (
-      ![
-        "image/jpeg",
-        "image/png",
-        "image/jpg",
-      ].includes(file.type)
-    ) {
-      toast.error(
-        "Please upload a PNG or JPG logo."
-      );
-
+    if (!["image/jpeg", "image/png", "image/jpg", "image/webp"].includes(file.type)) {
+      toast.error("Please upload a PNG, JPG, or WEBP image.");
       return;
     }
 
-    if (
-      file.size >
-      2 * 1024 * 1024
-    ) {
-      toast.error(
-        "Your logo must be smaller than 2MB."
-      );
-
+    // A generous 10MB upper limit just to prevent the user's browser tab from freezing
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("File is too massive. Please choose an image under 10MB.");
       return;
     }
 
-    const reader =
-      new FileReader();
+    const reader = new FileReader();
 
-    reader.onloadend = () => {
-      onChange(reader.result);
+    reader.onload = (e) => {
+      const img = new Image();
+      
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let { width, height } = img;
+        
+        // Resize logic: Max width/height of 500px (perfect for logos)
+        const MAX_SIZE = 500;
+        
+        if (width > MAX_SIZE || height > MAX_SIZE) {
+          if (width > height) {
+            height = Math.round((height / width) * MAX_SIZE);
+            width = MAX_SIZE;
+          } else {
+            width = Math.round((width / height) * MAX_SIZE);
+            height = MAX_SIZE;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        
+        const ctx = canvas.getContext("2d");
+        
+        // Draw the resized image onto the canvas
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        // Compress to WebP format at 70% quality. 
+        // This keeps PNG-like transparency but drastically shrinks file size (usually < 50KB).
+        const compressedBase64 = canvas.toDataURL("image/webp", 0.7);
+        
+        onChange(compressedBase64);
+      };
+      
+      img.onerror = () => {
+        toast.error("Failed to process the image. Try a different file.");
+      };
+      
+      img.src = e.target.result;
     };
 
     reader.readAsDataURL(file);
@@ -1903,7 +2391,7 @@ function ImageUpload({
         {value ? (
           <img
             src={value}
-            className="h-full w-30  object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
+            className="h-24 w-24 object-contain shadow-sm transition-transform duration-300 group-hover:scale-105"
             alt="Business logo preview"
           />
         ) : (
@@ -1914,19 +2402,17 @@ function ImageUpload({
 
         <span className="flex flex-col items-center gap-1">
           <span className="text-sm font-semibold text-slate-900 group-hover:text-[#3956BC]">
-            {value
-              ? "Change your logo"
-              : "Upload your brand logo"}
+            {value ? "Change your logo" : "Upload your brand logo"}
           </span>
 
           <span className="text-xs font-medium text-slate-400">
-            PNG or JPG · Maximum 2MB
+            PNG or JPG · Auto-compressed for fast loading
           </span>
         </span>
 
         <input
           type="file"
-          accept=".jpg,.jpeg,.png"
+          accept=".jpg,.jpeg,.png,.webp"
           onChange={handleFile}
           className="hidden"
         />
