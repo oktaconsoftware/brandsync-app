@@ -2735,7 +2735,6 @@
 //     );
 //   }
 // }
-
 import { auth } from "@/auth";
 import { db } from "@/db";
 import {
@@ -2743,11 +2742,7 @@ import {
   categories,
   subcategories,
 } from "@/db/schema";
-import {
-  eq,
-  inArray,
-  sql,
-} from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -2812,10 +2807,6 @@ function uniqueKeywords(values) {
 
 /* ============================================================
    PARSE STORED KEYWORDS
-
-   Supports:
-   - "keyword 1, keyword 2"
-   - ["keyword 1", "keyword 2"]
 ============================================================ */
 
 function parseStoredKeywords(value) {
@@ -2838,7 +2829,6 @@ function parseStoredKeywords(value) {
     return [];
   }
 
-  // Try JSON array first
   try {
     const parsed =
       JSON.parse(text);
@@ -2847,7 +2837,7 @@ function parseStoredKeywords(value) {
       return uniqueKeywords(parsed);
     }
   } catch {
-    // Not JSON. Continue as CSV.
+    // Not JSON. Treat as comma-separated text.
   }
 
   return uniqueKeywords(
@@ -2859,7 +2849,7 @@ function parseStoredKeywords(value) {
 }
 
 /* ============================================================
-   CLEAN AI JSON
+   CLEAN JSON
 ============================================================ */
 
 function cleanJsonText(text) {
@@ -2921,7 +2911,7 @@ function parseAiJson(
 }
 
 /* ============================================================
-   GENERIC KEYWORD BLOCKLIST
+   GENERIC KEYWORD FILTER
 ============================================================ */
 
 function isGenericKeyword(
@@ -2936,7 +2926,7 @@ function isGenericKeyword(
     return true;
   }
 
-  const blocked = [
+  const blockedPhrases = [
     "business",
     "businesses",
     "company",
@@ -2957,7 +2947,7 @@ function isGenericKeyword(
     "business customer reviews",
   ];
 
-  return blocked.some(
+  return blockedPhrases.some(
     (phrase) =>
       lower === phrase ||
       lower.includes(phrase)
@@ -2994,20 +2984,29 @@ function keywordMatchesSubcategory(
           .filter(Boolean)
       : [];
 
-  if (!services.length) {
-    return true;
+  /*
+   * If the business has real subcategories,
+   * every generated keyword must contain
+   * at least one real service.
+   */
+  if (services.length > 0) {
+    return services.some(
+      (service) =>
+        lowerKeyword.includes(
+          service
+        )
+    );
   }
 
-  return services.some(
-    (service) =>
-      lowerKeyword.includes(
-        service
-      )
-  );
+  /*
+   * No subcategories means category-based
+   * generation is allowed.
+   */
+  return true;
 }
 
 /* ============================================================
-   NORMALIZE SUBCATEGORY IDs
+   SUBCATEGORY IDS
 ============================================================ */
 
 function normalizeSubcategoryIds(
@@ -3101,13 +3100,12 @@ async function generateWithGemini(
           responseText
         );
     } catch {
-      // Ignore malformed Google response.
+      // Ignore malformed response.
     }
 
     const error =
       new Error(
-        errorData?.error
-          ?.message ||
+        errorData?.error?.message ||
           `Gemini request failed with status ${response.status}`
       );
 
@@ -3269,8 +3267,7 @@ async function generateWithGroq(
 
     const error =
       new Error(
-        errorData?.error
-          ?.message ||
+        errorData?.error?.message ||
           `Groq request failed with status ${response.status}`
       );
 
@@ -3339,8 +3336,10 @@ async function generateWithGroq(
   }
 
   const text = String(
-    choice?.message?.content ||
-      choice?.message?.text ||
+    choice?.message
+      ?.content ||
+      choice?.message
+        ?.text ||
       ""
   ).trim();
 
@@ -3366,8 +3365,6 @@ async function generateWithGroq(
 
 /* ============================================================
    LOCAL FALLBACK
-
-   No AI request.
 ============================================================ */
 
 function buildLocalFallback({
@@ -3409,21 +3406,19 @@ function buildLocalFallback({
       generated.push(
         `${service} in ${safeCity}`
       );
+
+      generated.push(
+        `${service} near me`
+      );
+
+      generated.push(
+        `${service} specialist ${safeCity}`
+      );
     }
 
     generated.push(
       `Best ${service} near me`
     );
-
-    if (safeCity) {
-      generated.push(
-        `${service} specialist ${safeCity}`
-      );
-
-      generated.push(
-        `${service} near me`
-      );
-    }
   }
 
   return uniqueKeywords(
@@ -3534,7 +3529,7 @@ async function generateOnce(
   }
 
   console.warn(
-    "Gemini and Groq failed. Using local fallback."
+    "Both AI providers failed. Using local fallback."
   );
 
   return {
@@ -3549,7 +3544,7 @@ async function generateOnce(
 }
 
 /* ============================================================
-   BUILD EXACT PROMPT
+   PROMPT
 ============================================================ */
 
 function buildPrompt({
@@ -3563,7 +3558,7 @@ function buildPrompt({
     "Local Services";
 
   const safeSubcategories =
-    subcategoryNames.length
+    subcategoryNames.length > 0
       ? subcategoryNames.join(
           ", "
         )
@@ -3594,7 +3589,7 @@ SEO GENERATION RULES:
    - "Best [Core Service] near me"
    - "[Core Service] specialist [City]"
 3. Do NOT invent services they don't offer.
-4. Do not include the business name. We are targeting customers who don't know the business yet.
+4. Do not include the business name.
 5. Keep them punchy and exactly how a human types into Google (1 to 4 words maximum).
 6. Return exactly 15 keywords.
 
@@ -3610,7 +3605,7 @@ Return ONLY valid JSON in exactly this structure:
 }
 
 /* ============================================================
-   FILTER GENERATED KEYWORDS
+   FINAL KEYWORD FILTER
 ============================================================ */
 
 function finalizeKeywords({
@@ -3622,41 +3617,40 @@ function finalizeKeywords({
     new Set(
       existingKeywords.map(
         (keyword) =>
-          keyword.toLowerCase()
+          normalizeKeyword(
+            keyword
+          ).toLowerCase()
       )
     );
 
   return uniqueKeywords(
     rawKeywords
-      .filter(Boolean)
-
-      .filter(
-        (keyword) =>
-          !isGenericKeyword(
+  )
+    .filter(
+      (keyword) =>
+        !isGenericKeyword(
+          keyword
+        )
+    )
+    .filter(
+      (keyword) =>
+        !existingSet.has(
+          normalizeKeyword(
             keyword
-          )
-      )
-
-      .filter(
-        (keyword) =>
-          !existingSet.has(
-            normalizeKeyword(
-              keyword
-            ).toLowerCase()
-          )
-      )
-
-      .filter(
-        (keyword) =>
-          keywordMatchesSubcategory(
-            keyword,
-            subcategoryNames
-          )
-      )
-  ).slice(
-    0,
-    MAX_KEYWORDS
-  );
+          ).toLowerCase()
+        )
+    )
+    .filter(
+      (keyword) =>
+        keywordMatchesSubcategory(
+          keyword,
+          subcategoryNames
+        )
+    )
+    .slice(
+      0,
+      MAX_KEYWORDS
+    );
 }
 
 /* ============================================================
@@ -3744,501 +3738,421 @@ export async function POST() {
     }
 
     /* ========================================================
-       ONE-TIME GENERATION LOCK
+       IMPORTANT:
+       CHECK SAVED AI KEYWORDS BEFORE DOING ANYTHING ELSE.
+       
+       If they already exist:
+       - NO Gemini
+       - NO Groq
+       - NO fallback generation
+       - NO prompt
     ======================================================== */
 
-    return await db.transaction(
-      async (tx) => {
-        /*
-         * PostgreSQL advisory transaction lock.
-         *
-         * This prevents two simultaneous requests for the
-         * same business from both spending AI tokens.
-         *
-         * No schema/database migration is required.
-         */
-        await tx.execute(
-          sql`
-            SELECT pg_advisory_xact_lock(
-              hashtext(
-                ${`brandSync-keyword-generation-${business.id}`}
-              )
-            )
-          `
+    const storedSuggestions =
+      parseStoredKeywords(
+        business.aiKeywordSuggestions
+      );
+
+    if (
+      storedSuggestions.length >
+      0
+    ) {
+      const activeKeywords =
+        parseStoredKeywords(
+          business.autoKeywords
         );
 
-        /* ====================================================
-           RE-CHECK DB AFTER LOCK
-        ==================================================== */
+      const activeSet =
+        new Set(
+          activeKeywords.map(
+            (keyword) =>
+              keyword.toLowerCase()
+          )
+        );
 
-        const [lockedBusiness] =
-          await tx
-            .select({
-              id:
-                businesses.id,
-
-              businessName:
-                businesses.businessName,
-
-              name:
-                businesses.name,
-
-              categoryId:
-                businesses.categoryId,
-
-              subcategoryIds:
-                businesses.subcategoryIds,
-
-              city:
-                businesses.city,
-
-              state:
-                businesses.state,
-
-              autoKeywords:
-                businesses.autoKeywords,
-
-              aiKeywordSuggestions:
-                businesses.aiKeywordSuggestions,
-            })
-            .from(
-              businesses
-            )
-            .where(
-              eq(
-                businesses.id,
-                business.id
+      const suggestions =
+        storedSuggestions
+          .filter(
+            (keyword) =>
+              !activeSet.has(
+                keyword.toLowerCase()
               )
-            )
-            .limit(1);
-
-        if (!lockedBusiness) {
-          return NextResponse.json(
-            {
-              success: false,
-              error:
-                "Business profile not found.",
-            },
-            {
-              status: 404,
-            }
+          )
+          .slice(
+            0,
+            MAX_KEYWORDS
           );
+
+      console.log(
+        "KEYWORD_GENERATION_SKIPPED:",
+        {
+          businessId:
+            business.id,
+
+          reason:
+            "AI suggestions already exist",
+
+          savedCount:
+            storedSuggestions.length,
         }
+      );
 
-        /* ====================================================
-           ALREADY GENERATED?
-           =======================
-           THIS IS THE CRITICAL PART.
-           
-           ANY saved value means:
-           NEVER CALL GEMINI/GROQ AGAIN.
-        ==================================================== */
+      return NextResponse.json({
+        success: true,
 
-        const storedSuggestions =
-          parseStoredKeywords(
-            lockedBusiness.aiKeywordSuggestions
-          );
+        generated: false,
 
-        if (
-          storedSuggestions.length >
-          0
-        ) {
-          const existingKeywords =
-            parseStoredKeywords(
-              lockedBusiness.autoKeywords
-            );
+        provider:
+          "database",
 
-          const existingSet =
-            new Set(
-              existingKeywords.map(
-                (keyword) =>
-                  keyword.toLowerCase()
-              )
-            );
+        model: null,
 
-          /*
-           * Remove active keywords from the
-           * display, but NEVER regenerate AI.
-           */
-          const displaySuggestions =
-            storedSuggestions
-              .filter(
-                (keyword) =>
-                  !existingSet.has(
-                    keyword.toLowerCase()
-                  )
-              )
-              .slice(
+        fallback: false,
+
+        keywords:
+          suggestions.length > 0
+            ? suggestions
+            : storedSuggestions.slice(
                 0,
                 MAX_KEYWORDS
-              );
-
-          return NextResponse.json({
-            success: true,
-
-            generated: false,
-
-            provider:
-              "database",
-
-            model: null,
-
-            fallback: false,
-
-            keywords:
-              displaySuggestions.length >
-              0
-                ? displaySuggestions
-                : storedSuggestions.slice(
-                    0,
-                    MAX_KEYWORDS
-                  ),
-
-            business: {
-              id:
-                lockedBusiness.id,
-
-              name:
-                lockedBusiness.businessName ||
-                lockedBusiness.name ||
-                "",
-
-              categoryName:
-                "",
-              
-              subcategoryNames: [],
-
-              city:
-                lockedBusiness.city ||
-                "",
-
-              state:
-                lockedBusiness.state ||
-                "",
-            },
-          });
-        }
-
-        /* ====================================================
-           CATEGORY
-        ==================================================== */
-
-        let categoryName =
-          "";
-
-        if (
-          lockedBusiness.categoryId
-        ) {
-          const categoryResult =
-            await tx
-              .select({
-                name:
-                  categories.name,
-              })
-              .from(
-                categories
-              )
-              .where(
-                eq(
-                  categories.id,
-                  lockedBusiness.categoryId
-                )
-              )
-              .limit(1);
-
-          categoryName =
-            categoryResult?.[0]
-              ?.name || "";
-        }
-
-        /* ====================================================
-           SUBCATEGORIES
-        ==================================================== */
-
-        const safeSubcategoryIds =
-          normalizeSubcategoryIds(
-            lockedBusiness.subcategoryIds
-          );
-
-        let subcategoryNames =
-          [];
-
-        if (
-          safeSubcategoryIds.length >
-          0
-        ) {
-          const subcategoryResult =
-            await tx
-              .select({
-                name:
-                  subcategories.name,
-              })
-              .from(
-                subcategories
-              )
-              .where(
-                inArray(
-                  subcategories.id,
-                  safeSubcategoryIds
-                )
-              );
-
-          subcategoryNames =
-            subcategoryResult
-              .map(
-                (item) =>
-                  normalizeKeyword(
-                    item?.name
-                  )
-              )
-              .filter(Boolean);
-        }
-
-        /* ====================================================
-           ACTIVE KEYWORDS
-        ==================================================== */
-
-        const existingKeywords =
-          parseStoredKeywords(
-            lockedBusiness.autoKeywords
-          );
-
-        /* ====================================================
-           PROMPT
-        ==================================================== */
-
-        const prompt =
-          buildPrompt({
-            business:
-              lockedBusiness,
-
-            categoryName,
-
-            subcategoryNames,
-
-            existingKeywords,
-          });
-
-        console.log(
-          "KEYWORD AI GENERATION START:",
-          {
-            businessId:
-              lockedBusiness.id,
-
-            businessName:
-              lockedBusiness.businessName,
-
-            subcategories:
-              subcategoryNames,
-
-            city:
-              lockedBusiness.city,
-          }
-        );
-
-        /* ====================================================
-           GEMINI → GROQ → LOCAL
-        ==================================================== */
-
-        const aiResponse =
-          await generateOnce(
-            prompt
-          );
-
-        let rawKeywords =
-          [];
-
-        if (
-          aiResponse.provider ===
-          "local-fallback"
-        ) {
-          rawKeywords =
-            buildLocalFallback({
-              subcategoryNames,
-
-              categoryName,
-
-              city:
-                lockedBusiness.city ||
-                "",
-            });
-        } else {
-          rawKeywords =
-            Array.isArray(
-              aiResponse
-                ?.result
-                ?.keywords
-            )
-              ? aiResponse.result
-                  .keywords
-              : [];
-        }
-
-        /* ====================================================
-           VALIDATE AI OUTPUT
-        ==================================================== */
-
-        let keywords =
-          finalizeKeywords({
-            rawKeywords,
-
-            subcategoryNames,
-
-            existingKeywords,
-          });
-
-        /* ====================================================
-           IF AI OUTPUT IS INCOMPLETE
-           
-           Fill missing keywords locally.
-           
-           NO SECOND AI CALL.
-        ==================================================== */
-
-        if (
-          keywords.length <
-          MAX_KEYWORDS
-        ) {
-          const localKeywords =
-            buildLocalFallback({
-              subcategoryNames,
-
-              categoryName,
-
-              city:
-                lockedBusiness.city ||
-                "",
-            });
-
-          keywords =
-            finalizeKeywords({
-              rawKeywords: [
-                ...keywords,
-                ...localKeywords,
-              ],
-
-              subcategoryNames,
-
-              existingKeywords,
-            });
-        }
-
-        /* ====================================================
-           FINAL SAFETY
-        ==================================================== */
-
-        if (
-          keywords.length ===
-          0
-        ) {
-          /*
-           * This should only happen if the business has
-           * no usable category/subcategory information.
-           */
-          return NextResponse.json(
-            {
-              success: false,
-
-              error:
-                "Unable to create valid SEO keywords. Please add at least one business subcategory.",
-            },
-            {
-              status: 422,
-            }
-          );
-        }
-
-        /* ====================================================
-           SAVE RESULT
-           
-           IMPORTANT:
-           SAVE BOTH AI RESULTS AND LOCAL FALLBACK RESULTS.
-           
-           Therefore a fallback is also one-time.
-        ==================================================== */
-
-        await tx
-          .update(
-            businesses
-          )
-          .set({
-            aiKeywordSuggestions:
-              keywords.join(
-                ", "
               ),
 
-            updatedAt:
-              new Date(),
+        business: {
+          id:
+            business.id,
+
+          name:
+            business.businessName ||
+            business.name ||
+            "",
+
+          city:
+            business.city ||
+            "",
+
+          state:
+            business.state ||
+            "",
+        },
+      });
+    }
+
+    /* ========================================================
+       CATEGORY
+    ======================================================== */
+
+    let categoryName =
+      "";
+
+    if (
+      business.categoryId
+    ) {
+      const categoryResult =
+        await db
+          .select({
+            name:
+              categories.name,
           })
+          .from(
+            categories
+          )
           .where(
             eq(
-              businesses.id,
-              lockedBusiness.id
+              categories.id,
+              business.categoryId
+            )
+          )
+          .limit(1);
+
+      categoryName =
+        categoryResult?.[0]
+          ?.name || "";
+    }
+
+    /* ========================================================
+       SUBCATEGORIES
+    ======================================================== */
+
+    const safeSubcategoryIds =
+      normalizeSubcategoryIds(
+        business.subcategoryIds
+      );
+
+    let subcategoryNames =
+      [];
+
+    if (
+      safeSubcategoryIds.length >
+      0
+    ) {
+      const subcategoryResult =
+        await db
+          .select({
+            name:
+              subcategories.name,
+          })
+          .from(
+            subcategories
+          )
+          .where(
+            inArray(
+              subcategories.id,
+              safeSubcategoryIds
             )
           );
 
-        console.log(
-          "KEYWORD GENERATION SAVED:",
-          {
-            businessId:
-              lockedBusiness.id,
+      subcategoryNames =
+        subcategoryResult
+          .map(
+            (item) =>
+              normalizeKeyword(
+                item?.name
+              )
+          )
+          .filter(Boolean);
+    }
 
-            provider:
-              aiResponse.provider,
+    console.log(
+      "KEYWORD_SUBCATEGORY_DATA:",
+      {
+        businessId:
+          business.id,
 
-            model:
-              aiResponse.model,
+        raw:
+          business.subcategoryIds,
 
-            keywordCount:
-              keywords.length,
-          }
-        );
+        normalized:
+          safeSubcategoryIds,
 
-        /* ====================================================
-           RESPONSE
-        ==================================================== */
-
-        return NextResponse.json({
-          success: true,
-
-          generated: true,
-
-          provider:
-            aiResponse.provider,
-
-          model:
-            aiResponse.model,
-
-          fallback:
-            aiResponse.provider ===
-            "local-fallback",
-
-          keywords,
-
-          business: {
-            id:
-              lockedBusiness.id,
-
-            name:
-              lockedBusiness.businessName ||
-              lockedBusiness.name ||
-              "",
-
-            categoryName,
-
-            subcategoryNames,
-
-            city:
-              lockedBusiness.city ||
-              "",
-
-            state:
-              lockedBusiness.state ||
-              "",
-          },
-        });
+        names:
+          subcategoryNames,
       }
     );
+
+    /* ========================================================
+       EXISTING ACTIVE KEYWORDS
+    ======================================================== */
+
+    const existingKeywords =
+      parseStoredKeywords(
+        business.autoKeywords
+      );
+
+    /* ========================================================
+       PROMPT
+    ======================================================== */
+
+    const prompt =
+      buildPrompt({
+        business,
+
+        categoryName,
+
+        subcategoryNames,
+
+        existingKeywords,
+      });
+
+    /* ========================================================
+       GEMINI → GROQ → LOCAL
+       
+       EXACTLY ONE AI CHAIN.
+       
+       There is NO retry of Gemini.
+       There is NO retry of Groq.
+       ======================================================== */
+
+    const aiResponse =
+      await generateOnce(
+        prompt
+      );
+
+    let keywords = [];
+
+    if (
+      aiResponse.provider ===
+      "local-fallback"
+    ) {
+      keywords =
+        buildLocalFallback({
+          subcategoryNames,
+
+          categoryName,
+
+          city:
+            business.city ||
+            "",
+        });
+    } else {
+      const aiKeywords =
+        Array.isArray(
+          aiResponse?.result
+            ?.keywords
+        )
+          ? aiResponse.result
+              .keywords
+          : [];
+
+      keywords =
+        finalizeKeywords({
+          rawKeywords:
+            aiKeywords,
+
+          subcategoryNames,
+
+          existingKeywords,
+        });
+    }
+
+    /* ========================================================
+       FILL MISSING KEYWORDS LOCALLY
+       
+       IMPORTANT:
+       We do NOT call another AI model.
+    ======================================================== */
+
+    if (
+      keywords.length <
+      MAX_KEYWORDS
+    ) {
+      const fallbackKeywords =
+        buildLocalFallback({
+          subcategoryNames,
+
+          categoryName,
+
+          city:
+            business.city ||
+            "",
+        });
+
+      keywords =
+        finalizeKeywords({
+          rawKeywords: [
+            ...keywords,
+            ...fallbackKeywords,
+          ],
+
+          subcategoryNames,
+
+          existingKeywords,
+        });
+    }
+
+    /* ========================================================
+       FINAL SAFETY
+    ======================================================== */
+
+    if (
+      keywords.length ===
+      0
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+
+          error:
+            "Unable to generate valid subcategory-based SEO keywords.",
+        },
+        {
+          status: 422,
+        }
+      );
+    }
+
+    /* ========================================================
+       SAVE RESULT
+       
+       IMPORTANT:
+       This saves BOTH:
+       - Gemini result
+       - Groq result
+       - Local fallback result
+       
+       So even a fallback generation becomes
+       one-time for this business.
+    ======================================================== */
+
+    await db
+      .update(
+        businesses
+      )
+      .set({
+        aiKeywordSuggestions:
+          keywords.join(
+            ", "
+          ),
+
+        updatedAt:
+          new Date(),
+      })
+      .where(
+        eq(
+          businesses.id,
+          business.id
+        )
+      );
+
+    console.log(
+      "KEYWORD_GENERATION_SAVED:",
+      {
+        businessId:
+          business.id,
+
+        provider:
+          aiResponse.provider,
+
+        model:
+          aiResponse.model,
+
+        count:
+          keywords.length,
+      }
+    );
+
+    /* ========================================================
+       RESPONSE
+    ======================================================== */
+
+    return NextResponse.json({
+      success: true,
+
+      generated: true,
+
+      provider:
+        aiResponse.provider,
+
+      model:
+        aiResponse.model,
+
+      fallback:
+        aiResponse.provider ===
+        "local-fallback",
+
+      keywords,
+
+      business: {
+        id:
+          business.id,
+
+        name:
+          business.businessName ||
+          business.name ||
+          "",
+
+        categoryName,
+
+        subcategoryNames,
+
+        city:
+          business.city ||
+          "",
+
+        state:
+          business.state ||
+          "",
+      },
+    });
   } catch (error) {
     console.error(
       "KEYWORD_GENERATION_ERROR:",
@@ -4251,12 +4165,6 @@ export async function POST() {
 
         stack:
           error?.stack,
-
-        provider:
-          error?.provider,
-
-        status:
-          error?.status,
       }
     );
 
