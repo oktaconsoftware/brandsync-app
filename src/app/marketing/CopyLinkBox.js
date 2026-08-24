@@ -1,19 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Copy, Check, Megaphone } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function CopyLinkBox({ marketingCode, marketerName }) {
   const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState("");
 
-  const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, []);
+
   const nameQuery = marketerName ? `&name=${encodeURIComponent(marketerName)}` : "";
-  const referralLink = `${baseUrl}/auth?ref=${marketingCode}${nameQuery}&mode=signup`;
+  const path = `/auth?ref=${marketingCode || ""}${nameQuery}&mode=signup`;
+  const referralLink = origin ? `${origin}${path}` : path;
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(referralLink);
+      const fullUrl = typeof window !== "undefined" ? `${window.location.origin}${path}` : referralLink;
+      await navigator.clipboard.writeText(fullUrl);
       setCopied(true);
       toast.success("Referral link copied!");
       setTimeout(() => setCopied(false), 2000);
@@ -32,7 +40,7 @@ export default function CopyLinkBox({ marketingCode, marketerName }) {
         <div className="space-y-1 max-w-xl">
           <h3 className="font-semibold text-slate-900 text-base sm:text-lg">Your Unique Signup Link</h3>
           <p className="text-xs sm:text-sm text-slate-500 font-normal leading-relaxed">
-            Share this link with clients. Any signups tracked via this link are credited to your account and sub-teams automatically.
+            Share this link with clients, Any signups tracked via this link are credited to your account and sub-teams automatically.
           </p>
         </div>
 

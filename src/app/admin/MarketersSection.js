@@ -19,6 +19,7 @@ import {
 import toast from "react-hot-toast";
 import MemberIdCard from "../marketing/components/MemberIdCard";
 import IdCardPreviewModal from "../marketing/components/modals/IdCardPreviewModal";
+import ShareCredentialsModal from "../marketing/components/modals/ShareCredentialsModal";
 
 export default function MarketersSection({ initialMarketers = [] }) {
   const [view, setView] = useState("list"); // 'list', 'add', or 'hierarchy'
@@ -649,10 +650,10 @@ export default function MarketersSection({ initialMarketers = [] }) {
                           e.stopPropagation();
                           setShareModalData(user);
                         }}
-                        title="Share Credentials"
-                        className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-medium"
+                        title="Share Director ID Card on WhatsApp"
+                        className="p-1.5 text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold"
                       >
-                        <Share2 size={16} /> Share
+                        <Share2 size={14} className="text-emerald-600" /> WhatsApp
                       </button>
                     </td>
                     <td className="px-6 py-4 text-right">
@@ -750,10 +751,10 @@ export default function MarketersSection({ initialMarketers = [] }) {
                         e.stopPropagation();
                         setShareModalData(user);
                       }}
-                      className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer"
-                      title="Share credentials"
+                      className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg cursor-pointer"
+                      title="Share Director ID Card on WhatsApp"
                     >
-                      <Share2 size={16} />
+                      <Share2 size={16} className="text-emerald-600" />
                     </button>
                     <button
                       onClick={(e) => handleOpenEdit(user, e)}
@@ -829,46 +830,11 @@ export default function MarketersSection({ initialMarketers = [] }) {
         </div>
       </div>
 
-      {/* Share Credential Modal */}
-      {shareModalData && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white border border-slate-200 p-6 sm:p-8 rounded-2xl max-w-md w-full space-y-4 shadow-xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-start">
-              <h3 className="text-lg font-bold text-slate-900">Share Director Credentials</h3>
-              <button
-                onClick={() => setShareModalData(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="space-y-1.5 text-sm text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-100 font-mono text-xs">
-              <p><strong>Name:</strong> {shareModalData.name}</p>
-              <p><strong>Email:</strong> {shareModalData.email}</p>
-              <p><strong>Role:</strong> Marketing Director</p>
-              <p><strong>Profit Share:</strong> {shareModalData.profitSharingPercentage}%</p>
-            </div>
-            <div className="flex flex-col sm:flex-row justify-end gap-2 pt-2">
-              <button
-                onClick={() => {
-                  const text = `BrandSync Marketing Director Credentials\nName: ${shareModalData.name}\nEmail: ${shareModalData.email}\nRole: Marketing Director\nProfit Share: ${shareModalData.profitSharingPercentage}%`;
-                  navigator.clipboard.writeText(text);
-                  toast.success("Credentials copied to clipboard!");
-                }}
-                className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold cursor-pointer transition-colors text-center"
-              >
-                Copy Credentials
-              </button>
-              <button
-                onClick={() => setShareModalData(null)}
-                className="w-full sm:w-auto px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold cursor-pointer transition-colors text-center"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Share ID Card & Credentials Modal on WhatsApp */}
+      <ShareCredentialsModal
+        shareModalData={shareModalData}
+        setShareModalData={setShareModalData}
+      />
 
       {/* ID Card Pass Preview Modal */}
       <IdCardPreviewModal

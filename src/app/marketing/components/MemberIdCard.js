@@ -65,7 +65,7 @@ export default function MemberIdCard({
     <div
       ref={cardRef}
       id="downloadable-id-card"
-      className={`w-[285px] h-[430px] rounded-[28px] border shadow-2xl flex flex-col justify-between p-6 relative overflow-hidden select-none font-sans text-slate-900 ${theme.cardBg} ${theme.cardBorder}`}
+      className={`w-[285px] h-[430px] rounded-none border shadow-2xl flex flex-col justify-between p-6 relative overflow-hidden select-none font-sans text-slate-900 ${theme.cardBg} ${theme.cardBorder}`}
     >
       {/* Decorative Brand Arc on the Right */}
       <div

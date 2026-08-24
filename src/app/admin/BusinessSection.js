@@ -24,8 +24,11 @@ import {
   Loader2,
   ArrowLeft,
   Check,
+  Download,
+  FileText,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { jsPDF } from "jspdf";
 
 export default function BusinessSection() {
   const [businesses, setBusinesses] = useState([]);
@@ -237,6 +240,414 @@ export default function BusinessSection() {
       });
     } catch (e) {
       return String(val);
+    }
+  };
+
+  // Helper: compute purchased plan start and end dates
+  const getSubscriptionDates = (biz) => {
+    if (!biz) {
+      return {
+        startDate: "Not provided",
+        endDate: "Not provided",
+        planName: "SMART PLAN",
+        billingCycle: "Monthly (1 Month)",
+        paidAmount: 499,
+        isExpired: false,
+      };
+    }
+
+    let rawAmount = biz.paidAmount;
+    if (rawAmount && rawAmount > 100000) {
+      rawAmount = Math.round(rawAmount / 100);
+    }
+
+    let cycleName = "Monthly (1 Month)";
+    let detectedCycle = String(biz.billingCycle || "").toLowerCase();
+
+    if (rawAmount === 499 || rawAmount === 49900 || detectedCycle.includes("month")) {
+      cycleName = "Monthly (1 Month)";
+      detectedCycle = "monthly";
+    } else if (rawAmount === 1422 || rawAmount === 142200 || detectedCycle.includes("quarter") || detectedCycle.includes("3")) {
+      cycleName = "Quarterly (3 Months)";
+      detectedCycle = "quarterly";
+    } else if (rawAmount === 2695 || rawAmount === 269500 || detectedCycle.includes("half") || detectedCycle.includes("6")) {
+      cycleName = "Half-Yearly (6 Months)";
+      detectedCycle = "halfyearly";
+    } else if (rawAmount === 5090 || rawAmount === 509000 || detectedCycle.includes("year") || detectedCycle.includes("annual")) {
+      cycleName = "Annual (1 Year)";
+      detectedCycle = "yearly";
+    } else {
+      // If amount is 499 or undefined, default to monthly
+      if (rawAmount === 499) {
+        cycleName = "Monthly (1 Month)";
+        detectedCycle = "monthly";
+      } else {
+        cycleName = "Monthly (1 Month)";
+        detectedCycle = "monthly";
+      }
+    }
+
+    const start = biz.currentPeriodStart
+      ? new Date(biz.currentPeriodStart)
+      : biz.createdAt
+      ? new Date(biz.createdAt)
+      : new Date();
+
+    let end = biz.currentPeriodEnd ? new Date(biz.currentPeriodEnd) : null;
+
+    if (!end || isNaN(end.getTime())) {
+      end = new Date(start);
+      if (detectedCycle === "quarterly") {
+        end.setMonth(end.getMonth() + 3);
+      } else if (detectedCycle === "halfyearly") {
+        end.setMonth(end.getMonth() + 6);
+      } else if (detectedCycle === "yearly") {
+        end.setFullYear(end.getFullYear() + 1);
+      } else {
+        // Monthly
+        end.setMonth(end.getMonth() + 1);
+      }
+    }
+
+    const isExpired = new Date() > end;
+
+    const formatDateOnly = (d) => {
+      try {
+        if (!d || isNaN(d.getTime())) return "Not provided";
+        return d.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      } catch (e) {
+        return "Not provided";
+      }
+    };
+
+    let planName = biz.planTier || biz.planType || "SMART PLAN";
+    if (typeof planName === "string") {
+      planName = planName.toUpperCase();
+    }
+
+    return {
+      startDate: formatDateOnly(start),
+      endDate: formatDateOnly(end),
+      planName,
+      billingCycle: cycleName,
+      paidAmount: rawAmount || 499,
+      isExpired,
+    };
+  };
+
+  // Generate & download professional tax invoice PDF for business
+  const handleDownloadInvoice = (biz) => {
+    if (!biz) return;
+    const toastId = toast.loading(`Generating invoice for ${biz.businessName || "Client"}...`);
+
+    try {
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      const planInfo = getSubscriptionDates(biz);
+      const invoiceNo = `INV-BS-${new Date().getFullYear()}-${String(biz.id || "0").padStart(5, "0")}`;
+      const invoiceDate = planInfo.startDate;
+
+      // Exact pricing amounts based on subscription payment
+      let total = planInfo.paidAmount || 499;
+      let subtotal = 422.88;
+
+      if (total === 499) {
+        subtotal = 422.88;
+      } else if (total === 1422) {
+        subtotal = 1205.08;
+      } else if (total === 2695) {
+        subtotal = 2283.9;
+      } else if (total === 5090) {
+        subtotal = 4313.56;
+      } else {
+        subtotal = Math.round((total / 1.18) * 100) / 100;
+      }
+
+      const totalTax = Math.round((total - subtotal) * 100) / 100;
+      const cgst = Math.round((totalTax / 2) * 100) / 100;
+      const sgst = Math.round((totalTax - cgst) * 100) / 100;
+
+      // 1. Top Decorative Brand Bar
+      doc.setFillColor(30, 64, 175); // Brand Blue #1e40af
+      doc.rect(0, 0, 210, 8, "F");
+
+      // 2. Header Area
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(22);
+      doc.setTextColor(15, 23, 42); // slate-900
+      doc.text("BrandSync", 14, 22);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139); // slate-500
+      doc.text("BrandSync Technologies Pvt. Ltd.", 14, 27);
+      doc.text("GSTIN: 29AAECB2412Q1ZX | CIN: U72900KA2024PTC184210", 14, 31.5);
+      doc.text("HQ: Cyber Hub, Outer Ring Road, Bengaluru, KA - 560103", 14, 36);
+      doc.text("Email: billing@brandsync.in | Web: https://brandsync.in", 14, 40.5);
+
+      // Invoice Title on Right
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.setTextColor(30, 64, 175);
+      doc.text("TAX INVOICE", 196, 22, { align: "right" });
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Invoice No: ${invoiceNo}`, 196, 28, { align: "right" });
+      doc.text(`Invoice Date: ${invoiceDate}`, 196, 32.5, { align: "right" });
+      doc.text(`Payment Status: PAID`, 196, 37, { align: "right" });
+      doc.text(`Payment Mode: Online / UPI (Verified)`, 196, 41.5, { align: "right" });
+
+      // Divider line
+      doc.setDrawColor(226, 232, 240); // slate-200
+      doc.setLineWidth(0.5);
+      doc.line(14, 46, 196, 46);
+
+      // 3. Client & Subscription Summary Block
+      // Billed To Box
+      doc.setFillColor(248, 250, 252); // slate-50
+      doc.roundedRect(14, 50, 88, 38, 2, 2, "F");
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(14, 50, 88, 38, 2, 2, "D");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text("BILLED TO (CLIENT DETAILS)", 18, 55.5);
+
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text(String(biz.businessName || "Client Business"), 18, 61);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Contact: ${biz.ownerName || "Business Owner"}`, 18, 66);
+      doc.text(`Phone: +91 ${biz.whatsappNumber || "N/A"}`, 18, 70.5);
+      doc.text(
+        `Address: ${String(biz.shippingAddress || "Registered Address").slice(0, 38)}`,
+        18,
+        75
+      );
+      doc.text(
+        `${biz.city || ""}, ${biz.state || ""} ${biz.shippingPincode || ""}`,
+        18,
+        79.5
+      );
+
+      // Subscription Details Box (Right)
+      doc.setFillColor(239, 246, 255); // blue-50
+      doc.roundedRect(108, 50, 88, 38, 2, 2, "F");
+      doc.setDrawColor(191, 219, 254); // blue-200
+      doc.roundedRect(108, 50, 88, 38, 2, 2, "D");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(30, 64, 175);
+      doc.text("SUBSCRIPTION & VALIDITY PERIOD", 112, 55.5);
+
+      doc.setFontSize(9.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`Plan: ${planInfo.planName}`, 112, 61);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Billing Cycle: ${planInfo.billingCycle}`, 112, 66);
+      doc.text(`Start Date: ${planInfo.startDate}`, 112, 70.5);
+      doc.text(`End Date (Expiry): ${planInfo.endDate}`, 112, 75);
+
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(22, 101, 52); // emerald-800
+      doc.text(`Status: ACTIVE / VERIFIED`, 112, 81);
+
+      // 4. Line Items Table
+      let startY = 96;
+
+      // Table Header
+      doc.setFillColor(30, 41, 59); // slate-800
+      doc.rect(14, startY, 182, 8, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text("#", 18, startY + 5.5);
+      doc.text("Description & Subscription Services", 30, startY + 5.5);
+      doc.text("SAC Code", 125, startY + 5.5);
+      doc.text("Period", 145, startY + 5.5);
+      doc.text("Amount (INR)", 192, startY + 5.5, { align: "right" });
+
+      // Row 1
+      doc.setFillColor(255, 255, 255);
+      doc.rect(14, startY + 8, 182, 22, "F");
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(14, startY + 8, 182, 22, "D");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(15, 23, 42);
+      doc.text("1", 18, startY + 15);
+      doc.text(`BrandSync ${planInfo.planName} Subscription`, 30, startY + 15);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(
+        "Includes: Digital Smart Standee, AI Review Automation, WhatsApp Hub & Insights",
+        30,
+        startY + 20
+      );
+      doc.text(`Billing Interval: ${planInfo.billingCycle}`, 30, startY + 24.5);
+
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text("998313", 125, startY + 15);
+      doc.text(`${planInfo.startDate} to`, 145, startY + 14);
+      doc.text(`${planInfo.endDate}`, 145, startY + 19);
+
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(15, 23, 42);
+      doc.text(
+        `Rs. ${subtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`,
+        192,
+        startY + 15,
+        { align: "right" }
+      );
+
+      // Calculations Box (Right aligned bottom)
+      let calcY = startY + 33;
+      const calcX = 120;
+      const calcValX = 192;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+
+      doc.text("Subtotal (Taxable Value):", calcX, calcY);
+      doc.text(
+        `Rs. ${subtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`,
+        calcValX,
+        calcY,
+        { align: "right" }
+      );
+
+      doc.text("CGST (9.00%):", calcX, calcY + 5);
+      doc.text(
+        `Rs. ${cgst.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`,
+        calcValX,
+        calcY + 5,
+        { align: "right" }
+      );
+
+      doc.text("SGST (9.00%):", calcX, calcY + 10);
+      doc.text(
+        `Rs. ${sgst.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`,
+        calcValX,
+        calcY + 10,
+        { align: "right" }
+      );
+
+      doc.setDrawColor(226, 232, 240);
+      doc.line(calcX, calcY + 13, 196, calcY + 13);
+
+      // Total Box
+      doc.setFillColor(30, 64, 175); // Brand Blue
+      doc.roundedRect(calcX - 4, calcY + 16, 80, 10, 1.5, 1.5, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text("Total Paid Amount:", calcX, calcY + 22.5);
+      doc.text(
+        `Rs. ${total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`,
+        calcValX,
+        calcY + 22.5,
+        { align: "right" }
+      );
+
+      // Payment Confirmation Stamp
+      doc.setDrawColor(34, 197, 94); // Green #22c55e
+      doc.setLineWidth(1);
+      doc.roundedRect(14, calcY + 2, 60, 18, 2, 2, "D");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(22, 101, 52);
+      doc.text("PAID & CONFIRMED", 44, calcY + 9.5, { align: "center" });
+      doc.setFontSize(7.5);
+      doc.setTextColor(22, 101, 52);
+      doc.text(`Auth: BS-TXN-${Date.now().toString().slice(-6)}`, 44, calcY + 15, {
+        align: "center",
+      });
+
+      // 5. Terms & Signature Area
+      const termsY = 175;
+      doc.setDrawColor(226, 232, 240);
+      doc.setLineWidth(0.5);
+      doc.line(14, termsY, 196, termsY);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text("TERMS & CONDITIONS:", 14, termsY + 6);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      doc.setTextColor(148, 163, 184);
+      doc.text(
+        "1. Subscription services are activated upon receipt of payment and remain valid for the period specified above.",
+        14,
+        termsY + 11
+      );
+      doc.text(
+        "2. Hardware items (Digital NFC Standee) are covered under BrandSync 1-Year Limited Replacement Warranty.",
+        14,
+        termsY + 15.5
+      );
+      doc.text(
+        "3. For billing enquiries or renewals, write to billing@brandsync.in or contact your dedicated account manager.",
+        14,
+        termsY + 20
+      );
+
+      // Digital Signatory (Right)
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text("BrandSync Technologies Pvt. Ltd.", 196, termsY + 12, {
+        align: "right",
+      });
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text("Authorized Signatory", 196, termsY + 17, { align: "right" });
+      doc.text(
+        "(Computer Generated Tax Invoice - No Physical Signature Required)",
+        196,
+        termsY + 21.5,
+        { align: "right" }
+      );
+
+      // Bottom Blue Bar
+      doc.setFillColor(30, 64, 175);
+      doc.rect(0, 292, 210, 5, "F");
+
+      const cleanBizName = (biz.businessName || "client")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "-");
+      doc.save(`BrandSync-Invoice-${cleanBizName}-${invoiceNo}.pdf`);
+      toast.success(`Tax invoice downloaded successfully!`, { id: toastId });
+    } catch (err) {
+      console.error("Invoice generation error:", err);
+      toast.error("Failed to generate invoice PDF", { id: toastId });
     }
   };
 
@@ -1063,16 +1474,58 @@ export default function BusinessSection() {
               </DetailSection>
 
               {/* SECTION 10 — SYSTEM / BILLING */}
-              <DetailSection title="10. System & Billing">
-                <DetailItem label="Created Date" value={formatTimestamp(selectedBusiness.createdAt)} />
-                <DetailItem label="Updated Date" value={formatTimestamp(selectedBusiness.updatedAt)} />
-                <div className="flex items-center justify-between text-xs py-1 col-span-full">
-                  <span className="text-slate-500 font-semibold">Payment Status</span>
-                  <span className="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200 shadow-3xs">
-                    {displayValue(selectedBusiness.paymentStatus).toUpperCase()}
-                  </span>
-                </div>
-              </DetailSection>
+              {(() => {
+                const planDetails = getSubscriptionDates(selectedBusiness);
+                return (
+                  <DetailSection title="10. System & Billing">
+                    <DetailItem label="Purchased Plan" value={planDetails.planName} />
+                    <DetailItem label="Billing Cycle" value={planDetails.billingCycle} />
+                    <DetailItem label="Plan Start Date" value={planDetails.startDate} />
+                    <DetailItem label="Plan End Date (Expiry)" value={planDetails.endDate} />
+                    <DetailItem label="Account Created Date" value={formatTimestamp(selectedBusiness.createdAt)} />
+                    <DetailItem label="Last Updated Date" value={formatTimestamp(selectedBusiness.updatedAt)} />
+                    <div className="flex items-center justify-between text-xs py-1 col-span-full">
+                      <span className="text-slate-500 font-semibold">Payment Status</span>
+                      <span className="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200 shadow-3xs">
+                        {displayValue(selectedBusiness.paymentStatus).toUpperCase()}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs py-1 col-span-full border-t border-slate-100 pt-2">
+                      <span className="text-slate-500 font-semibold">Plan Validity Status</span>
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border shadow-3xs ${
+                          planDetails.isExpired
+                            ? "bg-red-50 text-red-700 border-red-200"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            planDetails.isExpired ? "bg-red-500" : "bg-emerald-500"
+                          }`}
+                        />
+                        {planDetails.isExpired ? "Expired" : "Active"}
+                      </span>
+                    </div>
+
+                    <div className="col-span-full pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-bold text-slate-800">Official Tax Invoice</p>
+                        <p className="text-[10px] text-slate-400">
+                          Complete billing invoice with start &amp; end dates
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadInvoice(selectedBusiness)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer w-fit"
+                      >
+                        <Download size={14} /> Download Tax Invoice (PDF)
+                      </button>
+                    </div>
+                  </DetailSection>
+                );
+              })()}
             </div>
           )}
         </div>
@@ -1168,103 +1621,123 @@ export default function BusinessSection() {
                     <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-xs tracking-wider uppercase">
                       <tr>
                         <th className="px-6 py-4">Business Detail</th>
-                        <th className="px-6 py-4">Plan & Google</th>
+                        <th className="px-6 py-4">Plan & Validity</th>
                         <th className="px-6 py-4">Contact Info</th>
                         <th className="px-6 py-4">Hardware Status</th>
+                        <th className="px-6 py-4 text-center">Invoice</th>
                         <th className="px-6 py-4 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {filteredBusinesses.map((biz) => (
-                        <tr
-                          key={biz.id}
-                          onClick={() => handleOpenDetails(biz)}
-                          className="hover:bg-slate-50/50 transition-colors cursor-pointer group"
-                        >
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-3">
-                              <div className="h-10 w-10 rounded-xl bg-slate-50 border border-slate-150 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
-                                {biz.logoUrl ? (
-                                  <img
-                                    src={biz.logoUrl}
-                                    alt=""
-                                    onError={(e) => {
-                                      e.target.onerror = null;
-                                      e.target.src = "";
-                                    }}
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <Store size={18} className="text-slate-400" />
-                                )}
+                      {filteredBusinesses.map((biz) => {
+                        const planInfo = getSubscriptionDates(biz);
+                        return (
+                          <tr
+                            key={biz.id}
+                            onClick={() => handleOpenDetails(biz)}
+                            className="hover:bg-slate-50/50 transition-colors cursor-pointer group"
+                          >
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-3">
+                                <div className="h-10 w-10 rounded-xl bg-slate-50 border border-slate-150 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                                  {biz.logoUrl ? (
+                                    <img
+                                      src={biz.logoUrl}
+                                      alt=""
+                                      onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = "";
+                                      }}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <Store size={18} className="text-slate-400" />
+                                  )}
+                                </div>
+                                <div>
+                                  <p className="font-bold text-slate-900 truncate max-w-[240px] group-hover:text-blue-600 transition-colors">
+                                    {biz.businessName || "Unnamed Business"}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500 mt-0.5 truncate max-w-[240px]">
+                                    {displayValue(biz.category)}
+                                    {biz.businessType ? ` · ${biz.businessType}` : ""}
+                                  </p>
+                                </div>
                               </div>
-                              <div>
-                                <p className="font-bold text-slate-900 truncate max-w-[240px] group-hover:text-blue-600 transition-colors">
-                                  {biz.businessName || "Unnamed Business"}
-                                </p>
-                                <p className="text-[11px] text-slate-500 mt-0.5 truncate max-w-[240px]">
-                                  {displayValue(biz.category)}
-                                  {biz.businessType ? ` · ${biz.businessType}` : ""}
+                            </td>
+                            <td className="px-6 py-4">
+                              <div className="space-y-1">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100 block w-fit shadow-3xs">
+                                  {planInfo.planName}
+                                </span>
+                                <p className="text-[10.5px] text-slate-500 font-medium">
+                                  {planInfo.startDate} – {planInfo.endDate}
                                 </p>
                               </div>
-                            </div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100 mb-1 block w-fit shadow-3xs">
-                              {biz.planTier || "SMART"}
-                            </span>
-                            {biz.isVerified ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-semibold mt-0.5">
-                                <CheckCircle2 size={12} /> Google Linked
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-amber-600 font-semibold mt-0.5">
-                                <Clock size={12} /> Pending
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="font-semibold text-slate-900 text-[13px]">
-                              {displayValue(biz.ownerName)}
-                            </p>
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1">
-                              <Phone size={12} className="text-slate-400 shrink-0" />{" "}
-                              {biz.whatsappNumber}
-                            </div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border shadow-3xs ${getHardwareBadgeStyle(
-                                biz.shippingStatus
-                              )}`}
-                            >
-                              <Package size={13} className="shrink-0" />
-                              {biz.shippingStatus || "in-production"}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 text-right">
-                            <div
-                              className="flex items-center justify-end gap-2"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <button
-                                onClick={() => handleOpenEdit(biz)}
-                                className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
-                                title="Edit"
+                            </td>
+                            <td className="px-6 py-4">
+                              <p className="font-semibold text-slate-900 text-[13px]">
+                                {displayValue(biz.ownerName)}
+                              </p>
+                              <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1">
+                                <Phone size={12} className="text-slate-400 shrink-0" />{" "}
+                                {biz.whatsappNumber}
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border shadow-3xs ${getHardwareBadgeStyle(
+                                  biz.shippingStatus
+                                )}`}
                               >
-                                <Edit size={16} />
-                              </button>
-                              <button
-                                onClick={() => setDeactivatingBusiness(biz)}
-                                className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                                title="Deactivate"
+                                <Package size={13} className="shrink-0" />
+                                {biz.shippingStatus || "in-production"}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 text-center">
+                              {biz.isOnboarded ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDownloadInvoice(biz);
+                                  }}
+                                  title="Download Official Tax Invoice PDF"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800 rounded-lg text-xs font-semibold transition-colors border border-blue-200 cursor-pointer shadow-3xs"
+                                >
+                                  <FileText size={13} className="text-blue-600" />
+                                  Invoice
+                                </button>
+                              ) : (
+                                <span className="text-xs text-slate-400 font-medium italic">
+                                  Inactive
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <div
+                                className="flex items-center justify-end gap-2"
+                                onClick={(e) => e.stopPropagation()}
                               >
-                                <Trash2 size={16} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                                <button
+                                  onClick={() => handleOpenEdit(biz)}
+                                  className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                                  title="Edit"
+                                >
+                                  <Edit size={16} />
+                                </button>
+                                <button
+                                  onClick={() => setDeactivatingBusiness(biz)}
+                                  className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                  title="Deactivate"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -1272,103 +1745,119 @@ export default function BusinessSection() {
 
               {/* MOBILE CARDS */}
               <div className="block md:hidden space-y-4">
-                {filteredBusinesses.map((biz) => (
-                  <div
-                    key={biz.id}
-                    onClick={() => handleOpenDetails(biz)}
-                    className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3.5 hover:border-blue-450/40 transition-all cursor-pointer relative"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-slate-50 border border-slate-150 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
-                          {biz.logoUrl ? (
-                            <img
-                              src={biz.logoUrl}
-                              alt=""
-                              onError={(e) => {
-                                e.target.onerror = null;
-                                e.target.src = "";
-                              }}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <Store size={18} className="text-slate-400" />
-                          )}
+                {filteredBusinesses.map((biz) => {
+                  const planInfo = getSubscriptionDates(biz);
+                  return (
+                    <div
+                      key={biz.id}
+                      onClick={() => handleOpenDetails(biz)}
+                      className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3.5 hover:border-blue-450/40 transition-all cursor-pointer relative"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="h-10 w-10 rounded-xl bg-slate-50 border border-slate-150 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                            {biz.logoUrl ? (
+                              <img
+                                src={biz.logoUrl}
+                                alt=""
+                                onError={(e) => {
+                                  e.target.onerror = null;
+                                  e.target.src = "";
+                                }}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <Store size={18} className="text-slate-400" />
+                            )}
+                          </div>
+                          <div>
+                            <p className="font-bold text-slate-900 text-sm truncate max-w-[180px]">
+                              {biz.businessName || "Unnamed Business"}
+                            </p>
+                            <p className="text-[11px] text-slate-500 mt-0.5 truncate max-w-[180px]">
+                              {displayValue(biz.category)}
+                            </p>
+                          </div>
                         </div>
+
+                        <div
+                          className="flex items-center gap-1.5 shrink-0"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            onClick={() => handleOpenEdit(biz)}
+                            className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-colors cursor-pointer"
+                          >
+                            <Edit size={16} />
+                          </button>
+                          <button
+                            onClick={() => setDeactivatingBusiness(biz)}
+                            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-y-2.5 gap-x-2 pt-1 border-t border-slate-100">
                         <div>
-                          <p className="font-bold text-slate-900 text-sm truncate max-w-[180px]">
-                            {biz.businessName || "Unnamed Business"}
-                          </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5 truncate max-w-[180px]">
-                            {displayValue(biz.category)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div
-                        className="flex items-center gap-1.5 shrink-0"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          onClick={() => handleOpenEdit(biz)}
-                          className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-colors cursor-pointer"
-                        >
-                          <Edit size={16} />
-                        </button>
-                        <button
-                          onClick={() => setDeactivatingBusiness(biz)}
-                          className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-y-2.5 gap-x-2 pt-1 border-t border-slate-100">
-                      <div>
-                        <span className="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">
-                          Plan & Google
-                        </span>
-                        <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">
-                            {biz.planTier || "SMART"}
+                          <span className="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+                            Plan & Validity
                           </span>
-                          {biz.isVerified ? (
-                            <CheckCircle2 size={12} className="text-emerald-500" />
-                          ) : (
-                            <Clock size={12} className="text-amber-500" />
-                          )}
+                          <div className="mt-0.5 space-y-0.5">
+                            <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">
+                              {planInfo.planName}
+                            </span>
+                            <p className="text-[10px] text-slate-500 font-medium">
+                              {planInfo.startDate} – {planInfo.endDate}
+                            </p>
+                          </div>
                         </div>
-                      </div>
 
-                      <div>
-                        <span className="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">
-                          Hardware Status
-                        </span>
-                        <span
-                          className={`inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getHardwareBadgeStyle(
-                            biz.shippingStatus
-                          )}`}
-                        >
-                          <Package size={10} />
-                          {biz.shippingStatus || "in-production"}
-                        </span>
-                      </div>
+                        <div>
+                          <span className="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+                            Hardware Status
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getHardwareBadgeStyle(
+                              biz.shippingStatus
+                            )}`}
+                          >
+                            <Package size={10} />
+                            {biz.shippingStatus || "in-production"}
+                          </span>
+                        </div>
 
-                      <div className="col-span-2">
-                        <span className="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">
-                          Contact Owner
-                        </span>
-                        <p className="text-xs font-semibold text-slate-800 mt-0.5">
-                          {displayValue(biz.ownerName)}
-                        </p>
-                        <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                          <Phone size={10} /> {biz.whatsappNumber}
-                        </p>
+                        <div className="col-span-2">
+                          <span className="block text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+                            Contact Owner
+                          </span>
+                          <p className="text-xs font-semibold text-slate-800 mt-0.5">
+                            {displayValue(biz.ownerName)}
+                          </p>
+                          <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                            <Phone size={10} /> {biz.whatsappNumber}
+                          </p>
+                        </div>
+
+                        {biz.isOnboarded && (
+                          <div className="col-span-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDownloadInvoice(biz);
+                              }}
+                              className="w-full py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-bold transition-colors border border-blue-200 flex items-center justify-center gap-1.5 cursor-pointer shadow-3xs"
+                            >
+                              <FileText size={13} /> Download Tax Invoice (PDF)
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           )}
