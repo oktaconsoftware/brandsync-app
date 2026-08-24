@@ -39,7 +39,6 @@ import SupportTicketSection from "./SupportTicketSection";
 import SignOutButton from "../components/SignOutButton";
 import CategoriesSection from "./CategoriesSection";
 import FestivalSync from "./festivalsync";
-import CategoriesSection from "./CategoriesSection";
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard({ searchParams }) {
