@@ -43,9 +43,8 @@ function createScanId() {
 
 export default function ReviewGatewayClient({
   shopName,
-  googleMapsUrl,
-  locationId,
-  businessId,
+  googleReviewUrl,
+  token,
   sourceTag,
   autoKeywords = [],
   category,
@@ -100,21 +99,27 @@ export default function ReviewGatewayClient({
   /* =======================================================
      REGISTER SCAN
   ======================================================== */
-  useEffect(() => {
-    fetch("/api/reviews/signal", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        locationId,
-        actionType: "SCAN",
-        sourceTag,
-      }),
-    }).catch((error) => {
-      console.error("SCAN_SIGNAL_ERROR:", error);
-    });
-  }, [locationId, sourceTag]);
+useEffect(() => {
+  if (!token) return;
+
+  fetch("/api/reviews/signal", {
+    method: "POST",
+    headers: {
+      "Content-Type":
+        "application/json",
+    },
+    body: JSON.stringify({
+      token,
+      actionType: "SCAN",
+      sourceTag,
+    }),
+  }).catch((error) => {
+    console.error(
+      "SCAN_SIGNAL_ERROR:",
+      error
+    );
+  });
+}, [token, sourceTag]);
 
   /* =======================================================
      RATING TEXT
@@ -132,60 +137,97 @@ export default function ReviewGatewayClient({
   /* =======================================================
      AI REVIEW GENERATION
   ======================================================== */
-  const generateAiReview = useCallback(
+const generateAiReview =
+  useCallback(
     async (nextRating) => {
-      if (Number(nextRating) < 3) return "";
+      if (Number(nextRating) < 3) {
+        return "";
+      }
 
       setIsGeneratingReview(true);
       setCopied(false);
       setGeneratedOnce(false);
 
       try {
-        const response = await fetch("/api/reviews/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            businessId,
-            locationId,
-            rating: Number(nextRating),
-            selectedTags: [],
-            customerText: "",
-            customerName: cleanText(customerName),
-            category: category || "",
-            language: aiLanguage || "English",
-            scanId,
-          }),
-        });
+        const response =
+          await fetch(
+            "/api/reviews/generate",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
 
-        const data = await response.json().catch(() => null);
+              body: JSON.stringify({
+                token,
+                rating: nextRating,
+                selectedTags: [],
+                customerText: "",
+                customerName,
+                scanId,
+              }),
+            }
+          );
+
+        const data =
+          await response
+            .json()
+            .catch(() => null);
 
         if (!response.ok) {
-          throw new Error(data?.error || "Unable to generate the review.");
+          throw new Error(
+            data?.error ||
+              "Unable to generate the review."
+          );
         }
 
-        const generated = cleanText(data?.reviewText);
+        const generated =
+          cleanText(
+            data?.reviewText
+          );
+
         if (!generated) {
-          throw new Error("AI returned an empty review.");
+          throw new Error(
+            "AI returned an empty review."
+          );
         }
 
         setTimeout(() => {
-          setReviewText(generated);
+          setReviewText(
+            generated
+          );
           setGeneratedOnce(true);
           setIsGeneratingReview(false);
         }, 1200);
 
         return generated;
       } catch (error) {
-        console.error("AI_REVIEW_GENERATION_ERROR:", error);
-        setReviewText("");
-        alert(
-          error?.message || "Unable to generate your review. Please try again."
+        console.error(
+          "AI_REVIEW_GENERATION_ERROR:",
+          error
         );
-        setIsGeneratingReview(false);
+
+        setReviewText("");
+
+        alert(
+          "Unable to prepare the review right now. Please try again."
+        );
+
+        setIsGeneratingReview(
+          false
+        );
+
         return "";
       }
     },
-    [businessId, locationId, customerName, category, aiLanguage, scanId]
+    [
+      token,
+      customerName,
+      category,
+      aiLanguage,
+      scanId,
+    ]
   );
 
   /* =======================================================
@@ -198,16 +240,24 @@ export default function ReviewGatewayClient({
     setReviewText("");
     setGeneratedOnce(false);
 
-    fetch("/api/reviews/signal", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        locationId,
-        starRating: stars,
-        actionType: "RATING",
-        sourceTag,
-      }),
-    }).catch((error) => console.error("RATING_SIGNAL_ERROR:", error));
+  fetch("/api/reviews/signal", {
+  method: "POST",
+  headers: {
+    "Content-Type":
+      "application/json",
+  },
+  body: JSON.stringify({
+    token,
+    starRating: stars,
+    actionType: "RATING",
+    sourceTag,
+  }),
+}).catch((error) =>
+  console.error(
+    "RATING_SIGNAL_ERROR:",
+    error
+  )
+);
 
     if (stars >= 3) {
       await generateAiReview(stars);
@@ -217,28 +267,58 @@ export default function ReviewGatewayClient({
   /* =======================================================
      SAVE & GOOGLE
   ======================================================== */
-  const saveReviewToDatabase = async () => {
-    const response = await fetch("/api/reviews/save", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        businessId,
-        locationId,
-        starRating: rating,
-        reviewText,
-        customerName: cleanText(customerName) || null,
-        selectedChips: [],
-        actionType: "REVIEW_SUBMIT",
-        sourceTag,
-        keywordUsed: null,
-        scanId,
-      }),
-    });
+const saveReviewToDatabase =
+  async () => {
+    const response =
+      await fetch(
+        "/api/reviews/save",
+        {
+          method: "POST",
 
-    const payload = await response.json().catch(() => ({}));
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+
+          body: JSON.stringify({
+            token,
+
+            starRating:
+              rating,
+
+            reviewText,
+
+            customerName:
+              cleanText(
+                customerName
+              ) || null,
+
+            selectedChips: [],
+
+            actionType:
+              "REVIEW_SUBMIT",
+
+            sourceTag,
+
+            keywordUsed: null,
+
+            scanId,
+          }),
+        }
+      );
+
+    const payload =
+      await response
+        .json()
+        .catch(() => ({}));
+
     if (!response.ok) {
-      throw new Error(payload?.error || "Review could not be saved.");
+      throw new Error(
+        payload?.error ||
+          "Review could not be saved."
+      );
     }
+
     return payload;
   };
 
@@ -289,14 +369,14 @@ export default function ReviewGatewayClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          locationId,
+          token,
           rating,
           feedback: privateFeedback,
           customerPhone,
           customerName,
           selectedTags: privateTags,
           sourceTag,
-        }),
+        })
       });
 
       const data = await response.json().catch(() => null);
