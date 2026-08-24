@@ -1569,7 +1569,7 @@ async function generateWithGemini(prompt) {
 
         generationConfig: {
           temperature: 0.6,
-          maxOutputTokens: 1200,
+          maxOutputTokens: 400,
           responseMimeType:
             "application/json",
         },
@@ -1697,7 +1697,7 @@ async function generateWithGroq(prompt) {
 
         temperature: 0.6,
 
-        max_tokens: 1200,
+        max_tokens: 400,
       }),
     }
   );
@@ -2150,45 +2150,77 @@ export async function POST() {
     }
 
     // ========================================================
-    // 4. SUBCATEGORIES
-    // ========================================================
+// 4. SUBCATEGORIES
+// ========================================================
 
-    let subcategoryNames =
-      [];
+let subcategoryNames = [];
 
-    if (
+// Normalize PostgreSQL integer[] values safely.
+// Handles both:
+//   [3, 2, 5]
+// and, if older data/driver returns:
+//   ["3", "2", "5"]
+const safeSubcategoryIds =
+  Array.isArray(
+    business.subcategoryIds
+  )
+    ? business.subcategoryIds
+        .map((id) => Number(id))
+        .filter(
+          (id) =>
+            Number.isInteger(id) &&
+            id > 0
+        )
+    : [];
+
+if (
+  safeSubcategoryIds.length > 0
+) {
+  const result =
+    await db
+      .select({
+        name:
+          subcategories.name,
+      })
+      .from(
+        subcategories
+      )
+      .where(
+        inArray(
+          subcategories.id,
+          safeSubcategoryIds
+        )
+      );
+
+  subcategoryNames =
+    result
+      .map((item) =>
+        normalizeKeyword(
+          item?.name
+        )
+      )
+      .filter(Boolean);
+}
+
+console.log(
+  "KEYWORD SUBCATEGORY DEBUG:",
+  {
+    raw:
+      business.subcategoryIds,
+
+    normalized:
+      safeSubcategoryIds,
+
+    rawTypes:
       Array.isArray(
         business.subcategoryIds
-      ) &&
-      business.subcategoryIds
-        .length > 0
-    ) {
-      const result =
-        await db
-          .select({
-            name:
-              subcategories.name,
-          })
-          .from(
-            subcategories
+      )
+        ? business.subcategoryIds.map(
+            (id) => typeof id
           )
-          .where(
-            inArray(
-              subcategories.id,
-              business.subcategoryIds
-            )
-          );
-
-      subcategoryNames =
-        result
-          .map(
-            (item) =>
-              normalizeKeyword(
-                item?.name
-              )
-          )
-          .filter(Boolean);
-    }
+        : [],
+  }
+);
 
     // ========================================================
     // 5. EXISTING ACTIVE KEYWORDS
