@@ -54,7 +54,7 @@ export default function TeamTab({
               <th className="px-6 py-3">Role Tier</th>
               <th className="px-6 py-3">Associated Manager</th>
               <th className="px-6 py-3">Created</th>
-              <th className="px-6 py-3 text-center">Share</th>
+              <th className="px-6 py-3 text-center">Dispatch</th>
               <th className="px-6 py-3 text-right">Actions</th>
             </tr>
           </thead>
@@ -168,10 +168,10 @@ export default function TeamTab({
                   <td className="px-6 py-4 text-center">
                     <button
                       onClick={() => onShareCredentials(member)}
-                      title="Share Credentials"
-                      className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-medium"
+                      title="Email Official ID Pass & Credentials"
+                      className="p-1.5 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold"
                     >
-                      <Share2 size={15} /> Share
+                      <Mail size={14} className="text-blue-600" /> Email Pass
                     </button>
                   </td>
                   <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
@@ -327,9 +327,9 @@ export default function TeamTab({
                 </button>
                 <button
                   onClick={() => onShareCredentials(member)}
-                  className="inline-flex items-center justify-center gap-1 py-2 bg-gray-50 text-gray-700 hover:bg-gray-100 rounded-lg text-xs font-medium border border-gray-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-semibold border border-blue-200 transition-colors cursor-pointer"
                 >
-                  <Share2 size={12} /> Share
+                  <Mail size={12} /> Email Pass
                 </button>
                 <button
                   onClick={() => onCopyRefLink(member.id)}

@@ -21,7 +21,7 @@ function GeneralSupportCard({ name, mobileNo, formattedId, cardRef }) {
     <div
       ref={cardRef}
       id="downloadable-support-card"
-      className="w-[285px] h-[430px] rounded-[28px] border border-orange-200 shadow-2xl flex flex-col justify-between p-5 relative overflow-hidden select-none font-sans bg-gradient-to-b from-[#FFFDF9] via-[#FFF6EE] to-[#FFEFE4] text-slate-900"
+      className="w-[285px] h-[430px] rounded-none border border-orange-200 shadow-2xl flex flex-col justify-between p-5 relative overflow-hidden select-none font-sans bg-gradient-to-b from-[#FFFDF9] via-[#FFF6EE] to-[#FFEFE4] text-slate-900"
     >
       {/* Background Dots Pattern */}
       <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(#ea580c_1px,transparent_1px)] [background-size:12px_12px] pointer-events-none" />
@@ -106,7 +106,7 @@ function SoftwareSupportCard({ name, mobileNo, formattedId, cardRef }) {
     <div
       ref={cardRef}
       id="downloadable-support-card"
-      className="w-[285px] h-[430px] rounded-[28px] border border-blue-900/60 shadow-2xl flex flex-col justify-between p-5 relative overflow-hidden select-none font-sans bg-[#0B0F19] text-white"
+      className="w-[285px] h-[430px] rounded-none border border-blue-900/60 shadow-2xl flex flex-col justify-between p-5 relative overflow-hidden select-none font-sans bg-[#0B0F19] text-white"
     >
       {/* Background Code Grid Accent */}
       <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:14px_14px] pointer-events-none" />
@@ -117,13 +117,11 @@ function SoftwareSupportCard({ name, mobileNo, formattedId, cardRef }) {
 
       {/* Top Header: Asymmetric Dark Layout */}
       <div className="relative z-10 flex items-center justify-between border-b border-slate-800/80 pb-3 shrink-0">
-        <div className="h-7 max-w-[130px] flex items-center bg-white/90 px-2 py-1 rounded-lg">
-          <img
-            src="/idlogo.png"
-            alt="BrandSync"
-            className="h-full w-auto object-contain"
-          />
-        </div>
+        <img
+          src="/blackbglog.png"
+          alt="BrandSync"
+          className="h-7 w-auto object-contain"
+        />
         <div className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-sky-950/80 border border-sky-800/60 text-sky-300 font-mono text-[8.5px] font-bold uppercase tracking-wider">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span>DEV // OPS</span>
@@ -208,21 +206,19 @@ function TechnicalSupportCard({ name, mobileNo, formattedId, cardRef }) {
     <div
       ref={cardRef}
       id="downloadable-support-card"
-      className="w-[285px] h-[430px] rounded-[28px] border border-[#262D35] shadow-2xl flex flex-col justify-between p-5 relative overflow-hidden select-none font-sans bg-[#101318] text-white"
+      className="w-[285px] h-[430px] rounded-none border border-[#262D35] shadow-2xl flex flex-col justify-between p-5 relative overflow-hidden select-none font-sans bg-[#101318] text-white"
     >
       {/* Subtle Engineering Grid Background */}
       <div className="absolute inset-0 opacity-[0.04] bg-[linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
 
-      {/* Top Header: Asymmetric Layout with Clean White BrandSync Logo */}
+      {/* Top Header: Asymmetric Layout with Clean BrandSync Logo */}
       <div className="relative z-10 shrink-0">
         <div className="flex items-center justify-between">
-          <div className="h-6 max-w-[120px] flex items-center">
-            <img
-              src="/blackbglog.png"
-              alt="BrandSync"
-              className="h-full w-auto object-contain brightness-0 invert"
-            />
-          </div>
+          <img
+            src="/blackbglog.png"
+            alt="BrandSync"
+            className="h-7 w-auto object-contain"
+          />
           <span className="text-[8px] font-mono text-[#AAB4C0] uppercase font-bold tracking-widest px-2 py-0.5 rounded bg-[#171C22] border border-[#262D35]">
             SYS // 04 • OPS
           </span>
@@ -328,76 +324,109 @@ function TechnicalSupportCard({ name, mobileNo, formattedId, cardRef }) {
 }
 
 // ==========================================
-// 4. FINANCE SUPPORT CARD (Luxury Fintech / Security & Trust)
+// 4. FINANCE SUPPORT CARD (Platinum Silver & Titanium White / Amex Platinum Theme)
 // ==========================================
 function FinanceSupportCard({ name, mobileNo, formattedId, cardRef }) {
   return (
     <div
       ref={cardRef}
       id="downloadable-support-card"
-      className="w-[285px] h-[430px] rounded-[28px] border border-emerald-500/30 shadow-2xl flex flex-col justify-between p-5 relative overflow-hidden select-none font-sans bg-gradient-to-b from-[#064E3B] via-[#043D2F] to-[#02281F] text-white"
+      className="w-[285px] h-[430px] rounded-none border border-slate-300 shadow-2xl flex flex-col justify-between p-5 relative overflow-hidden select-none font-sans bg-gradient-to-b from-[#FFFFFF] via-[#F3F6FA] to-[#E2E8F0] text-slate-900"
     >
-      {/* Decorative Guilloche Curve Pattern */}
-      <div className="absolute -right-20 -bottom-20 w-64 h-64 rounded-full border-[20px] border-emerald-500/10 pointer-events-none" />
-      <div className="absolute -left-16 top-28 w-48 h-48 rounded-full border-[15px] border-amber-500/10 pointer-events-none" />
+      {/* Precision Metallic Guilloche & Security Line Watermarks */}
+      <div className="absolute -right-16 -top-16 w-48 h-48 rounded-full border border-slate-400/20 pointer-events-none" />
+      <div className="absolute -right-12 -top-12 w-40 h-40 rounded-full border border-slate-400/15 border-dashed pointer-events-none" />
+      <div className="absolute -left-20 -bottom-20 w-56 h-56 rounded-full border border-slate-400/15 pointer-events-none" />
+      <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#0f172a_1px,transparent_1px)] [background-size:12px_12px] pointer-events-none" />
 
-      {/* Top Header: Centered Luxury Fintech Lockup */}
-      <div className="relative z-10 flex flex-col items-center text-center shrink-0 border-b border-emerald-500/20 pb-3">
-        <div className="h-7 max-w-[130px] flex items-center bg-white/95 px-2.5 py-1 rounded-lg shadow-sm">
+      {/* Top Header: Asymmetric Platinum Layout with Clean BrandSync Logo */}
+      <div className="relative z-10 shrink-0 border-b border-slate-250 pb-3">
+        <div className="flex items-center justify-between">
           <img
             src="/idlogo.png"
             alt="BrandSync"
-            className="h-full w-auto object-contain"
+            className="h-7 w-auto object-contain"
           />
+          <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[7px] font-bold uppercase tracking-wider shadow-2xs">
+            <ShieldCheck size={9} className="text-slate-300 shrink-0" />
+            <span>PLATINUM // TREASURY</span>
+          </div>
         </div>
-        <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-900/80 text-emerald-200 border border-emerald-500/40 text-[8px] font-bold uppercase tracking-widest">
-          <ShieldCheck size={11} className="text-emerald-400" />
-          <span>Finance &amp; Accounts</span>
+
+        <div className="mt-3 flex items-center justify-between">
+          <div>
+            <p className="text-[8.5px] font-mono text-slate-500 tracking-widest uppercase font-bold">
+              // CORPORATE SETTLEMENTS
+            </p>
+            <h2 className="text-[19px] font-black tracking-tight text-slate-900 leading-none mt-0.5 uppercase">
+              FINANCE <span className="text-slate-500 font-extrabold">SUPPORT</span>
+            </h2>
+          </div>
+
+          {/* Platinum / Chrome Metallic EMV Smart Chip */}
+          <div className="w-10 h-7 rounded-md bg-gradient-to-br from-slate-100 via-slate-300 to-slate-400 border border-slate-400/90 p-0.5 shadow-sm flex flex-col justify-between shrink-0">
+            <div className="flex justify-between h-1.5">
+              <div className="w-2.5 h-full border-r border-b border-slate-500/50" />
+              <div className="w-2.5 h-full border-l border-b border-slate-500/50" />
+            </div>
+            <div className="w-full h-1 border-t border-b border-slate-500/50" />
+            <div className="flex justify-between h-1.5">
+              <div className="w-2.5 h-full border-r border-t border-slate-500/50" />
+              <div className="w-2.5 h-full border-l border-t border-slate-500/50" />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Middle: Financial Trust Statement & Employee Profile */}
-      <div className="relative z-10 my-auto py-2 text-center">
-        {/* Luxury Gold/Emerald Seal Badge */}
-        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400/20 via-emerald-400/20 to-transparent border border-emerald-400/40 mx-auto mb-2.5 flex items-center justify-center shadow-inner">
-          <CreditCard size={20} className="text-emerald-300" />
-        </div>
+      {/* Middle: Financial Identity Box with Platinum Trust Clearance */}
+      <div className="relative z-10 my-auto py-1">
+        <div className="bg-white/95 border border-slate-200/90 rounded-xl p-3 shadow-xs">
+          <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 text-[7.5px] font-mono text-slate-500 uppercase font-semibold">
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-900 animate-pulse" />
+              <span className="font-bold text-slate-800">TIER-1 CLEARANCE · AUTHORIZED</span>
+            </div>
+            <CreditCard size={11} className="text-slate-600" />
+          </div>
 
-        <h3 className="text-[18px] font-bold text-white tracking-tight capitalize break-words line-clamp-2 max-w-[230px] mx-auto leading-snug">
-          {name || "Finance Executive"}
-        </h3>
-        <p className="text-[11px] font-medium text-emerald-300/90 mt-0.5">
-          Billing, Payments &amp; Settlement
-        </p>
+          <div className="pt-2">
+            <h3 className="text-[16px] font-bold text-slate-900 tracking-tight capitalize break-words line-clamp-1 leading-snug">
+              {name || "Finance Executive"}
+            </h3>
+            <p className="text-[11px] font-medium text-slate-600 mt-0.5">
+              Billing, Revenue &amp; Merchant Accounts
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Lower Section: Secure Financial ID Block */}
-      <div className="relative z-10 pt-2 shrink-0 space-y-2">
-        <div className="bg-[#021f18]/90 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between shadow-md">
-          <div className="text-left">
-            <span className="block text-[7.5px] uppercase tracking-wider text-emerald-400 font-bold flex items-center gap-1">
-              <Lock size={9} /> Verified Pass ID
+      {/* Lower Section: Monospace Financial ID & Direct Hotline */}
+      <div className="relative z-10 pt-1 shrink-0 space-y-2">
+        <div className="bg-slate-900 text-white rounded-xl p-2.5 flex items-center justify-between shadow-xs">
+          <div>
+            <span className="block text-[7.5px] font-mono uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1">
+              <Lock size={8} className="text-slate-300" /> EMPLOYEE ID
             </span>
-            <span className="text-[11px] font-mono font-bold text-white">
+            <span className="text-[11.5px] font-mono font-bold text-white tracking-wider">
               {formattedId}
             </span>
           </div>
           {mobileNo && (
-            <div className="text-right">
-              <span className="block text-[7.5px] uppercase tracking-wider text-emerald-400 font-bold">
-                Secure Contact
+            <div className="text-right font-mono">
+              <span className="block text-[7.5px] uppercase tracking-wider text-slate-400 font-bold">
+                DIRECT LINE
               </span>
-              <span className="text-[10px] font-mono font-semibold text-emerald-100">
-                +91 {mobileNo}
+              <span className="text-[10.5px] text-slate-100 font-bold flex items-center justify-end gap-1">
+                <Phone size={9} className="text-slate-300" /> +91 {mobileNo}
               </span>
             </div>
           )}
         </div>
 
         {/* Card Footer */}
-        <div className="border-t border-emerald-500/20 pt-2 flex items-center justify-between text-[8px] uppercase tracking-widest text-emerald-400/80 font-semibold">
-          <span>BrandSync Treasury</span>
-          <span className="text-emerald-300 font-bold">Encrypted Pass</span>
+        <div className="border-t border-slate-250 pt-2 flex items-center justify-between text-[7.5px] font-mono text-slate-500 uppercase tracking-widest font-semibold">
+          <span>BRANDSYNC TREASURY</span>
+          <span className="text-slate-900 font-bold">PLATINUM // VERIFIED</span>
         </div>
       </div>
     </div>

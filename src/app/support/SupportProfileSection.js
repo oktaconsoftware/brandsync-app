@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Upload, Trash2, Download, ShieldCheck } from "lucide-react";
+import { Upload, Trash2, Download, ShieldCheck, Mail, Loader2 } from "lucide-react";
 import SupportIdCard from "../admin/SupportIdCard";
+import { jsPDF } from "jspdf";
 
 export default function SupportProfileSection({ profile, onRefresh, showToast }) {
   const [profileForm, setProfileForm] = useState({
@@ -133,6 +134,72 @@ export default function SupportProfileSection({ profile, onRefresh, showToast })
     }
   };
 
+  const [emailing, setEmailing] = useState(false);
+
+  const handleEmailIdPass = async () => {
+    const targetEmail = profileForm.email || profile?.email;
+    if (!targetEmail) {
+      showToast("No email address saved in profile.", "error");
+      return;
+    }
+
+    const element = cardRef.current;
+    if (!element) return;
+    setEmailing(true);
+    showToast("Generating PDF & emailing ID pass...");
+
+    try {
+      const htmlToImage = await import("html-to-image");
+      const imgData = await htmlToImage.toPng(element, {
+        backgroundColor: "#ffffff",
+        pixelRatio: 2,
+      });
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: [54, 85.6],
+        compress: true,
+      });
+      pdf.addImage(imgData, "PNG", 0, 0, 54, 85.6, undefined, "FAST");
+      const pdfBase64 = pdf.output("datauristring");
+
+      const res = await fetch("/api/send-id-card-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: targetEmail,
+          name: profileForm.name || profile?.name,
+          role: `${profile?.designation || "Support"} Specialist`,
+          formattedId: profile?.id
+            ? `BS-${String(profile?.designation || "SUP").substring(0, 3).toUpperCase()}-${profile.id.substring(0, 8).toUpperCase()}`
+            : "BS-SUP-OFFICIAL",
+          pdfBase64,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        if (data.isConfigError) {
+          showToast(
+            "SMTP is not configured in .env.local. Add SMTP_USER and SMTP_PASSWORD.",
+            "error"
+          );
+        } else {
+          showToast(data.error || "Failed to send email", "error");
+        }
+        return;
+      }
+
+      showToast(`ID Pass successfully emailed to ${targetEmail}!`);
+    } catch (error) {
+      console.error(error);
+      showToast("Failed to email Support ID Pass", "error");
+    } finally {
+      setEmailing(false);
+    }
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left 7 cols: Edit Form */}
@@ -244,16 +311,35 @@ export default function SupportProfileSection({ profile, onRefresh, showToast })
           </div>
         </div>
 
-        {/* Download Action */}
-        <button
-          type="button"
-          onClick={handleDownloadIdPass}
-          disabled={downloading}
-          className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
-        >
-          <Download size={16} />
-          {downloading ? "Exporting Pass..." : "Download Official ID Pass"}
-        </button>
+        {/* Actions: Email & Download */}
+        <div className="w-full space-y-2">
+          <button
+            type="button"
+            onClick={handleEmailIdPass}
+            disabled={emailing || !(profileForm.email || profile?.email)}
+            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+          >
+            {emailing ? (
+              <>
+                <Loader2 size={16} className="animate-spin" /> Emailing Pass...
+              </>
+            ) : (
+              <>
+                <Mail size={16} /> Send Pass to My Email
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadIdPass}
+            disabled={downloading}
+            className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+          >
+            <Download size={16} />
+            {downloading ? "Exporting Pass..." : "Download Official ID Pass"}
+          </button>
+        </div>
       </div>
     </div>
   );
