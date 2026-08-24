@@ -528,10 +528,10 @@ export default async function PublicReviewPage({
         "Our Business"
       }
 
-      googleMapsUrl={
-        bizData.googleReviewUrl ||
-        ""
-      }
+    googleReviewUrl={
+  bizData.googleReviewUrl ||
+  ""
+}
 
       /*
        * Signed public token.

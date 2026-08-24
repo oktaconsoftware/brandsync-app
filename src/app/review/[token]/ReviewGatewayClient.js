@@ -51,7 +51,7 @@ export default function ReviewGatewayClient({
   brandColor = "#3956BC",
   aiLanguage = "English",
   usePersonalization = true,
-}) {
+})  {
   /* =======================================================
      STATE
   ======================================================== */
@@ -322,31 +322,53 @@ const saveReviewToDatabase =
     return payload;
   };
 
-  const copyAndGoToGoogle = async () => {
-    if (!cleanText(reviewText)) {
-      alert("Please wait for the AI review to finish generating.");
-      return;
-    }
-    if (!googleMapsUrl || cleanText(googleMapsUrl).length < 5) {
-      alert("This location has not configured a Google review link yet.");
-      return;
-    }
+ const copyAndGoToGoogle = async () => {
+  if (!cleanText(reviewText)) {
+    alert(
+      "Please wait for the review to finish generating."
+    );
+    return;
+  }
 
-    setPublicSubmitting(true);
+  if (
+    !googleReviewUrl ||
+    cleanText(googleReviewUrl).length < 5
+  ) {
+    alert(
+      "This business has not configured a Google review link yet."
+    );
+    return;
+  }
 
-    try {
-      await saveReviewToDatabase();
-      await navigator.clipboard.writeText(reviewText).catch(() => {});
-      setCopied(true);
-      setTimeout(() => {
-        window.location.assign(googleMapsUrl);
-      }, 700);
-    } catch (error) {
-      console.error("PUBLIC_REVIEW_PREPARE_ERROR:", error);
-      alert(error?.message || "Review could not be prepared.");
-      setPublicSubmitting(false);
-    }
-  };
+  setPublicSubmitting(true);
+
+  try {
+    await saveReviewToDatabase();
+
+    await navigator.clipboard
+      .writeText(reviewText)
+      .catch(() => {});
+
+    setCopied(true);
+
+    setTimeout(() => {
+      window.location.assign(
+        googleReviewUrl
+      );
+    }, 700);
+  } catch (error) {
+    console.error(
+      "PUBLIC_REVIEW_PREPARE_ERROR:",
+      error
+    );
+
+    alert(
+      "Your review could not be prepared. Please try again."
+    );
+
+    setPublicSubmitting(false);
+  }
+};
 
   /* =======================================================
      PRIVATE FEEDBACK SUBMISSION
