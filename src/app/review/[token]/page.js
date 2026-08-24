@@ -425,6 +425,7 @@ export default async function PublicReviewPage({
         businessName:
           businesses.businessName,
 
+        googlePlaceId: businesses.googlePlaceId,
         googleReviewUrl:
           businesses.googleReviewUrl,
 
@@ -521,24 +522,23 @@ export default async function PublicReviewPage({
      REVIEW CLIENT
   ======================================================= */
 
+  const finalGoogleReviewUrl =
+  bizData.googlePlaceId
+    ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(
+        bizData.googlePlaceId
+      )}`
+    : bizData.googleReviewUrl || "";
+
   return (
     <ReviewGatewayClient
       shopName={
         bizData.businessName ||
         "Our Business"
       }
+      googleReviewUrl={
+          finalGoogleReviewUrl
+        }
 
-    googleReviewUrl={
-  bizData.googleReviewUrl ||
-  ""
-}
-
-      /*
-       * Signed public token.
-       *
-       * The client receives this token instead
-       * of the raw numeric business ID.
-       */
       token={token}
 
       sourceTag={
