@@ -37,16 +37,24 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
 
-  const isActive = (path) => {
-    if (path === "/dashboard") {
-      return pathname === path;
-    }
+const isActive = (path) => {
+  // Dashboard should only match exactly
+  if (path === "/dashboard") {
+    return pathname === "/dashboard";
+  }
 
-    return (
-      pathname === path ||
-      pathname.startsWith(`${path}/`)
-    );
-  };
+  // AI Reviews should only be active on its own page,
+  // not on QR Manager or other nested pages.
+  if (path === "/dashboard/reviews") {
+    return pathname === "/dashboard/reviews";
+  }
+
+  // Everything else can support nested routes.
+  return (
+    pathname === path ||
+    pathname.startsWith(`${path}/`)
+  );
+};
 
   const [isOpen, setIsOpen] =
     useState(false);

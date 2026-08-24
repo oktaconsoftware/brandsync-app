@@ -1,5 +1,3 @@
-
-
 import { 
   pgTable, 
   integer, 
@@ -15,9 +13,6 @@ import {
   real 
 } from "drizzle-orm/pg-core";
 
-/* ================= AUTH.JS / GOOGLE TABLES ================= */
-
-// Updated User table to work with Google Auth and Role-Based Access
 export const users = pgTable("user", {
   id: text("id").notNull().primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text("name"),
@@ -26,10 +21,7 @@ export const users = pgTable("user", {
   image: text("image"),
   onboarded: boolean("onboarded").default(false),
   passwordHash: text("password_hash"), 
-  
-  // ROLE FIELD: Defaults to "owner" for all normal sign-ups
   role: varchar("role", { length: 20 }).default("owner").notNull(),
-  
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -60,180 +52,59 @@ export const sessions = pgTable("session", {
 
 /* ================= BUSINESS & PLAN TABLES ================= */
 
-/* ================= BUSINESS & PLAN TABLES ================= */
-
 export const businesses = pgTable("businesses", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   slug: varchar("slug", { length: 255 }).unique(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   marketingCode: varchar("marketing_code", { length: 255 }),
   brandColor: varchar("brand_color", { length: 10 }).default("#3182ce"), 
-  // ── STEP 1: IDENTITY & SOCIALS ──────────────────────────────────────────────
   businessName:   varchar("business_name",   { length: 255 }), 
   ownerName:      varchar("owner_name",      { length: 255 }),
- // category:       varchar("category", { length: 100 }).default("Automotive"),
-
-  // new col added 
-categoryId: integer("category_id").references(
-    () => categories.id,
-    {
-      onDelete: "set null",
-    }
-  ),
-
+  categoryId: integer("category_id").references(() => categories.id,{onDelete: "set null",}),
   subcategoryIds: integer("subcategory_ids").array(),
-
-
   businessType:   varchar("business_type",   { length: 30 }).default("Service Based"),
   description:    text("description"),
   logoUrl:        text("logo_url"),
-
-  
-  // Contact info
-  whatsappNumber: varchar("whatsapp_number", { length: 20 }).notNull(),
   businessPhone:  varchar("business_phone",  { length: 20 }),
   emailAddress:   varchar("email_address",   { length: 255 }),
-
-  // Social media links
   instagramUrl:   text("instagram_url"),
   facebookUrl:    text("facebook_url"),
   websiteUrl:     text("website_url"),
-
-  // ── STEP 2: LOCATION & BRANDING ──────────────────────────────────────────
   shippingAddress: text("shipping_address").notNull(),
   city:            varchar("city",            { length: 100 }),
   state:           varchar("state",           { length: 100 }),
   shippingPincode: varchar("shipping_pincode", { length: 10 }),
   googleMapsUrl:   text("google_maps_url"),
   googleReviewUrl: text("google_review_url"),
-
-  // Auto-review keywords
   autoKeywords:    text("auto_keywords"),
-aiKeywordSuggestions: text("ai_keyword_suggestions"),
-  // ── STEP 3: AI SETTINGS & REPUTATION SHIELD ──────────────────────────────
+  aiKeywordSuggestions: text("ai_keyword_suggestions"),
   openTime:   varchar("open_time",  { length: 10 }).default("10:00"),
   closeTime:  varchar("close_time", { length: 10 }).default("21:00"),
-  aiLanguage: varchar("ai_language", { length: 50 }).default("English"),
-  
-  revisitDays:    integer("revisit_days").default(30),
-  cooldownPeriod: integer("cooldown_period").default(30),
-
-  // Automation feature toggles
-  enableSmartReminders:     boolean("enable_smart_reminders").default(true),
-  enableFestivalGreetings:   boolean("enable_festival_greetings").default(true),
-  enableDrySpellProtection: boolean("enable_dry_spell_protection").default(true),
-  usePersonalization:       boolean("use_personalization").default(true),
-
-  // Reputation shield — private number for negative-review alerts
-  ownerPrivateWhatsapp: varchar("owner_private_whatsapp", { length: 20 }),
-
-  // ── STEP 4 / HARDWARE STATE (Set server-side) ──────────────────────────────
-  isPrinting:     boolean("is_printing").default(false).notNull(),
-  isEncoded:      boolean("is_encoded").default(false).notNull(),
   isOnboarded:    boolean("is_onboarded").default(false).notNull(),
   shippingStatus: text("shipping_status").default("in-production"),
-
-  // ── GOOGLE / VERIFICATION ─────────────────────────────────────────────────
   isVerified:    boolean("is_verified").default(false),
   googlePlaceId: text("google_place_id"),
-  isNewBusiness: boolean("is_new_business").default(false).notNull(),
-
-  // ── LEGACY / PRESERVED FIELDS (Kept for backward compatibility) ───────────
-  name:            varchar("name", { length: 255 }), // Older alias for legalName
-  fullAutopilot:   boolean("full_autopilot").default(false),
-  locationTwoName: varchar("location_two_name", { length: 255 }),
-  locationTwoUrl:  text("location_two_url"),
-
-  // ── TIMESTAMPS & STATUS ───────────────────────────────────────────────────
   createdAt: timestamp("created_at").defaultNow().notNull(),
   paymentStatus: text("payment_status").default("pending"),
 });
 
+export const categories = pgTable("categories", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  name: varchar("name", { length: 150 }).notNull().unique(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
 
-export const categories = pgTable(
-  "categories",
-  {
-    id: integer("id")
-      .primaryKey()
-      .generatedByDefaultAsIdentity(),
-
-    name: varchar("name", {
-      length: 150,
-    })
-      .notNull()
-      .unique(),
-
-    isActive: boolean(
-      "is_active"
-    )
-      .default(true)
-      .notNull(),
-
-    createdAt: timestamp(
-      "created_at"
-    )
-      .defaultNow()
-      .notNull(),
-
-    updatedAt: timestamp(
-      "updated_at"
-    )
-      .defaultNow()
-      .notNull(),
-  }
-);
-
-
-export const subcategories =
-  pgTable(
-    "subcategories",
-    {
-      id: integer("id")
-        .primaryKey()
-        .generatedByDefaultAsIdentity(),
-
-      categoryId: integer(
-        "category_id"
-      )
-        .notNull()
-        .references(
-          () => categories.id,
-          {
-            onDelete:
-              "cascade",
-          }
-        ),
-
-      name: varchar("name", {
-        length: 150,
-      })
-        .notNull(),
-
-
-      isActive: boolean(
-        "is_active"
-      )
-        .default(true)
-        .notNull(),
-
-
-      createdAt: timestamp(
-        "created_at"
-      )
-        .defaultNow()
-        .notNull(),
-
-      updatedAt: timestamp(
-        "updated_at"
-      )
-        .defaultNow()
-        .notNull(),
-    }
-  );
+export const subcategories = pgTable("subcategories", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  categoryId: integer("category_id").notNull().references(() => categories.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 150 }).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
 
 /* ================= REVIEWS & LOCATIONS ================= */
 
@@ -301,8 +172,6 @@ export const plans = pgTable("plans", {
 });
 
 
-
-
 export const locations = pgTable("business_locations", {
   id: uuid("id").primaryKey().defaultRandom(),
   businessId: integer("business_id").references(() => businesses.id).notNull(), 
@@ -314,7 +183,7 @@ export const locations = pgTable("business_locations", {
 
 export const shieldedFeedback = pgTable("private_feedback", {
   id: uuid("id").primaryKey().defaultRandom(),
-locationId: uuid("location_id")
+  locationId: uuid("location_id")
     .references(() => locations.id, { onDelete: "cascade" })
     .notNull(),
   rating: integer("rating").notNull(),
@@ -324,7 +193,7 @@ locationId: uuid("location_id")
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Add this at the bottom of your schema.js
+
 export const customers = pgTable("customers", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id).notNull(),
@@ -348,7 +217,7 @@ export const supportTickets = pgTable("support_tickets", {
   priority: varchar("priority", { length: 20 }).default("normal").notNull(),
   message: text("message").notNull(),
   assignedSupportId: text("assigned_support_id")
-    .references(() => support.id, { onDelete: "set null" }), // <-- Added foreign key
+    .references(() => support.id, { onDelete: "set null" }), 
   status: varchar("status", { length: 30 }).default("open").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -373,7 +242,6 @@ export const dashboardAnnouncements = pgTable("dashboard_announcements", {
 export const automationEvents = pgTable("automation_events", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id),
-  // AI_REPLY | REMINDER | DRY_SPELL | FESTIVAL | SHIELD_ALERT | DIGEST
   type: text("type").notNull(),
   title: text("title").notNull(),
   detail: text("detail"),
@@ -381,7 +249,6 @@ export const automationEvents = pgTable("automation_events", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Theme and layout customisation for the public digital card
 export const digitalCardSettings = pgTable("digital_card_settings", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull().unique(),
@@ -540,7 +407,6 @@ export const feedbackSubmissions = pgTable("feedback_submissions", {
 });
 
 
-//Marketers table Added by Aditya to configure the marketers and their profit sharing percentage
 export const marketers = pgTable('marketers', {
   id: text('id').primaryKey(),
   userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
@@ -555,8 +421,8 @@ export const marketers = pgTable('marketers', {
   profitSharingPercentage: real('profit_sharing_percentage').default(0).notNull(),
   mmid: text('mmid'),
   meid: text('meid'),
-  upiId: text('upi_id'), // Added UPI ID column
-  phone: text('phone'), // Added phone column
+  upiId: text('upi_id'), 
+  phone: text('phone'), 
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -578,56 +444,21 @@ export const googleBusinessConnections = pgTable("google_business_connections", 
 export const festivals = pgTable(
   "festivals",
   {
-    id: integer("id")
-      .primaryKey()
-      .generatedByDefaultAsIdentity(),
-
-    name: varchar("name", {
-      length: 150,
-    }).notNull(),
-
-    festivalDate: date("festival_date")
-      .notNull(),
-
-    year: integer("year")
-      .notNull(),
-
-    country: varchar("country", {
-      length: 50,
-    })
-      .default("India")
-      .notNull(),
-
-    type: varchar("type", {
-      length: 50,
-    }),
-
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    name: varchar("name", { length: 150 }).notNull(),
+    festivalDate: date("festival_date").notNull(),
+    year: integer("year").notNull(),
+    country: varchar("country", { length: 50 }).default("India").notNull(),
+    type: varchar("type", { length: 50 }),
     greeting: text("greeting"),
-
-    apiSource: varchar("api_source", {
-      length: 100,
-    }),
-
-    externalId: varchar("external_id", {
-      length: 255,
-    }),
-
-    isActive: boolean("is_active")
-      .default(true)
-      .notNull(),
-
-    createdAt: timestamp("created_at")
-      .defaultNow()
-      .notNull(),
-
-    updatedAt: timestamp("updated_at")
-      .defaultNow()
-      .notNull(),
+    apiSource: varchar("api_source", { length: 100 }),
+    externalId: varchar("external_id", { length: 255 }),
+    isActive: boolean("is_active").default(true).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => ({
-    festivalUnique: unique(
-      "festival_year_date_unique"
-    ).on(
+    festivalUnique: unique("festival_year_date_unique").on(
       table.name,
       table.festivalDate,
       table.year
@@ -635,232 +466,70 @@ export const festivals = pgTable(
   })
 );
 
-export const brandPostTemplates = pgTable(
-  "brand_post_templates",
-  {
-    id: integer("id")
-      .primaryKey()
-      .generatedByDefaultAsIdentity(),
-
-    name: varchar("name", {
-      length: 150,
-    }).notNull(),
-
-    templateType: varchar("template_type", {
-      length: 50,
-    }).notNull(),
-
-    festivalId: integer("festival_id")
-      .references(() => festivals.id, {
-        onDelete: "set null",
-      }),
-
-    r2ObjectKey: text("r2_object_key").notNull(),
-
-    layout: jsonb("layout")
-      .notNull(),
-
-    width: integer("width")
-      .default(1080)
-      .notNull(),
-
-    height: integer("height")
-      .default(1080)
-      .notNull(),
-
-    isActive: boolean("is_active")
-      .default(true)
-      .notNull(),
-
-    createdAt: timestamp("created_at")
-      .defaultNow()
-      .notNull(),
-
-    updatedAt: timestamp("updated_at")
-      .defaultNow()
-      .notNull(),
-  }
-);
-
+export const brandPostTemplates = pgTable("brand_post_templates", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  name: varchar("name", { length: 150 }).notNull(),
+  templateType: varchar("template_type", { length: 50 }).notNull(),
+  festivalId: integer("festival_id").references(() => festivals.id, {
+    onDelete: "set null",
+  }),
+  r2ObjectKey: text("r2_object_key").notNull(),
+  layout: jsonb("layout").notNull(),
+  width: integer("width").default(1080).notNull(),
+  height: integer("height").default(1080).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
 
 export const brandPosts = pgTable(
   "brand_posts",
   {
-    id: integer("id")
-      .primaryKey()
-      .generatedByDefaultAsIdentity(),
-
-    businessId: integer(
-      "business_id"
-    )
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    businessId: integer("business_id")
       .notNull()
-      .references(
-        () => businesses.id,
-        {
-          onDelete: "cascade",
-        }
-      ),
-
-    postDate: date(
-      "post_date"
-    ).notNull(),
-
-    /*
-     * 1, 2, 3...
-     */
-    postNumber: integer(
-      "post_number"
-    )
-      .notNull()
-      .default(1),
-
-    postType: varchar(
-      "post_type",
-      {
-        length: 50,
-      }
-    ).notNull(),
-
-    templateId: integer(
-      "template_id"
-    ),
-
-    festivalId: integer(
-      "festival_id"
-    ).references(
-      () => festivals.id,
-      {
-        onDelete: "set null",
-      }
-    ),
-
-    headline: varchar(
-      "headline",
-      {
-        length: 255,
-      }
-    ),
-
-    subtitle: text(
-      "subtitle"
-    ),
-
-    caption: text(
-      "caption"
-    ),
-
-    hashtags: jsonb(
-      "hashtags"
-    ),
-
-    primaryKeyword: varchar(
-      "primary_keyword",
-      {
-        length: 255,
-      }
-    ),
-
-    secondaryKeywords:
-      jsonb(
-        "secondary_keywords"
-      ),
-
-    cta: varchar(
-      "cta",
-      {
-        length: 150,
-      }
-    ),
-
-    /*
-     * Example:
-     * backgrounds/bg03.png
-     * backgrounds/custom/business-2/abc.png
-     */
-    backgroundR2Key: text(
-      "background_r2_key"
-    ),
-
-    /*
-     * classic / modern / compact /
-     * premium / minimal
-     */
-    footerStyle: varchar(
-      "footer_style",
-      {
-        length: 50,
-      }
-    ),
-
-    /*
-     * All visual customisation
-     * is stored here.
-     */
-    designConfig: jsonb(
-      "design_config"
-    ),
-
-    /*
-     * Final PNG stored in R2
-     */
-    r2ObjectKey: text(
-      "r2_object_key"
-    ),
-
-    status: varchar(
-      "status",
-      {
-        length: 30,
-      }
-    )
-      .default("generated")
-      .notNull(),
-
-    errorMessage: text(
-      "error_message"
-    ),
-
-    createdAt: timestamp(
-      "created_at"
-    )
-      .defaultNow()
-      .notNull(),
-
-    updatedAt: timestamp(
-      "updated_at"
-    )
-      .defaultNow()
-      .notNull(),
+      .references(() => businesses.id, {
+        onDelete: "cascade",
+      }),
+    postDate: date("post_date").notNull(),
+    postNumber: integer("post_number").notNull().default(1),
+    postType: varchar("post_type", { length: 50 }).notNull(),
+    templateId: integer("template_id"),
+    festivalId: integer("festival_id").references(() => festivals.id, {
+      onDelete: "set null",
+    }),
+    headline: varchar("headline", { length: 255 }),
+    subtitle: text("subtitle"),
+    caption: text("caption"),
+    hashtags: jsonb("hashtags"),
+    primaryKeyword: varchar("primary_keyword", { length: 255 }),
+    secondaryKeywords: jsonb("secondary_keywords"),
+    cta: varchar("cta", { length: 150 }),
+    backgroundR2Key: text("background_r2_key"),
+    footerStyle: varchar("footer_style", { length: 50 }),
+    designConfig: jsonb("design_config"),
+    r2ObjectKey: text("r2_object_key"),
+    status: varchar("status", { length: 30 }).default("generated").notNull(),
+    errorMessage: text("error_message"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-
   (table) => ({
-    businessDateNumberUnique:
-      unique(
-        "brand_posts_business_date_number_unique"
-      ).on(
-        table.businessId,
-        table.postDate,
-        table.postNumber
-      ),
+    businessDateNumberUnique: unique(
+      "brand_posts_business_date_number_unique"
+    ).on(table.businessId, table.postDate, table.postNumber),
   })
 );
 
-//New Table brandsyncAds created by Aditya Salokhe to accept ads from admin dashboard and display in on dashboard 
+// New Table brandsyncAds created by Aditya Salokhe to accept ads from admin dashboard and display in on dashboard
 export const brandsyncAds = pgTable("brandsync_ads", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
-
   imageUrl: text("image_url"),
   imageR2Key: text("image_r2_key"),
-
   href: text("href"),
-
-  status: varchar("status", { length: 30 })
-    .default("active")
-    .notNull(),
-
+  status: varchar("status", { length: 30 }).default("active").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
