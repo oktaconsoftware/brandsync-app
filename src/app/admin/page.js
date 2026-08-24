@@ -21,7 +21,8 @@ import {
   Edit,
   Trash2,
   Shield,
-  LogOut,
+  Tag,
+
   Menu,
   X,
   FileSearch,
@@ -37,6 +38,7 @@ import AnnouncementsSection from "./AnnouncementsSection";
 import SupportPersonSection from "./SupportPersonSection";
 import SupportTicketSection from "./SupportTicketSection";
 import SignOutButton from "../components/SignOutButton";
+import CategoriesSection from "./CategoriesSection";
 import FestivalSync from "./festivalsync";
 import CategoriesSection from "./CategoriesSection";
 export const dynamic = "force-dynamic";
@@ -158,6 +160,12 @@ export default async function AdminDashboard({ searchParams }) {
             label="Security"
             icon={<Lock size={18} />}
           />
+          <SidebarLink
+            currentTab={tab}
+            name="categories"
+            label="Categories"
+            icon={<Tag size={18} />}
+          />
         </nav>
         <SignOutButton/>
       </aside>
@@ -216,7 +224,7 @@ export default async function AdminDashboard({ searchParams }) {
 
         {/* ── TAB 10: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
-
+       {tab === "categories" && <CategoriesSection />}
       </main>
     </div>
   );

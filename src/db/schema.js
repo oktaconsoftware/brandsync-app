@@ -75,24 +75,19 @@ export const businesses = pgTable("businesses", {
   // ── STEP 1: IDENTITY & SOCIALS ──────────────────────────────────────────────
   businessName:   varchar("business_name",   { length: 255 }), 
   ownerName:      varchar("owner_name",      { length: 255 }),
-  category:       varchar("category", { length: 100 }).default("Automotive"),
-  categoryId: integer(
-  "category_id"
-).references(
-  () => categories.id,
-  {
-    onDelete: "set null",
-  }
-),
+ // category:       varchar("category", { length: 100 }).default("Automotive"),
 
-subcategoryId: integer(
-  "subcategory_id"
-).references(
-  () => subcategories.id,
-  {
-    onDelete: "set null",
-  }
-),
+  // new col added 
+categoryId: integer("category_id").references(
+    () => categories.id,
+    {
+      onDelete: "set null",
+    }
+  ),
+
+  subcategoryIds: integer("subcategory_ids").array(),
+
+
   businessType:   varchar("business_type",   { length: 30 }).default("Service Based"),
   description:    text("description"),
   logoUrl:        text("logo_url"),
@@ -118,7 +113,7 @@ subcategoryId: integer(
 
   // Auto-review keywords
   autoKeywords:    text("auto_keywords"),
-
+aiKeywordSuggestions: text("ai_keyword_suggestions"),
   // ── STEP 3: AI SETTINGS & REPUTATION SHIELD ──────────────────────────────
   openTime:   varchar("open_time",  { length: 10 }).default("10:00"),
   closeTime:  varchar("close_time", { length: 10 }).default("21:00"),
