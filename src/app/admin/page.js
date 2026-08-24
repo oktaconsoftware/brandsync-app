@@ -21,14 +21,13 @@ import {
   Edit,
   Trash2,
   Shield,
-  Tag,
-
   Menu,
   X,
   FileSearch,
   Tv,
 } from "lucide-react";
 import { Toaster } from "react-hot-toast";
+
 import { PlansSection } from "./PlansSection";
 import BusinessSection from "./BusinessSection";
 import { AdminSettingsSection } from "./AdminSettingsSection";
@@ -160,12 +159,6 @@ export default async function AdminDashboard({ searchParams }) {
             label="Security"
             icon={<Lock size={18} />}
           />
-          <SidebarLink
-            currentTab={tab}
-            name="categories"
-            label="Categories"
-            icon={<Tag size={18} />}
-          />
         </nav>
         <SignOutButton/>
       </aside>
@@ -224,7 +217,6 @@ export default async function AdminDashboard({ searchParams }) {
 
         {/* ── TAB 10: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
-       {tab === "categories" && <CategoriesSection />}
       </main>
     </div>
   );
