@@ -40,7 +40,7 @@ export default function CopyLinkBox({ marketingCode, marketerName }) {
         <div className="space-y-1 max-w-xl">
           <h3 className="font-semibold text-slate-900 text-base sm:text-lg">Your Unique Signup Link</h3>
           <p className="text-xs sm:text-sm text-slate-500 font-normal leading-relaxed">
-            Share this link with clients. Any signups tracked via this link are credited to your account and sub-teams automatically.
+            Share this link with clients, Any signups tracked via this link are credited to your account and sub-teams automatically.
           </p>
         </div>
 
