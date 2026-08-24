@@ -60,6 +60,8 @@ export const sessions = pgTable("session", {
 
 /* ================= BUSINESS & PLAN TABLES ================= */
 
+/* ================= BUSINESS & PLAN TABLES ================= */
+
 export const businesses = pgTable("businesses", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   userId: text("user_id")

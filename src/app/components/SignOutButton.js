@@ -4,30 +4,31 @@ import React from 'react';
 import { LogOut } from 'lucide-react';
 import { signOut } from 'next-auth/react'; // Ensure this is imported if using NextAuth
 
+export const handleCompleteSignOut = async () => {
+  // 1. Clear local & session storage
+  try {
+    localStorage.clear();
+    sessionStorage.clear();
+  } catch (e) {
+    console.error("Storage clear error:", e);
+  }
+
+  // 2. Clear all browser cookies explicitly
+  try {
+    document.cookie.split(";").forEach((c) => {
+      document.cookie = c
+        .replace(/^ +/, "")
+        .replace(/=.*/, "=;expires=" + new Date(0).toUTCString() + ";path=/");
+    });
+  } catch (e) {
+    console.error("Cookie clear error:", e);
+  }
+
+  // 3. Trigger NextAuth client sign out and redirect to auth
+  await signOut({ callbackUrl: "/auth" });
+};
+
 export default function SignOutButton() {
-  const handleCompleteSignOut = async () => {
-    // 1. Clear local & session storage
-    try {
-      localStorage.clear();
-      sessionStorage.clear();
-    } catch (e) {
-      console.error("Storage clear error:", e);
-    }
-
-    // 2. Clear all browser cookies explicitly
-    try {
-      document.cookie.split(";").forEach((c) => {
-        document.cookie = c
-          .replace(/^ +/, "")
-          .replace(/=.*/, "=;expires=" + new Date(0).toUTCString() + ";path=/");
-      });
-    } catch (e) {
-      console.error("Cookie clear error:", e);
-    }
-
-    // 3. Trigger NextAuth client sign out and redirect to auth
-    await signOut({ callbackUrl: "/auth" });
-  };
 
   return (
     <button
