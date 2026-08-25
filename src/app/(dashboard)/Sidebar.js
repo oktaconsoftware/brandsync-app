@@ -18,6 +18,7 @@ import {
   Megaphone,
   Menu,
   QrCode,
+  MessageSquare ,
   Star,
   Settings,
   X,
@@ -292,6 +293,15 @@ useEffect(() => {
    
             onClose={closeSidebar}
           />
+
+    <SidebarLink
+  href="/dashboard/google"
+  icon={<MessageSquare size={18} />}
+  label="Google Reviews"
+  active={isActive("/dashboard/google")}
+  brandColor={themeColor}
+  onClose={closeSidebar}
+/>
 
           <div className="mx-3 my-4 border-t border-slate-100" />
 

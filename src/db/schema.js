@@ -423,14 +423,24 @@ export const marketers = pgTable('marketers', {
 
 /* ================= GOOGLE CONNECTIONS ================= */
 
+
 export const googleBusinessConnections = pgTable("google_business_connections", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
   accessToken: text("access_token"),
   refreshToken: text("refresh_token"),
+  googleAccountId: text("google_account_id"),
+  googleLocationId: text("google_location_id"),
+  googleEmail: text("google_email"),
+  tokenType: text("token_type").default("Bearer"),
+  scope: text("scope"),
+  expiresAt: timestamp("expires_at"),
+  status: text("status").default("connected"),
+  connected: boolean("connected").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
 
 // Brand Post 
 
