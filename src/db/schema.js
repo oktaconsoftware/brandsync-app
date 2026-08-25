@@ -172,20 +172,13 @@ export const plans = pgTable("plans", {
 });
 
 
-export const locations = pgTable("business_locations", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  businessId: integer("business_id").references(() => businesses.id).notNull(), 
-  name: text("name").notNull(), 
-  googlePlaceId: text("google_place_id"), 
-  googleReviewLink: text("google_review_link"), 
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
 export const shieldedFeedback = pgTable("private_feedback", {
   id: uuid("id").primaryKey().defaultRandom(),
-  locationId: uuid("location_id")
-    .references(() => locations.id, { onDelete: "cascade" })
-    .notNull(),
+  businessId: integer("business_id")
+  .notNull()
+  .references(() => businesses.id, {
+    onDelete: "cascade",
+  }),
   rating: integer("rating").notNull(),
   feedback: text("feedback"),
   customerPhone: text("customer_phone"),
