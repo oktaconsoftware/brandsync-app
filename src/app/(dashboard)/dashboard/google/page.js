@@ -10,6 +10,8 @@ import {
   User,
   CalendarDays,
   Sparkles,
+  Bot,
+  CheckCircle,
 } from "lucide-react";
 
 export default function GoogleReviewsPage() {
@@ -176,73 +178,175 @@ export default function GoogleReviewsPage() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {reviews.map((review) => (
-                <article
+                <ReviewCard
                   key={review.id}
-                  className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        {review.customerPhoto ? (
-                          <img
-                            src={review.customerPhoto}
-                            alt={review.customerName}
-                            className="h-10 w-10 rounded-full object-cover"
-                            referrerPolicy="no-referrer"
-                          />
-                        ) : (
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-                            <User size={18} />
-                          </div>
-                        )}
-                        <div>
-                          <h4 className="font-semibold text-slate-900 leading-tight">
-                            {review.customerName}
-                          </h4>
-                          <span className="text-xs text-slate-400">
-                            {review.relativeTime || "Recent review"}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex text-amber-400">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Star
-                            key={star}
-                            size={14}
-                            className={
-                              star <= review.rating
-                                ? "fill-amber-400 text-amber-400"
-                                : "text-slate-200"
-                            }
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    <p className="mt-4 text-sm leading-relaxed text-slate-700">
-                      {review.text || (
-                        <span className="italic text-slate-400">
-                          (Customer left a star rating with no written text)
-                        </span>
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-xs text-slate-400">
-                    <CalendarDays size={13} />
-                    {new Date(review.date).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </div>
-                </article>
+                  review={review}
+                  businessName={data.businessName}
+                />
               ))}
             </div>
           )}
         </section>
       </div>
     </main>
+  );
+}
+
+/* =========================================================
+   REVIEW CARD COMPONENT (WITH AI REPLY)
+========================================================= */
+function ReviewCard({ review, businessName }) {
+  const [aiReply, setAiReply] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  // 1. Generate AI Reply
+  const handleGenerateReply = async () => {
+    setGenerating(true);
+    try {
+      const res = await fetch("/api/google/business/generate-reply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: review.customerName,
+          rating: review.rating,
+          reviewText: review.text,
+          businessName: businessName,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.reply) {
+        setAiReply(data.reply);
+      }
+    } catch (error) {
+      console.error("Error generating reply", error);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+// 2. Copy and open Google Business Profile reviews
+  const handleApproveAndPost = async () => {
+    try {
+      await navigator.clipboard.writeText(aiReply);
+      setCopied(true);
+
+      // This is the safest redirect for business owners. 
+      // It takes them to their Google Business dashboard where they can see their recent reviews and hit paste.
+      const targetUrl = "https://business.google.com/reviews";
+
+      setTimeout(() => {
+        window.open(targetUrl, "_blank");
+        setCopied(false);
+      }, 1000);
+    } catch (err) {
+      console.error("Failed to copy", err);
+    }
+  };
+
+  return (
+    <article className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      {/* Review Details */}
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            {review.customerPhoto ? (
+              <img
+                src={review.customerPhoto}
+                alt={review.customerName}
+                className="h-10 w-10 rounded-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                <User size={18} />
+              </div>
+            )}
+            <div>
+              <h4 className="font-semibold text-slate-900 leading-tight">
+                {review.customerName}
+              </h4>
+              <span className="text-xs text-slate-400">
+                {review.relativeTime || "Recent review"}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex text-amber-400">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <Star
+                key={star}
+                size={14}
+                className={
+                  star <= review.rating
+                    ? "fill-amber-400 text-amber-400"
+                    : "text-slate-200"
+                }
+              />
+            ))}
+          </div>
+        </div>
+
+        <p className="mt-4 text-sm leading-relaxed text-slate-700">
+          {review.text || (
+            <span className="italic text-slate-400">
+              (Customer left a star rating with no written text)
+            </span>
+          )}
+        </p>
+      </div>
+
+      <div className="mt-5 flex items-center gap-1.5 pt-3 text-xs text-slate-400">
+        <CalendarDays size={13} />
+        {new Date(review.date).toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })}
+      </div>
+
+      {/* AI Reply Section */}
+      <div className="mt-4 border-t border-slate-100 pt-4">
+        {!aiReply ? (
+          <button
+            onClick={handleGenerateReply}
+            disabled={generating}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-50 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition-colors"
+          >
+            <Bot size={16} className={generating ? "animate-pulse" : ""} />
+            {generating ? "Drafting Reply..." : "Draft AI Reply"}
+          </button>
+        ) : (
+          <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-blue-800">
+                <Bot size={14} /> AI Draft
+              </span>
+              <button
+                onClick={() => setAiReply("")}
+                className="text-xs font-medium text-slate-500 hover:text-slate-800"
+              >
+                Clear
+              </button>
+            </div>
+
+            <textarea
+              value={aiReply}
+              onChange={(e) => setAiReply(e.target.value)}
+              className="mb-3 min-h-[80px] w-full rounded-lg border border-blue-200 bg-white p-3 text-sm text-slate-700 focus:border-blue-400 focus:outline-none"
+            />
+
+            <button
+              onClick={handleApproveAndPost}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-700"
+            >
+              {copied ? <CheckCircle size={16} /> : <ExternalLink size={16} />}
+              {copied ? "Copied! Opening Google..." : "Copy & Open Google"}
+            </button>
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
