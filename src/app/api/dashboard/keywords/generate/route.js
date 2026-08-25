@@ -2735,6 +2735,8 @@
 //     );
 //   }
 // }
+
+
 import { auth } from "@/auth";
 import { db } from "@/db";
 import {
@@ -3683,46 +3685,17 @@ export async function POST() {
        BUSINESS
     ======================================================== */
 
-    const [business] =
-      await db
-        .select({
-          id:
-            businesses.id,
-
-          businessName:
-            businesses.businessName,
-
-          name:
-            businesses.name,
-
-          categoryId:
-            businesses.categoryId,
-
-          subcategoryIds:
-            businesses.subcategoryIds,
-
-          city:
-            businesses.city,
-
-          state:
-            businesses.state,
-
-          autoKeywords:
-            businesses.autoKeywords,
-
-          aiKeywordSuggestions:
-            businesses.aiKeywordSuggestions,
-        })
-        .from(
-          businesses
-        )
-        .where(
-          eq(
-            businesses.userId,
-            session.user.id
-          )
-        )
-        .limit(1);
+const [business] =
+  await db
+    .select()
+    .from(businesses)
+    .where(
+      eq(
+        businesses.userId,
+        session.user.id
+      )
+    )
+    .limit(1);
 
     if (!business) {
       return NextResponse.json(
@@ -3847,26 +3820,20 @@ export async function POST() {
     if (
       business.categoryId
     ) {
-      const categoryResult =
-        await db
-          .select({
-            name:
-              categories.name,
-          })
-          .from(
-            categories
-          )
-          .where(
-            eq(
-              categories.id,
-              business.categoryId
-            )
-          )
-          .limit(1);
+     const categoryResult =
+  await db
+    .select()
+    .from(categories)
+    .where(
+      eq(
+        categories.id,
+        business.categoryId
+      )
+    )
+    .limit(1);
 
-      categoryName =
-        categoryResult?.[0]
-          ?.name || "";
+categoryName =
+  categoryResult?.[0]?.name || "";
     }
 
     /* ========================================================
@@ -3885,31 +3852,31 @@ export async function POST() {
       safeSubcategoryIds.length >
       0
     ) {
+     
       const subcategoryResult =
-        await db
-          .select({
-            name:
-              subcategories.name,
-          })
-          .from(
-            subcategories
-          )
-          .where(
-            inArray(
-              subcategories.id,
-              safeSubcategoryIds
-            )
-          );
+  await db
+    .select()
+    .from(
+      subcategories
+    )
+    .where(
+      inArray(
+        subcategories.id,
+        safeSubcategoryIds
+      )
+    );
 
-      subcategoryNames =
-        subcategoryResult
-          .map(
-            (item) =>
-              normalizeKeyword(
-                item?.name
-              )
-          )
-          .filter(Boolean);
+subcategoryNames =
+  subcategoryResult
+    .map(
+      (item) =>
+        normalizeKeyword(
+          item?.name
+        )
+    )
+    .filter(Boolean);
+
+   
     }
 
     console.log(

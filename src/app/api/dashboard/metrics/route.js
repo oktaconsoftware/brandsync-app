@@ -230,14 +230,12 @@
 //   }
 // }
 
-
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import {
   businesses,
   reviewSignals,
   subscriptions,
-  locations,
 } from "@/db/schema";
 import {
   eq,
@@ -246,8 +244,11 @@ import {
 } from "drizzle-orm";
 import { auth } from "@/auth";
 
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
+export const dynamic =
+  "force-dynamic";
+
+export const runtime =
+  "nodejs";
 
 /* =========================================================
    HELPERS
@@ -256,82 +257,62 @@ export const runtime = "nodejs";
 const num = (value) =>
   Number(value ?? 0) || 0;
 
-/**
- * Indian-friendly compact number format.
- *
- * 999       -> 999
- * 1000      -> 1k
- * 1200      -> 1.2k
- * 10000     -> 10k
- * 100000    -> 1L
- * 125000    -> 1.25L
- * 1000000   -> 10L
- * 10000000  -> 1Cr
- * 12000000  -> 1.2Cr
- */
+/* =========================================================
+   INDIAN COMPACT NUMBER FORMAT
+========================================================= */
+
 const formatCompact = (value) => {
-  const n = Number(value ?? 0) || 0;
+  const n =
+    Number(value ?? 0) || 0;
 
   if (n < 1000) {
     return String(n);
   }
 
   if (n < 100000) {
-    const compactValue = n / 1000;
-    return `${Number(compactValue.toFixed(1))}k`;
+    const compactValue =
+      n / 1000;
+
+    return `${Number(
+      compactValue.toFixed(1)
+    )}k`;
   }
 
   if (n < 10000000) {
-    const compactValue = n / 100000;
-    return `${Number(compactValue.toFixed(2))}L`;
+    const compactValue =
+      n / 100000;
+
+    return `${Number(
+      compactValue.toFixed(2)
+    )}L`;
   }
 
-  const compactValue = n / 10000000;
-  return `${Number(compactValue.toFixed(2))}Cr`;
+  const compactValue =
+    n / 10000000;
+
+  return `${Number(
+    compactValue.toFixed(2)
+  )}Cr`;
 };
-
-/**
- * Validate that the selected location belongs
- * to the currently authenticated business.
- */
-async function getSelectedLocation(
-  businessId,
-  locationId
-) {
-  if (!locationId) {
-    return null;
-  }
-
-  const [location] = await db
-    .select()
-    .from(locations)
-    .where(
-      sql`
-        ${locations.id} = ${locationId}
-        AND ${locations.businessId} = ${businessId}
-      `
-    )
-    .limit(1);
-
-  return location || null;
-}
 
 /* =========================================================
    GET METRICS
 ========================================================= */
 
-export async function GET(request) {
+export async function GET() {
   try {
-    // ======================================================
-    // 1. AUTHENTICATION
-    // ======================================================
+    /* =======================================================
+       1. AUTHENTICATION
+    ======================================================= */
 
-    const session = await auth();
+    const session =
+      await auth();
 
     if (!session?.user?.id) {
       return NextResponse.json(
         {
-          error: "Unauthorized",
+          error:
+            "Unauthorized",
         },
         {
           status: 401,
@@ -339,36 +320,32 @@ export async function GET(request) {
       );
     }
 
-    // ======================================================
-    // 2. QUERY PARAMS
-    // ======================================================
+    /* =======================================================
+       2. GET BUSINESS
+       
+       No location lookup.
+       One user = one business.
+    ======================================================= */
 
-    const { searchParams } =
-      new URL(request.url);
-
-    const locationId =
-      searchParams.get("locationId")?.trim() ||
-      null;
-
-    // ======================================================
-    // 3. GET BUSINESS
-    // ======================================================
-
-    const [business] = await db
-      .select()
-      .from(businesses)
-      .where(
-        eq(
-          businesses.userId,
-          session.user.id
+    const [business] =
+      await db
+        .select()
+        .from(
+          businesses
         )
-      )
-      .limit(1);
+        .where(
+          eq(
+            businesses.userId,
+            session.user.id
+          )
+        )
+        .limit(1);
 
     if (!business) {
       return NextResponse.json(
         {
-          error: "Business not found",
+          error:
+            "Business not found",
         },
         {
           status: 404,
@@ -376,79 +353,29 @@ export async function GET(request) {
       );
     }
 
-    // ======================================================
-    // 4. VALIDATE SELECTED LOCATION
-    // ======================================================
+    /* =======================================================
+       3. SUBSCRIPTION
+    ======================================================= */
 
-    const selectedLocation =
-      await getSelectedLocation(
-        business.id,
-        locationId
-      );
-
-    if (
-      locationId &&
-      !selectedLocation
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Selected location does not belong to this business.",
-        },
-        {
-          status: 400,
-        }
-      );
-    }
-
-    // ======================================================
-    // 5. GET ALL BUSINESS LOCATIONS
-    // ======================================================
-
-    const businessLocations =
+    const [userSub] =
       await db
         .select()
-        .from(locations)
+        .from(
+          subscriptions
+        )
         .where(
           eq(
-            locations.businessId,
-            business.id
+            subscriptions.userId,
+            session.user.id
           )
-        );
-
-    // ======================================================
-    // 6. LOCATION FILTER
-    // ======================================================
-    //
-    // review_signals.location_id is currently TEXT,
-    // while business_locations.id is UUID.
-    //
-    // We therefore compare the stored text UUID
-    // with the selected location id.
-    //
-    const reviewLocationFilter =
-      locationId
-        ? sql`AND location_id = ${locationId}`
-        : sql``;
-
-    // ======================================================
-    // 7. GET SUBSCRIPTION
-    // ======================================================
-
-    const [userSub] = await db
-      .select()
-      .from(subscriptions)
-      .where(
-        eq(
-          subscriptions.userId,
-          session.user.id
         )
-      )
-      .limit(1);
+        .limit(1);
 
-    // ======================================================
-    // 8. CORE METRICS
-    // ======================================================
+    /* =======================================================
+       4. CORE METRICS
+       
+       Everything is filtered directly by business_id.
+    ======================================================= */
 
     const statsQuery =
       await db.execute(sql`
@@ -494,18 +421,21 @@ export async function GET(request) {
           ) AS google_count,
 
           AVG(
-            NULLIF(star_rating, 0)
+            NULLIF(
+              star_rating,
+              0
+            )
           ) AS avg_rating
 
         FROM review_signals
 
-        WHERE business_id = ${business.id}
-
-        ${reviewLocationFilter}
+        WHERE business_id =
+          ${business.id}
       `);
 
     const row =
-      statsQuery.rows?.[0] || {};
+      statsQuery.rows?.[0] ||
+      {};
 
     let totalScans =
       num(row.total_scans);
@@ -513,9 +443,12 @@ export async function GET(request) {
     const totalReviews =
       num(row.total_reviews);
 
-    // Prevent impossible conversion values.
-    if (totalScans < totalReviews) {
-      totalScans = totalReviews;
+    if (
+      totalScans <
+      totalReviews
+    ) {
+      totalScans =
+        totalReviews;
     }
 
     const avgRating =
@@ -532,17 +465,16 @@ export async function GET(request) {
           )
         : 0;
 
-    // ======================================================
-    // 9. CUSTOMER / AUDIENCE COUNT
-    // ======================================================
+    /* =======================================================
+       5. CUSTOMER COUNT
+    ======================================================= */
 
-    // customers currently belongs to business,
-    // not individual location.
     const customerCountQuery =
       await db.execute(sql`
         SELECT COUNT(*) AS count
         FROM customers
-        WHERE business_id = ${business.id}
+        WHERE business_id =
+          ${business.id}
       `);
 
     const customerCount =
@@ -551,55 +483,65 @@ export async function GET(request) {
           .rows?.[0]?.count
       );
 
-    // ======================================================
-    // 10. SHIELDED FEEDBACK
-    // ======================================================
+    /* =======================================================
+       6. SHIELDED FEEDBACK
+       
+       Multi-location has been removed.
+       
+       Count shielded events directly from
+       review_signals using business_id.
+       
+       "shielded" = private feedback received.
+       "unresolved" is based on shielded signal
+       status when available.
+    ======================================================= */
 
     const shieldedQuery =
       await db.execute(sql`
         SELECT
 
-          COUNT(pf.id) AS total,
+          COUNT(
+            CASE
+              WHEN
+                status = 'shielded'
+                OR action_type = 'SHIELDED'
+              THEN 1
+            END
+          ) AS total,
 
           COUNT(
             CASE
-              WHEN pf.resolved = false
+              WHEN
+                (
+                  status = 'shielded'
+                  OR action_type = 'SHIELDED'
+                )
+                AND status != 'resolved'
               THEN 1
             END
           ) AS unresolved
 
-        FROM private_feedback pf
+        FROM review_signals
 
-        JOIN business_locations bl
-          ON pf.location_id = bl.id
-
-        WHERE bl.business_id = ${business.id}
-
-        ${
-          locationId
-            ? sql`
-                AND pf.location_id =
-                  ${locationId}
-              `
-            : sql``
-        }
+        WHERE business_id =
+          ${business.id}
       `);
 
     const shieldedCount =
       num(
-        shieldedQuery.rows?.[0]
-          ?.total
+        shieldedQuery
+          .rows?.[0]?.total
       );
 
     const unresolvedCount =
       num(
-        shieldedQuery.rows?.[0]
-          ?.unresolved
+        shieldedQuery
+          .rows?.[0]?.unresolved
       );
 
-    // ======================================================
-    // 11. 30-DAY PERFORMANCE CHART
-    // ======================================================
+    /* =======================================================
+       7. 30-DAY PERFORMANCE CHART
+    ======================================================= */
 
     const chartDays = 30;
 
@@ -640,13 +582,12 @@ export async function GET(request) {
 
         FROM review_signals
 
-        WHERE business_id = ${business.id}
+        WHERE business_id =
+          ${business.id}
 
           AND created_at >=
             CURRENT_DATE -
             INTERVAL '30 days'
-
-          ${reviewLocationFilter}
 
         GROUP BY db_date
 
@@ -654,13 +595,20 @@ export async function GET(request) {
       `);
 
     const dateTemplate =
-      [...Array(chartDays)].map(
+      [
+        ...Array(chartDays),
+      ].map(
         (_, index) => {
-          const date = new Date();
+          const date =
+            new Date();
 
           date.setDate(
             date.getDate() -
-              (chartDays - 1 - index)
+              (
+                chartDays -
+                1 -
+                index
+              )
           );
 
           return date
@@ -674,7 +622,8 @@ export async function GET(request) {
         (dateString) => {
           const databaseRow =
             (
-              graphRes.rows || []
+              graphRes.rows ||
+              []
             ).find(
               (row) =>
                 row.db_date ===
@@ -682,36 +631,41 @@ export async function GET(request) {
             );
 
           return {
-            name: new Date(
-              `${dateString}T00:00:00`
-            ).toLocaleDateString(
-              "en-IN",
-              {
-                day: "numeric",
-                month: "short",
-              }
-            ),
+            name:
+              new Date(
+                `${dateString}T00:00:00`
+              ).toLocaleDateString(
+                "en-IN",
+                {
+                  day: "numeric",
+                  month: "short",
+                }
+              ),
 
-            date: dateString,
+            date:
+              dateString,
 
-            scans: num(
-              databaseRow?.scans
-            ),
+            scans:
+              num(
+                databaseRow?.scans
+              ),
 
-            reviews: num(
-              databaseRow?.reviews
-            ),
+            reviews:
+              num(
+                databaseRow?.reviews
+              ),
 
-            ratings: num(
-              databaseRow?.ratings
-            ),
+            ratings:
+              num(
+                databaseRow?.ratings
+              ),
           };
         }
       );
 
-    // ======================================================
-    // 12. RATING DISTRIBUTION
-    // ======================================================
+    /* =======================================================
+       8. RATING DISTRIBUTION
+    ======================================================= */
 
     const ratingRes =
       await db.execute(sql`
@@ -730,8 +684,6 @@ export async function GET(request) {
 
           AND star_rating > 0
 
-          ${reviewLocationFilter}
-
         GROUP BY star_rating
 
         ORDER BY star_rating DESC
@@ -740,11 +692,13 @@ export async function GET(request) {
     const ratingMap = {};
 
     (
-      ratingRes.rows || []
+      ratingRes.rows ||
+      []
     ).forEach((r) => {
       ratingMap[
         num(r.rating)
-      ] = num(r.count);
+      ] =
+        num(r.count);
     });
 
     const ratingDistribution =
@@ -761,14 +715,18 @@ export async function GET(request) {
 
     const totalRated =
       ratingDistribution.reduce(
-        (sum, rating) =>
-          sum + rating.count,
+        (
+          sum,
+          rating
+        ) =>
+          sum +
+          rating.count,
         0
       );
 
-    // ======================================================
-    // 13. KEYWORD PERFORMANCE
-    // ======================================================
+    /* =======================================================
+       9. KEYWORD PERFORMANCE
+    ======================================================= */
 
     const keywordRes =
       await db.execute(sql`
@@ -785,8 +743,6 @@ export async function GET(request) {
 
           AND keyword_used IS NOT NULL
 
-          ${reviewLocationFilter}
-
         GROUP BY keyword_used
 
         ORDER BY count DESC
@@ -796,20 +752,23 @@ export async function GET(request) {
 
     const keywordUsage =
       (
-        keywordRes.rows || []
-      ).map((r) => ({
-        keyword:
-          String(
-            r.keyword || ""
-          ),
+        keywordRes.rows ||
+        []
+      ).map(
+        (r) => ({
+          keyword:
+            String(
+              r.keyword || ""
+            ),
 
-        count:
-          num(r.count),
-      }));
+          count:
+            num(r.count),
+        })
+      );
 
-    // ======================================================
-    // 14. SOURCE / QR PERFORMANCE
-    // ======================================================
+    /* =======================================================
+       10. SOURCE / QR PERFORMANCE
+    ======================================================= */
 
     const sourceRes =
       await db.execute(sql`
@@ -841,8 +800,6 @@ export async function GET(request) {
 
           AND source_tag IS NOT NULL
 
-          ${reviewLocationFilter}
-
         GROUP BY source_tag
 
         ORDER BY scans DESC
@@ -852,41 +809,40 @@ export async function GET(request) {
 
     const sourcePerformance =
       (
-        sourceRes.rows || []
-      ).map((r) => ({
-        tag:
-          String(
-            r.tag || ""
-          ),
+        sourceRes.rows ||
+        []
+      ).map(
+        (r) => ({
+          tag:
+            String(
+              r.tag || ""
+            ),
 
-        scans:
-          num(r.scans),
+          scans:
+            num(r.scans),
 
-        reviews:
-          num(r.reviews),
-      }));
+          reviews:
+            num(r.reviews),
+        })
+      );
 
-    // ======================================================
-    // 15. LIVE ACTIVITY
-    // ======================================================
+    /* =======================================================
+       11. LIVE ACTIVITY
+       
+       No location filter.
+    ======================================================= */
 
     const recentActivity =
       await db
         .select()
-        .from(reviewSignals)
+        .from(
+          reviewSignals
+        )
         .where(
-          locationId
-            ? sql`
-                business_id =
-                  ${business.id}
-
-                AND location_id =
-                  ${locationId}
-              `
-            : eq(
-                reviewSignals.businessId,
-                business.id
-              )
+          eq(
+            reviewSignals.businessId,
+            business.id
+          )
         )
         .orderBy(
           desc(
@@ -895,9 +851,9 @@ export async function GET(request) {
         )
         .limit(30);
 
-    // ======================================================
-    // 16. BUSINESS KEYWORDS
-    // ======================================================
+    /* =======================================================
+       12. BUSINESS KEYWORDS
+    ======================================================= */
 
     const keywords =
       business.autoKeywords
@@ -905,25 +861,28 @@ export async function GET(request) {
             business.autoKeywords
           )
             .split(",")
-            .map((keyword) =>
-              keyword.trim()
+            .map(
+              (keyword) =>
+                keyword.trim()
             )
             .filter(Boolean)
         : [];
 
-    // ======================================================
-    // 17. AUTOMATION MODE
-    // ======================================================
+    /* =======================================================
+       13. AUTOMATION MODE
+    ======================================================= */
 
     const automationMode =
       business.automationMode ||
-      (business.fullAutopilot
-        ? "autopilot"
-        : "assisted");
+      (
+        business.fullAutopilot
+          ? "autopilot"
+          : "assisted"
+      );
 
-    // ======================================================
-    // 18. AUTOMATION HEALTH
-    // ======================================================
+    /* =======================================================
+       14. AUTOMATION HEALTH
+    ======================================================= */
 
     let health = 35;
 
@@ -976,7 +935,8 @@ export async function GET(request) {
     }
 
     if (
-      unresolvedCount === 0
+      unresolvedCount ===
+      0
     ) {
       health += 5;
     }
@@ -986,13 +946,17 @@ export async function GET(request) {
       100
     );
 
-    // ======================================================
-    // 19. RESPONSE
-    // ======================================================
+    /* =======================================================
+       15. RESPONSE
+       
+       locations is retained as [] only for frontend
+       compatibility. It is NOT queried from the DB.
+    ======================================================= */
 
     return NextResponse.json({
       business: {
-        id: business.id,
+        id:
+          business.id,
 
         businessName:
           business.businessName ||
@@ -1011,6 +975,11 @@ export async function GET(request) {
           business.city ||
           "",
 
+        /*
+         * Your current schema migration removed the
+         * old category text field in favor of categoryId.
+         * Keep this safe for existing UI.
+         */
         category:
           business.category ||
           "",
@@ -1028,12 +997,14 @@ export async function GET(request) {
           "Basic",
 
         currentPeriodStart:
-          userSub?.currentPeriodStart
+          userSub
+            ?.currentPeriodStart
             ?.toISOString?.() ||
           null,
 
         currentPeriodEnd:
-          userSub?.currentPeriodEnd
+          userSub
+            ?.currentPeriodEnd
             ?.toISOString?.() ||
           null,
 
@@ -1042,31 +1013,16 @@ export async function GET(request) {
           "inactive",
       },
 
-      // ====================================================
-      // LOCATIONS
-      // ====================================================
-
-      locations:
-        businessLocations.map(
-          (location) => ({
-            id: location.id,
-
-            name: location.name,
-
-            linked:
-              Boolean(
-                location.googleReviewLink
-              ),
-          })
-        ),
+      /*
+       * MULTI-LOCATION REMOVED.
+       *
+       * Keep this empty so an older frontend expecting
+       * "locations" does not crash.
+       */
+      locations: [],
 
       selectedLocationId:
-        selectedLocation?.id ||
         null,
-
-      // ====================================================
-      // STATS
-      // ====================================================
 
       stats: {
         totalScans,
@@ -1102,7 +1058,6 @@ export async function GET(request) {
 
         totalRated,
 
-        // Compact values for UI
         display: {
           totalScans:
             formatCompact(
@@ -1152,15 +1107,7 @@ export async function GET(request) {
         },
       },
 
-      // ====================================================
-      // CHART
-      // ====================================================
-
       chartData,
-
-      // ====================================================
-      // OTHER DATA
-      // ====================================================
 
       ratingDistribution,
 
@@ -1171,7 +1118,8 @@ export async function GET(request) {
       recentActivity:
         recentActivity.map(
           (signal) => ({
-            id: signal.id,
+            id:
+              signal.id,
 
             actionType:
               signal.actionType,
