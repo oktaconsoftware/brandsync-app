@@ -51,14 +51,9 @@ function AuthContent() {
   const router = useRouter(); 
   const searchParams = useSearchParams();
   const refCode = searchParams?.get("ref") || null;
-  
   const [mode, setMode] = useState("signin");
-  
-  const [ownerName, setOwnerName] = useState("");
-  const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -80,8 +75,6 @@ function AuthContent() {
       if (pendingRaw) {
         const pending = JSON.parse(pendingRaw);
         setMode("signup");
-        if (pending.ownerName) setOwnerName(pending.ownerName);
-        if (pending.businessName) setBusinessName(pending.businessName);
         if (pending.email) setEmail(pending.email);
         if (pending.password) setPassword(pending.password);
       }
@@ -104,9 +97,6 @@ function AuthContent() {
         }
 
         window.sessionStorage.setItem("pending_signup", JSON.stringify({ 
-          name: ownerName, 
-          ownerName, 
-          businessName,
           email: emailLower, 
           password, 
           marketingCode: refCode
@@ -234,32 +224,7 @@ function AuthContent() {
             </AnimatePresence>
 
             <motion.form variants={itemVariants} onSubmit={handleSubmit} className="space-y-3.5">
-              
-              <AnimatePresence mode="popLayout">
-                {mode === "signup" && (
-                  <motion.div initial={{ opacity: 0, y: -10, height: 0 }} animate={{ opacity: 1, y: 0, height: "auto" }} exit={{ opacity: 0, y: -10, height: 0 }} className="space-y-3.5 overflow-hidden pb-1">
-                    
-                    <div className="space-y-1">
-                      <label htmlFor="ownerName" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Owner Name</label>
-                      <div className="relative">
-                        <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        {/* 🚀 Changed text-[14px] to text-[16px] md:text-[14px] to prevent iOS zoom */}
-                        <input id="ownerName" type="text" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required maxLength={50} className="w-full h-11 pl-9 pr-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[16px] md:text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="John Doe" />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label htmlFor="businessName" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Business Name</label>
-                      <div className="relative">
-                        <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        {/* 🚀 Changed to 16px base font for mobile zoom prevention */}
-                        <input id="businessName" type="text" value={businessName} onChange={(e) => setBusinessName(e.target.value)} required maxLength={100} className="w-full h-11 pl-9 pr-4 rounded-2xl bg-white border border-slate-200 shadow-sm outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 text-[16px] md:text-[14px] text-[#0f172a] transition-all placeholder:text-slate-400" placeholder="Acme Corp" />
-                      </div>
-                    </div>
-
-                  </motion.div>
-                )}
-              </AnimatePresence>
+             
 
               <div className="space-y-1">
                 <label htmlFor="email" className="text-[12px] font-semibold text-[#0f172a] block pl-1">Email address</label>

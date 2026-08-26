@@ -74,10 +74,11 @@ export async function POST(req) {
       placeId = searchData.candidates[0].place_id;
     }
 
-    /* =========================================================
+/* =========================================================
        3. GET EXACT ADDRESS COMPONENTS & DETAILS
     ========================================================= */
-    const detailsUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=name,formatted_address,address_components&key=${apiKey}`;
+    // Added 'website' to the fields parameter
+    const detailsUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=name,formatted_address,address_components,website&key=${apiKey}`;
     
     const detailsRes = await fetch(detailsUrl);
     const detailsData = await detailsRes.json();
@@ -109,8 +110,10 @@ export async function POST(req) {
       address: place.formatted_address,
       city: city,
       state: state,
-      pincode: pincode
+      pincode: pincode,
+      website: place.website || null // <-- Returning the website here
     }, { status: 200 });
+   
 
   } catch (error) {
     console.error("MAPS API ERROR:", error);

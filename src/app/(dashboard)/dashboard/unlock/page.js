@@ -9,27 +9,48 @@ import UnlockClient from "./UnlockClient";
 export const dynamic = "force-dynamic";
 
 export default async function UnlockPage() {
-  const session = await auth();
+  try {
+    const session = await auth();
 
-  if (!session?.user?.id) {
-    redirect("/auth");
+    if (!session?.user?.id) {
+      redirect("/auth");
+    }
+
+    const [business] = await db
+      .select({
+        businessName:
+          businesses.businessName,
+      })
+      .from(businesses)
+      .where(
+        eq(
+          businesses.userId,
+          session.user.id
+        )
+      )
+      .limit(1);
+
+    const businessName =
+      String(
+        business?.businessName ||
+          "Your Business"
+      ).trim();
+
+    return (
+      <UnlockClient
+        businessName={businessName}
+      />
+    );
+  } catch (error) {
+    console.error(
+      "[/dashboard/unlock] PAGE_ERROR:",
+      error
+    );
+
+    return (
+      <UnlockClient
+        businessName="Your Business"
+      />
+    );
   }
-
-  const [business] = await db
-    .select({
-      businessName: businesses.businessName,
-      name: businesses.name,
-    })
-    .from(businesses)
-    .where(eq(businesses.userId, session.user.id))
-    .limit(1);
-
-  const businessName =
-    business?.businessName ||
-    business?.name ||
-    "Your Business";
-
-  return (
-    <UnlockClient businessName={businessName} />
-  );
 }
