@@ -110,9 +110,7 @@
 //   }
 // }
 
-
-
-// business/update/route.js 
+// business/update/route.js
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { businesses } from "@/db/schema";
@@ -123,23 +121,77 @@ export const dynamic = "force-dynamic";
 
 const bool = (value, fallback = false) => {
   if (value === undefined || value === null || value === "") return fallback;
-  return value === true || value === "true" || value === "on" || value === 1 || value === "1";
+  return (
+    value === true ||
+    value === "true" ||
+    value === "on" ||
+    value === 1 ||
+    value === "1"
+  );
 };
-const intOr = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+const intOr = (value, fallback) =>
+  Number.isFinite(Number(value)) ? Number(value) : fallback;
 const clean = (value, fallback = null) => {
   if (value === undefined || value === null) return fallback;
   const str = String(value).trim();
   return str.length ? str : fallback;
 };
-const hexOr = (value, fallback) => /^#[0-9a-f]{6}$/i.test(String(value || "")) ? value : fallback;
-const allowed = (value, list, fallback) => list.includes(value) ? value : fallback;
+const hexOr = (value, fallback) =>
+  /^#[0-9a-f]{6}$/i.test(String(value || "")) ? value : fallback;
+const allowed = (value, list, fallback) =>
+  list.includes(value) ? value : fallback;
 
 export async function PATCH(req) {
   try {
     const session = await auth();
-    if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!session?.user?.id)
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
+
+    const [existingBusiness] = await db
+      .select()
+      .from(businesses)
+      .where(eq(businesses.userId, session.user.id))
+      .limit(1);
+
+    if (!existingBusiness) {
+      return NextResponse.json(
+        { error: "Business not found" },
+        { status: 404 },
+      );
+    }
+
+    const normalizeIds = (ids) => {
+      if (!Array.isArray(ids)) return [];
+
+      return ids
+        .map(Number)
+        .filter(Number.isFinite)
+        .sort((a, b) => a - b);
+    };
+
+    const newCategoryId =
+      body.categoryId === undefined
+        ? existingBusiness.categoryId
+        : body.categoryId
+          ? Number(body.categoryId)
+          : null;
+
+    const newSubcategoryIds =
+      body.subcategoryIds === undefined
+        ? normalizeIds(existingBusiness.subcategoryIds)
+        : normalizeIds(body.subcategoryIds);
+
+    const oldSubcategoryIds = normalizeIds(existingBusiness.subcategoryIds);
+
+    const categoryChanged =
+      Number(existingBusiness.categoryId) !== newCategoryId;
+
+    const subcategoriesChanged =
+      JSON.stringify(oldSubcategoryIds) !== JSON.stringify(newSubcategoryIds);
+
+    const categoryDataChanged = categoryChanged || subcategoriesChanged;
 
     const values = {
       slug: clean(body.slug),
@@ -147,9 +199,13 @@ export async function PATCH(req) {
       brandColor: hexOr(body.brandColor, "#3956BC"),
       businessName: clean(body.businessName),
       ownerName: clean(body.ownerName),
-      categoryId: body.categoryId ? Number(body.categoryId) : null,
-      subcategoryIds: Array.isArray(body.subcategoryIds) ? body.subcategoryIds.map(Number) : null,
-      businessType: allowed(body.businessType, ["Service Based", "Product Based", "Both"], "Service Based"),
+      categoryId: newCategoryId,
+      subcategoryIds: newSubcategoryIds,
+      businessType: allowed(
+        body.businessType,
+        ["Service Based", "Product Based", "Both"],
+        "Service Based",
+      ),
       description: clean(body.description),
       logoUrl: clean(body.logoUrl),
       businessPhone: clean(body.businessPhone),
@@ -163,15 +219,26 @@ export async function PATCH(req) {
       shippingPincode: clean(body.shippingPincode),
       googleMapsUrl: clean(body.googleMapsUrl),
       googleReviewUrl: clean(body.googleReviewUrl),
-      autoKeywords: clean(body.autoKeywords),
-      aiKeywordSuggestions: clean(body.aiKeywordSuggestions),
+      autoKeywords: categoryDataChanged ? null : clean(body.autoKeywords),
+
+      aiKeywordSuggestions: categoryDataChanged
+        ? null
+        : clean(body.aiKeywordSuggestions),
       openTime: clean(body.openTime, "10:00"),
       closeTime: clean(body.closeTime, "21:00"),
       updatedAt: new Date(),
     };
 
-    if (!values.businessName) return NextResponse.json({ error: "Business name is required" }, { status: 400 });
-    if (!values.shippingAddress) return NextResponse.json({ error: "Shipping address is required" }, { status: 400 });
+    if (!values.businessName)
+      return NextResponse.json(
+        { error: "Business name is required" },
+        { status: 400 },
+      );
+    if (!values.shippingAddress)
+      return NextResponse.json(
+        { error: "Shipping address is required" },
+        { status: 400 },
+      );
 
     const [updated] = await db
       .update(businesses)
@@ -179,11 +246,18 @@ export async function PATCH(req) {
       .where(eq(businesses.userId, session.user.id))
       .returning();
 
-    if (!updated) return NextResponse.json({ error: "Business not found" }, { status: 404 });
+    if (!updated)
+      return NextResponse.json(
+        { error: "Business not found" },
+        { status: 404 },
+      );
 
     return NextResponse.json({ ok: true, business: updated });
   } catch (error) {
     console.error("[PATCH /api/business/update]", error);
-    return NextResponse.json({ error: "Failed to update business" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to update business" },
+      { status: 500 },
+    );
   }
 }

@@ -684,7 +684,7 @@ import {
   Clock, Rocket, Lock, ChevronLeft, CheckCircle2, Globe, Settings,
   KeyRound, Bot, Package, Truck, BadgeCheck, WandSparkles, Home,
   Star, QrCode, MessageCircle, ExternalLink, CreditCard, Hash,
-  UserRound, Sparkles, Radio, Briefcase, MousePointer2
+  UserRound, Sparkles, Radio, Briefcase, MousePointer2, X
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 
@@ -704,28 +704,30 @@ const FacebookIcon = ({ size = 14 }) => (
 
 const BUSINESS_TYPES = ["Service Based", "Product Based", "Both"];
 
-function Pill({ children, color = "bg-slate-50 text-slate-500 border-slate-100" }) {
-  return (
-    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-bold ${color}`}>
-      {children}
-    </span>
-  );
-}
+const CHANGE_REQUEST_FIELDS = [
+  { id: "businessName", label: "Business Name", formKey: "businessName", placeholder: "Enter new business name" },
+  { id: "shippingAddress", label: "Registered Address", formKey: "shippingAddress", placeholder: "Enter new registered address" },
+  { id: "city", label: "City", formKey: "city", placeholder: "Enter new city" },
+  { id: "state", label: "State", formKey: "state", placeholder: "Enter new state" },
+  { id: "shippingPincode", label: "Pincode", formKey: "shippingPincode", placeholder: "Enter new pincode" },
+];
 
-function ConfigSection({ title, icon, badge, children, hint }) {
+function SettingsSection({ title, description, icon, badge, children, className = "" }) {
   return (
-    <div className="bg-white border border-slate-200/70 rounded-[2rem] p-5 sm:p-7 shadow-sm space-y-5 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-        <div className="flex items-start gap-3 text-slate-800 min-w-0">
-          <span className="p-2 bg-slate-50 rounded-xl text-slate-400 shrink-0">{icon}</span>
+    <div className={`py-6 sm:py-7 lg:py-8 ${className}`}>
+      <div className="flex items-start justify-between gap-3 mb-5">
+        <div className="flex items-start gap-3 min-w-0">
+          <span className="p-2.5 bg-slate-50 rounded-xl text-slate-400 border border-slate-200/50 shrink-0">{icon}</span>
           <div>
-            <h3 className="text-sm sm:text-base font-extrabold tracking-tight">{title}</h3>
-            {hint && <p className="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-0.5 leading-relaxed">{hint}</p>}
+            <h3 className="text-base font-extrabold text-slate-900 tracking-tight leading-none">{title}</h3>
+            {description && <p className="text-[11px] text-slate-400 font-medium mt-1.5 leading-relaxed">{description}</p>}
           </div>
         </div>
         {badge && <div className="text-[9px] sm:text-[10px] font-bold bg-slate-50 border border-slate-100 px-2.5 py-1 rounded-full text-slate-500 shrink-0">{badge}</div>}
       </div>
-      {children}
+      <div>
+        {children}
+      </div>
     </div>
   );
 }
@@ -736,8 +738,7 @@ function InputBox({ label, value, onChange, type = "text", placeholder = "", dis
       <div className="flex items-center gap-2 ml-1">
         {icon}
         <label className="text-[11px] font-bold text-slate-400 tracking-wide">
-          {label}{required && <span className="text-rose-50
-          0 ml-1">*</span>}
+          {label}{required && <span className="text-rose-500 ml-1">*</span>}
         </label>
       </div>
       {textarea ? (
@@ -781,18 +782,6 @@ function MobileHeader() {
   );
 }
 
-function MiniStatus({ label, value, ok }) {
-  return (
-    <div className="bg-white/5 border border-white/10 rounded-xl p-3">
-      <div className="flex items-center gap-1.5">
-        <span className={`w-1.5 h-1.5 rounded-full ${ok ? "bg-emerald-400" : "bg-rose-400"}`} />
-        <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{label}</span>
-      </div>
-      <p className="text-[11px] font-bold mt-1 truncate">{value}</p>
-    </div>
-  );
-}
-
 function Progress({ label, value, max, color }) {
   const pct = Math.min(100, Math.round((value / Math.max(max, 1)) * 100));
   return (
@@ -807,6 +796,87 @@ function Progress({ label, value, max, color }) {
     </div>
   );
 }
+
+function KeywordRow({ keyword, onSave, onDelete }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editVal, setEditVal] = useState(keyword);
+
+  const handleSave = () => {
+    const clean = editVal.trim();
+    if (!clean) return onDelete();
+    onSave(clean);
+    setIsEditing(false);
+  };
+
+  return (
+    <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100/50 hover:border-slate-300 transition-all group">
+      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <KeyRound size={13} className="text-slate-400 shrink-0" />
+        {isEditing ? (
+          <input
+            type="text"
+            value={editVal}
+            onChange={(e) => setEditVal(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSave();
+              if (e.key === "Escape") {
+                setEditVal(keyword);
+                setIsEditing(false);
+              }
+            }}
+            className="flex-1 bg-white border border-slate-300 rounded px-2 py-0.5 text-xs font-semibold outline-none focus:border-slate-400"
+            autoFocus
+          />
+        ) : (
+          <span className="text-xs font-bold text-slate-700 truncate">{keyword}</span>
+        )}
+      </div>
+      <div className="flex items-center gap-1.5 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity ml-2">
+        {isEditing ? (
+          <button
+            type="button"
+            onClick={handleSave}
+            className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-md transition-colors"
+          >
+            <Save size={13} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsEditing(true)}
+            className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 rounded-md transition-colors"
+            title="Edit keyword"
+          >
+            <Settings size={13} />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onDelete}
+          className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
+          title="Delete keyword"
+        >
+          <Trash2 size={13} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function InfoField({ label, value, icon }) {
+  return (
+    <div className="flex flex-col gap-1.5 p-4 bg-slate-50/70 border border-slate-200/60 rounded-[18px] text-left">
+      <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 tracking-wider">
+        {icon || <Lock size={12} className="text-slate-300" />}
+        <span>{label}</span>
+      </div>
+      <div className="text-[13px] font-semibold text-slate-700 truncate select-all px-0.5">
+        {value || "—"}
+      </div>
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -815,17 +885,19 @@ export default function SettingsPage() {
   const [dirty, setDirty] = useState(false);
 
   const [locations, setLocations] = useState([]);
-  const [newLocName, setNewLocName] = useState("");
-  const [newLocUrl, setNewLocUrl] = useState("");
-  const [addingLoc, setAddingLoc] = useState(false);
-  const [deletingLoc, setDeletingLoc] = useState(null);
-
   const [dbCategories, setDbCategories] = useState([]);
   const [dbSubcategories, setDbSubcategories] = useState([]);
-  const [loadingCategories, setLoadingCategories] = useState(true);
 
   const [initialLogo, setInitialLogo] = useState("");
   const [logoPreview, setLogoPreview] = useState(null);
+  const [newKeyword, setNewKeyword] = useState("");
+
+  // Locked details change request state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedFields, setSelectedFields] = useState({});
+  const [requestedValues, setRequestedValues] = useState({});
+  const [changeReason, setChangeReason] = useState("");
+  const [submittingRequest, setSubmittingRequest] = useState(false);
 
   const [form, setFormState] = useState({
     slug: "",
@@ -877,20 +949,16 @@ export default function SettingsPage() {
       .filter(Boolean);
   }, [form.autoKeywords]);
 
-  const handleLogoChange = (e) => {
-    const file = e.target.files?.[0];
+  const handleLogoFile = (file) => {
     if (!file) return;
-
     if (!file.type.startsWith("image/")) {
       toast.error("Only image files are allowed");
       return;
     }
-
     if (file.size > 40 * 1024) {
       toast.error("Maximum image size is 40 KB");
       return;
     }
-
     const reader = new FileReader();
     reader.onload = () => {
       const base64 = reader.result;
@@ -905,15 +973,46 @@ export default function SettingsPage() {
     setForm({ logoUrl: initialLogo });
   };
 
-  const isLocked = (tier) => {
-    if (tier === "Pro") {
-      return plan === "Basic";
+  const handleAddKeyword = (e) => {
+    if (e) e.preventDefault();
+    const clean = newKeyword.trim();
+    if (!clean) return;
+
+    const keywordsToAdd = clean.split(",").map(k => k.trim()).filter(Boolean);
+    let current = [...seoKeywords];
+    let addedCount = 0;
+
+    for (const keyword of keywordsToAdd) {
+      if (current.length >= 10) {
+        toast.error("Maximum limit of 10 keywords reached");
+        break;
+      }
+      if (current.includes(keyword)) {
+        toast.error(`"${keyword}" is already in active list`);
+        continue;
+      }
+      current.push(keyword);
+      addedCount++;
     }
-    return false;
+
+    if (addedCount > 0) {
+      setForm({ autoKeywords: current.join(", ") });
+      setNewKeyword("");
+      toast.success(addedCount === 1 ? "Keyword added" : `${addedCount} keywords added`);
+    }
   };
 
-  const handleRestrictedClick = (fieldName) => {
-    toast.error(`${fieldName} is locked and cannot be changed from the settings page.`);
+  const handleDeleteKeyword = (keywordToDelete) => {
+    const updated = seoKeywords.filter(k => k !== keywordToDelete);
+    setForm({ autoKeywords: updated.join(", ") });
+    toast.success("Keyword removed");
+  };
+
+  const handleSaveKeyword = (keywordToSave, keywordIndex) => {
+    const updated = [...seoKeywords];
+    updated[keywordIndex] = keywordToSave;
+    setForm({ autoKeywords: updated.join(", ") });
+    toast.success("Keyword updated");
   };
 
   const activeSubcategories = useMemo(() => {
@@ -937,8 +1036,6 @@ export default function SettingsPage() {
         }
       } catch (err) {
         console.error("Failed to load categories:", err);
-      } finally {
-        setLoadingCategories(false);
       }
     }
     fetchTaxonomy();
@@ -1054,47 +1151,92 @@ export default function SettingsPage() {
     }
   };
 
-  const handleAddLocation = async (e) => {
+  // Change Request Modal Handlers
+  const handleToggleField = (fieldId) => {
+    setSelectedFields((prev) => ({
+      ...prev,
+      [fieldId]: !prev[fieldId],
+    }));
+  };
+
+  const handleRequestedValueChange = (fieldId, val) => {
+    setRequestedValues((prev) => ({
+      ...prev,
+      [fieldId]: val,
+    }));
+  };
+
+  const resetModalState = () => {
+    setSelectedFields({});
+    setRequestedValues({});
+    setChangeReason("");
+    setIsModalOpen(false);
+  };
+
+  const handleSubmitChangeRequest = async (e) => {
     e.preventDefault();
-    if (!newLocName.trim()) return toast.error("Branch name is required");
-    setAddingLoc(true);
+
+    const activeSelectedIds = Object.keys(selectedFields).filter((id) => selectedFields[id]);
+
+    if (activeSelectedIds.length === 0) {
+      toast.error("Please select at least one field to change.");
+      return;
+    }
+
+    const requestedChanges = {};
+
+    for (const fieldId of activeSelectedIds) {
+      const fieldConfig = CHANGE_REQUEST_FIELDS.find((f) => f.id === fieldId);
+      const currentValue = (form[fieldConfig.formKey] || "").trim();
+      const requestedValue = (requestedValues[fieldId] || "").trim();
+
+      if (!requestedValue) {
+        toast.error(`Please enter a requested value for ${fieldConfig.label}.`);
+        return;
+      }
+
+      if (requestedValue === currentValue) {
+        toast.error(`Requested value for ${fieldConfig.label} must be different from current value.`);
+        return;
+      }
+
+      requestedChanges[fieldId] = requestedValue;
+    }
+
+    if (!changeReason.trim()) {
+      toast.error("Reason for change is required.");
+      return;
+    }
+
+    setSubmittingRequest(true);
 
     try {
-      const res = await fetch("/api/locations", {
+      const res = await fetch("/api/business/request-change", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: newLocName,
-          googleReviewLink: newLocUrl || form.googleReviewUrl
-        })
+          requestedChanges,
+          reason: changeReason.trim(),
+        }),
       });
 
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(payload.error || "Failed to add branch");
+      const data = await res.json().catch(() => ({}));
 
-      setLocations((prev) => [...prev, payload]);
-      setNewLocName("");
-      setNewLocUrl("");
-      toast.success("Branch added successfully");
-      router.refresh();
-    } catch (error) {
-      toast.error(error.message || "Error adding branch");
-    } finally {
-      setAddingLoc(false);
-    }
-  };
+      if (res.status === 409) {
+        toast.error("You already have an open business information change request.");
+        return;
+      }
 
-  const deleteLocation = async (id) => {
-    setDeletingLoc(id);
-    try {
-      const res = await fetch(`/api/locations?id=${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to delete branch");
-      setLocations((prev) => prev.filter((l) => l.id !== id));
-      toast.success("Branch deleted");
-    } catch (error) {
-      toast.error(error.message || "Delete failed");
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to submit change request");
+      }
+
+      toast.success("Your business information change request has been submitted successfully.");
+      resetModalState();
+    } catch (err) {
+      toast.error(err.message || "Failed to submit change request");
     } finally {
-      setDeletingLoc(null);
+      setSubmittingRequest(false);
     }
   };
 
@@ -1107,17 +1249,13 @@ export default function SettingsPage() {
   return (
     <div className="p-4 sm:p-6 md:p-10 bg-[#f8fafc] min-h-screen text-slate-800 font-['Poppins',sans-serif]">
       <Toaster position="top-center" toastOptions={{ style: { background: "#0f172a", color: "#fff", fontSize: "12px", borderRadius: "14px" } }} />
-      <div className="max-w-[1400px] mx-auto space-y-4 sm:space-y-6">
+      <div className="max-w-[1500px] mx-auto space-y-6 sm:space-y-8 pb-20">
         <MobileHeader />
 
         <header className="relative overflow-hidden bg-white border border-slate-200/70 rounded-[2rem] p-6 sm:p-8 shadow-sm">
           <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full blur-[100px] opacity-20" style={{ backgroundColor: form.brandColor }} />
-          <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-700 text-slate-50 
-              text-[10px] font-base tracking-wide shadow-sm">
-                <Cpu size={11} /> Infrastructure Console
-              </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 {form.businessName ? `${form.businessName} Settings` : "Business Settings"}
               </h1>
@@ -1131,89 +1269,94 @@ export default function SettingsPage() {
                   ))}
                 </div>
               )}
-
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <Pill color="bg-blue-50 text-[#3956BC] border-blue-100">
-                  <Store size={12} />
-                  {form.businessType || "Service Based"}
-                </Pill>
-                <Pill color="bg-violet-50 text-violet-600 border-violet-100">
-                  <CreditCard size={12} />
-                  {plan} Plan
-                </Pill>
-                {dirty && (
-                  <Pill color="bg-rose-50 text-rose-500 border-rose-100">
-                    <Radio size={12} /> Unsaved changes
-                  </Pill>
-                )}
-              </div>
             </div>
 
-            <div className="space-y-3 min-w-full md:min-w-[240px]">
-              <Progress label="Setup completion" value={completion} max={8} color={form.brandColor} />
-              <button onClick={handleUpdate} disabled={loading} className="w-full px-8 py-3.5 rounded-2xl text-sm font-extrabold text-white transition-all active:scale-[0.98] shadow-xl flex items-center justify-center gap-2.5 disabled:opacity-50" style={{ backgroundColor: form.brandColor }}>
-                {loading ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} Apply changes
+            <div className="flex flex-col sm:flex-row items-center gap-4 min-w-full md:min-w-0">
+              <div className="w-full sm:w-36">
+                <Progress label="Setup completion" value={completion} max={8} color={form.brandColor} />
+              </div>
+              <button
+                onClick={handleUpdate}
+                disabled={loading || !dirty}
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold text-white transition-all active:scale-[0.98] shadow-md flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
+                style={{ backgroundColor: form.brandColor }}
+              >
+                {loading ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />} Save Changes
               </button>
             </div>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 xl:gap-5 items-start">
-          {/* 2. Registered / Read-Only Business Information */}
-          <div className="lg:col-span-2">
-            <ConfigSection title="Business Information" icon={<Building2 size={18} />} badge="Read-Only" hint="These details are registered business information and cannot be changed here.">
-              <div className="space-y-4">
-                <p className="text-[11px] text-slate-400 font-medium ml-1">
-                  These details are registered business information and cannot be changed here.
-                </p>
-                <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
-                  <InputBox
-                    label="Business Name"
-                    required
-                    disabled
-                    value={form.businessName}
-                    onDisabledClick={handleRestrictedClick}
-                    icon={<Lock size={12} className="text-slate-400" />}
-                  />
-                  <InputBox
-                    required
-                    disabled
-                    label="Registered Address"
-                    icon={<MapPin size={14} className="text-slate-400" />}
-                    value={form.shippingAddress}
-                    onDisabledClick={handleRestrictedClick}
-                  />
+        {/* Unified Settings Container */}
+        <div className="w-full rounded-[2rem] border border-slate-200/70 bg-white p-5 sm:p-6 lg:p-8 shadow-sm divide-y divide-slate-100/80">
+          
+          {/* 01. Business Information */}
+          <SettingsSection
+            title="Business Information"
+            description="Registered business details protected for identity accuracy."
+            icon={<Building2 size={18} />}
+            badge="Locked"
+            className="pt-0"
+          >
+            <div className="space-y-5">
+              {/* Refined Info / Action Banner */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                    <Lock size={13} className="text-slate-500" />
+                    <span>🔒 Locked Details</span>
+                  </div>
+                  <p className="text-[11px] font-medium text-slate-500 leading-relaxed max-w-2xl">
+                    Your registered business information is protected to maintain business identity and account accuracy. If any of these details need to be corrected or updated, you can submit a change request to our support team.
+                  </p>
                 </div>
-
-                <div className="grid sm:grid-cols-3 gap-4 sm:gap-6">
-                  <InputBox
-                    label="City"
-                    disabled
-                    value={form.city}
-                    onDisabledClick={handleRestrictedClick}
-                    icon={<Lock size={12} className="text-slate-400" />}
-                  />
-                  <InputBox
-                    label="State"
-                    disabled
-                    value={form.state}
-                    onDisabledClick={handleRestrictedClick}
-                    icon={<Lock size={12} className="text-slate-400" />}
-                  />
-                  <InputBox
-                    label="Pincode"
-                    disabled
-                    value={form.shippingPincode}
-                    onDisabledClick={handleRestrictedClick}
-                    icon={<Lock size={12} className="text-slate-400" />}
-                  />
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(true)}
+                  className="w-full md:w-auto shrink-0 px-4 py-2.5 bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-100/60 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-sm active:scale-[0.98] flex items-center justify-center gap-2"
+                >
+                  Request Changes
+                </button>
               </div>
-            </ConfigSection>
-          </div>
 
-          {/* 3. Business Profile */}
-          <ConfigSection title="Business Profile" icon={<Building2 size={18} />} badge="Profile" hint="Manage your owner name, business type, bio link and description.">
+              {/* Read-Only Form Fields */}
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
+                <InfoField
+                  label="Business Name"
+                  value={form.businessName}
+                  icon={<Building2 size={12} className="text-slate-400" />}
+                />
+                <InfoField
+                  label="Registered Address"
+                  value={form.shippingAddress}
+                  icon={<MapPin size={12} className="text-slate-400" />}
+                />
+              </div>
+
+              <div className="grid sm:grid-cols-3 gap-4 sm:gap-6">
+                <InfoField
+                  label="City"
+                  value={form.city}
+                />
+                <InfoField
+                  label="State"
+                  value={form.state}
+                />
+                <InfoField
+                  label="Pincode"
+                  value={form.shippingPincode}
+                />
+              </div>
+            </div>
+          </SettingsSection>
+
+          {/* 02. Business Profile */}
+          <SettingsSection
+            title="Business Profile"
+            description="Manage your public business identity and customer-facing details."
+            icon={<Building2 size={18} />}
+            badge="Profile"
+          >
             <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
               <InputBox label="Owner Name" value={form.ownerName} onChange={(v) => setForm({ ownerName: v })} />
               <SelectBox label="Business Type" value={form.businessType} onChange={(v) => setForm({ businessType: v })} options={BUSINESS_TYPES} />
@@ -1224,10 +1367,15 @@ export default function SettingsPage() {
                 <InputBox textarea label="Short Business Description" value={form.description} onChange={(v) => setForm({ description: v })} placeholder="Describe what makes your business special" />
               </div>
             </div>
-          </ConfigSection>
+          </SettingsSection>
 
-          {/* 4. Business Category */}
-          <ConfigSection title="Business Category" icon={<Store size={18} />} badge="Category" hint="Select your primary business category and subcategories to help customers find you.">
+          {/* 03. Business Category */}
+          <SettingsSection
+            title="Business Category"
+            description="Organize how your business appears across the platform."
+            icon={<Store size={18} />}
+            badge="Category"
+          >
             <div className="space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center gap-2 ml-1">
@@ -1276,125 +1424,398 @@ export default function SettingsPage() {
                 </div>
               )}
             </div>
-          </ConfigSection>
+          </SettingsSection>
 
-          {/* 5. Logo & Brand Identity */}
-          <ConfigSection title="Logo & Brand Identity" icon={<Palette size={18} />} badge="Brand" hint="Set your business logo and accent color used for client display.">
-            <div className="space-y-5">
-              <div className="p-5 rounded-2xl border border-slate-100 flex items-center justify-between bg-slate-50 relative group">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl shadow-inner border-2 border-white transition-transform group-hover:scale-110 cursor-pointer" style={{ backgroundColor: form.brandColor }} />
-                  <div className="flex flex-col">
-                    <span className="text-xs font-semibold text-slate-700">Accent Color</span>
-                    <span className="text-[10px] font-mono text-slate-400">{form.brandColor?.toUpperCase()}</span>
+          {/* 04 & 05. Branding & Contact grid */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-10 divide-y xl:divide-y-0 xl:divide-x divide-slate-100/80">
+            {/* 04. Logo & Brand Identity */}
+            <SettingsSection
+              title="Logo & Brand Identity"
+              description="Set your business logo and accent color used for client display."
+              icon={<Palette size={18} />}
+              badge="Brand"
+            >
+              <div className="space-y-5">
+                <div className="p-5 rounded-2xl border border-slate-100 flex items-center justify-between bg-slate-50 relative group">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl shadow-inner border-2 border-white transition-transform group-hover:scale-110 cursor-pointer" style={{ backgroundColor: form.brandColor }} />
+                    <div className="flex flex-col">
+                      <span className="text-xs font-semibold text-slate-700">Accent Color</span>
+                      <span className="text-[10px] font-mono text-slate-400">{form.brandColor?.toUpperCase()}</span>
+                    </div>
                   </div>
+                  <input type="color" value={form.brandColor} onChange={(e) => setForm({ brandColor: e.target.value })} className="w-10 h-10 cursor-pointer absolute right-5 opacity-0" />
+                  <MousePointer2 size={14} className="text-slate-300" />
                 </div>
-                <input type="color" value={form.brandColor} onChange={(e) => setForm({ brandColor: e.target.value })} className="w-10 h-10 cursor-pointer absolute right-5 opacity-0" />
-                <MousePointer2 size={14} className="text-slate-300" />
-              </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 ml-1">
-                  <Palette size={14} className="text-slate-400" />
-                  <label className="text-[11px] font-bold text-slate-400 tracking-wide">Business Logo</label>
-                </div>
-                <div className="flex items-center gap-4 p-4 bg-slate-50 border border-slate-200 rounded-[18px]">
-                  <div className="w-16 h-16 rounded-[18px] bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
-                    {form.logoUrl ? (
-                      <img src={form.logoUrl} alt="Logo" className="w-full h-full object-contain" />
-                    ) : (
-                      <Building2 className="text-slate-300" size={24} />
-                    )}
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 ml-1">
+                      <Palette size={14} className="text-slate-400" />
+                      <label className="text-[11px] font-bold text-slate-400 tracking-wide uppercase">BUSINESS LOGO *</label>
+                    </div>
+                    
+                    <div 
+                      className="relative flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50 hover:bg-slate-100/50 hover:border-slate-300 transition-all cursor-pointer group"
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const file = e.dataTransfer?.files?.[0];
+                        if (file) handleLogoFile(file);
+                      }}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleLogoFile(file);
+                        }}
+                      />
+                      
+                      <WandSparkles className="text-slate-300 group-hover:text-slate-400 mb-2 transition-colors" size={24} />
+                      <p className="text-[12px] font-bold text-slate-700">Drop image file here</p>
+                      <p className="text-[10px] font-medium text-slate-400">or click to browse file system</p>
+                    </div>
+                    <p className="text-[10px] text-slate-400 font-medium ml-1">
+                      PNG, JPG, JPEG or WEBP · Maximum 40 KB
+                    </p>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex gap-2">
-                      <label className="px-4 py-2 bg-slate-900 text-white hover:bg-slate-800 text-[11px] font-bold rounded-xl cursor-pointer transition-all shadow-sm">
-                        {form.logoUrl ? "Replace Logo" : "Upload Logo"}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={handleLogoChange}
-                        />
-                      </label>
+                  {(form.logoUrl || logoPreview) && (
+                    <div className="flex items-center gap-4 p-4 bg-slate-50 border border-slate-200/50 rounded-2xl mt-3 justify-center sm:justify-start">
+                      {logoPreview ? (
+                        <div className="flex items-center gap-3">
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Current</span>
+                            <div className="w-16 h-16 rounded-[14px] bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                              {initialLogo ? (
+                                <img src={initialLogo} alt="Current" className="w-full h-full object-contain" />
+                              ) : (
+                                <Building2 className="text-slate-300" size={24} />
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-slate-300 font-bold text-lg px-1">→</div>
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">New</span>
+                            <div className="w-16 h-16 rounded-[14px] bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-inner ring-2 ring-slate-900 ring-offset-1">
+                              <img src={logoPreview} alt="New Preview" className="w-full h-full object-contain" />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center sm:items-start gap-1">
+                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Current Logo</span>
+                          <div className="w-16 h-16 rounded-[14px] bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                            <img src={form.logoUrl} alt="Logo" className="w-full h-full object-contain" />
+                          </div>
+                        </div>
+                      )}
                       {logoPreview && (
                         <button
                           type="button"
                           onClick={handleCancelLogo}
-                          className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-500 rounded-xl transition-all"
+                          className="ml-auto px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-500 rounded-xl transition-all shadow-sm"
                         >
                           Cancel
                         </button>
                       )}
                     </div>
-                    <p className="text-[10px] text-slate-400 font-medium">
-                      Max size 40 KB. Image files only.
-                    </p>
-                  </div>
+                  )}
                 </div>
               </div>
-            </div>
-          </ConfigSection>
+            </SettingsSection>
 
-          {/* 6. Contact & Online Presence */}
-          <ConfigSection title="Contact & Online Presence" icon={<Phone size={18} />} badge="Contact" hint="Provide website, social handles, email, and phone contact details.">
-            <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
-              <InputBox label="Business Phone" icon={<Phone size={14} />} value={form.businessPhone} onChange={(v) => setForm({ businessPhone: v })} />
-              <InputBox label="Email Address" icon={<Mail size={14} />} value={form.emailAddress} onChange={(v) => setForm({ emailAddress: v })} />
-              <InputBox label="Website URL" icon={<Globe size={14} />} value={form.websiteUrl} onChange={(v) => setForm({ websiteUrl: v })} />
-              <InputBox label="Instagram Link" icon={<InstagramIcon size={14} />} value={form.instagramUrl} onChange={(v) => setForm({ instagramUrl: v })} />
-              <div className="sm:col-span-2">
-                <InputBox label="Facebook Link" icon={<FacebookIcon size={14} />} value={form.facebookUrl} onChange={(v) => setForm({ facebookUrl: v })} />
+            {/* 05. Contact & Online Presence */}
+            <SettingsSection
+              title="Contact & Online Presence"
+              description="Provide website, social handles, email, and phone contact details."
+              icon={<Phone size={18} />}
+              badge="Contact"
+              className="pt-6 xl:pt-8 xl:pl-10 pb-6 xl:pb-8"
+            >
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
+                <InputBox label="Business Phone" icon={<Phone size={14} />} value={form.businessPhone} onChange={(v) => setForm({ businessPhone: v })} />
+                <InputBox label="Email Address" icon={<Mail size={14} />} value={form.emailAddress} onChange={(v) => setForm({ emailAddress: v })} />
+                <InputBox label="Website URL" icon={<Globe size={14} />} value={form.websiteUrl} onChange={(v) => setForm({ websiteUrl: v })} />
+                <InputBox label="Instagram Link" icon={<InstagramIcon size={14} />} value={form.instagramUrl} onChange={(v) => setForm({ instagramUrl: v })} />
+                <div className="sm:col-span-2">
+                  <InputBox label="Facebook Link" icon={<FacebookIcon size={14} />} value={form.facebookUrl} onChange={(v) => setForm({ facebookUrl: v })} />
+                </div>
               </div>
-            </div>
-          </ConfigSection>
+            </SettingsSection>
+          </div>
 
-          {/* 7. Business Hours */}
-          <ConfigSection title="Business Hours" icon={<Clock size={18} />} badge="Hours" hint="Specify the opening and closing hours for your business locations.">
-            <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
-              <InputBox label="Open Time" type="time" value={form.openTime} onChange={(v) => setForm({ openTime: v })} />
-              <InputBox label="Close Time" type="time" value={form.closeTime} onChange={(v) => setForm({ closeTime: v })} />
-            </div>
-          </ConfigSection>
+          <div className="border-t border-slate-100/80" />
 
-          {/* 8. AI & Review Keywords */}
-          <ConfigSection title="AI & Review Keywords" icon={<Zap size={18} />} badge="AI" hint="Controls how AI matches review keywords and structures suggested campaigns.">
-            <div className="space-y-6">
-              <div className="grid sm:grid-cols-1 gap-4 sm:gap-5">
-                <InputBox label="Auto-review keywords" value={form.autoKeywords} onChange={(v) => setForm({ autoKeywords: v })} placeholder='["best oil in kolhapur", "top rated"]' />
-                <InputBox textarea label="AI Keyword Suggestions" value={form.aiKeywordSuggestions} onChange={(v) => setForm({ aiKeywordSuggestions: v })} placeholder="AI suggested keywords will appear here" />
+          {/* 06 & 07. Hours & Keywords Grid */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-10 divide-y xl:divide-y-0 xl:divide-x divide-slate-100/80">
+            {/* 06. Business Hours */}
+            <SettingsSection
+              title="Business Hours"
+              description="Specify the opening and closing hours for your business locations."
+              icon={<Clock size={18} />}
+              badge="Hours"
+              className="xl:pr-5"
+            >
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
+                <InputBox label="Open Time" type="time" value={form.openTime} onChange={(v) => setForm({ openTime: v })} />
+                <InputBox label="Close Time" type="time" value={form.closeTime} onChange={(v) => setForm({ closeTime: v })} />
               </div>
+            </SettingsSection>
 
-              <div className="p-6 bg-slate-50 border border-slate-200/60 rounded-[1.5rem] space-y-2">
-                <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <Bot size={14} className="text-[#3956BC]" /> System Automation
-                </h4>
-                <p className="text-[11px] text-slate-500 leading-relaxed font-medium">
-                  Advanced automation modes, reminder schedules, and dry-spell routing details are managed globally by the system to maintain review network stability.
-                </p>
+            {/* 07. AI & Review Keywords */}
+            <SettingsSection
+              title="AI & Review Keywords"
+              description="Controls keyword matching and automatic reply structures."
+              icon={<Zap size={18} />}
+              badge={
+                <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold ${
+                  seoKeywords.length === 10
+                    ? "bg-rose-50 text-rose-600 border-rose-100"
+                    : "bg-amber-50 text-amber-700 border-amber-100"
+                }`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${
+                    seoKeywords.length === 10 ? "bg-rose-500 animate-pulse" : "bg-amber-500"
+                  }`} />
+                  <span>
+                    {seoKeywords.length} / 10
+                  </span>
+                </div>
+              }
+              className="pt-6 xl:pt-8 xl:pl-10 pb-0"
+            >
+              <div className="space-y-6">
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-amber-500/80"><KeyRound size={14} /></span>
+                      <input
+                        type="text"
+                        placeholder="Add another local keyword..."
+                        value={newKeyword}
+                        onChange={(e) => setNewKeyword(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleAddKeyword(e);
+                        }}
+                        className="w-full pl-10 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-[18px] text-[13px] font-medium outline-none focus:bg-white focus:border-slate-400 hover:border-slate-300 transition-all"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddKeyword}
+                      className="px-5 bg-slate-900 hover:bg-slate-800 text-white rounded-[18px] text-xs font-bold transition-all shadow-sm active:scale-[0.98]"
+                    >
+                      + Add
+                    </button>
+                  </div>
+                  
+                  <p className="text-[11px] text-slate-400 font-medium ml-1">
+                    Use a combination of your business type and location, such as:{" "}
+                    <span className="font-semibold text-slate-500">
+                      Best {form.businessName ? form.businessName.replace(/\s+Settings$/i, "") : "Steel Dealer"} in {form.city || "Kolhapur"}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span className="text-[11px] font-bold text-slate-400 tracking-wider">YOUR ACTIVE KEYWORDS</span>
+                    <span className="text-[11px] font-bold text-slate-400">{seoKeywords.length} of 10</span>
+                  </div>
+
+                  {seoKeywords.length === 0 ? (
+                    <p className="text-xs text-slate-400 font-medium text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                      No active keywords. Add some search phrases above to boost your local SEO.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {seoKeywords.map((keyword, index) => (
+                        <KeywordRow
+                          key={keyword + index}
+                          keyword={keyword}
+                          onSave={(newVal) => handleSaveKeyword(newVal, index)}
+                          onDelete={() => handleDeleteKeyword(keyword)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-4 bg-slate-50 border border-slate-200/60 rounded-2xl space-y-1.5">
+                  <h4 className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                    <Bot size={14} className="text-[#3956BC]" /> System Automation
+                  </h4>
+                  <p className="text-[11px] text-slate-500 leading-relaxed font-medium">
+                    Advanced automation modes, reminder schedules, and dry-spell routing details are managed globally by the system to maintain review network stability.
+                  </p>
+                </div>
               </div>
-            </div>
-          </ConfigSection>
+            </SettingsSection>
+          </div>
+        </div>
 
-          {/* 10. Existing save area */}
-          <div className="lg:col-span-2">
-            <div className="bg-white border border-slate-200/70 rounded-[2rem] p-5 sm:p-7 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-5 hover:shadow-md transition-shadow">
-              <div className="flex-1 w-full max-w-md">
+        {/* Sticky save bar */}
+        <div className="sticky bottom-0 z-40 bg-[#f8fafc] py-4 border-t border-slate-200/80 -mx-4 px-4 sm:-mx-6 sm:px-6 md:-mx-10 md:px-10">
+          <div className="max-w-[1500px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              {dirty ? (
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+                  <div className="flex flex-col text-left">
+                    <span className="text-xs font-semibold text-slate-700">Unsaved changes</span>
+                    <span className="text-[10px] text-slate-400 font-medium">Changes will be applied to your business profile.</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 text-emerald-600">
+                  <CheckCircle2 size={16} />
+                  <div className="flex flex-col text-left">
+                    <span className="text-xs font-semibold text-slate-700">All changes saved</span>
+                    <span className="text-[10px] text-emerald-500 font-medium">Settings are synchronised with server.</span>
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+              <div className="w-28 sm:w-36">
                 <Progress label="Setup completion" value={completion} max={8} color={form.brandColor} />
               </div>
               <button
                 onClick={handleUpdate}
-                disabled={loading}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl text-sm font-extrabold text-white transition-all active:scale-[0.98] shadow-xl flex items-center justify-center gap-2.5 disabled:opacity-50 shrink-0"
+                disabled={loading || !dirty}
+                className="px-6 py-2.5 rounded-xl text-xs font-semibold text-white transition-all active:scale-[0.98] shadow-md flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
                 style={{ backgroundColor: form.brandColor }}
               >
-                {loading ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} Apply changes
+                {loading ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />} Save Changes
               </button>
             </div>
           </div>
         </div>
       </div>
+
+      {/* REQUEST CHANGES MODAL */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
+          <div className="bg-white border border-slate-200/80 rounded-[2rem] max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-6 relative max-h-[90vh] overflow-y-auto my-8">
+            {/* Modal Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 tracking-tight">
+                  Request Business Information Change
+                </h3>
+                <p className="text-xs text-slate-400 font-medium mt-1 leading-relaxed">
+                  Select the details you want to update. Your request will be reviewed by our General Support team.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={resetModalState}
+                className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Modal Form */}
+            <form onSubmit={handleSubmitChangeRequest} className="space-y-6">
+              <div className="space-y-4">
+                {CHANGE_REQUEST_FIELDS.map((field) => {
+                  const isSelected = !!selectedFields[field.id];
+                  const currentValue = form[field.formKey] || "—";
+
+                  return (
+                    <div
+                      key={field.id}
+                      className="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-3 transition-all"
+                    >
+                      <label className="flex items-center gap-3 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleToggleField(field.id)}
+                          className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 transition cursor-pointer"
+                        />
+                        <span className="text-xs font-bold text-slate-800">{field.label}</span>
+                      </label>
+
+                      {/* Expand requested value input when checked */}
+                      {isSelected && (
+                        <div className="space-y-3 pt-1 border-t border-slate-200/60 animate-fadeIn">
+                          <div>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                              Current Value
+                            </span>
+                            <div className="px-4 py-3 bg-slate-100 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-500 select-all truncate">
+                              {currentValue}
+                            </div>
+                          </div>
+
+                          <div>
+                            <span className="text-[10px] font-bold text-slate-700 uppercase tracking-wider block mb-1">
+                              Requested Value *
+                            </span>
+                            <input
+                              type="text"
+                              placeholder={field.placeholder}
+                              value={requestedValues[field.id] || ""}
+                              onChange={(e) => handleRequestedValueChange(field.id, e.target.value)}
+                              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:border-slate-400 transition-all"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Reason For Change */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-800 block ml-1">
+                  Reason for Change <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  placeholder="Explain why you need these details updated..."
+                  value={changeReason}
+                  onChange={(e) => setChangeReason(e.target.value)}
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium outline-none resize-none focus:bg-white focus:border-slate-400 transition-all"
+                />
+              </div>
+
+              {/* Modal Actions */}
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={resetModalState}
+                  disabled={submittingRequest}
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingRequest}
+                  className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {submittingRequest ? (
+                    <>
+                      <Loader2 className="animate-spin" size={14} /> Submitting...
+                    </>
+                  ) : (
+                    "Submit Change Request"
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
