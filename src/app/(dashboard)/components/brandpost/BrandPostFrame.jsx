@@ -1,1 +1,183 @@
-"use client"; import { forwardRef, } from "react"; import FooterDesigns from "./FooterDesigns.jsx"; import { FOOTER_CONFIG } from "./footerConfig"; const POST_WIDTH = 1080; const POST_HEIGHT = 1350; const BrandPostFrame = forwardRef( function BrandPostFrame( { backgroundUrl, business, /* * NEW: * Actual post content */ headline = "", subtitle = "", cta = "", /* * NEW: * Optional design controls */ design = {}, brandColor = "#3182ce", footerStyle = "classic", onBackgroundError, onBackgroundLoad, }, ref ) { const footerHeight = Number( FOOTER_CONFIG?.height ) || 100; const imageHeight = POST_HEIGHT - footerHeight; /* ===================================================== DESIGN VALUES ====================================================== */ const headlineColor = design?.headlineColor || "#FFFFFF"; const subtitleColor = design?.subtitleColor || "#E2E8F0"; const accentColor = design?.accentColor || brandColor || "#3182ce"; const headlineX = Number( design?.headlineX ) || 540; const headlineY = Number( design?.headlineY ) || 430; const subtitleX = Number( design?.subtitleX ) || 540; const subtitleY = Number( design?.subtitleY ) || 620; const ctaX = Number( design?.ctaX ) || 540; const ctaY = Number( design?.ctaY ) || 790; const overlayOpacity = Number( design?.overlayOpacity ) || 0; const textAlign = design?.textAlign || "center"; /* ===================================================== SAFE BUSINESS DATA ====================================================== */ const businessName = business?.businessName || business?.name || ""; /* ===================================================== TEXT ALIGNMENT ====================================================== */ let transformX = "-50%"; let cssTextAlign = "center"; if ( textAlign === "left" ) { transformX = "0"; cssTextAlign = "left"; } if ( textAlign === "right" ) { transformX = "-100%"; cssTextAlign = "right"; } /* ===================================================== OVERLAY ====================================================== */ const overlayAlpha = Math.min( 100, Math.max( 0, overlayOpacity ) ) / 100; return ( <div ref={ref} className="relative overflow-hidden bg-white" style={{ width: `${POST_WIDTH}px`, height: `${POST_HEIGHT}px`, }} > {/* ================================================= TEMPLATE AREA ================================================= */} <div className="relative overflow-hidden bg-slate-100" style={{ width: `${POST_WIDTH}px`, height: `${imageHeight}px`, }} > {/* ================================================= BACKGROUND IMAGE ================================================= */} {backgroundUrl ? ( <img src={ backgroundUrl } alt="BrandSync template" crossOrigin="anonymous" onLoad={ onBackgroundLoad } onError={ onBackgroundError } draggable="false" style={{ display: "block", width: "1080px", /* * Keep your existing full-template * behavior. */ height: "1350px", maxWidth: "none", objectFit: "fill", objectPosition: "top left", }} /> ) : ( <div className="w-full h-full bg-slate-100" /> )} {/* ================================================= DARK / BRAND OVERLAY Helps text remain readable. ================================================= */} {overlayAlpha > 0 && ( <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: `rgba(0,0,0,${overlayAlpha})`, }} /> )} {/* ================================================= POST CONTENT ================================================= */} <div className="absolute inset-0" style={{ width: `${POST_WIDTH}px`, height: `${imageHeight}px`, pointerEvents: "none", }} > {/* =============================================== HEADLINE =============================================== */} {headline && ( <div className="absolute" style={{ left: `${headlineX}px`, top: `${headlineY}px`, transform: `translateX(${transformX})`, width: "780px", maxWidth: "780px", textAlign: cssTextAlign, color: headlineColor, fontSize: "72px", lineHeight: "1.05", fontWeight: 900, letterSpacing: "-0.035em", textShadow: "0 8px 25px rgba(0,0,0,.28)", wordBreak: "break-word", }} > {headline} </div> )} {/* =============================================== SUBTITLE =============================================== */} {subtitle && ( <div className="absolute" style={{ left: `${subtitleX}px`, top: `${subtitleY}px`, transform: `translateX(${transformX})`, width: "700px", maxWidth: "700px", textAlign: cssTextAlign, color: subtitleColor, fontSize: "31px", lineHeight: "1.4", fontWeight: 500, letterSpacing: "-0.01em", textShadow: "0 5px 18px rgba(0,0,0,.24)", whiteSpace: "pre-line", wordBreak: "break-word", }} > {subtitle} </div> )} {/* =============================================== CTA =============================================== */} {cta && ( <div className="absolute" style={{ left: `${ctaX}px`, top: `${ctaY}px`, transform: `translateX(${transformX})`, display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: "240px", maxWidth: "620px", padding: "20px 42px", borderRadius: "999px", background: accentColor, color: "#FFFFFF", fontSize: "27px", lineHeight: "1.1", fontWeight: 800, textAlign: "center", boxShadow: "0 14px 35px rgba(0,0,0,.20)", whiteSpace: "nowrap", }} > {cta} </div> )} </div> {/* ================================================= SMALL BUSINESS LABEL ================================================= */} {businessName && ( <div className="absolute left-10 top-10" style={{ maxWidth: "500px", padding: "10px 18px", borderRadius: "999px", background: "rgba(255,255,255,.90)", color: "#111827", fontSize: "20px", lineHeight: "1.2", fontWeight: 800, letterSpacing: "-0.01em", boxShadow: "0 8px 25px rgba(0,0,0,.12)", }} > {businessName} </div> )} </div> {/* ===================================================== BRANDSYNC FOOTER ====================================================== */} <div className="absolute left-0 bottom-0" style={{ width: `${POST_WIDTH}px`, height: `${footerHeight}px`, }} > <FooterDesigns style={ footerStyle } business={ business } brandColor={ brandColor } /> </div> </div> ); } ); BrandPostFrame.displayName = "BrandPostFrame"; export default BrandPostFrame;
+"use client";
+
+import { forwardRef } from "react";
+import FooterDesigns from "./FooterDesigns.jsx";
+import { FOOTER_CONFIG } from "./footerConfig";
+
+const POST_WIDTH = 1080;
+const POST_HEIGHT = 1350;
+
+const BrandPostFrame = forwardRef(function BrandPostFrame(
+  {
+    backgroundUrl,
+    business,
+    headline = "",
+    subtitle = "",
+    cta = "",
+    design = {},
+    brandColor = "#3182ce",
+    footerStyle = "classic",
+    onBackgroundError,
+    onBackgroundLoad,
+  },
+  ref
+) {
+  const footerHeight = Number(FOOTER_CONFIG?.height) || 100;
+  const imageHeight = POST_HEIGHT - footerHeight;
+
+  /* =====================================================
+     DESIGN VALUES
+  ====================================================== */
+  const headlineColor = design?.headlineColor || "#FFFFFF";
+  const subtitleColor = design?.subtitleColor || "#F8FAFC";
+  const accentColor = design?.accentColor || brandColor || "#3182ce";
+  
+  // A slightly stronger default overlay ensures elegant thin fonts are readable
+  const overlayOpacity = Number(design?.overlayOpacity) || 45; 
+  const overlayAlpha = Math.min(100, Math.max(0, overlayOpacity)) / 100;
+
+  const businessName = business?.businessName || business?.name || "";
+
+  return (
+    <div
+      ref={ref}
+      className="relative flex flex-col bg-slate-900 overflow-hidden"
+      style={{
+        width: `${POST_WIDTH}px`,
+        height: `${POST_HEIGHT}px`,
+      }}
+    >
+      {/* =================================================
+          TEMPLATE AREA (IMAGE + CONTENT)
+      ================================================= */}
+      <div
+        className="relative flex flex-col justify-center items-center overflow-hidden"
+        style={{
+          width: `${POST_WIDTH}px`,
+          height: `${imageHeight}px`,
+        }}
+      >
+        {/* BACKGROUND IMAGE */}
+        {backgroundUrl ? (
+          <img
+            src={backgroundUrl}
+            alt="BrandSync template"
+            crossOrigin="anonymous"
+            onLoad={onBackgroundLoad}
+            onError={onBackgroundError}
+            draggable="false"
+            className="absolute inset-0 w-full h-full object-cover z-0"
+          />
+        ) : (
+          <div className="absolute inset-0 w-full h-full bg-slate-800 z-0" />
+        )}
+
+        {/* SMOOTH DARK OVERLAY */}
+        {overlayAlpha > 0 && (
+          <div
+            className="absolute inset-0 z-10 pointer-events-none"
+            style={{
+              background: `linear-gradient(to bottom, rgba(0,0,0,${overlayAlpha - 0.1}), rgba(0,0,0,${overlayAlpha + 0.15}))`,
+            }}
+          />
+        )}
+
+        {/* CANVA-STYLE BUSINESS BADGE (Clean & Subtle) */}
+        {businessName && (
+          <div className="absolute top-12 left-12 z-20 px-6 py-2.5 bg-white/10 backdrop-blur-lg border border-white/20 rounded-full">
+            <span 
+              className="text-white text-xl font-medium tracking-wide drop-shadow-sm"
+            >
+              {businessName}
+            </span>
+          </div>
+        )}
+
+        {/* =================================================
+            CANVA-STYLE POST CONTENT
+        ================================================= */}
+        <div className="relative z-20 flex flex-col items-center text-center px-20 w-full max-w-[900px]">
+          
+          {/* Decorative Canva-style Quote Icon */}
+          <div className="mb-8 opacity-80" style={{ color: accentColor }}>
+            <svg width="54" height="40" viewBox="0 0 54 40" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14.6364 40C20.5909 40 24.3636 34.6154 24.3636 27.6923C24.3636 21.3462 20.3182 17.6923 15.1818 17.6923C14.0909 17.6923 13.5455 17.8846 12.4545 18.2692C12.7273 12.3077 16.5455 6.15385 24.1818 2.30769L20.6364 0C10.5455 5.57692 3.72727 15.1923 3.72727 27.3077C3.72727 34.6154 8.09091 40 14.6364 40ZM43.8182 40C49.7727 40 53.5455 34.6154 53.5455 27.6923C53.5455 21.3462 49.5 17.6923 44.3636 17.6923C43.2727 17.6923 42.7273 17.8846 41.6364 18.2692C41.9091 12.3077 45.7273 6.15385 53.3636 2.30769L49.8182 0C39.7273 5.57692 32.9091 15.1923 32.9091 27.3077C32.9091 34.6154 37.2727 40 43.8182 40Z" />
+            </svg>
+          </div>
+
+          {headline && (
+            <h1
+              className="font-semibold" // Changed from font-black
+              style={{
+                color: headlineColor,
+                fontSize: "56px", // Much cleaner size
+                lineHeight: "1.25",
+                textShadow: "0 4px 15px rgba(0,0,0,0.15)", // Soft, natural shadow
+                wordBreak: "break-word",
+              }}
+            >
+              {headline}
+            </h1>
+          )}
+
+          {/* Elegant Canva Divider Line */}
+          {(headline || subtitle) && (
+            <div 
+              className="w-24 h-[3px] rounded-full my-8" 
+              style={{ backgroundColor: accentColor, opacity: 0.8 }} 
+            />
+          )}
+
+          {subtitle && (
+            <p
+              className="font-medium" // Clean, readable weight
+              style={{
+                color: subtitleColor,
+                fontSize: "28px", // Elegant base reading size
+                lineHeight: "1.6",
+                textShadow: "0 2px 10px rgba(0,0,0,0.15)",
+                whiteSpace: "pre-line",
+              }}
+            >
+              {subtitle}
+            </p>
+          )}
+
+          {cta && (
+            <div
+              className="mt-12 px-10 py-4 rounded-xl inline-flex items-center justify-center font-semibold transition-transform"
+              style={{
+                backgroundColor: accentColor,
+                color: "#FFFFFF",
+                fontSize: "22px",
+                letterSpacing: "0.2px",
+                boxShadow: "0 10px 25px rgba(0,0,0,0.2)", // Softer floating shadow
+              }}
+            >
+              {cta}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* =====================================================
+          BRANDSYNC FOOTER
+      ====================================================== */}
+      <div
+        className="relative z-30 w-full bg-white"
+        style={{
+          height: `${footerHeight}px`,
+        }}
+      >
+        <FooterDesigns
+          style={footerStyle}
+          business={business}
+          brandColor={brandColor}
+        />
+      </div>
+    </div>
+  );
+});
+
+BrandPostFrame.displayName = "BrandPostFrame";
+export default BrandPostFrame;

@@ -1,575 +1,229 @@
 "use client";
 
-import {
-  FOOTER_CONFIG,
-} from "./footerConfig";
+import { Phone, Mail, Globe, MapPin } from "lucide-react";
 
 const FALLBACKS = {
-  city: "Kolhapur",
   email: "contact@brandsync.com",
   phone: "+91 9119422727",
   website: "https://brandsync.com",
 };
 
 export const FOOTER_STYLES = [
-  {
-    id: "classic",
-    name: "Classic",
-  },
-  {
-    id: "modern",
-    name: "Modern",
-  },
-  {
-    id: "compact",
-    name: "Compact",
-  },
-  {
-    id: "premium",
-    name: "Premium",
-  },
-  {
-    id: "dark",
-    name: "Dark",
-  },
+  { id: "classic", name: "Classic" },
+  { id: "modern", name: "Modern" },
+  { id: "compact", name: "Compact" },
+  { id: "premium", name: "Premium" },
+  { id: "dark", name: "Dark" },
 ];
 
-function getBusinessData(
-  business
-) {
-  const businessName =
-    business?.businessName ||
-    business?.name ||
-    "Your Business";
+function getBusinessData(business) {
+  const businessName = business?.businessName || business?.name || "Your Business";
+  const email = business?.emailAddress || FALLBACKS.email;
+  const phone = business?.businessPhone || business?.whatsappNumber || FALLBACKS.phone;
+  const website = business?.websiteUrl || FALLBACKS.website;
+  const logoUrl = business?.logoUrl || "";
 
-  const city =
-    business?.city ||
-    FALLBACKS.city;
-
-  const email =
-    business?.emailAddress ||
-    FALLBACKS.email;
-
-  const phone =
-    business?.businessPhone ||
-    business?.whatsappNumber ||
-    FALLBACKS.phone;
-
-  const website =
-    business?.websiteUrl ||
-    FALLBACKS.website;
-
-  const category =
-    business?.category ||
-    "Business";
-
-  const logoUrl =
-    business?.logoUrl ||
-    "";
-
-  const initials =
-    businessName
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(
-        (word) =>
-          word[0]
-      )
-      .join("")
-      .toUpperCase();
-
-  return {
-    businessName,
-    city,
-    email,
-    phone,
-    website,
-    category,
-    logoUrl,
-    initials,
-  };
+  return { businessName, email, phone, website, logoUrl };
 }
 
-function Logo({
-  data,
-  brandColor,
-}) {
-  const size =
-    FOOTER_CONFIG.logo.size;
+/* |--------------------------------------------------------------------------
+| BRAND IDENTITY (Strictly Logo OR Text - No Boxes/Initials)
+|--------------------------------------------------------------------------
+*/
+function BrandIdentity({ data, textColor }) {
+  if (data.logoUrl) {
+    return (
+      <img
+        src={data.logoUrl}
+        alt="Brand Logo"
+        crossOrigin="anonymous"
+        className="max-h-[65px] max-w-[320px] object-contain"
+      />
+    );
+  }
 
   return (
-    <div
-      className="shrink-0 flex items-center justify-center bg-white"
-      style={{
-        width:
-          size +
-          FOOTER_CONFIG.logo.boxPadding *
-            2,
-
-        height:
-          size +
-          FOOTER_CONFIG.logo.boxPadding *
-            2,
-
-        padding:
-          FOOTER_CONFIG.logo.boxPadding,
-
-        borderRadius:
-          FOOTER_CONFIG.logo.radius,
-      }}
+    <h2 
+      className="text-[34px] font-semibold tracking-wide truncate max-w-[450px]"
+      style={{ color: textColor }}
     >
-      {data.logoUrl ? (
-        <img
-          src={data.logoUrl}
-          alt=""
-          crossOrigin="anonymous"
-          className="w-full h-full object-contain"
-        />
-      ) : (
-        <span
-          className="font-black"
-          style={{
-            fontSize:
-              Math.round(
-                size * 0.46
-              ),
+      {data.businessName}
+    </h2>
+  );
+}
 
-            color:
-              brandColor,
-          }}
-        >
-          {data.initials}
+/* |--------------------------------------------------------------------------
+| 1. CLASSIC FOOTER (Solid Color Ribbon - Clean & Minimal)
+|--------------------------------------------------------------------------
+*/
+function ClassicFooter({ data, brandColor }) {
+  return (
+    <footer
+      className="w-full h-full flex items-center justify-between text-white"
+      style={{ background: brandColor, padding: "0 60px" }}
+    >
+      <BrandIdentity data={data} textColor="#ffffff" />
+      
+      <div className="flex items-center gap-6 text-[22px] font-medium opacity-90">
+        <span className="flex items-center gap-2">
+          <Phone size={20} strokeWidth={1.5} /> {data.phone}
         </span>
-      )}
-    </div>
+        <span className="w-[5px] h-[5px] rounded-full bg-white/40" />
+        <span className="flex items-center gap-2">
+          <Globe size={20} strokeWidth={1.5} /> {data.website}
+        </span>
+      </div>
+    </footer>
   );
 }
 
-/*
-|--------------------------------------------------------------------------
-| COMMON LEFT SIDE
-|--------------------------------------------------------------------------
-*/
-
-function LeftBusiness({
-  data,
-  brandColor,
-  showCategory = false,
-}) {
-  return (
-    <div
-      className="flex items-center min-w-0"
-      style={{
-        gap:
-          FOOTER_CONFIG.gap,
-      }}
-    >
-      <Logo
-        data={data}
-        brandColor={brandColor}
-      />
-
-      <div className="min-w-0">
-        <div
-          className="font-black truncate"
-          style={{
-            fontSize:
-              FOOTER_CONFIG.businessName
-                .fontSize,
-
-            fontWeight:
-              FOOTER_CONFIG.businessName
-                .fontWeight,
-          }}
-        >
-          {data.businessName}
-        </div>
-
-        {showCategory && (
-          <div
-            className="mt-0.5 opacity-90 truncate"
-            style={{
-              fontSize:
-                FOOTER_CONFIG.city
-                  .fontSize,
-            }}
-          >
-            {data.category}
-          </div>
-        )}
-
-        <div
-          className="mt-0.5 font-bold truncate"
-          style={{
-            fontSize:
-              FOOTER_CONFIG.city
-                .fontSize,
-
-            fontWeight:
-              FOOTER_CONFIG.city
-                .fontWeight,
-          }}
-        >
-          📍 {data.city}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/*
-|--------------------------------------------------------------------------
-| COMMON RIGHT SIDE
+/* |--------------------------------------------------------------------------
+| 2. MODERN FOOTER (Canva-Style Chips with White Background)
 |--------------------------------------------------------------------------
 */
-
-function RightDetails({
-  data,
-}) {
-  return (
-    <div
-      className="flex flex-col min-w-0"
-      style={{
-        gap:
-          FOOTER_CONFIG.details.gap,
-
-        fontSize:
-          FOOTER_CONFIG.details
-            .fontSize,
-
-        lineHeight:
-          FOOTER_CONFIG.details
-            .lineHeight,
-      }}
-    >
-      <div className="truncate">
-        ✉️ {data.email}
-      </div>
-
-      <div className="font-extrabold truncate">
-        📞 {data.phone}
-      </div>
-
-      <div className="truncate">
-        🌐 {data.website}
-      </div>
-    </div>
-  );
-}
-
-/*
-|--------------------------------------------------------------------------
-| CLASSIC
-|--------------------------------------------------------------------------
-*/
-
-function ClassicFooter({
-  data,
-  brandColor,
-}) {
+function ModernFooter({ data, brandColor }) {
   return (
     <footer
-      className="w-full h-full flex items-center text-white"
-      style={{
-        background:
-          brandColor,
-
-        paddingLeft:
-          FOOTER_CONFIG.paddingX,
-
-        paddingRight:
-          FOOTER_CONFIG.paddingX,
-      }}
+      className="w-full h-full flex items-center justify-between bg-white border-t border-slate-100"
+      style={{ padding: "0 60px" }}
     >
-      <div className="w-[52%]">
-        <LeftBusiness
-          data={data}
-          brandColor={brandColor}
-        />
+      <BrandIdentity data={data} textColor={brandColor} />
+      
+      <div className="flex items-center gap-4">
+        {/* Soft Colored Chips for contact info */}
+        <div className="flex items-center gap-3 px-6 py-3 rounded-full text-[20px] font-medium" style={{ backgroundColor: `${brandColor}15`, color: brandColor }}>
+          <Phone size={20} strokeWidth={1.5} /> {data.phone}
+        </div>
+        <div className="flex items-center gap-3 px-6 py-3 rounded-full text-[20px] font-medium" style={{ backgroundColor: `${brandColor}15`, color: brandColor }}>
+          <Globe size={20} strokeWidth={1.5} /> {data.website}
+        </div>
       </div>
+    </footer>
+  );
+}
 
-      <div
-        style={{
-          width: 1,
-          height:
-            FOOTER_CONFIG.divider
-              .height,
-
-          background:
-            "rgba(255,255,255,.3)",
-
-          marginLeft:
-            FOOTER_CONFIG.divider
-              .margin,
-
-          marginRight:
-            FOOTER_CONFIG.divider
-              .margin,
+/* |--------------------------------------------------------------------------
+| 3. COMPACT FOOTER (Floating Pill - Transparent Container)
+|--------------------------------------------------------------------------
+*/
+function CompactFooter({ data, brandColor }) {
+  return (
+    <div className="w-full h-full flex items-end justify-center pb-[30px] bg-transparent">
+      <footer
+        className="flex items-center justify-between bg-white shadow-[0_12px_35px_rgba(0,0,0,0.12)] rounded-full"
+        style={{ 
+          width: "1020px", 
+          height: "100px", 
+          padding: "0 40px",
+          border: `1px solid ${brandColor}20`
         }}
-      />
-
-      <div className="flex-1 min-w-0">
-        <RightDetails
-          data={data}
-        />
-      </div>
-    </footer>
+      >
+        <BrandIdentity data={data} textColor={brandColor} />
+        
+        <div className="flex items-center gap-[30px] text-[20px] font-medium text-slate-600">
+          <span className="flex items-center gap-2">
+            <Phone size={20} strokeWidth={1.5} style={{ color: brandColor }} /> {data.phone}
+          </span>
+          <span className="w-[4px] h-[4px] rounded-full bg-slate-300" />
+          <span className="flex items-center gap-2">
+            <Globe size={20} strokeWidth={1.5} style={{ color: brandColor }} /> {data.website}
+          </span>
+        </div>
+      </footer>
+    </div>
   );
 }
 
-/*
-|--------------------------------------------------------------------------
-| MODERN
+/* |--------------------------------------------------------------------------
+| 4. PREMIUM FOOTER (Color Block Split Design)
 |--------------------------------------------------------------------------
 */
-
-function ModernFooter({
-  data,
-  brandColor,
-}) {
+function PremiumFooter({ data, brandColor }) {
   return (
-    <footer
-      className="w-full h-full flex items-center text-white"
-      style={{
-        background:
-          brandColor,
-
-        paddingLeft:
-          FOOTER_CONFIG.paddingX,
-
-        paddingRight:
-          FOOTER_CONFIG.paddingX,
-      }}
-    >
-      <div className="w-[50%]">
-        <LeftBusiness
-          data={data}
-          brandColor={brandColor}
-        />
+    <footer className="w-full h-full flex items-center shadow-xl">
+      {/* Left Accent Block */}
+      <div 
+        className="h-full flex items-center justify-center px-[50px] min-w-[450px]" 
+        style={{ backgroundColor: brandColor }}
+      >
+        <BrandIdentity data={data} textColor="#ffffff" />
       </div>
-
-      <div className="flex-1">
-        <div
-          className="grid grid-cols-2"
-          style={{
-            gap:
-              FOOTER_CONFIG.details
-                .gap,
-
-            fontSize:
-              FOOTER_CONFIG.details
-                .fontSize,
-          }}
-        >
-          <div className="truncate">
-            ✉️ {data.email}
-          </div>
-
-          <div className="font-extrabold truncate">
-            📞 {data.phone}
-          </div>
-
-          <div className="col-span-2 truncate">
-            🌐 {data.website}
-          </div>
+      
+      {/* Right Dark Block */}
+      <div className="flex-1 h-full flex items-center justify-end px-[50px] bg-slate-900 text-white">
+        <div className="flex flex-col gap-[8px] text-[20px] font-medium opacity-90 text-right">
+          <span className="flex items-center justify-end gap-3">
+            {data.phone} <Phone size={20} strokeWidth={1.5} className="opacity-50" />
+          </span>
+          <span className="flex items-center justify-end gap-3">
+            {data.website} <Globe size={20} strokeWidth={1.5} className="opacity-50" />
+          </span>
         </div>
       </div>
     </footer>
   );
 }
 
-/*
-|--------------------------------------------------------------------------
-| COMPACT
-|--------------------------------------------------------------------------
-*/
-
-function CompactFooter({
-  data,
-  brandColor,
-}) {
-  return (
-    <footer
-      className="w-full h-full flex items-center text-white"
-      style={{
-        background:
-          brandColor,
-
-        paddingLeft:
-          FOOTER_CONFIG.paddingX,
-
-        paddingRight:
-          FOOTER_CONFIG.paddingX,
-      }}
-    >
-      <div className="w-[47%]">
-        <LeftBusiness
-          data={data}
-          brandColor={brandColor}
-        />
-      </div>
-
-      <div className="flex-1">
-        <RightDetails
-          data={data}
-        />
-      </div>
-    </footer>
-  );
-}
-
-/*
-|--------------------------------------------------------------------------
-| PREMIUM
+/* |--------------------------------------------------------------------------
+| 5. DARK FOOTER (Glowing Tech Aesthetic)
 |--------------------------------------------------------------------------
 */
-
-function PremiumFooter({
-  data,
-  brandColor,
-}) {
+function DarkFooter({ data, brandColor }) {
   return (
     <footer
-      className="w-full h-full flex items-center text-white"
-      style={{
-        background:
-          brandColor,
-
-        paddingLeft:
-          FOOTER_CONFIG.paddingX,
-
-        paddingRight:
-          FOOTER_CONFIG.paddingX,
-      }}
+      className="w-full h-full flex items-center justify-between bg-[#0f172a] text-white relative overflow-hidden"
+      style={{ padding: "0 60px" }}
     >
-      <div className="w-[54%]">
-        <LeftBusiness
-          data={data}
-          brandColor={brandColor}
-          showCategory
-        />
-      </div>
-
-      <div className="flex-1">
-        <RightDetails
-          data={data}
-        />
-      </div>
-    </footer>
-  );
-}
-
-/*
-|--------------------------------------------------------------------------
-| DARK
-|--------------------------------------------------------------------------
-*/
-
-function DarkFooter({
-  data,
-}) {
-  return (
-    <footer
-      className="w-full h-full flex items-center bg-slate-950 text-white"
-      style={{
-        paddingLeft:
-          FOOTER_CONFIG.paddingX,
-
-        paddingRight:
-          FOOTER_CONFIG.paddingX,
-      }}
-    >
-      <div className="w-[52%]">
-        <LeftBusiness
-          data={data}
-          brandColor="#0f172a"
-        />
-      </div>
-
-      <div
-        style={{
-          width: 1,
-          height:
-            FOOTER_CONFIG.divider
-              .height,
-
-          background:
-            "rgba(255,255,255,.15)",
-
-          marginLeft:
-            FOOTER_CONFIG.divider
-              .margin,
-
-          marginRight:
-            FOOTER_CONFIG.divider
-              .margin,
-        }}
+      {/* Subtle background glow effect using the brand color */}
+      <div 
+        className="absolute left-0 bottom-0 w-[400px] h-[400px] rounded-full blur-[100px] opacity-20 pointer-events-none" 
+        style={{ backgroundColor: brandColor }} 
       />
+      
+      <div className="relative z-10">
+         <BrandIdentity data={data} textColor="#ffffff" />
+      </div>
 
-      <div className="flex-1">
-        <RightDetails
-          data={data}
-        />
+      <div className="relative z-10 flex items-center gap-[40px] text-[20px] font-medium text-slate-300">
+         <div className="flex flex-col gap-1">
+            <span className="text-[14px] tracking-wider opacity-50">Call Us</span>
+            <span className="flex items-center gap-2 text-white">
+              <Phone size={18} strokeWidth={1.5} style={{ color: brandColor }} /> {data.phone}
+            </span>
+         </div>
+         <div className="w-[1px] h-[45px] bg-slate-700" />
+         <div className="flex flex-col gap-1">
+            <span className="text-[14px] tracking-wider opacity-50">Visit Website</span>
+            <span className="flex items-center gap-2 text-white">
+              <Globe size={18} strokeWidth={1.5} style={{ color: brandColor }} /> {data.website}
+            </span>
+         </div>
       </div>
     </footer>
   );
 }
 
-/*
-|--------------------------------------------------------------------------
-| MAIN
+/* |--------------------------------------------------------------------------
+| MAIN EXPORT
 |--------------------------------------------------------------------------
 */
-
 export default function FooterDesigns({
   style = "classic",
   business,
   brandColor = "#3182ce",
 }) {
-  const data =
-    getBusinessData(
-      business
-    );
+  const data = getBusinessData(business);
 
   switch (style) {
     case "modern":
-      return (
-        <ModernFooter
-          data={data}
-          brandColor={brandColor}
-        />
-      );
-
+      return <ModernFooter data={data} brandColor={brandColor} />;
     case "compact":
-      return (
-        <CompactFooter
-          data={data}
-          brandColor={brandColor}
-        />
-      );
-
+      return <CompactFooter data={data} brandColor={brandColor} />;
     case "premium":
-      return (
-        <PremiumFooter
-          data={data}
-          brandColor={brandColor}
-        />
-      );
-
+      return <PremiumFooter data={data} brandColor={brandColor} />;
     case "dark":
-      return (
-        <DarkFooter
-          data={data}
-        />
-      );
-
+      return <DarkFooter data={data} brandColor={brandColor} />;
     default:
-      return (
-        <ClassicFooter
-          data={data}
-          brandColor={brandColor}
-        />
-      );
+      return <ClassicFooter data={data} brandColor={brandColor} />;
   }
 }
