@@ -248,12 +248,13 @@ export default function BrandPostPage() {
     setTimeout(() => setBackgroundLoading(false), 3000); // Failsafe
   }
 
-  async function generateNewPost() {
+async function generateNewPost() {
     if (!business?.id) return;
     try {
       setGenerating(true);
       setError("");
       setMessage("");
+      
       const response = await fetch("/api/brandpost/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -266,15 +267,22 @@ export default function BrandPostPage() {
           settings: { footerStyle, overlayOpacity, accentColor: themeColor },
         }),
       });
+      
       const data = await response.json();
       if (!response.ok || !data?.success) throw new Error(data?.error || "Post generation failed.");
 
-      const refreshed = await fetchPosts(business.id);
-      setPosts(refreshed);
-      setSelectedIndex(refreshed.length - 1);
+      // THE FIX IS HERE 👇
+      // Instead of fetching from the empty database, push the Mock Post directly into the UI
+      setPosts((previousPosts) => {
+        const updatedPosts = [...previousPosts, data.post];
+        setSelectedIndex(updatedPosts.length - 1); // Auto-select the new post
+        return updatedPosts;
+      });
+
       setLocalBackgroundUrl("");
       setCustomBackgroundKey("");
-      setMessage(`Post ${refreshed.length} generated successfully.`);
+      setMessage(`Post generated successfully.`);
+      
     } catch (err) {
       console.error("GENERATE NEW POST ERROR:", err);
       setError(err?.message || "Unable to generate post.");
@@ -299,13 +307,17 @@ export default function BrandPostPage() {
           settings: { footerStyle, overlayOpacity, accentColor: themeColor },
         }),
       });
+      
       const data = await response.json();
       if (!response.ok || !data?.success) throw new Error(data?.error || "Regeneration failed.");
 
-      const refreshed = await fetchPosts(business.id);
-      setPosts(refreshed);
-      const newIndex = refreshed.findIndex((post) => Number(post.postNumber) === Number(currentPost.postNumber));
-      if (newIndex >= 0) setSelectedIndex(newIndex);
+      // THE FIX IS HERE 👇
+      setPosts((previousPosts) => {
+        const updatedPosts = [...previousPosts];
+        updatedPosts[selectedIndex] = data.post; // Replace the current post with the new mock post
+        return updatedPosts;
+      });
+
       setMessage("Post regenerated successfully.");
     } catch (err) {
       setError(err?.message || "Unable to regenerate post.");
