@@ -1,25 +1,20 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, Save, Download } from "lucide-react";
-
-const PRESETS = [
-  { id: "classic", name: "Classic" },
-  { id: "modern", name: "Modern" },
-  { id: "elegant", name: "Elegant" },
-  { id: "dark-luxury", name: "Dark Luxury" },
-  { id: "minimal", name: "Minimal" },
-  { id: "premium", name: "Premium" },
-  { id: "cafe", name: "Cafe" },
-  { id: "restaurant", name: "Restaurant" },
-];
+import { Plus, Trash2, Save, Download, CheckCircle2, AlertCircle } from "lucide-react";
+import MenuThemeSelector from "@/app/(dashboard)/components/MenuThemeSelector";
+import MenuPreview from "@/app/(dashboard)/components/MenuPreview";
+import { getNormalizedThemeId } from "@/app/(dashboard)/components/themes/themeConfig";
 
 export default function MenuBuilder() {
-  const [theme, setTheme] = useState("classic");
+  const [theme, setTheme] = useState("classic-minimal");
   const [businessName, setBusinessName] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [flatItems, setFlatItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState(null);
+  const [deleteCategoryTarget, setDeleteCategoryTarget] = useState(null);
 
   useEffect(() => {
     fetch("/api/business/menu")
@@ -30,7 +25,7 @@ export default function MenuBuilder() {
         return res.json();
       })
       .then((data) => {
-        setTheme(data.theme || "classic");
+        setTheme(getNormalizedThemeId(data.theme));
         setBusinessName(data.businessName || "");
         setLogoUrl(data.logoUrl || "");
         setFlatItems(data.menus || []);
@@ -134,7 +129,23 @@ export default function MenuBuilder() {
     );
   };
 
+  const handleDeleteCategoryClick = (category) => {
+    setDeleteCategoryTarget(category);
+  };
+
+  const handleConfirmDeleteCategory = () => {
+    if (!deleteCategoryTarget) return;
+    setFlatItems((prev) =>
+      prev.filter((item) => item.menuId !== deleteCategoryTarget.menuId),
+    );
+    setDeleteCategoryTarget(null);
+  };
+
   const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    setSaveStatus(null);
+
     try {
       const res = await fetch("/api/business/menu", {
         method: "POST",
@@ -147,13 +158,23 @@ export default function MenuBuilder() {
         }),
       });
 
+      const data = await res.json();
+
       if (!res.ok) {
-        throw new Error("Failed to save menu");
+        throw new Error(data.error || "Failed to save menu");
       }
 
-      console.log("Menu saved successfully");
+      setSaveStatus({ type: "success", message: "Menu saved successfully!" });
+      setTimeout(() => setSaveStatus(null), 3500);
     } catch (error) {
       console.error("Failed to save menu:", error);
+      setSaveStatus({
+        type: "error",
+        message: error.message || "Failed to save menu",
+      });
+      setTimeout(() => setSaveStatus(null), 5000);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -162,147 +183,194 @@ export default function MenuBuilder() {
   };
 
   if (loading) {
-    return <div className="p-8 text-center">Loading Menu Builder...</div>;
+    return (
+      <div className="p-8 text-center text-sm font-medium text-slate-500">
+        Loading Menu Builder...
+      </div>
+    );
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-8">
-      {/* HEADER */}
-      <div className="flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center border-b pb-4">
-        <div>
-          <h1 className="text-2xl font-bold">Dynamic Menu Builder</h1>
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+      {/* PRINT STYLES */}
+      <style>{`
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 0;
+          }
+          html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          body * {
+            visibility: hidden !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+          .print-area, .print-area * {
+            visibility: visible !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          .print-area {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+            background: transparent !important;
+          }
+          .a4-page {
+            position: relative !important;
+            width: 210mm !important;
+            height: 297mm !important;
+            max-height: 297mm !important;
+            page-break-after: always !important;
+            break-after: page !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            margin: 0 auto !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            overflow: hidden !important;
+          }
+        }
+      `}</style>
 
+      {/* DASHBOARD HEADER */}
+      <div className="flex flex-col sm:flex-row justify-between gap-3 items-start sm:items-center border-b border-slate-200 pb-4 no-print">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
+            Dynamic Menu Builder
+          </h1>
           {businessName && (
-            <p className="text-sm text-gray-500 mt-1">{businessName}</p>
+            <p className="text-xs text-slate-500 font-normal mt-0.5">
+              {businessName}
+            </p>
           )}
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={handleSave}
-            className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition"
+            disabled={saving}
+            className="flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Save size={18} />
-            Save Menu
+            <Save size={15} />
+            {saving ? "Saving..." : "Save Menu"}
           </button>
 
           <button
             onClick={handleDownloadPdf}
-            className="flex items-center gap-2 border px-4 py-2 rounded-lg hover:bg-gray-50 transition"
+            className="flex items-center gap-1.5 border border-slate-200 text-slate-700 bg-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-slate-50 transition"
           >
-            <Download size={18} />
+            <Download size={15} />
             Download PDF
           </button>
         </div>
       </div>
 
-      {/* PRESETS */}
-      <div className="space-y-3">
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">
-          Select Menu Design
-        </h2>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-          {PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => setTheme(preset.id)}
-              className={`p-4 rounded-xl border text-center transition-all ${
-                theme === preset.id
-                  ? "border-black ring-2 ring-black bg-gray-50 font-bold"
-                  : "border-gray-200 hover:border-gray-400"
-              }`}
-            >
-              <div className="text-sm">{preset.name}</div>
-
-              {theme === preset.id && (
-                <span className="text-xs text-black mt-1 block">
-                  ✓ Selected
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
+      {/* THEME SELECTOR */}
+      <div className="no-print">
+        <MenuThemeSelector selectedTheme={theme} onSelectTheme={setTheme} />
       </div>
 
-      {/* MAIN CONTENT */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* EDITOR */}
-        <div className="space-y-6 bg-white p-6 rounded-xl border shadow-sm">
-          <div className="flex justify-between items-center">
+      {/* MAIN CONTENT GRID */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        {/* COMPACT EDITOR */}
+        <div className="space-y-4 bg-white p-5 rounded-lg border border-slate-200 shadow-2xs no-print">
+          <div className="flex justify-between items-center pb-2 border-b border-slate-100">
             <div>
-              <h3 className="font-semibold text-lg">Menu Categories & Items</h3>
-
-              <p className="text-xs text-gray-500 mt-1">
-                Add menus and submenu items dynamically.
+              <h2 className="font-semibold text-sm text-slate-900">
+                Menu Categories & Items
+              </h2>
+              <p className="text-xs text-slate-500 font-normal">
+                Add and manage menu items dynamically.
               </p>
             </div>
 
             <button
               onClick={handleAddMenu}
-              className="flex items-center gap-1 text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 transition"
+              className="flex items-center gap-1 text-xs font-medium bg-slate-900 text-white px-3 py-1.5 rounded-md hover:bg-slate-800 transition"
             >
-              <Plus size={16} />
-              Add Menu
+              <Plus size={14} />
+              Add Category
             </button>
           </div>
 
           {/* EMPTY STATE */}
           {categories.length === 0 && (
-            <div className="border border-dashed rounded-xl p-10 text-center">
-              <h4 className="font-semibold text-gray-700">Create Your Menu</h4>
-
-              <p className="text-sm text-gray-500 mt-2">
-                Start adding categories and items to build your digital menu.
+            <div className="border border-dashed border-slate-200 rounded-lg p-8 text-center bg-slate-50/50">
+              <h3 className="font-medium text-sm text-slate-700">
+                Create Your Menu
+              </h3>
+              <p className="text-xs text-slate-500 mt-1 font-normal">
+                Start adding categories and items to build your digital A4 menu.
               </p>
-
               <button
                 onClick={handleAddMenu}
-                className="mt-5 inline-flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg"
+                className="mt-4 inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-md"
               >
-                <Plus size={17} />
-                Add Menu
+                <Plus size={15} />
+                Add Category
               </button>
             </div>
           )}
 
-          {/* CATEGORIES */}
-          <div className="space-y-6">
+          {/* CATEGORIES LIST */}
+          <div className="space-y-4">
             {categories.map((category) => (
               <div
                 key={category.menuId}
-                className="border p-4 rounded-lg space-y-4 bg-gray-50/50"
+                className="border border-slate-200 rounded-lg p-3.5 space-y-3 bg-slate-50/40"
               >
                 {/* CATEGORY HEADER */}
-                <div className="flex justify-between items-center gap-3">
+                <div className="flex items-center justify-between gap-3 pb-2 border-b border-slate-200/80">
                   <input
                     type="text"
                     value={category.menuName}
                     onChange={(e) =>
                       handleUpdateMenuName(category.menuId, e.target.value)
                     }
-                    className="font-bold bg-transparent border-b border-gray-300 focus:outline-none focus:border-black pb-1 flex-1"
-                    placeholder="Menu Name"
+                    className="font-semibold text-slate-800 text-sm bg-transparent focus:outline-none focus:border-slate-900 pb-0.5 border-b border-transparent flex-1"
+                    placeholder="Category Name"
                   />
 
-                  <button
-                    onClick={() =>
-                      handleAddSubmenu(category.menuId, category.menuName)
-                    }
-                    className="text-xs flex items-center gap-1 text-blue-600 hover:underline whitespace-nowrap"
-                  >
-                    <Plus size={14} />
-                    Add Submenu
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() =>
+                        handleAddSubmenu(category.menuId, category.menuName)
+                      }
+                      className="text-xs font-medium flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 px-2 py-1 rounded transition"
+                    >
+                      <Plus size={13} />
+                      Add Item
+                    </button>
+
+                    <button
+                      onClick={() => handleDeleteCategoryClick(category)}
+                      className="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition"
+                      title="Delete Category"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </div>
 
                 {/* ITEMS */}
-                <div className="space-y-3 pl-2">
+                <div className="space-y-2">
                   {category.items.map((item) => (
                     <div
                       key={item.submenuId}
-                      className="bg-white p-3 rounded-lg border space-y-2"
+                      className="bg-white p-2.5 rounded-md border border-slate-200/80 space-y-1.5"
                     >
                       <div className="flex items-center gap-2">
                         <input
@@ -316,35 +384,38 @@ export default function MenuBuilder() {
                               e.target.value,
                             )
                           }
-                          className="flex-1 text-sm border-none focus:outline-none"
+                          className="flex-1 text-xs font-medium text-slate-800 border-none focus:outline-none bg-transparent"
                           placeholder="Item Name"
                         />
 
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={item.price}
-                          onChange={(e) =>
-                            handleUpdateItem(
-                              category.menuId,
-                              item.submenuId,
-                              "price",
-                              e.target.value,
-                            )
-                          }
-                          className="w-24 text-sm border-none focus:outline-none text-right"
-                          placeholder="Price"
-                        />
+                        <div className="flex items-center gap-1 text-xs text-slate-500 font-medium bg-slate-50 px-2 py-1 rounded border border-slate-200">
+                          <span>₹</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={item.price}
+                            onChange={(e) =>
+                              handleUpdateItem(
+                                category.menuId,
+                                item.submenuId,
+                                "price",
+                                e.target.value,
+                              )
+                            }
+                            className="w-16 text-right text-xs font-medium text-slate-800 bg-transparent border-none focus:outline-none"
+                            placeholder="0.00"
+                          />
+                        </div>
 
                         <button
                           onClick={() =>
                             handleDeleteItem(category.menuId, item.submenuId)
                           }
-                          className="text-red-500 hover:text-red-700 p-1"
+                          className="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition"
                           title="Delete item"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={14} />
                         </button>
                       </div>
 
@@ -359,8 +430,8 @@ export default function MenuBuilder() {
                             e.target.value,
                           )
                         }
-                        className="w-full text-xs text-gray-500 border-none focus:outline-none"
-                        placeholder="Description (optional)"
+                        className="w-full text-[11px] text-slate-500 border-none focus:outline-none font-normal placeholder:text-slate-400"
+                        placeholder="Item description (optional)"
                       />
                     </div>
                   ))}
@@ -370,84 +441,68 @@ export default function MenuBuilder() {
           </div>
         </div>
 
-        {/* LIVE PREVIEW */}
-        <div
-          className={`p-8 rounded-xl border shadow-sm flex flex-col justify-between theme-${theme} bg-white print-area`}
-        >
-          <div>
-            {/* BUSINESS HEADER */}
-            <div className="text-center pb-8 border-b mb-6">
-              {logoUrl && (
-                <img
-                  src={logoUrl}
-                  alt={businessName || "Business Logo"}
-                  className="h-20 w-20 object-contain mx-auto mb-4"
-                />
-              )}
-
-              <h2 className="text-3xl font-serif tracking-wide">
-                {businessName || "My Business"}
-              </h2>
-
-              <p className="text-xs uppercase tracking-widest text-gray-400 mt-1">
-                Digital Menu
-              </p>
-            </div>
-
-            {/* TWO COLUMN MENU */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-              {categories.map((category) => (
-                <div
-                  key={category.menuId}
-                  className="space-y-3 break-inside-avoid"
-                >
-                  <h4 className="font-bold border-b pb-1 uppercase text-sm tracking-wider">
-                    {category.menuName}
-                  </h4>
-
-                  <div className="space-y-3">
-                    {category.items.map((item) => (
-                      <div
-                        key={item.submenuId}
-                        className="flex justify-between items-baseline text-sm"
-                      >
-                        <div className="pr-3">
-                          <span className="font-medium block">
-                            {item.submenuName}
-                          </span>
-
-                          {item.description && (
-                            <span className="text-xs text-gray-400 block mt-0.5">
-                              {item.description}
-                            </span>
-                          )}
-                        </div>
-
-                        <span className="text-gray-600 whitespace-nowrap">
-                          ₹{item.price}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* LOGO AT END */}
-          <div className="mt-16 pt-8 border-t flex flex-col items-center justify-center text-center space-y-2">
-            {logoUrl && (
-              <img
-                src={logoUrl}
-                alt={businessName || "Business Logo"}
-                className="h-16 w-16 object-contain"
-              />
-            )}
-
-            <span className="font-semibold text-sm">{businessName}</span>
-          </div>
+        {/* MINIMAL PREVIEW CONTAINER */}
+        <div className="w-full">
+          <MenuPreview
+            themeId={theme}
+            businessName={businessName}
+            logoUrl={logoUrl}
+            categories={categories}
+          />
         </div>
       </div>
+
+      {/* CONFIRMATION DIALOG FOR CATEGORY DELETION */}
+      {deleteCategoryTarget && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
+          <div className="bg-white rounded-lg max-w-sm w-full p-5 space-y-3 shadow-lg border border-slate-200">
+            <h3 className="font-semibold text-base text-slate-900">
+              Delete Category?
+            </h3>
+            <p className="text-xs text-slate-600 font-normal leading-relaxed">
+              Are you sure you want to delete{" "}
+              <strong className="font-semibold text-slate-800">
+                "{deleteCategoryTarget.menuName}"
+              </strong>
+              ? This will also remove all items inside this category.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => setDeleteCategoryTarget(null)}
+                className="px-3.5 py-1.5 text-xs font-medium border border-slate-200 rounded-md text-slate-700 hover:bg-slate-50 transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmDeleteCategory}
+                className="px-3.5 py-1.5 text-xs font-medium bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* NOTIFICATION TOAST FOR SAVE FEEDBACK */}
+      {saveStatus && (
+        <div className="fixed bottom-6 right-6 z-50 no-print">
+          <div
+            className={`px-4 py-3 rounded-lg shadow-xl text-xs font-medium flex items-center gap-2.5 border ${
+              saveStatus.type === "success"
+                ? "bg-slate-900 text-white border-slate-800"
+                : "bg-red-600 text-white border-red-700"
+            }`}
+          >
+            {saveStatus.type === "success" ? (
+              <CheckCircle2 size={16} className="text-emerald-400" />
+            ) : (
+              <AlertCircle size={16} className="text-white" />
+            )}
+            <span>{saveStatus.message}</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
