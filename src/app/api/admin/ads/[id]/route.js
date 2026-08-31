@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { uploadToR2, deleteFromR2, getBackgroundPublicUrl } from "@/lib/r2";
 import crypto from "crypto";
 
-const MAX_FILE_SIZE = 50 * 1024;
+const MAX_FILE_SIZE = 100 * 1024;
 
 export async function GET(request, { params }) {
   try {
@@ -111,7 +111,7 @@ export async function PUT(request, { params }) {
 
       if (imageFile.size > MAX_FILE_SIZE) {
         return NextResponse.json(
-          { success: false, message: "Image size must be 50 KB or less." },
+          { success: false, message: "Image size must be 100 KB or less." },
           { status: 400 }
         );
       }
@@ -123,26 +123,36 @@ export async function PUT(request, { params }) {
         );
       }
 
+      console.log("[ADS API] Received image:", {
+        name: imageFile?.name,
+        type: imageFile?.type,
+        size: imageFile?.size,
+      });
+
       const ext = imageFile.type === "image/png" ? "png" : "jpg";
       const buffer = Buffer.from(await imageFile.arrayBuffer());
-      const fileUid = crypto.randomUUID();
-      const newKey = `brandsync-posts/brandsync-Ads/${fileUid}.${ext}`;
 
-      newUploadedKey = newKey;
+      console.log("[ADS API] Buffer size:", buffer.length);
+
+      const fileUid = crypto.randomUUID();
+      const uploadKey = `brandsync-Ads/${fileUid}.${ext}`;
+      const dbKey = `brandsync-posts/brandsync-Ads/${fileUid}.${ext}`;
+
+      newUploadedKey = uploadKey;
 
       await uploadToR2({
-        key: newKey,
+        key: uploadKey,
         body: buffer,
         contentType: imageFile.type,
         cacheControl: "public, max-age=31536000",
       });
 
-      imageUrl = getBackgroundPublicUrl(newKey);
-      imageR2Key = newKey;
-    }
+      imageUrl = getBackgroundPublicUrl(dbKey);
+      imageR2Key = dbKey;
 
-    console.log("[R2 ADS] imageR2Key:", imageR2Key);
-    console.log("[R2 ADS] imageUrl:", imageUrl);
+      console.log("[ADS R2] Key:", dbKey);
+      console.log("[ADS R2] Generated URL:", imageUrl);
+    }
 
     let updatedAd;
     try {
@@ -161,6 +171,12 @@ export async function PUT(request, { params }) {
         .returning();
 
       updatedAd = updated;
+
+      console.log("[ADS DB] Saved advertisement:", {
+        id: updatedAd.id,
+        imageUrl: updatedAd.imageUrl,
+        imageR2Key: updatedAd.imageR2Key,
+      });
     } catch (dbError) {
       if (newUploadedKey) {
         try {

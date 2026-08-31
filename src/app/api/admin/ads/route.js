@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { uploadToR2, deleteFromR2, getBackgroundPublicUrl } from "@/lib/r2";
 import crypto from "crypto";
 
-const MAX_FILE_SIZE = 50 * 1024; // 50 KB
+const MAX_FILE_SIZE = 100 * 1024; // 100 KB
 
 export async function GET(request) {
   try {
@@ -65,28 +65,38 @@ export async function POST(request) {
 
     if (imageFile.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { success: false, message: "Image size must be 50 KB or less." },
+        { success: false, message: "Image size must be 100 KB or less." },
         { status: 400 }
       );
     }
 
+    console.log("[ADS API] Received image:", {
+      name: imageFile?.name,
+      type: imageFile?.type,
+      size: imageFile?.size,
+    });
+
     const ext = imageFile.type === "image/png" ? "png" : "jpg";
     const buffer = Buffer.from(await imageFile.arrayBuffer());
-    const fileUid = crypto.randomUUID();
-    const key = `brandsync-posts/brandsync-Ads/${fileUid}.${ext}`;
+    
+    console.log("[ADS API] Buffer size:", buffer.length);
 
-    uploadedKey = key;
+    const fileUid = crypto.randomUUID();
+    const uploadKey = `brandsync-Ads/${fileUid}.${ext}`;
+    const dbKey = `brandsync-posts/brandsync-Ads/${fileUid}.${ext}`;
+
+    uploadedKey = uploadKey;
 
     await uploadToR2({
-      key,
+      key: uploadKey,
       body: buffer,
       contentType: imageFile.type,
       cacheControl: "public, max-age=31536000",
     });
 
-    const imageUrl = getBackgroundPublicUrl(key);
-    console.log("[R2 ADS] imageR2Key:", key);
-    console.log("[R2 ADS] imageUrl:", imageUrl);
+    const imageUrl = getBackgroundPublicUrl(dbKey);
+    console.log("[ADS R2] Key:", dbKey);
+    console.log("[ADS R2] Generated URL:", imageUrl);
 
     let newAd;
     try {
@@ -96,12 +106,18 @@ export async function POST(request) {
           title: title.trim(),
           description: description ? description.trim() : null,
           imageUrl,
-          imageR2Key: key,
+          imageR2Key: dbKey,
           href: href ? href.trim() : null,
           status,
         })
         .returning();
       newAd = inserted;
+
+      console.log("[ADS DB] Saved advertisement:", {
+        id: newAd.id,
+        imageUrl: newAd.imageUrl,
+        imageR2Key: newAd.imageR2Key,
+      });
     } catch (dbError) {
       if (uploadedKey) {
         try {

@@ -4,12 +4,83 @@ import React, { useState, useEffect, useRef } from "react";
 import { Plus, Edit, Trash2, X, AlertCircle, Loader2, UploadCloud } from "lucide-react";
 import toast from "react-hot-toast";
 
-const MAX_FILE_SIZE = 50 * 1024; // 50 KB
+const MAX_FILE_SIZE = 100 * 1024; // 100 KB
+
+const compressImage = (file, maxSizeBytes = 100 * 1024) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let width = img.width;
+        let height = img.height;
+
+        const MAX_DIM = 1200;
+        if (width > MAX_DIM || height > MAX_DIM) {
+          if (width > height) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+
+        let quality = 0.9;
+
+        const tryCompress = (q) => {
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) {
+                reject(new Error("Canvas compression failed"));
+                return;
+              }
+              if (blob.size <= maxSizeBytes || q <= 0.1) {
+                const originalName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+                const compressedFile = new File([blob], `${originalName}_compressed.jpg`, {
+                  type: "image/jpeg",
+                  lastModified: Date.now(),
+                });
+                resolve(compressedFile);
+              } else {
+                if (q > 0.3) {
+                  tryCompress(q - 0.15);
+                } else {
+                  width = Math.round(width * 0.8);
+                  height = Math.round(height * 0.8);
+                  canvas.width = width;
+                  canvas.height = height;
+                  ctx.drawImage(img, 0, 0, width, height);
+                  tryCompress(0.7);
+                }
+              }
+            },
+            "image/jpeg",
+            q
+          );
+        };
+
+        tryCompress(quality);
+      };
+      img.onerror = (err) => reject(err);
+    };
+    reader.onerror = (err) => reject(err);
+  });
+};
 
 export default function AdvertisementsSection() {
   const [ads, setAds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [compressing, setCompressing] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAd, setEditingAd] = useState(null);
@@ -87,27 +158,43 @@ export default function AdvertisementsSection() {
     setImagePreview("");
   };
 
-  const processFile = (file) => {
+  const processFile = async (file) => {
     setErrorMsg("");
     if (!file) return;
 
-    if (file.type !== "image/png" && file.type !== "image/jpeg") {
+    if (file.type !== "image/png" && file.type !== "image/jpeg" && file.type !== "image/jpg") {
       setErrorMsg("Only PNG, JPG or JPEG images are allowed.");
       setImageFile(null);
       setImagePreview(editingAd ? editingAd.imageUrl : "");
       return;
     }
 
-    if (file.size > MAX_FILE_SIZE) {
-      setErrorMsg("Image size must be 50 KB or less.");
+    console.log("[ADS COMPRESSION] Original:", {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    });
+
+    setCompressing(true);
+    try {
+      const compressed = await compressImage(file, MAX_FILE_SIZE);
+      setImageFile(compressed);
+      const objectUrl = URL.createObjectURL(compressed);
+      setImagePreview(objectUrl);
+
+      console.log("[ADS COMPRESSION] Final:", {
+        name: compressed.name,
+        type: compressed.type,
+        size: compressed.size,
+      });
+    } catch (err) {
+      console.error("Compression error:", err);
+      setErrorMsg("Failed to compress image.");
       setImageFile(null);
       setImagePreview(editingAd ? editingAd.imageUrl : "");
-      return;
+    } finally {
+      setCompressing(false);
     }
-
-    setImageFile(file);
-    const objectUrl = URL.createObjectURL(file);
-    setImagePreview(objectUrl);
   };
 
   const handleImageChange = (e) => {
@@ -137,19 +224,30 @@ export default function AdvertisementsSection() {
       return;
     }
 
+    if (compressing) {
+      setErrorMsg("Image is still compressing, please wait...");
+      return;
+    }
+
     if (imageFile) {
-      if (imageFile.type !== "image/png" && imageFile.type !== "image/jpeg") {
+      if (imageFile.type !== "image/png" && imageFile.type !== "image/jpeg" && imageFile.type !== "image/jpg") {
         setErrorMsg("Only PNG, JPG or JPEG images are allowed.");
         return;
       }
       if (imageFile.size > MAX_FILE_SIZE) {
-        setErrorMsg("Image size must be 50 KB or less.");
+        setErrorMsg("Image size must be 100 KB or less.");
         return;
       }
     }
 
     setSubmitting(true);
     try {
+      console.log("[ADS UPLOAD] Sending:", {
+        name: imageFile?.name,
+        type: imageFile?.type,
+        size: imageFile?.size,
+      });
+
       const formData = new FormData();
       formData.append("title", title);
       formData.append("description", description);
@@ -461,18 +559,17 @@ export default function AdvertisementsSection() {
                       inputRef.current?.click();
                     }
                   }}
-                  tabIndex={0}
-                  className={`w-full min-h-[160px] border-2 border-dashed rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
+                  tabIndex={0}                  className={`w-full min-h-[160px] border-2 border-dashed rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
                     isDragging
                       ? "border-blue-500 bg-blue-50/30"
                       : "border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 bg-white"
                   }`}
-                  aria-label="Upload advertisement image. PNG, JPG or JPEG format, maximum 50 KB size limit."
+                  aria-label="Upload advertisement image. PNG, JPG or JPEG format, auto-compressed to 100 KB or less."
                 >
                   <input
                     type="file"
                     ref={inputRef}
-                    accept="image/png,image/jpeg"
+                    accept="image/png,image/jpeg,image/jpg"
                     onChange={handleImageChange}
                     className="hidden"
                   />
@@ -490,7 +587,7 @@ export default function AdvertisementsSection() {
                         </p>
                         {imageFile && (
                           <p className="text-slate-400 mt-0.5">
-                            {(imageFile.size / 1024).toFixed(1)} KB
+                            {(imageFile.size / 1024).toFixed(1)} KB {compressing && "(Compressing...)"}
                           </p>
                         )}
                       </div>
@@ -500,7 +597,8 @@ export default function AdvertisementsSection() {
                           e.stopPropagation();
                           inputRef.current?.click();
                         }}
-                        className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border border-slate-200/50"
+                        disabled={compressing}
+                        className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border border-slate-200/50 disabled:opacity-50"
                       >
                         Change Image
                       </button>
@@ -515,26 +613,26 @@ export default function AdvertisementsSection() {
                     </div>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-400 text-center">PNG, JPG or JPEG • Maximum 50 KB</p>
+                <p className="text-[11px] text-slate-400 text-center">PNG, JPG or JPEG • Auto-compressed to 100 KB or less</p>
               </div>
-
+ 
               {/* Form Buttons */}
               <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={closeModal}
-                  disabled={submitting}
-                  className="w-full sm:w-auto px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors text-center cursor-pointer"
+                  disabled={submitting || compressing}
+                  className="w-full sm:w-auto px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors text-center cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || compressing}
                   className="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
                 >
-                  {submitting && <Loader2 size={16} className="animate-spin" />}
-                  {editingAd ? "Update Advertisement" : "Create Advertisement"}
+                  {(submitting || compressing) && <Loader2 size={16} className="animate-spin" />}
+                  {compressing ? "Compressing..." : (editingAd ? "Update Advertisement" : "Create Advertisement")}
                 </button>
               </div>
             </form>
