@@ -11,6 +11,8 @@ import {
   jsonb,
   date,
   real,
+  serial,
+  decimal,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("user", {
@@ -548,6 +550,7 @@ export const menus = pgTable("menus", {
   submenuName: varchar("submenu_name", { length: 255 }).notNull(),
   price: decimal("price", { precision: 10, scale: 2 }).notNull(),
   description: text("description"),
+  theme: varchar("theme", { length: 50 }).default("classic-minimal"),
   isAvailable: boolean("is_available").default(true).notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),

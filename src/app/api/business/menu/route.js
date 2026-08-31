@@ -6,6 +6,24 @@ import { auth } from "@/auth";
 
 export const dynamic = "force-dynamic";
 
+const LEGACY_MAP = {
+  classic: "classic-minimal",
+  minimal: "classic-minimal",
+  restaurant: "classic-minimal",
+  elegant: "lavender-elegance",
+  modern: "botanical-teal",
+  cafe: "botanical-teal",
+  "dark-luxury": "obsidian-gold",
+  premium: "obsidian-gold",
+};
+
+function normalizeTheme(id) {
+  if (!id) return "classic-minimal";
+  const validThemes = ["classic-minimal", "lavender-elegance", "botanical-teal", "obsidian-gold"];
+  if (validThemes.includes(id)) return id;
+  return LEGACY_MAP[id] || "classic-minimal";
+}
+
 // GET - Fetch current business menu
 export async function GET() {
   try {
@@ -39,9 +57,12 @@ export async function GET() {
       .from(menus)
       .where(eq(menus.businessId, business.id));
 
+    const rawTheme = items.find((i) => i.theme)?.theme;
+    const savedTheme = normalizeTheme(rawTheme);
+
     return NextResponse.json({
-      theme: "classic",
-      businessName: business.name || "",
+      theme: savedTheme,
+      businessName: business.businessName || business.name || "",
       logoUrl: business.logoUrl || "",
       menus: items,
     });
@@ -49,12 +70,11 @@ export async function GET() {
     console.error("[GET /api/business/menu]", error);
 
     return NextResponse.json(
-      { error: "Failed to load menu" },
+      { error: error.message || "Failed to load menu" },
       { status: 500 }
     );
   }
 }
-
 
 // POST - Save current business menu
 export async function POST(req) {
@@ -86,7 +106,8 @@ export async function POST(req) {
     const businessId = business.id;
 
     // 3. Read request body
-    const { items } = await req.json();
+    const { theme, items } = await req.json();
+    const selectedTheme = normalizeTheme(theme);
 
     // 4. Delete existing menu of THIS business only
     await db
@@ -99,15 +120,16 @@ export async function POST(req) {
         businessId,
         userId: session.user.id,
 
-        menuId: item.menuId,
-        submenuId: item.submenuId,
+        menuId: Number(item.menuId),
+        submenuId: Number(item.submenuId),
 
-        menuName: item.menuName,
-        submenuName: item.submenuName,
+        menuName: String(item.menuName || ""),
+        submenuName: String(item.submenuName || ""),
 
-        price: String(item.price),
+        price: String(item.price || "0.00"),
 
         description: item.description || null,
+        theme: selectedTheme,
 
         isAvailable: item.isAvailable ?? true,
         isActive: item.isActive ?? true,
@@ -121,12 +143,13 @@ export async function POST(req) {
     return NextResponse.json({
       success: true,
       message: "Menu saved successfully",
+      theme: selectedTheme,
     });
   } catch (error) {
     console.error("[POST /api/business/menu]", error);
 
     return NextResponse.json(
-      { error: "Failed to save menu" },
+      { error: error.message || "Failed to save menu" },
       { status: 500 }
     );
   }
