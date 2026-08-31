@@ -319,6 +319,17 @@ useEffect(() => {
             onClose={closeSidebar}
           />
 
+          {/* //changes tp add menu card logic  */}
+          <SidebarLink
+            href="/dashboard/menu"
+            icon={<Megaphone size={18} />}
+            label="Menu Card"
+            active={isActive("/dashboard/menu")}
+            brandColor={themeColor}
+   
+            onClose={closeSidebar}
+          />
+
           <SidebarLink
             href="/dashboard/websitecard"
             icon={<Globe size={18} />}

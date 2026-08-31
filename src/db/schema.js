@@ -10,7 +10,9 @@ import {
   boolean, 
   jsonb,
   date,
-  real 
+  real,
+  serial,
+  decimal
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("user", {
@@ -533,6 +535,24 @@ export const brandsyncAds = pgTable("brandsync_ads", {
   imageR2Key: text("image_r2_key"),
   href: text("href"),
   status: varchar("status", { length: 30 }).default("active").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+
+//Menu card crater table 
+export const menus = pgTable("menus", {
+  id: serial("id").primaryKey(),
+  businessId: integer("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  menuId: integer("menu_id").notNull(),
+  submenuId: integer("submenu_id").notNull(),
+  menuName: varchar("menu_name", { length: 255 }).notNull(),
+  submenuName: varchar("submenu_name", { length: 255 }).notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  description: text("description"),
+  isAvailable: boolean("is_available").default(true).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
