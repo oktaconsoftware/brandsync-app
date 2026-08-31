@@ -271,7 +271,6 @@ export const digitalCardSettings = pgTable("digital_card_settings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Products the business sells (mini-ecommerce; order goes to WhatsApp)
 export const digitalCardProducts = pgTable("digital_card_products", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull(),
@@ -288,7 +287,6 @@ export const digitalCardProducts = pgTable("digital_card_products", {
   createdAt:   timestamp("created_at").defaultNow().notNull(),
 });
 
-// Services the business offers (inquiry → WhatsApp)
 export const digitalCardServices = pgTable("digital_card_services", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull(),
@@ -304,7 +302,6 @@ export const digitalCardServices = pgTable("digital_card_services", {
   createdAt:   timestamp("created_at").defaultNow().notNull(),
 });
 
-// Enquiries / orders placed via the digital card
 export const cardEnquiries = pgTable("card_enquiries", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id).notNull(),
@@ -318,7 +315,6 @@ export const cardEnquiries = pgTable("card_enquiries", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-/* ---- RICH CONTENT: Gallery, Team, Offers, FAQs ---- */
 export const digitalGallery = pgTable("digital_gallery", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull(),
@@ -363,6 +359,201 @@ export const digitalFaqs = pgTable("digital_faqs", {
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+
+export const ecommerceStores = pgTable("ecommerce_stores", {
+  id: integer("id")
+    .primaryKey()
+    .generatedByDefaultAsIdentity(),
+
+  businessId: integer("business_id")
+    .references(() => businesses.id, {
+      onDelete: "cascade",
+    })
+    .notNull()
+    .unique(),
+
+  storeName: varchar("store_name", {
+    length: 200,
+  }).notNull(),
+
+  storeSlug: varchar("store_slug", {
+    length: 160,
+  }).notNull().unique(),
+
+  storeType: varchar("store_type", {
+    length: 30,
+  })
+    .default("product")
+    .notNull(),
+  // product | service | both
+
+  logoUrl: text("logo_url"),
+
+  primaryColor: varchar("primary_color", {
+    length: 10,
+  }).default("#3956BC"),
+
+  accentColor: varchar("accent_color", {
+    length: 10,
+  }).default("#f59e0b"),
+
+  heroHeadline: text("hero_headline"),
+
+  heroSubline: text("hero_subline"),
+
+  heroImageUrl: text("hero_image_url"),
+
+  showProducts: boolean("show_products")
+    .default(true)
+    .notNull(),
+
+  showServices: boolean("show_services")
+    .default(true)
+    .notNull(),
+
+  showReviews: boolean("show_reviews")
+    .default(true)
+    .notNull(),
+
+  showContact: boolean("show_contact")
+    .default(true)
+    .notNull(),
+
+  whatsappEnabled: boolean("whatsapp_enabled")
+    .default(true)
+    .notNull(),
+
+  isPublished: boolean("is_published")
+    .default(false)
+    .notNull(),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
+});
+
+export const ecommerceOrders = pgTable(
+  "ecommerce_orders",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    businessId: integer("business_id")
+      .references(() => businesses.id, {
+        onDelete: "cascade",
+      })
+      .notNull(),
+
+    orderNumber: varchar(
+      "order_number",
+      {
+        length: 50,
+      }
+    )
+      .notNull()
+      .unique(),
+
+    customerName: varchar(
+      "customer_name",
+      {
+        length: 255,
+      }).notNull(),
+
+    customerPhone: varchar(
+      "customer_phone",
+      {
+        length: 30,
+      }).notNull(),
+
+    customerAddress: text(
+      "customer_address"
+    ),
+
+    paymentMethod: varchar(
+      "payment_method",
+      {
+        length: 30,
+      }).default("cod"),
+
+    status: varchar(
+      "status",
+      {
+        length: 30,
+      }
+    )
+      .default("pending")
+      .notNull(),
+
+    subtotal: integer("subtotal")
+      .default(0)
+      .notNull(),
+
+    shipping: integer("shipping")
+      .default(0)
+      .notNull(),
+
+    total: integer("total")
+      .default(0)
+      .notNull(),
+
+    createdAt: timestamp(
+      "created_at"
+    )
+      .defaultNow()
+      .notNull(),
+  }
+);
+
+export const ecommerceOrderItems = pgTable(
+  "ecommerce_order_items",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    orderId: integer(
+      "order_id"
+    )
+      .references(
+        () => ecommerceOrders.id,
+        {
+          onDelete: "cascade",
+        }
+      )
+      .notNull(),
+
+    productId: integer(
+      "product_id"
+    ),
+
+    productName: varchar(
+      "product_name",
+      {
+        length: 255,
+      }).notNull(),
+
+    quantity: integer(
+      "quantity"
+    )
+      .notNull(),
+
+    price: integer(
+      "price"
+    )
+      .notNull(),
+
+    total: integer(
+      "total"
+    )
+      .notNull(),
+  }
+);
 
 
 // New support table
