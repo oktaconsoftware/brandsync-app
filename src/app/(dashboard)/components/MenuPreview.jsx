@@ -4,34 +4,46 @@ import React, { useEffect, useMemo } from "react";
 import { getThemeConfig } from "./themes/themeConfig";
 
 /**
- * Helper function to chunk categories into pages so content flows naturally
- * across multiple A4 pages without overflowing or cutting off menu items.
+ * Smart 2-Column A4 Menu Pagination Algorithm.
+ * Tracks Column 1 and Column 2 vertical heights independently so content flows
+ * naturally across multiple A4 pages without overflowing or cutting off menu items.
  */
-function paginateCategories(categories, maxUnitsPerPage = 82) {
+function paginateCategories(categories) {
   if (!categories || categories.length === 0) return [[]];
+
+  // Maximum allowed units per column in an A4 page (~297mm height)
+  // Header: 12 units, Padding: 8 units. Remaining vertical height per column = 45 units.
+  const MAX_COL_UNITS = 45;
+  const catHeaderUnits = 4.5;
 
   const pages = [];
   let currentPage = [];
-  let currentUnits = 0;
-
-  // Business header & margins take approx 18 units
-  const HEADER_UNITS = 18;
-  currentUnits += HEADER_UNITS;
+  let col1Units = 0;
+  let col2Units = 0;
 
   for (const cat of categories) {
     if (!cat.items || cat.items.length === 0) continue;
 
-    const catHeaderUnits = 7;
     let currentCatItems = [];
 
     for (const item of cat.items) {
-      const itemUnits = item.description && item.description.trim().length > 0 ? 6.5 : 4.5;
+      // Calculate realistic item height units
+      let itemUnits = 2.8;
+      if (item.description && item.description.trim().length > 0) {
+        const descLen = item.description.trim().length;
+        itemUnits += Math.max(1.2, Math.ceil(descLen / 35) * 1.2);
+      }
 
-      // Check if adding this item + cat header exceeds page capacity
+      // Determine target column for the current category segment on this page
+      // In grid-cols-2: items in even index categories go to Col 1, odd go to Col 2
+      const targetIsCol1 = currentPage.length % 2 === 0;
+      const targetColUnits = targetIsCol1 ? col1Units : col2Units;
+
       const neededUnits = (currentCatItems.length === 0 ? catHeaderUnits : 0) + itemUnits;
 
-      if (currentUnits + neededUnits > maxUnitsPerPage && (currentPage.length > 0 || currentCatItems.length > 0)) {
-        // Save current category progress on current page
+      // Check if adding this item exceeds the column capacity on the current page
+      if (targetColUnits + neededUnits > MAX_COL_UNITS && (currentPage.length > 0 || currentCatItems.length > 0)) {
+        // Save items collected so far into currentPage
         if (currentCatItems.length > 0) {
           const isContinuation = currentPage.some((c) => c.menuId === cat.menuId);
           currentPage.push({
@@ -42,21 +54,29 @@ function paginateCategories(categories, maxUnitsPerPage = 82) {
           currentCatItems = [];
         }
 
-        // Push completed page and start a new page
+        // Complete current page and start a new page
         pages.push(currentPage);
         currentPage = [];
-        currentUnits = HEADER_UNITS + catHeaderUnits;
+        col1Units = 0;
+        col2Units = 0;
       }
 
       currentCatItems.push(item);
-      currentUnits += itemUnits;
+
+      // Accumulate units into target column
+      if (currentPage.length % 2 === 0) {
+        col1Units += neededUnits;
+      } else {
+        col2Units += neededUnits;
+      }
     }
 
-    // Push remaining items of category to current page
+    // Save remaining items of category to currentPage
     if (currentCatItems.length > 0) {
       const isContinuation =
         pages.some((p) => p.some((c) => c.menuId === cat.menuId)) ||
         currentPage.some((c) => c.menuId === cat.menuId);
+
       currentPage.push({
         ...cat,
         menuName: isContinuation ? `${cat.menuName} (Cont.)` : cat.menuName,
@@ -112,7 +132,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
         >
           {/* BACKGROUND DECORATIVE BORDER CONTAINERS */}
           <div
-            className="absolute inset-3 pointer-events-none rounded-lg"
+            className="absolute inset-5 sm:inset-6 pointer-events-none rounded-lg"
             style={{
               border:
                 styleVariant === "classic-minimal"
@@ -128,7 +148,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
             <>
               {/* TOP-LEFT GOLD ART-DECO CORNER */}
               <svg
-                className="absolute top-4 left-4 w-8 h-8 pointer-events-none opacity-80"
+                className="absolute top-6 left-6 w-8 h-8 pointer-events-none opacity-80"
                 viewBox="0 0 40 40"
                 fill="none"
               >
@@ -137,7 +157,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
               </svg>
               {/* TOP-RIGHT GOLD ART-DECO CORNER */}
               <svg
-                className="absolute top-4 right-4 w-8 h-8 pointer-events-none opacity-80 rotate-90"
+                className="absolute top-6 right-6 w-8 h-8 pointer-events-none opacity-80 rotate-90"
                 viewBox="0 0 40 40"
                 fill="none"
               >
@@ -146,7 +166,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
               </svg>
               {/* BOTTOM-LEFT GOLD CORNER */}
               <svg
-                className="absolute bottom-4 left-4 w-8 h-8 pointer-events-none opacity-80 -rotate-90"
+                className="absolute bottom-6 left-6 w-8 h-8 pointer-events-none opacity-80 -rotate-90"
                 viewBox="0 0 40 40"
                 fill="none"
               >
@@ -155,7 +175,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
               </svg>
               {/* BOTTOM-RIGHT GOLD CORNER */}
               <svg
-                className="absolute bottom-4 right-4 w-8 h-8 pointer-events-none opacity-80 rotate-180"
+                className="absolute bottom-6 right-6 w-8 h-8 pointer-events-none opacity-80 rotate-180"
                 viewBox="0 0 40 40"
                 fill="none"
               >
@@ -169,7 +189,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
             <>
               {/* LAVENDER FLORAL CORNER SVGS */}
               <svg
-                className="absolute top-5 left-5 w-10 h-10 pointer-events-none opacity-70"
+                className="absolute top-6 left-6 w-9 h-9 pointer-events-none opacity-70"
                 viewBox="0 0 50 50"
                 fill="none"
               >
@@ -181,7 +201,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
                 <circle cx="5" cy="5" r="3" fill={colors.heading} />
               </svg>
               <svg
-                className="absolute top-5 right-5 w-10 h-10 pointer-events-none opacity-70 scale-x-[-1]"
+                className="absolute top-6 right-6 w-9 h-9 pointer-events-none opacity-70 scale-x-[-1]"
                 viewBox="0 0 50 50"
                 fill="none"
               >
@@ -199,7 +219,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
             <>
               {/* BOTANICAL LEAF ACCENT SVGS */}
               <svg
-                className="absolute top-4 left-4 w-8 h-8 pointer-events-none opacity-60"
+                className="absolute top-6 left-6 w-8 h-8 pointer-events-none opacity-60"
                 viewBox="0 0 40 40"
                 fill="none"
               >
@@ -209,7 +229,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
                 />
               </svg>
               <svg
-                className="absolute top-4 right-4 w-8 h-8 pointer-events-none opacity-60 scale-x-[-1]"
+                className="absolute top-6 right-6 w-8 h-8 pointer-events-none opacity-60 scale-x-[-1]"
                 viewBox="0 0 40 40"
                 fill="none"
               >
@@ -234,7 +254,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
           )}
 
           {/* MAIN MENU CONTENT LAYER */}
-          <div className="relative z-10 p-8 sm:p-10 flex flex-col h-full justify-between">
+          <div className="relative z-10 p-7 sm:p-8 flex flex-col h-full justify-between">
             <div>
               {/* BUSINESS HEADER ON EVERY PAGE */}
               <div className="text-center pb-6 mb-6">
