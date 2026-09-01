@@ -20,7 +20,7 @@ import {
   Plus,
   Edit,
   Trash2,
-  Shield,
+  Image ,
   Menu,
   X,
   FileSearch,
@@ -39,6 +39,7 @@ import SupportTicketSection from "./SupportTicketSection";
 import SignOutButton from "../components/SignOutButton";
 import CategoriesSection from "./CategoriesSection";
 import FestivalSync from "./festivalsync";
+import BrandPostTemplateSection from "./Brandposttemplateupload";
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard({ searchParams }) {
@@ -152,12 +153,18 @@ export default async function AdminDashboard({ searchParams }) {
             label="Advertisements"
             icon={<Tv size={18} />}
           />
-          <SidebarLink
-            currentTab={tab}
-            name="settings"
-            label="Security"
-            icon={<Lock size={18} />}
-          />
+              <SidebarLink
+                currentTab={tab}
+                name="settings"
+                label="Security"
+                icon={<Lock size={18} />}
+              />
+              <SidebarLink
+                currentTab={tab}
+                name="brandPostTemplates"
+                label="Brand Post Templates"
+                icon={<Image size={18} />}
+              />
         </nav>
         <SignOutButton/>
       </aside>
@@ -216,6 +223,9 @@ export default async function AdminDashboard({ searchParams }) {
 
         {/* ── TAB 10: ADMIN SETTINGS ── */}
         {tab === "settings" && <AdminSettingsSection />}
+
+        {/* ── TAB 11: BRAND POST TEMPLATES ── */}
+        {tab === "brandPostTemplates" && <BrandPostTemplateSection />}
       </main>
     </div>
   );

@@ -664,17 +664,27 @@ export const festivals = pgTable(
 
 export const brandPostTemplates = pgTable("brand_post_templates", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+
   name: varchar("name", { length: 150 }).notNull(),
+
   templateType: varchar("template_type", { length: 50 }).notNull(),
+
   festivalId: integer("festival_id").references(() => festivals.id, {
     onDelete: "set null",
   }),
+
   r2ObjectKey: text("r2_object_key").notNull(),
+
   layout: jsonb("layout").notNull(),
+
   width: integer("width").default(1080).notNull(),
-  height: integer("height").default(1080).notNull(),
+
+  height: integer("height").default(1350).notNull(),
+
   isActive: boolean("is_active").default(true).notNull(),
+
   createdAt: timestamp("created_at").defaultNow().notNull(),
+
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
