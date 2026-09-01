@@ -1,20 +1,23 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, Save, Download, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plus, Trash2, Save, Download, CheckCircle2, AlertCircle, QrCode } from "lucide-react";
 import MenuThemeSelector from "@/app/(dashboard)/components/MenuThemeSelector";
 import MenuPreview from "@/app/(dashboard)/components/MenuPreview";
+import MenuQrModal from "@/app/(dashboard)/components/MenuQrModal";
 import { getNormalizedThemeId } from "@/app/(dashboard)/components/themes/themeConfig";
 
 export default function MenuBuilder() {
   const [theme, setTheme] = useState("classic-minimal");
   const [businessName, setBusinessName] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
+  const [slug, setSlug] = useState("");
   const [flatItems, setFlatItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState(null);
   const [deleteCategoryTarget, setDeleteCategoryTarget] = useState(null);
+  const [showQrModal, setShowQrModal] = useState(false);
 
   useEffect(() => {
     fetch("/api/business/menu")
@@ -28,6 +31,7 @@ export default function MenuBuilder() {
         setTheme(getNormalizedThemeId(data.theme));
         setBusinessName(data.businessName || "");
         setLogoUrl(data.logoUrl || "");
+        setSlug(data.slug || "");
         setFlatItems(data.menus || []);
         setLoading(false);
       })
@@ -178,8 +182,55 @@ export default function MenuBuilder() {
     }
   };
 
-  const handleDownloadPdf = () => {
-    window.print();
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownloadPdf = async () => {
+    try {
+      const printElements = document.querySelectorAll(".a4-page");
+      if (!printElements || printElements.length === 0) {
+        window.print();
+        return;
+      }
+
+      setDownloading(true);
+      setSaveStatus({ type: "success", message: "Generating PDF Menu..." });
+
+      const { jsPDF } = await import("jspdf");
+      const htmlToImage = await import("html-to-image");
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+        compress: true,
+      });
+
+      for (let i = 0; i < printElements.length; i++) {
+        const el = printElements[i];
+        const imgData = await htmlToImage.toPng(el, {
+          backgroundColor: "#ffffff",
+          pixelRatio: 2,
+          quality: 0.95,
+        });
+
+        if (i > 0) {
+          pdf.addPage("a4", "portrait");
+        }
+
+        pdf.addImage(imgData, "PNG", 0, 0, 210, 297, undefined, "FAST");
+      }
+
+      const cleanName = (businessName || "Menu").replace(/\s+/g, "-");
+      const fileName = `${cleanName}-Menu.pdf`;
+      pdf.save(fileName);
+      setSaveStatus({ type: "success", message: "PDF downloaded successfully!" });
+      setTimeout(() => setSaveStatus(null), 3500);
+    } catch (err) {
+      console.error("PDF generation error, triggering window print fallback", err);
+      window.print();
+    } finally {
+      setDownloading(false);
+    }
   };
 
   if (loading) {
@@ -196,20 +247,23 @@ export default function MenuBuilder() {
       <style>{`
         @media print {
           @page {
-            size: A4 portrait;
-            margin: 0;
+            size: 210mm 297mm;
+            margin: 0 !important;
           }
           html, body {
             margin: 0 !important;
             padding: 0 !important;
-            background: transparent !important;
+            width: 210mm !important;
+            height: 297mm !important;
+            overflow: hidden !important;
+            background: #ffffff !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
           body * {
             visibility: hidden !important;
           }
-          .no-print {
+          .no-print, .no-print * {
             display: none !important;
           }
           .print-area, .print-area * {
@@ -218,17 +272,22 @@ export default function MenuBuilder() {
             print-color-adjust: exact !important;
           }
           .print-area {
-            position: absolute !important;
+            position: fixed !important;
             left: 0 !important;
             top: 0 !important;
-            width: 100% !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 210mm !important;
+            height: 297mm !important;
             margin: 0 !important;
             padding: 0 !important;
             box-shadow: none !important;
             border: none !important;
             background: transparent !important;
+            z-index: 999999 !important;
           }
           .a4-page {
+            box-sizing: border-box !important;
             position: relative !important;
             width: 210mm !important;
             height: 297mm !important;
@@ -237,10 +296,15 @@ export default function MenuBuilder() {
             break-after: page !important;
             page-break-inside: avoid !important;
             break-inside: avoid !important;
-            margin: 0 auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
             box-shadow: none !important;
             border-radius: 0 !important;
             overflow: hidden !important;
+          }
+          .a4-page:last-child {
+            page-break-after: auto !important;
+            break-after: auto !important;
           }
         }
       `}</style>
@@ -260,9 +324,17 @@ export default function MenuBuilder() {
 
         <div className="flex items-center gap-2.5">
           <button
+            onClick={() => setShowQrModal(true)}
+            className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm cursor-pointer"
+          >
+            <QrCode size={15} />
+            QR Code &amp; Standee
+          </button>
+
+          <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             <Save size={15} />
             {saving ? "Saving..." : "Save Menu"}
@@ -270,10 +342,11 @@ export default function MenuBuilder() {
 
           <button
             onClick={handleDownloadPdf}
-            className="flex items-center gap-1.5 border border-slate-200 text-slate-700 bg-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-slate-50 transition"
+            disabled={downloading}
+            className="flex items-center gap-1.5 border border-slate-200 text-slate-700 bg-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer"
           >
             <Download size={15} />
-            Download PDF
+            {downloading ? "Generating PDF..." : "Download PDF"}
           </button>
         </div>
       </div>
@@ -441,8 +514,8 @@ export default function MenuBuilder() {
           </div>
         </div>
 
-        {/* MINIMAL PREVIEW CONTAINER */}
-        <div className="w-full">
+        {/* MINIMAL PREVIEW CONTAINER (STICKY ON DESKTOP) */}
+        <div className="w-full lg:sticky lg:top-6 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto pr-1">
           <MenuPreview
             themeId={theme}
             businessName={businessName}
@@ -483,6 +556,15 @@ export default function MenuBuilder() {
           </div>
         </div>
       )}
+
+      {/* MENU QR CODE & STANDEE MODAL */}
+      <MenuQrModal
+        isOpen={showQrModal}
+        onClose={() => setShowQrModal(false)}
+        businessName={businessName}
+        logoUrl={logoUrl}
+        slug={slug}
+      />
 
       {/* NOTIFICATION TOAST FOR SAVE FEEDBACK */}
       {saveStatus && (

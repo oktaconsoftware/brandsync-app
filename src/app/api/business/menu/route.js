@@ -24,6 +24,19 @@ function normalizeTheme(id) {
   return LEGACY_MAP[id] || "classic-minimal";
 }
 
+function slugify(text) {
+  if (!text) return "";
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w\-]+/g, "")
+    .replace(/\-\-+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
+}
+
 // GET - Fetch current business menu
 export async function GET() {
   try {
@@ -51,6 +64,21 @@ export async function GET() {
       );
     }
 
+    // Ensure business has a slug
+    let activeSlug = business.slug;
+    if (!activeSlug) {
+      const baseSlug = slugify(business.businessName || business.ownerName) || `biz-${business.id}`;
+      activeSlug = baseSlug;
+      try {
+        await db
+          .update(businesses)
+          .set({ slug: activeSlug })
+          .where(eq(businesses.id, business.id));
+      } catch (e) {
+        console.warn("Could not auto-set business slug", e);
+      }
+    }
+
     // 3. Get only this business's menu
     const items = await db
       .select()
@@ -62,8 +90,9 @@ export async function GET() {
 
     return NextResponse.json({
       theme: savedTheme,
-      businessName: business.businessName || business.name || "",
+      businessName: business.businessName || business.ownerName || "",
       logoUrl: business.logoUrl || "",
+      slug: activeSlug,
       menus: items,
     });
   } catch (error) {
