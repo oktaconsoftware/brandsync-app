@@ -24,6 +24,7 @@ import {
   X,
   AirVent,
   User,
+  IdCard,
 } from "lucide-react";
 
 import {
@@ -322,8 +323,8 @@ useEffect(() => {
           {/* //changes tp add menu card logic  */}
           <SidebarLink
             href="/dashboard/menu"
-            icon={<Megaphone size={18} />}
-            label="Menu Card"
+            icon={<IdCard size={18} />}
+            label="Digital Menu Card"
             active={isActive("/dashboard/menu")}
             brandColor={themeColor}
    
@@ -333,7 +334,7 @@ useEffect(() => {
           <SidebarLink
             href="/dashboard/websitecard"
             icon={<Globe size={18} />}
-            label="Website Card"
+            label="Website Builder"
             active={isActive("/dashboard/websitecard")}
             brandColor={themeColor}
    
