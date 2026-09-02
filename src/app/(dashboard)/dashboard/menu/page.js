@@ -400,7 +400,7 @@ export default function MenuBuilder() {
               </div>
               <div>
                 <h3 className="font-bold text-sm text-slate-800">
-                  No Categories Added Yet
+                  No Categories Added Yet.
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 font-normal">
                   Start by adding your first category (e.g. Starters, Main Course, Drinks).
