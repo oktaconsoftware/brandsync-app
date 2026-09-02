@@ -40,6 +40,20 @@ export async function GET() {
         websiteUrl: businesses.websiteUrl,
         brandColor: businesses.brandColor,
         emailAddress: businesses.emailAddress,
+
+        /*
+         * BUSINESS ADDRESS
+         * Source: businesses.shippingAddress
+         */
+        shippingAddress:
+          businesses.shippingAddress,
+
+        city: businesses.city,
+
+        state: businesses.state,
+
+        shippingPincode:
+          businesses.shippingPincode,
       })
       .from(businesses)
       .where(
@@ -58,7 +72,8 @@ export async function GET() {
       return NextResponse.json(
         {
           success: false,
-          error: "Business profile not found.",
+          error:
+            "Business profile not found.",
         },
         {
           status: 404,
@@ -67,7 +82,27 @@ export async function GET() {
     }
 
     /* ============================================================
-       4. RETURN ONLY BRANDPOST DATA
+       4. BUILD COMPLETE BUSINESS ADDRESS
+       ============================================================ */
+
+    const addressParts = [
+      business.shippingAddress,
+      business.city,
+      business.state,
+      business.shippingPincode,
+    ]
+      .map((value) =>
+        value == null
+          ? ""
+          : String(value).trim()
+      )
+      .filter(Boolean);
+
+    const businessAddress =
+      addressParts.join(", ");
+
+    /* ============================================================
+       5. RETURN BRANDPOST BUSINESS DATA
        ============================================================ */
 
     return NextResponse.json(
@@ -78,22 +113,52 @@ export async function GET() {
           id: business.id,
 
           businessName:
-            business.businessName || "",
+            business.businessName ||
+            "",
 
           logoUrl:
             business.logoUrl || "",
 
           businessPhone:
-            business.businessPhone || "",
+            business.businessPhone ||
+            "",
 
           websiteUrl:
             business.websiteUrl || "",
 
           brandColor:
-            business.brandColor || "#3182ce",
+            business.brandColor ||
+            "#3182ce",
 
           emailAddress:
-            business.emailAddress || "",
+            business.emailAddress ||
+            "",
+
+          /*
+           * ORIGINAL ADDRESS FIELD
+           */
+          shippingAddress:
+            business.shippingAddress ||
+            "",
+
+          /*
+           * SEPARATE LOCATION FIELDS
+           */
+          city:
+            business.city || "",
+
+          state:
+            business.state || "",
+
+          shippingPincode:
+            business.shippingPincode ||
+            "",
+
+          /*
+           * FINAL READY-TO-DISPLAY ADDRESS
+           */
+          address:
+            businessAddress,
         },
       },
       {

@@ -34,14 +34,9 @@ import { toPng } from "html-to-image";
    API
    ========================================================================== */
 
-const TEMPLATE_API =
-  "/api/brandpost/template_use";
-
-const BUSINESS_API =
-  "/api/brandpost/business_details";
-
-const IMAGE_PROXY_API =
-  "/api/brandpost/background";
+const TEMPLATE_API = "/api/brandpost/template_use";
+const BUSINESS_API = "/api/brandpost/business_details";
+const IMAGE_PROXY_API = "/api/brandpost/background";
 
 const PAGE_SIZE = 24;
 
@@ -53,49 +48,19 @@ const CANVAS_HEIGHT = 1350;
    ========================================================================== */
 
 const CATEGORIES = [
-  {
-    value: "all",
-    label: "All",
-  },
-  {
-    value: "festival",
-    label: "Festival",
-  },
-  {
-    value: "business",
-    label: "Business",
-  },
-  {
-    value: "offer",
-    label: "Offers",
-  },
-  {
-    value: "product",
-    label: "Product",
-  },
-  {
-    value: "service",
-    label: "Service",
-  },
-  {
-    value: "greeting",
-    label: "Greetings",
-  },
-  {
-    value: "announcement",
-    label: "Announcements",
-  },
+  { value: "all", label: "All" },
+  { value: "festival", label: "Festival" },
+  { value: "business", label: "Business" },
+  { value: "offer", label: "Offers" },
+  { value: "product", label: "Product" },
+  { value: "service", label: "Service" },
+  { value: "greeting", label: "Greetings" },
+  { value: "announcement", label: "Announcements" },
 ];
 
 const LOGO_POSITIONS = [
-  {
-    value: "top-left",
-    label: "Top Left",
-  },
-  {
-    value: "top-right",
-    label: "Top Right",
-  },
+  { value: "top-left", label: "Top Left" },
+  { value: "top-right", label: "Top Right" },
 ];
 
 /* ==========================================================================
@@ -103,117 +68,80 @@ const LOGO_POSITIONS = [
    ========================================================================== */
 
 function safeString(value) {
-  if (
-    value === null ||
-    value === undefined
-  ) {
-    return "";
-  }
-
+  if (value === null || value === undefined) return "";
   return String(value).trim();
 }
 
-function clampNumber(
-  value,
-  fallback = 0
-) {
-  const number = Number(value);
-
-  return Number.isFinite(number)
-    ? number
-    : fallback;
+function clampNumber(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
 }
 
 function getBusinessName(business) {
   return (
-    safeString(
-      business?.businessName
-    ) ||
+    safeString(business?.businessName) ||
     safeString(business?.name)
   );
 }
 
 function getBusinessPhone(business) {
   return (
-    safeString(
-      business?.businessPhone
-    ) ||
-    safeString(
-      business?.mobileNumber
-    ) ||
-    safeString(
-      business?.phone
-    )
+    safeString(business?.businessPhone) ||
+    safeString(business?.mobileNumber) ||
+    safeString(business?.phone)
   );
 }
 
 function getBusinessWebsite(business) {
   return (
-    safeString(
-      business?.websiteUrl
-    ) ||
-    safeString(
-      business?.website
-    )
+    safeString(business?.websiteUrl) ||
+    safeString(business?.website)
+  );
+}
+
+function getBusinessAddress(business) {
+  return (
+    safeString(business?.address) ||
+    [
+      safeString(
+        business?.shippingAddress
+      ),
+      safeString(business?.city),
+      safeString(business?.state),
+      safeString(
+        business?.shippingPincode
+      ),
+    ]
+      .filter(Boolean)
+      .join(", ")
   );
 }
 
 function getBusinessLogo(business) {
   return (
-    safeString(
-      business?.logoUrl
-    ) ||
-    safeString(
-      business?.logo
-    )
+    safeString(business?.logoUrl) ||
+    safeString(business?.logo)
   );
 }
 
-function getBusinessBrandColor(
-  business
-) {
+function getBusinessBrandColor(business) {
   return (
-    safeString(
-      business?.brandColor
-    ) ||
+    safeString(business?.brandColor) ||
     "#3182ce"
   );
 }
 
-function normalizeWebsite(
-  value
-) {
-  const website =
-    safeString(value);
-
-  if (!website) {
-    return "";
-  }
-
-  return website
-    .replace(
-      /^https?:\/\//i,
-      ""
-    );
+function normalizeWebsite(value) {
+  return safeString(value).replace(
+    /^https?:\/\//i,
+    ""
+  );
 }
 
-/*
- * IMPORTANT:
- *
- * Prefer the same-origin proxy when we have an R2 key.
- * This makes html-to-image exports much more reliable
- * than directly exporting a remote R2 image.
- */
-function getTemplateImageUrl(
-  template
-) {
-  if (!template) {
-    return "";
-  }
+function getTemplateImageUrl(template) {
+  if (!template) return "";
 
-  if (
-    template.r2ObjectKey
-  ) {
+  if (template.r2ObjectKey) {
     return (
       `${IMAGE_PROXY_API}?key=` +
       encodeURIComponent(
@@ -222,51 +150,32 @@ function getTemplateImageUrl(
     );
   }
 
-  if (
-    template.imageUrl
-  ) {
-    return template.imageUrl;
-  }
-
-  if (
-    template.previewUrl
-  ) {
-    return template.previewUrl;
-  }
-
-  return "";
+  return (
+    safeString(template.imageUrl) ||
+    safeString(template.previewUrl)
+  );
 }
 
-function getInitialContent(
-  template
-) {
+function getInitialContent(template) {
   const content = {};
 
-  const fields =
-    Array.isArray(
-      template?.layout?.fields
-    )
-      ? template.layout.fields
-      : [];
+  const fields = Array.isArray(
+    template?.layout?.fields
+  )
+    ? template.layout.fields
+    : [];
 
-  fields.forEach(
-    (field) => {
-      if (!field?.id) {
-        return;
-      }
+  fields.forEach((field) => {
+    if (!field?.id) return;
 
-      content[field.id] =
-        field.defaultValue ||
-        "";
-    }
-  );
+    content[field.id] =
+      field.defaultValue || "";
+  });
 
   return content;
 }
 
-function getFieldLabel(
-  field
-) {
+function getFieldLabel(field) {
   return (
     field?.label ||
     field?.name ||
@@ -275,19 +184,11 @@ function getFieldLabel(
   );
 }
 
-/* ==========================================================================
-   COLOR HELPERS
-   ========================================================================== */
-
-function hexToRgba(
-  hex,
-  opacity
-) {
-  const clean =
-    safeString(hex).replace(
-      "#",
-      ""
-    );
+function hexToRgba(hex, opacity) {
+  const clean = safeString(hex).replace(
+    "#",
+    ""
+  );
 
   if (
     clean.length !== 3 &&
@@ -300,66 +201,57 @@ function hexToRgba(
     clean.length === 3
       ? clean
           .split("")
-          .map(
-            (char) =>
-              char + char
-          )
+          .map((c) => c + c)
           .join("")
       : clean;
 
-  const red = parseInt(
-    full.substring(0, 2),
+  const r = parseInt(
+    full.slice(0, 2),
     16
   );
 
-  const green =
-    parseInt(
-      full.substring(2, 4),
-      16
-    );
-
-  const blue = parseInt(
-    full.substring(4, 6),
+  const g = parseInt(
+    full.slice(2, 4),
     16
   );
 
-  return `rgba(${red},${green},${blue},${opacity})`;
+  const b = parseInt(
+    full.slice(4, 6),
+    16
+  );
+
+  return `rgba(${r},${g},${b},${opacity})`;
 }
 
-function getTextColorForWash(
-  washColor
-) {
-  const clean =
-    safeString(
-      washColor
-    ).replace("#", "");
+function getTextColorForWash(color) {
+  const clean = safeString(color).replace(
+    "#",
+    ""
+  );
 
-  if (
-    clean.length !== 6
-  ) {
+  if (clean.length !== 6) {
     return "#FFFFFF";
   }
 
-  const red = parseInt(
-    clean.substring(0, 2),
+  const r = parseInt(
+    clean.slice(0, 2),
     16
   );
 
-  const green =
-    parseInt(
-      clean.substring(2, 4),
-      16
-    );
+  const g = parseInt(
+    clean.slice(2, 4),
+    16
+  );
 
-  const blue = parseInt(
-    clean.substring(4, 6),
+  const b = parseInt(
+    clean.slice(4, 6),
     16
   );
 
   const brightness =
-    (red * 299 +
-      green * 587 +
-      blue * 114) /
+    (r * 299 +
+      g * 587 +
+      b * 114) /
     1000;
 
   return brightness > 165
@@ -371,29 +263,22 @@ function getTextColorForWash(
    DEFAULT BRANDING
    ========================================================================== */
 
-function getDefaultBranding(
-  layout = {}
-) {
+function getDefaultBranding(layout = {}) {
   const saved =
-    layout?.businessBranding ||
-    {};
+    layout?.businessBranding || {};
 
   return {
     logo: {
       enabled:
-        saved.logo?.enabled !==
-        false,
+        saved.logo?.enabled !== false,
 
       position:
         saved.logo?.position ||
         "top-right",
 
-      /*
-       * Increased logo size.
-       */
       width: clampNumber(
         saved.logo?.width,
-        180
+        230
       ),
 
       height: clampNumber(
@@ -401,128 +286,83 @@ function getDefaultBranding(
         160
       ),
 
-    
-
-      /*
-       * NO top/bottom padding.
-       */
-      paddingLeft:
-        clampNumber(
-          saved.logo
-            ?.paddingLeft,
-          0
-        ),
-
-      paddingRight:
-        clampNumber(
-          saved.logo
-            ?.paddingRight,
-          0
-        ),
-
+      paddingLeft: 0,
+      paddingRight: 0,
       paddingTop: 0,
-
       paddingBottom: 0,
 
-      borderRadius:
-        clampNumber(
-          saved.logo
-            ?.borderRadius,
-          20
-        ),
-
-      style:
-        saved.logo?.style ||
-        "rounded",
-
-      shadow:
-        saved.logo?.shadow !==
-        false,
+      /* No logo background / border / shadow */
+      borderRadius: 0,
+      style: "original",
+      shadow: false,
     },
 
     businessName: {
       enabled:
-        saved.businessName
-          ?.enabled !== false,
+        saved.businessName?.enabled !== false,
 
-      fontSize:
-        clampNumber(
-          saved.businessName
-            ?.fontSize,
-          31
-        ),
+      fontSize: clampNumber(
+        saved.businessName?.fontSize,
+        31
+      ),
 
-      fontWeight:
-        clampNumber(
-          saved.businessName
-            ?.fontWeight,
-          700
-        ),
+      fontWeight: clampNumber(
+        saved.businessName?.fontWeight,
+        700
+      ),
 
       color:
-        saved.businessName
-          ?.color || "auto",
+        saved.businessName?.color ||
+        "auto",
     },
 
     phone: {
       enabled:
-        saved.phone?.enabled !==
-        false,
+        saved.phone?.enabled !== false,
 
-      fontSize:
-        clampNumber(
-          saved.phone?.fontSize,
-          21
-        ),
+      fontSize: clampNumber(
+        saved.phone?.fontSize,
+        21
+      ),
 
-      fontWeight:
-        clampNumber(
-          saved.phone
-            ?.fontWeight,
-          600
-        ),
+      fontWeight: clampNumber(
+        saved.phone?.fontWeight,
+        600
+      ),
 
       color:
         saved.phone?.color ||
         "auto",
 
       icon:
-        saved.phone?.icon !==
-        false,
+        saved.phone?.icon !== false,
     },
 
     website: {
       enabled:
-        saved.website
-          ?.enabled !== false,
+        saved.website?.enabled !== false,
 
-      fontSize:
-        clampNumber(
-          saved.website?.fontSize,
-          18
-        ),
+      fontSize: clampNumber(
+        saved.website?.fontSize,
+        18
+      ),
 
-      fontWeight:
-        clampNumber(
-          saved.website
-            ?.fontWeight,
-          500
-        ),
+      fontWeight: clampNumber(
+        saved.website?.fontWeight,
+        500
+      ),
 
       color:
         saved.website?.color ||
         "auto",
 
       icon:
-        saved.website?.icon !==
-        false,
+        saved.website?.icon !== false,
     },
 
     /*
-     * ALWAYS ENABLED
-     *
-     * The wash is FIXED to the bottom.
-     * Only color and opacity are configurable.
+     * Bottom wash is ALWAYS ON.
+     * User cannot disable it.
      */
     colorWash: {
       enabled: true,
@@ -531,11 +371,7 @@ function getDefaultBranding(
         saved.colorWash?.color ||
         "#000000",
 
-      opacity:
-        clampNumber(
-          saved.colorWash?.opacity,
-          0.34
-        ),
+      opacity: 0.70,
     },
   };
 }
@@ -545,9 +381,8 @@ function getDefaultBranding(
    ========================================================================== */
 
 export default function BrandPostPage() {
-  const posterRef =
-    useRef(null);
-    const messageTimerRef = useRef(null);
+  const posterRef = useRef(null);
+  const messageTimerRef = useRef(null);
 
   const [business, setBusiness] =
     useState(null);
@@ -607,14 +442,16 @@ export default function BrandPostPage() {
     setShowCustomizer,
   ] = useState(false);
 
-  /* -----------------------------------------------------------------------
-     INIT
-     ----------------------------------------------------------------------- */
-
   useEffect(() => {
     initialize();
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      if (messageTimerRef.current) {
+        clearTimeout(
+          messageTimerRef.current
+        );
+      }
+    };
   }, []);
 
   async function initialize() {
@@ -622,27 +459,23 @@ export default function BrandPostPage() {
       setLoading(true);
       setError("");
 
-      const response =
-        await fetch(
-          BUSINESS_API,
-          {
-            method: "GET",
-            credentials:
-              "include",
-            cache: "no-store",
-            headers: {
-              Accept:
-                "application/json",
-            },
-          }
-        );
+      const response = await fetch(
+        BUSINESS_API,
+        {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+          headers: {
+            Accept:
+              "application/json",
+          },
+        }
+      );
 
       const data =
         await response
           .json()
-          .catch(
-            () => null
-          );
+          .catch(() => null);
 
       if (
         !response.ok ||
@@ -679,20 +512,14 @@ export default function BrandPostPage() {
     }
   }
 
-  /* -----------------------------------------------------------------------
-     TEMPLATES
-     ----------------------------------------------------------------------- */
-
   async function fetchTemplates({
     page: requestedPage = 1,
     search: requestedSearch = "",
-    category:
-      requestedCategory = "all",
+    category: requestedCategory =
+      "all",
   } = {}) {
     try {
-      setTemplateLoading(
-        true
-      );
+      setTemplateLoading(true);
       setError("");
 
       const params =
@@ -709,18 +536,21 @@ export default function BrandPostPage() {
       );
 
       if (
-        requestedSearch?.trim()
+        safeString(
+          requestedSearch
+        )
       ) {
         params.set(
           "search",
-          requestedSearch.trim()
+          safeString(
+            requestedSearch
+          )
         );
       }
 
       if (
         requestedCategory &&
-        requestedCategory !==
-          "all"
+        requestedCategory !== "all"
       ) {
         params.set(
           "category",
@@ -733,8 +563,7 @@ export default function BrandPostPage() {
           `${TEMPLATE_API}?${params.toString()}`,
           {
             method: "GET",
-            credentials:
-              "include",
+            credentials: "include",
             cache: "no-store",
             headers: {
               Accept:
@@ -746,9 +575,7 @@ export default function BrandPostPage() {
       const data =
         await response
           .json()
-          .catch(
-            () => null
-          );
+          .catch(() => null);
 
       if (
         !response.ok ||
@@ -787,8 +614,7 @@ export default function BrandPostPage() {
 
       setTotalTemplates(
         Number(
-          data.pagination
-            ?.total || 0
+          data.pagination?.total || 0
         )
       );
     } catch (err) {
@@ -804,207 +630,124 @@ export default function BrandPostPage() {
 
       setTemplates([]);
     } finally {
-      setTemplateLoading(
-        false
-      );
+      setTemplateLoading(false);
     }
   }
 
-  function handleSearchSubmit(
-    event
-  ) {
-    event.preventDefault();
-
-    fetchTemplates({
-      page: 1,
-      search,
-      category,
-    });
-  }
-
-  function handleCategoryChange(
-    nextCategory
-  ) {
-    setCategory(
-      nextCategory
+  function selectTemplate(template) {
+    setSelectedTemplate(
+      template
     );
 
-    fetchTemplates({
-      page: 1,
-      search,
-      category:
-        nextCategory,
-    });
-  }
+    setContent(
+      getInitialContent(
+        template
+      )
+    );
 
-  /* -----------------------------------------------------------------------
-     TEMPLATE SELECT
-     ----------------------------------------------------------------------- */
+    setBranding(
+      getDefaultBranding(
+        template?.layout || {}
+      )
+    );
 
-function selectTemplate(template) {
-  setSelectedTemplate(template);
+    setShowCustomizer(true);
+    setError("");
 
-  setContent(
-    getInitialContent(template)
-  );
-
-  setBranding(
-    getDefaultBranding(
-      template?.layout || {}
-    )
-  );
-
-  setShowCustomizer(true);
-
-  // Show success toast
-  setMessage(`${template?.name || "Template"} selected.`);
-  setError("");
-
-  // Automatically hide toast
-  window.setTimeout(() => {
-    setMessage("");
-  }, 2500);
-}
-
-useEffect(() => {
-  return () => {
     if (messageTimerRef.current) {
-      clearTimeout(messageTimerRef.current);
+      clearTimeout(
+        messageTimerRef.current
+      );
     }
-  };
-}, []);
 
-  /* -----------------------------------------------------------------------
-     CONTENT UPDATE
-     ----------------------------------------------------------------------- */
+    setMessage(
+      `${template?.name || "Template"} selected.`
+    );
+
+    messageTimerRef.current =
+      window.setTimeout(() => {
+        setMessage("");
+        messageTimerRef.current =
+          null;
+      }, 2500);
+  }
 
   function updateContent(
     fieldId,
     value
   ) {
-    setContent(
-      (previous) => ({
-        ...previous,
-        [fieldId]:
-          value,
-      })
-    );
+    setContent((prev) => ({
+      ...prev,
+      [fieldId]: value,
+    }));
   }
-
-  /* -----------------------------------------------------------------------
-     BRANDING UPDATE
-     ----------------------------------------------------------------------- */
 
   function updateBranding(
     section,
     property,
     value
   ) {
-    setBranding(
-      (previous) => ({
-        ...previous,
+    setBranding((prev) => ({
+      ...prev,
 
-        [section]: {
-          ...(previous?.[
-            section
-          ] || {}),
-
-          [property]:
-            value,
-        },
-      })
-    );
+      [section]: {
+        ...(prev?.[section] || {}),
+        [property]: value,
+      },
+    }));
   }
 
   function toggleBrandingField(
-    field,
+    section,
     enabled
   ) {
     updateBranding(
-      field,
+      section,
       "enabled",
       enabled
     );
   }
 
-  /* -----------------------------------------------------------------------
-     EXPORT
-     ----------------------------------------------------------------------- */
-
   async function generatePostDataUrl() {
-    if (
-      !posterRef.current
-    ) {
+    if (!posterRef.current) {
       throw new Error(
         "Please select a template first."
       );
     }
 
-    /*
-     * Wait for all web fonts.
-     */
-    if (
-      document.fonts?.ready
-    ) {
+    if (document.fonts?.ready) {
       await document.fonts.ready;
     }
 
-    /*
-     * Let the browser finish the final render.
-     */
     await new Promise(
       (resolve) =>
         requestAnimationFrame(
-          () => resolve()
+          resolve
         )
     );
 
-    const dataUrl =
-      await toPng(
-        posterRef.current,
-        {
-          cacheBust: true,
-
-          width:
-            CANVAS_WIDTH,
-
-          height:
-            CANVAS_HEIGHT,
-
-          canvasWidth:
-            CANVAS_WIDTH,
-
-          canvasHeight:
-            CANVAS_HEIGHT,
-
-          pixelRatio: 1,
-
-          backgroundColor:
-            "#FFFFFF",
-
-          skipFonts: false,
-        }
-      );
-
-    if (
-      !dataUrl ||
-      !dataUrl.startsWith(
-        "data:image/"
-      )
-    ) {
-      throw new Error(
-        "Poster export failed."
-      );
-    }
-
-    return dataUrl;
+    return await toPng(
+      posterRef.current,
+      {
+        cacheBust: true,
+        width: CANVAS_WIDTH,
+        height: CANVAS_HEIGHT,
+        canvasWidth:
+          CANVAS_WIDTH,
+        canvasHeight:
+          CANVAS_HEIGHT,
+        pixelRatio: 1,
+        backgroundColor:
+          "#FFFFFF",
+        skipFonts: false,
+      }
+    );
   }
 
-  function createSafeFileName() {
+  function getFileName() {
     const base =
-      String(
-        selectedTemplate?.name ||
-          "brandpost"
+      safeString(
+        selectedTemplate?.name
       )
         .toLowerCase()
         .replace(
@@ -1013,7 +756,8 @@ useEffect(() => {
         )
         .replace(
           /^-+|-+$/g,
-          "");
+          ""
+        );
 
     return (
       base ||
@@ -1021,11 +765,28 @@ useEffect(() => {
     );
   }
 
+  function buildShareText() {
+    const values = [
+      selectedTemplate?.name,
+      businessInfo.name,
+      businessInfo.address,
+      ...Object.values(
+        content || {}
+      ),
+      businessInfo.phone,
+      businessInfo.website,
+    ];
+
+    return values
+      .map(safeString)
+      .filter(Boolean)
+      .join("\n");
+  }
+
   async function downloadPng() {
     try {
       setExporting(true);
       setError("");
-      setMessage("");
 
       const dataUrl =
         await generatePostDataUrl();
@@ -1036,22 +797,16 @@ useEffect(() => {
         );
 
       link.download =
-        `${createSafeFileName()}-${Date.now()}.png`;
+        `${getFileName()}-${Date.now()}.png`;
 
       link.href = dataUrl;
-
-      link.style.display =
-        "none";
 
       document.body.appendChild(
         link
       );
 
       link.click();
-
-      document.body.removeChild(
-        link
-      );
+      link.remove();
 
       setMessage(
         "BrandPost downloaded successfully."
@@ -1064,71 +819,50 @@ useEffect(() => {
 
       setError(
         err?.message ||
-          "Unable to download the BrandPost."
+          "Unable to download BrandPost."
       );
     } finally {
       setExporting(false);
     }
   }
 
-  /* -----------------------------------------------------------------------
-     SHARE
-     ----------------------------------------------------------------------- */
-
   async function sharePost() {
     try {
       setExporting(true);
       setError("");
-      setMessage("");
 
       const dataUrl =
         await generatePostDataUrl();
 
-      const blob =
-        await fetch(
-          dataUrl
-        ).then(
-          (response) =>
-            response.blob()
-        );
+      const response =
+        await fetch(dataUrl);
 
-      const file =
-        new File(
-          [
-            blob,
-          ],
-          `${createSafeFileName()}.png`,
-          {
-            type: "image/png",
-          }
-        );
+      const blob =
+        await response.blob();
+
+      const file = new File(
+        [blob],
+        `${getFileName()}.png`,
+        {
+          type: "image/png",
+        }
+      );
 
       const shareText =
         buildShareText();
 
-      /*
-       * Native mobile sharing.
-       *
-       * Android / iOS browsers can share the
-       * actual generated image file.
-       */
       if (
-        typeof navigator !==
-          "undefined" &&
         navigator.share &&
         navigator.canShare?.({
           files: [file],
         })
       ) {
         await navigator.share({
-          files: [file],
-
           title:
             selectedTemplate?.name ||
             "BrandPost",
-
-          text:
-            shareText,
+          text: shareText,
+          files: [file],
         });
 
         setMessage(
@@ -1138,21 +872,16 @@ useEffect(() => {
         return;
       }
 
-      /*
-       * Desktop fallback.
-       */
-      if (
-        navigator.clipboard &&
-        shareText
-      ) {
-        try {
+      try {
+        if (
+          navigator.clipboard &&
+          shareText
+        ) {
           await navigator.clipboard.writeText(
             shareText
           );
-        } catch {
-          // Clipboard may be blocked.
         }
-      }
+      } catch {}
 
       const link =
         document.createElement(
@@ -1160,25 +889,19 @@ useEffect(() => {
         );
 
       link.download =
-        `${createSafeFileName()}.png`;
+        `${getFileName()}.png`;
 
       link.href = dataUrl;
-
-      link.style.display =
-        "none";
 
       document.body.appendChild(
         link
       );
 
       link.click();
-
-      document.body.removeChild(
-        link
-      );
+      link.remove();
 
       setMessage(
-        "Image downloaded and caption copied. You can upload it to Instagram, Facebook, WhatsApp or any other platform."
+        "Image downloaded and caption copied."
       );
     } catch (err) {
       if (
@@ -1201,33 +924,6 @@ useEffect(() => {
       setExporting(false);
     }
   }
-
-  function buildShareText() {
-    const fieldValues =
-      Object.values(
-        content || {}
-      ).filter(Boolean);
-
-    return [
-      selectedTemplate?.name,
-      getBusinessName(
-        business
-      ),
-      ...fieldValues,
-      getBusinessPhone(
-        business
-      ),
-      getBusinessWebsite(
-        business
-      ),
-    ]
-      .filter(Boolean)
-      .join("\n");
-  }
-
-  /* -----------------------------------------------------------------------
-     BUSINESS INFO
-     ----------------------------------------------------------------------- */
 
   const businessInfo =
     useMemo(
@@ -1255,6 +951,11 @@ useEffect(() => {
             business
           ),
 
+        address:
+          getBusinessAddress(
+            business
+          ),
+
         brandColor:
           getBusinessBrandColor(
             business
@@ -1263,88 +964,42 @@ useEffect(() => {
       [business]
     );
 
-  /* -----------------------------------------------------------------------
-     LOADING
-     ----------------------------------------------------------------------- */
-
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-100">
-        <div className="flex flex-col items-center gap-2">
-          <Loader2
-            size={28}
-            className="animate-spin text-blue-600"
-          />
-
-          <p className="text-[10px] text-slate-500 sm:text-xs">
-            Loading BrandPost...
-          </p>
-        </div>
+        <Loader2
+          size={30}
+          className="animate-spin text-blue-600"
+        />
       </main>
     );
   }
 
-  /* -----------------------------------------------------------------------
-     PAGE
-     ----------------------------------------------------------------------- */
-
   return (
     <main className="min-h-screen bg-slate-100 text-slate-900">
-      {/* Success */}
-
       {message && (
-        <div className="fixed right-2 top-2 z-[100] max-w-[330px] rounded-xl border border-emerald-200 bg-white px-3 py-2.5 shadow-xl sm:right-5 sm:top-5">
-          <div className="flex items-start gap-2">
-            <CheckCircle2
-              size={15}
-              className="mt-0.5 shrink-0 text-emerald-600"
-            />
-
-            <span className="flex-1 text-[10px] font-semibold text-emerald-700 sm:text-xs">
-              {message}
-            </span>
-
-            <button
-              type="button"
-              onClick={() =>
-                setMessage("")
-              }
-              className="text-slate-400"
-            >
-              <X size={13} />
-            </button>
-          </div>
-        </div>
+        <Toast
+          message={message}
+          success
+          onClose={() =>
+            setMessage("")
+          }
+        />
       )}
 
-      {/* Error */}
-
       {error && (
-        <div className="fixed right-2 top-2 z-[100] max-w-[350px] rounded-xl border border-red-200 bg-white px-3 py-2.5 shadow-xl sm:right-5 sm:top-5">
-          <div className="flex items-start gap-2">
-            <span className="flex-1 text-[10px] font-semibold text-red-700 sm:text-xs">
-              {error}
-            </span>
-
-            <button
-              type="button"
-              onClick={() =>
-                setError("")
-              }
-              className="text-slate-400"
-            >
-              <X size={13} />
-            </button>
-          </div>
-        </div>
+        <Toast
+          message={error}
+          onClose={() =>
+            setError("")
+          }
+        />
       )}
 
       {!selectedTemplate ||
       !showCustomizer ? (
         <TemplateLibrary
-          templates={
-            templates
-          }
+          templates={templates}
           businessInfo={
             businessInfo
           }
@@ -1353,12 +1008,7 @@ useEffect(() => {
           }
           search={search}
           setSearch={setSearch}
-          category={
-            category
-          }
-          setCategory={
-            handleCategoryChange
-          }
+          category={category}
           page={page}
           totalPages={
             totalPages
@@ -1366,39 +1016,46 @@ useEffect(() => {
           totalTemplates={
             totalTemplates
           }
-          onSearchSubmit={
-            handleSearchSubmit
-          }
-          onRefresh={() =>
+          onSearch={() =>
             fetchTemplates({
               page: 1,
               search,
               category,
             })
           }
-          onNext={() => {
-            if (
-              page <
-              totalPages
-            ) {
-              fetchTemplates({
-                page:
-                  page + 1,
-                search,
-                category,
-              });
-            }
+          onCategory={(next) => {
+            setCategory(next);
+
+            fetchTemplates({
+              page: 1,
+              search,
+              category:
+                next,
+            });
           }}
-          onPrevious={() => {
-            if (page > 1) {
-              fetchTemplates({
-                page:
-                  page - 1,
-                search,
-                category,
-              });
-            }
-          }}
+          onRefresh={() =>
+            fetchTemplates({
+              page,
+              search,
+              category,
+            })
+          }
+          onNext={() =>
+            fetchTemplates({
+              page:
+                page + 1,
+              search,
+              category,
+            })
+          }
+          onPrevious={() =>
+            fetchTemplates({
+              page:
+                page - 1,
+              search,
+              category,
+            })
+          }
           onSelect={
             selectTemplate
           }
@@ -1412,18 +1069,29 @@ useEffect(() => {
             selectedTemplate
           }
           content={content}
-          branding={branding}
+          branding={
+            branding
+          }
           updateContent={
             updateContent
-          }
-          toggleBrandingField={
-            toggleBrandingField
           }
           updateBranding={
             updateBranding
           }
+          toggleBrandingField={
+            toggleBrandingField
+          }
           posterRef={
             posterRef
+          }
+          exporting={
+            exporting
+          }
+          onDownload={
+            downloadPng
+          }
+          onShare={
+            sharePost
           }
           onBack={() => {
             setShowCustomizer(
@@ -1434,18 +1102,57 @@ useEffect(() => {
               null
             );
           }}
-          exporting={
-            exporting
-          }
-          onDownload={
-            downloadPng
-          }
-          onShare={
-            sharePost
-          }
         />
       )}
     </main>
+  );
+}
+
+/* ==========================================================================
+   TOAST
+   ========================================================================== */
+
+function Toast({
+  message,
+  success = false,
+  onClose,
+}) {
+  return (
+    <div className="fixed right-3 top-3 z-[999] max-w-[360px] rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-xl">
+      <div className="flex items-start gap-2">
+        <span
+          className={
+            success
+              ? "text-emerald-600"
+              : "text-red-600"
+          }
+        >
+          {success ? (
+            <CheckCircle2 size={15} />
+          ) : (
+            <X size={15} />
+          )}
+        </span>
+
+        <span
+          className={`flex-1 text-[10px] font-semibold ${
+            success
+              ? "text-emerald-700"
+              : "text-red-700"
+          }`}
+        >
+          {message}
+        </span>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="text-slate-400"
+        >
+          <X size={13} />
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -1460,11 +1167,11 @@ function TemplateLibrary({
   search,
   setSearch,
   category,
-  setCategory,
   page,
   totalPages,
   totalTemplates,
-  onSearchSubmit,
+  onSearch,
+  onCategory,
   onRefresh,
   onNext,
   onPrevious,
@@ -1472,155 +1179,128 @@ function TemplateLibrary({
 }) {
   return (
     <section className="mx-auto max-w-[1600px] px-2.5 py-3 sm:px-5 sm:py-5 lg:px-8">
-      {/* Heading */}
+      <div className="mb-4">
+        <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-blue-600 sm:text-[10px]">
+          BrandPost Studio
+        </p>
 
-      <div className="mb-3 sm:mb-5">
-        <div className="mb-3 flex items-end justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-blue-600 sm:text-[10px]">
-              BrandPost Studio
-            </p>
-
-            <h1 className="mt-0.5 text-base font-bold tracking-tight text-slate-900 sm:text-2xl lg:text-3xl">
+        <div className="mt-1 flex items-end justify-between gap-2">
+          <div>
+            <h1 className="text-base font-bold sm:text-2xl lg:text-3xl">
               Choose a Template
             </h1>
 
-            <p className="mt-0.5 text-[9px] text-slate-500 sm:text-xs lg:text-sm">
-              Create your branded
-              social media post.
+            <p className="mt-0.5 text-[9px] text-slate-500 sm:text-xs">
+              Create a professional branded post.
             </p>
           </div>
 
-          <div className="shrink-0 text-[8px] font-semibold text-slate-400 sm:text-xs">
-            {totalTemplates}{" "}
-            templates
-          </div>
+          <span className="text-[8px] font-semibold text-slate-400 sm:text-xs">
+            {totalTemplates} templates
+          </span>
         </div>
-
-        {/* Business */}
-
-        <div className="mb-2.5 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm sm:mb-4 sm:rounded-2xl sm:p-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 sm:h-12 sm:w-12 sm:rounded-xl">
-            {businessInfo.logo ? (
-              <img
-                src={
-                  businessInfo.logo
-                }
-                alt=""
-                crossOrigin="anonymous"
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              <Building2
-                size={17}
-                className="text-slate-300"
-              />
-            )}
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <p className="text-[7px] font-bold uppercase tracking-wider text-slate-400 sm:text-[9px]">
-              Your Business
-            </p>
-
-            <p className="truncate text-[10px] font-bold text-slate-900 sm:text-sm">
-              {businessInfo.name ||
-                "Business"}
-            </p>
-
-            <div className="mt-0.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[7px] text-slate-500 sm:text-[10px]">
-              {businessInfo.phone && (
-                <span className="inline-flex items-center gap-1">
-                  <Phone size={8} />
-
-                  {
-                    businessInfo.phone
-                  }
-                </span>
-              )}
-
-              {businessInfo.website && (
-                <span className="inline-flex items-center gap-1">
-                  <Globe size={8} />
-
-                  {normalizeWebsite(
-                    businessInfo.website
-                  )}
-                </span>
-              )}
-
-              {businessInfo.brandColor && (
-                <span className="inline-flex items-center gap-1">
-                  <span
-                    className="h-2 w-2 rounded-full border border-slate-200"
-                    style={{
-                      backgroundColor:
-                        businessInfo.brandColor,
-                    }}
-                  />
-
-                  Brand
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Search */}
-
-        <form
-          onSubmit={
-            onSearchSubmit
-          }
-          className="flex gap-1.5 sm:gap-2"
-        >
-          <div className="relative min-w-0 flex-1">
-            <Search
-              size={12}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 sm:left-3 sm:size-[15px]"
-            />
-
-            <input
-              value={search}
-              onChange={(
-                event
-              ) =>
-                setSearch(
-                  event.target
-                    .value
-                )
-              }
-              placeholder="Search templates..."
-              className="h-8 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-2 text-[9px] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 sm:h-10 sm:rounded-xl sm:pl-9 sm:text-xs"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="h-8 shrink-0 rounded-lg bg-slate-900 px-2.5 text-[8px] font-bold text-white sm:h-10 sm:rounded-xl sm:px-4 sm:text-xs"
-          >
-            Search
-          </button>
-
-          <button
-            type="button"
-            onClick={
-              onRefresh
-            }
-            className="hidden h-8 shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[8px] font-semibold text-slate-600 sm:flex sm:h-10 sm:rounded-xl sm:px-3 sm:text-xs"
-          >
-            <RefreshCw
-              size={11}
-            />
-
-            Refresh
-          </button>
-        </form>
       </div>
 
-      {/* Categories */}
+      <div className="mb-3 flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-50">
+          {businessInfo.logo ? (
+            <img
+              src={
+                businessInfo.logo
+              }
+              alt=""
+              className="h-full w-full object-contain"
+              crossOrigin="anonymous"
+            />
+          ) : (
+            <Building2
+              size={18}
+              className="text-slate-300"
+            />
+          )}
+        </div>
 
-      <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1 sm:mb-5 sm:gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-[8px] font-bold uppercase tracking-wider text-slate-400">
+            Your Business
+          </p>
+
+          <p className="truncate text-xs font-bold sm:text-sm">
+            {businessInfo.name ||
+              "Business"}
+          </p>
+
+          {businessInfo.address && (
+            <p className="truncate text-[8px] text-slate-500 sm:text-[10px]">
+              {
+                businessInfo.address
+              }
+            </p>
+          )}
+
+          <div className="mt-1 flex flex-wrap gap-2 text-[8px] text-slate-500 sm:text-[10px]">
+            {businessInfo.phone && (
+              <span>
+                {businessInfo.phone}
+              </span>
+            )}
+
+            {businessInfo.website && (
+              <span>
+                {normalizeWebsite(
+                  businessInfo.website
+                )}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSearch();
+        }}
+        className="mb-3 flex gap-2"
+      >
+        <div className="relative min-w-0 flex-1">
+          <Search
+            size={14}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+
+          <input
+            value={search}
+            onChange={(e) =>
+              setSearch(
+                e.target.value
+              )
+            }
+            placeholder="Search templates..."
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="rounded-xl bg-slate-900 px-4 text-xs font-bold text-white"
+        >
+          Search
+        </button>
+
+        <button
+          type="button"
+          onClick={onRefresh}
+          className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold sm:flex"
+        >
+          <RefreshCw size={12} />
+          Refresh
+        </button>
+      </form>
+
+      
+
+      <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1">
         {CATEGORIES.map(
           (item) => (
             <button
@@ -1629,11 +1309,11 @@ function TemplateLibrary({
               }
               type="button"
               onClick={() =>
-                setCategory(
+                onCategory(
                   item.value
                 )
               }
-              className={`shrink-0 rounded-full px-2.5 py-1.5 text-[8px] font-bold transition sm:px-4 sm:py-2 sm:text-[10px] ${
+              className={`shrink-0 rounded-full px-3 py-1.5 text-[9px] font-bold ${
                 category ===
                 item.value
                   ? "bg-slate-900 text-white"
@@ -1646,36 +1326,22 @@ function TemplateLibrary({
         )}
       </div>
 
-      {/* Loading */}
-
       {loading ? (
-        <div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-          <div className="flex flex-col items-center gap-2">
-            <Loader2
-              size={23}
-              className="animate-spin text-blue-600"
-            />
-
-            <p className="text-[10px] text-slate-500 sm:text-xs">
-              Loading templates...
-            </p>
-          </div>
+        <div className="flex min-h-[320px] items-center justify-center rounded-2xl bg-white">
+          <Loader2
+            size={26}
+            className="animate-spin text-blue-600"
+          />
         </div>
-      ) : templates.length ===
-        0 ? (
-        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 text-center">
+      ) : templates.length === 0 ? (
+        <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white">
           <ImageIcon
-            size={30}
+            size={32}
             className="text-slate-300"
           />
 
-          <h3 className="mt-3 text-sm font-bold text-slate-800">
+          <p className="mt-2 text-sm font-bold">
             No templates found
-          </h3>
-
-          <p className="mt-1 text-[10px] text-slate-500 sm:text-xs">
-            Try another category
-            or search.
           </p>
         </div>
       ) : (
@@ -1684,9 +1350,7 @@ function TemplateLibrary({
             {templates.map(
               (template) => (
                 <TemplateCard
-                  key={
-                    template.id
-                  }
+                  key={template.id}
                   template={
                     template
                   }
@@ -1698,27 +1362,25 @@ function TemplateLibrary({
             )}
           </div>
 
-          {/* Pagination */}
-
-          <div className="mt-5 flex items-center justify-center gap-1.5 sm:gap-3">
+          <div className="mt-5 flex items-center justify-center gap-2">
             <button
               type="button"
               disabled={
-                page <= 1 ||
-                loading
+                page <= 1
               }
               onClick={
                 onPrevious
               }
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[8px] font-bold text-slate-600 disabled:opacity-40 sm:px-3 sm:py-2 sm:text-[10px]"
+              className="rounded-lg border bg-white px-3 py-2 text-xs font-bold disabled:opacity-40"
             >
               <ChevronLeft
-                size={11}
+                size={12}
+                className="mr-1 inline"
               />
               Previous
             </button>
 
-            <span className="rounded-lg bg-slate-900 px-2 py-1.5 text-[8px] font-bold text-white sm:px-3 sm:py-2 sm:text-[10px]">
+            <span className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white">
               {page} /{" "}
               {totalPages}
             </span>
@@ -1727,17 +1389,17 @@ function TemplateLibrary({
               type="button"
               disabled={
                 page >=
-                  totalPages ||
-                loading
+                totalPages
               }
               onClick={
                 onNext
               }
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[8px] font-bold text-slate-600 disabled:opacity-40 sm:px-3 sm:py-2 sm:text-[10px]"
+              className="rounded-lg border bg-white px-3 py-2 text-xs font-bold disabled:opacity-40"
             >
               Next
               <ChevronRight
-                size={11}
+                size={12}
+                className="ml-1 inline"
               />
             </button>
           </div>
@@ -1746,10 +1408,6 @@ function TemplateLibrary({
     </section>
   );
 }
-
-/* ==========================================================================
-   TEMPLATE CARD
-   ========================================================================== */
 
 function TemplateCard({
   template,
@@ -1766,7 +1424,7 @@ function TemplateCard({
       onClick={() =>
         onSelect(template)
       }
-      className="group min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md sm:rounded-2xl"
+      className="group min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-slate-100">
         {imageUrl ? (
@@ -1782,27 +1440,25 @@ function TemplateCard({
         ) : (
           <div className="flex h-full items-center justify-center">
             <ImageIcon
-              size={20}
+              size={22}
               className="text-slate-300"
             />
           </div>
         )}
 
-        <div className="absolute inset-x-1.5 bottom-1.5 hidden justify-center sm:flex">
-          <span className="inline-flex items-center gap-1 rounded-lg bg-white/95 px-2.5 py-1.5 text-[9px] font-bold text-slate-800 opacity-0 shadow transition group-hover:opacity-100">
-            <Eye size={11} />
-            Use
-          </span>
-        </div>
+        <span className="absolute bottom-2 left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-lg bg-white/95 px-2.5 py-1.5 text-[9px] font-bold shadow sm:group-hover:flex">
+          <Eye size={11} />
+          Use
+        </span>
       </div>
 
-      <div className="p-1.5 sm:p-2.5">
-        <h3 className="truncate text-[8px] font-bold leading-tight text-slate-900 sm:text-xs">
+      <div className="p-2.5">
+        <h3 className="truncate text-[9px] font-bold sm:text-xs">
           {template?.name ||
             "Untitled"}
         </h3>
 
-        <p className="mt-0.5 truncate text-[7px] leading-tight text-slate-400 sm:text-[10px]">
+        <p className="mt-0.5 truncate text-[7px] text-slate-400 sm:text-[10px]">
           {template?.festivalName ||
             template?.templateType ||
             "BrandPost"}
@@ -1822,81 +1478,61 @@ function Customizer({
   content,
   branding,
   updateContent,
-  toggleBrandingField,
   updateBranding,
+  toggleBrandingField,
   posterRef,
-  messageTimerRef , 
-  onBack,
   exporting,
   onDownload,
   onShare,
+  onBack,
 }) {
-  const layout =
-    template?.layout ||
-    {};
-
   const fields =
     Array.isArray(
-      layout.fields
+      template?.layout?.fields
     )
-      ? layout.fields
+      ? template.layout.fields
       : [];
 
   return (
     <section className="mx-auto max-w-[1600px] px-2.5 py-2.5 sm:px-5 sm:py-5 lg:px-8">
-      {/* Header */}
-
       <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={onBack}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 sm:h-10 sm:w-10 sm:rounded-xl"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white"
           >
-            <ChevronLeft
-              size={15}
-            />
+            <ChevronLeft size={16} />
           </button>
 
           <div className="min-w-0">
-            <p className="text-[7px] font-bold uppercase tracking-[0.16em] text-blue-600 sm:text-[10px]">
+            <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-blue-600">
               Selected Template
             </p>
 
-            <h2 className="truncate text-xs font-bold text-slate-900 sm:text-lg">
+            <h2 className="truncate text-xs font-bold sm:text-lg">
               {template?.name ||
                 "BrandPost"}
             </h2>
           </div>
         </div>
 
-        <div className="flex shrink-0 gap-1.5 sm:gap-2">
+        <div className="flex gap-1.5">
           <button
             type="button"
-            onClick={
-              onShare
-            }
-            disabled={
-              exporting
-            }
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[8px] font-bold text-slate-700 disabled:opacity-50 sm:h-10 sm:rounded-xl sm:px-3.5 sm:text-xs"
+            onClick={onShare}
+            disabled={exporting}
+            className="inline-flex h-9 items-center gap-1 rounded-lg border bg-white px-3 text-[9px] font-bold disabled:opacity-50 sm:text-xs"
           >
             <Share2 size={12} />
-
-            <span className="hidden sm:inline">
-              Share
-            </span>
+            Share
           </button>
 
           <button
             type="button"
-            onClick={
-              onDownload
-            }
-            disabled={
-              exporting
-            }
-            className="inline-flex h-8 items-center gap-1 rounded-lg bg-slate-900 px-2.5 text-[8px] font-bold text-white disabled:opacity-50 sm:h-10 sm:rounded-xl sm:px-3.5 sm:text-xs"
+            onClick={onDownload}
+            disabled={exporting}
+            className="inline-flex h-9 items-center gap-1 rounded-lg bg-slate-900 px-3 text-[9px] font-bold text-white disabled:opacity-50 sm:text-xs"
           >
             {exporting ? (
               <Loader2
@@ -1904,49 +1540,31 @@ function Customizer({
                 className="animate-spin"
               />
             ) : (
-              <Download
-                size={12}
-              />
+              <Download size={12} />
             )}
-
             Download
           </button>
         </div>
       </div>
 
-      {/* Workspace */}
-
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[285px_minmax(0,1fr)_285px] lg:gap-4 xl:grid-cols-[315px_minmax(450px,1fr)_315px]">
-        {/* LEFT PANEL */}
-
-        <aside className="order-2 rounded-xl border border-slate-200 bg-white shadow-sm lg:order-1 sm:rounded-2xl">
-          <div className="p-2.5 sm:p-4 lg:p-5">
-            {/* Content */}
-
-            <div className="mb-3 flex items-center gap-2">
-              <Type size={14} />
-
-              <h3 className="text-[11px] font-bold sm:text-sm">
-                Post Content
-              </h3>
-            </div>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[300px_minmax(0,1fr)_300px] lg:gap-4">
+        {/* LEFT CONTROL PANEL */}
+        <aside className="order-2 rounded-2xl border border-slate-200 bg-white shadow-sm lg:order-1">
+          <div className="p-3 sm:p-4">
+            <ControlHeading
+              icon={
+                <Type size={14} />
+              }
+              title="Post Content"
+            />
 
             {fields.length ===
             0 ? (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                <p className="text-[9px] font-bold text-amber-800 sm:text-xs">
-                  No editable text
-                </p>
-
-                <p className="mt-1 text-[8px] leading-relaxed text-amber-700 sm:text-[11px]">
-                  Admin has not
-                  configured
-                  editable text for
-                  this template yet.
-                </p>
+              <div className="mt-3 rounded-xl bg-amber-50 p-3 text-[10px] text-amber-700">
+                No editable text configured for this template.
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="mt-3 space-y-2.5">
                 {fields.map(
                   (field) => (
                     <div
@@ -1954,7 +1572,7 @@ function Customizer({
                         field.id
                       }
                     >
-                      <label className="mb-1 block text-[9px] font-bold text-slate-600 sm:text-xs">
+                      <label className="mb-1 block text-[10px] font-bold text-slate-600">
                         {getFieldLabel(
                           field
                         )}
@@ -1966,13 +1584,10 @@ function Customizer({
                             field.id
                           ] || ""
                         }
-                        onChange={(
-                          event
-                        ) =>
+                        onChange={(e) =>
                           updateContent(
                             field.id,
-                            event.target
-                              .value
+                            e.target.value
                           )
                         }
                         rows={
@@ -1991,7 +1606,7 @@ function Customizer({
                             field
                           )
                         }
-                        className="w-full resize-none rounded-lg border border-slate-200 px-2.5 py-2 text-[9px] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 sm:rounded-xl sm:text-xs"
+                        className="w-full resize-none rounded-xl border border-slate-200 px-2.5 py-2 text-xs outline-none focus:border-blue-500"
                       />
                     </div>
                   )
@@ -1999,22 +1614,15 @@ function Customizer({
               </div>
             )}
 
-            {/* ==========================================================
-                BUSINESS BRANDING
-                ========================================================== */}
-
             <div className="mt-5 border-t border-slate-100 pt-4">
-              <div className="mb-3 flex items-center gap-2">
-                <Building2
-                  size={14}
-                />
+              <ControlHeading
+                icon={
+                  <Building2 size={14} />
+                }
+                title="Business Branding"
+              />
 
-                <h3 className="text-[11px] font-bold sm:text-sm">
-                  Business Branding
-                </h3>
-              </div>
-
-              <div className="space-y-1.5">
+              <div className="mt-3 space-y-1.5">
                 <BrandingToggle
                   icon={
                     <ImageIcon
@@ -2025,19 +1633,15 @@ function Customizer({
                   value={
                     branding?.logo
                       ?.enabled &&
-                    Boolean(
-                      businessInfo.logo
-                    )
+                    !!businessInfo.logo
                   }
                   disabled={
                     !businessInfo.logo
                   }
-                  onChange={(
-                    value
-                  ) =>
+                  onChange={(v) =>
                     toggleBrandingField(
                       "logo",
-                      value
+                      v
                     )
                   }
                 />
@@ -2050,21 +1654,18 @@ function Customizer({
                   }
                   label="Business Name"
                   value={
-                    branding?.businessName
+                    branding
+                      ?.businessName
                       ?.enabled &&
-                    Boolean(
-                      businessInfo.name
-                    )
+                    !!businessInfo.name
                   }
                   disabled={
                     !businessInfo.name
                   }
-                  onChange={(
-                    value
-                  ) =>
+                  onChange={(v) =>
                     toggleBrandingField(
                       "businessName",
-                      value
+                      v
                     )
                   }
                 />
@@ -2077,19 +1678,15 @@ function Customizer({
                   value={
                     branding?.phone
                       ?.enabled &&
-                    Boolean(
-                      businessInfo.phone
-                    )
+                    !!businessInfo.phone
                   }
                   disabled={
                     !businessInfo.phone
                   }
-                  onChange={(
-                    value
-                  ) =>
+                  onChange={(v) =>
                     toggleBrandingField(
                       "phone",
-                      value
+                      v
                     )
                   }
                 />
@@ -2102,28 +1699,20 @@ function Customizer({
                   value={
                     branding?.website
                       ?.enabled &&
-                    Boolean(
-                      businessInfo.website
-                    )
+                    !!businessInfo.website
                   }
                   disabled={
                     !businessInfo.website
                   }
-                  onChange={(
-                    value
-                  ) =>
+                  onChange={(v) =>
                     toggleBrandingField(
                       "website",
-                      value
+                      v
                     )
                   }
                 />
               </div>
             </div>
-
-            {/* ==========================================================
-                LOGO CONTROLS
-                ========================================================== */}
 
             {businessInfo.logo && (
               <LogoControls
@@ -2136,10 +1725,6 @@ function Customizer({
               />
             )}
 
-            {/* ==========================================================
-                COLOR WASH
-                ========================================================== */}
-
             <ColorWashControls
               branding={
                 branding
@@ -2149,10 +1734,8 @@ function Customizer({
               }
             />
 
-            {/* Business preview data */}
-
             <div className="mt-5 rounded-xl bg-slate-50 p-3">
-              <p className="text-[7px] font-bold uppercase tracking-wider text-slate-400 sm:text-[9px]">
+              <p className="text-[8px] font-bold uppercase tracking-wider text-slate-400">
                 Automatically Attached
               </p>
 
@@ -2167,6 +1750,19 @@ function Customizer({
                     businessInfo.name
                   }
                 />
+
+                {businessInfo.address && (
+                  <BusinessDataRow
+                    icon={
+                      <Building2
+                        size={11}
+                      />
+                    }
+                    value={
+                      businessInfo.address
+                    }
+                  />
+                )}
 
                 <BusinessDataRow
                   icon={
@@ -2191,23 +1787,22 @@ function Customizer({
         </aside>
 
         {/* CENTER PREVIEW */}
-
-        <section className="order-1 flex min-h-[430px] items-center justify-center rounded-xl border border-slate-200 bg-[#dfe3e8] p-2 lg:order-2 sm:min-h-[600px] sm:rounded-2xl sm:p-5 lg:min-h-[700px]">
+        <section className="order-1 flex min-h-[500px] items-center justify-center rounded-2xl border border-slate-200 bg-[#dfe3e8] p-2 lg:order-2 sm:p-5">
           <div className="w-full max-w-[620px]">
-            <div className="mb-2 flex items-center justify-between px-0.5 sm:mb-3">
+            <div className="mb-2 flex items-center justify-between">
               <div>
-                <p className="text-[8px] font-bold uppercase tracking-wider text-slate-400 sm:text-[10px]">
+                <p className="text-[8px] font-bold uppercase tracking-wider text-slate-400">
                   Live Preview
                 </p>
 
-                <p className="text-[8px] font-semibold text-slate-600 sm:text-xs">
+                <p className="text-[8px] font-semibold text-slate-600">
                   1080 × 1350 px
                 </p>
               </div>
 
-              <div className="rounded-full bg-white px-2 py-1 text-[7px] font-bold text-slate-500 shadow sm:px-3 sm:py-1.5 sm:text-[9px]">
+              <span className="rounded-full bg-white px-3 py-1 text-[8px] font-bold text-slate-500 shadow">
                 Professional Post
-              </div>
+              </span>
             </div>
 
             <PosterViewport
@@ -2230,69 +1825,57 @@ function Customizer({
           </div>
         </section>
 
-        {/* RIGHT INFO */}
+        {/* RIGHT INFO PANEL */}
+        <aside className="order-3 rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="p-3 sm:p-4">
+            <ControlHeading
+              icon={
+                <LayoutTemplate
+                  size={14}
+                />
+              }
+              title="Template"
+            />
 
-        <aside className="order-3 rounded-xl border border-slate-200 bg-white shadow-sm sm:rounded-2xl">
-          <div className="p-2.5 sm:p-4 lg:p-5">
-            <div className="mb-3 flex items-center gap-2">
-              <LayoutTemplate
-                size={14}
-              />
-
-              <h3 className="text-[11px] font-bold sm:text-sm">
-                Template
-              </h3>
-            </div>
-
-
-            <h4 className="mt-2 truncate text-[10px] font-bold sm:text-sm">
+            <h4 className="mt-3 text-sm font-bold">
               {template?.name ||
                 "BrandPost"}
             </h4>
 
-            <p className="mt-0.5 text-[8px] capitalize text-slate-500 sm:text-[10px]">
+            <p className="mt-0.5 text-[10px] capitalize text-slate-500">
               {template?.templateType ||
                 "BrandPost"}
             </p>
 
-            {template?.festivalName && (
-              <div className="mt-2 rounded-lg bg-purple-50 px-2.5 py-2">
-                <p className="text-[7px] font-bold uppercase tracking-wider text-purple-500 sm:text-[9px]">
-                  Festival
-                </p>
-
-                <p className="mt-0.5 truncate text-[9px] font-semibold text-purple-800 sm:text-xs">
-                  {
-                    template.festivalName
-                  }
-                </p>
-              </div>
-            )}
-
-            {/* Business data */}
-
             <div className="mt-4 border-t border-slate-100 pt-4">
-              <p className="mb-2 text-[7px] font-bold uppercase tracking-wider text-slate-400 sm:text-[9px]">
+              <p className="mb-2 text-[8px] font-bold uppercase tracking-wider text-slate-400">
                 Business Profile
               </p>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <BusinessDataRow
                   icon={
-                    <Building2
-                      size={11}
-                    />
+                    <Building2 size={11} />
                   }
                   value={
                     businessInfo.name
                   }
                 />
 
+                {businessInfo.address && (
+                  <BusinessDataRow
+                    icon={
+                      <Building2 size={11} />
+                    }
+                    value={
+                      businessInfo.address
+                    }
+                  />
+                )}
+
                 <BusinessDataRow
                   icon={
-                    <Phone
-                      size={11}
-                    />
+                    <Phone size={11} />
                   }
                   value={
                     businessInfo.phone
@@ -2301,9 +1884,7 @@ function Customizer({
 
                 <BusinessDataRow
                   icon={
-                    <Globe
-                      size={11}
-                    />
+                    <Globe size={11} />
                   }
                   value={normalizeWebsite(
                     businessInfo.website
@@ -2312,10 +1893,8 @@ function Customizer({
               </div>
             </div>
 
-            {/* Attached */}
-
             <div className="mt-4 border-t border-slate-100 pt-4">
-              <p className="mb-2 text-[7px] font-bold uppercase tracking-wider text-slate-400 sm:text-[9px]">
+              <p className="mb-2 text-[8px] font-bold uppercase tracking-wider text-slate-400">
                 Post Branding
               </p>
 
@@ -2323,106 +1902,68 @@ function Customizer({
                 <BrandStatus
                   label="Logo"
                   enabled={
-                    branding?.logo
+                    !!branding?.logo
                       ?.enabled &&
-                    Boolean(
-                      businessInfo.logo
-                    )
+                    !!businessInfo.logo
                   }
                 />
 
                 <BrandStatus
                   label="Business Name"
                   enabled={
-                    branding?.businessName
+                    !!branding
+                      ?.businessName
                       ?.enabled &&
-                    Boolean(
-                      businessInfo.name
-                    )
+                    !!businessInfo.name
                   }
                 />
 
                 <BrandStatus
                   label="Mobile"
                   enabled={
-                    branding?.phone
+                    !!branding?.phone
                       ?.enabled &&
-                    Boolean(
-                      businessInfo.phone
-                    )
+                    !!businessInfo.phone
                   }
                 />
 
                 <BrandStatus
                   label="Website"
                   enabled={
-                    branding?.website
+                    !!branding?.website
                       ?.enabled &&
-                    Boolean(
-                      businessInfo.website
-                    )
+                    !!businessInfo.website
                   }
                 />
 
                 <BrandStatus
                   label="Bottom Wash"
-                  enabled={
-                    true
-                  }
+                  enabled={true}
                 />
               </div>
             </div>
 
-            {/* Actions */}
-
             <div className="mt-4 space-y-1.5">
               <button
                 type="button"
-                onClick={
-                  onDownload
-                }
-                disabled={
-                  exporting
-                }
-                className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 text-[9px] font-bold text-white disabled:opacity-50 sm:h-10 sm:rounded-xl sm:text-xs"
+                onClick={onDownload}
+                disabled={exporting}
+                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 text-xs font-bold text-white disabled:opacity-50"
               >
-                {exporting ? (
-                  <Loader2
-                    size={12}
-                    className="animate-spin"
-                  />
-                ) : (
-                  <Download
-                    size={12}
-                  />
-                )}
-
+                <Download size={12} />
                 Download PNG
               </button>
 
               <button
                 type="button"
-                onClick={
-                  onShare
-                }
-                disabled={
-                  exporting
-                }
-                className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-[9px] font-bold text-slate-700 disabled:opacity-50 sm:h-10 sm:rounded-xl sm:text-xs"
+                onClick={onShare}
+                disabled={exporting}
+                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold disabled:opacity-50"
               >
-                <Share2
-                  size={12}
-                />
-
+                <Share2 size={12} />
                 Share Anywhere
               </button>
             </div>
-
-            <p className="mt-3 text-[7px] leading-relaxed text-slate-400 sm:text-[9px]">
-              Your original template artwork stays
-              unchanged. Your logo and business
-              information are layered on top.
-            </p>
           </div>
         </aside>
       </div>
@@ -2431,126 +1972,7 @@ function Customizer({
 }
 
 /* ==========================================================================
-   LOGO CONTROLS
-   ========================================================================== */
-
-function LogoControls({
-  branding,
-  updateBranding,
-}) {
-  return (
-    <div className="mt-5 border-t border-slate-100 pt-4">
-      <div className="flex items-center gap-2">
-        <ImageIcon size={13} />
-
-        <h4 className="text-[10px] font-bold text-slate-900 sm:text-xs">
-          Logo Placement
-        </h4>
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-1.5">
-        {LOGO_POSITIONS.map(
-          (item) => (
-            <button
-              key={
-                item.value
-              }
-              type="button"
-              onClick={() =>
-                updateBranding(
-                  "logo",
-                  "position",
-                  item.value
-                )
-              }
-              className={`rounded-lg border px-2 py-2 text-[8px] font-bold sm:text-[10px] ${
-                branding?.logo
-                  ?.position ===
-                item.value
-                  ? "border-blue-500 bg-blue-50 text-blue-700"
-                  : "border-slate-200 bg-white text-slate-600"
-              }`}
-            >
-              {item.label}
-            </button>
-          )
-        )}
-      </div>
-
-      <p className="mt-2 text-[8px] leading-relaxed text-slate-400 sm:text-[10px]">
-        Logo is larger and uses no top or bottom
-        padding.
-      </p>
-    </div>
-  );
-}
-
-/* ==========================================================================
-   COLOR WASH CONTROLS
-   ========================================================================== */
-
-function ColorWashControls({
-  branding,
-  updateBranding,
-}) {
-  const opacity = Math.round(
-    Number(
-      branding?.colorWash
-        ?.opacity ?? 0.34
-    ) * 100
-  );
-
-  return (
-    <div className="mt-5 border-t border-slate-100 pt-4">
-      <div className="flex items-center gap-2">
-        <Sparkles size={13} />
-
-        <h4 className="text-[10px] font-bold text-slate-900 sm:text-xs">
-          Bottom Color Wash
-        </h4>
-      </div>
-
-      <p className="mt-1 text-[8px] leading-relaxed text-slate-400 sm:text-[10px]">
-        Always enabled. The wash stays fixed at
-        the bottom of the design.
-      </p>
-
-      <ColorInput
-        label="Wash Color"
-        value={
-          branding?.colorWash
-            ?.color ||
-          "#000000"
-        }
-        onChange={(value) =>
-          updateBranding(
-            "colorWash",
-            "color",
-            value
-          )
-        }
-      />
-
-      <RangeControl
-        label="Wash Opacity"
-        value={opacity}
-        min={10}
-        max={70}
-        onChange={(value) =>
-          updateBranding(
-            "colorWash",
-            "opacity",
-            Number(value) /
-              100
-          )
-        }
-      />
-    </div>
-  );
-}
-
-/* ==========================================================================
-   POSTER VIEWPORT
+   PREVIEW
    ========================================================================== */
 
 function PosterViewport({
@@ -2570,31 +1992,23 @@ function PosterViewport({
     const element =
       containerRef.current;
 
-    if (!element) {
-      return;
-    }
+    if (!element) return;
 
-    function updateWidth() {
-      const available =
-        element.clientWidth;
-
-      if (!available) {
-        return;
-      }
-
+    const update = () => {
       setWidth(
         Math.min(
-          available,
+          element.clientWidth ||
+            460,
           620
         )
       );
-    }
+    };
 
-    updateWidth();
+    update();
 
     const observer =
       new ResizeObserver(
-        updateWidth
+        update
       );
 
     observer.observe(
@@ -2606,7 +2020,8 @@ function PosterViewport({
   }, []);
 
   const scale =
-    width / CANVAS_WIDTH;
+    width /
+    CANVAS_WIDTH;
 
   const height =
     width *
@@ -2637,9 +2052,7 @@ function PosterViewport({
           }}
         >
           <TemplatePoster
-            ref={
-              posterRef
-            }
+            ref={posterRef}
             template={
               template
             }
@@ -2660,7 +2073,7 @@ function PosterViewport({
 }
 
 /* ==========================================================================
-   TEMPLATE POSTER
+   POSTER
    ========================================================================== */
 
 const TemplatePoster =
@@ -2674,24 +2087,23 @@ const TemplatePoster =
       },
       ref
     ) {
-      const layout =
-        template?.layout ||
-        {};
-
       const fields =
         Array.isArray(
-          layout.fields
+          template?.layout?.fields
         )
-          ? layout.fields
+          ? template.layout.fields
           : [];
 
-      const templateUrl =
+      const imageUrl =
         getTemplateImageUrl(
           template
         );
 
       const businessName =
         businessInfo.name;
+
+      const address =
+        businessInfo.address;
 
       const phone =
         businessInfo.phone;
@@ -2705,10 +2117,6 @@ const TemplatePoster =
         businessInfo.brandColor ||
         "#3182ce";
 
-      /* ================================================================
-         ALWAYS-ON BOTTOM WASH
-         ================================================================ */
-
       const washColor =
         branding?.colorWash
           ?.color ||
@@ -2717,7 +2125,7 @@ const TemplatePoster =
       const washOpacity =
         branding?.colorWash
           ?.opacity ??
-        0.34;
+        0.45;
 
       const washTextColor =
         getTextColorForWash(
@@ -2725,13 +2133,10 @@ const TemplatePoster =
         );
 
       /*
-       * Strong bottom wash.
-       *
-       * It starts fading around the lower half
-       * of the poster, while remaining strongest
-       * exactly where the business information sits.
+       * Strong bottom-to-top gradient.
+       * Always enabled.
        */
-      const colorWashBackground = `
+      const washBackground = `
         linear-gradient(
           to top,
           ${hexToRgba(
@@ -2740,91 +2145,44 @@ const TemplatePoster =
           )} 0%,
           ${hexToRgba(
             washColor,
-            washOpacity * 0.90
+            washOpacity *
+              0.92
           )} 12%,
           ${hexToRgba(
             washColor,
-            washOpacity * 0.62
-          )} 28%,
+            washOpacity *
+              0.70
+          )} 25%,
           ${hexToRgba(
             washColor,
-            washOpacity * 0.30
-          )} 43%,
-          transparent 62%
+            washOpacity *
+              0.48
+          )} 38%,
+          ${hexToRgba(
+            washColor,
+            washOpacity *
+              0.22
+          )} 50%,
+          transparent 64%
         )
       `;
 
-      /* ================================================================
-         LOGO
-         ================================================================ */
+      const logoWidth =
+        clampNumber(
+          branding?.logo?.width,
+          180
+        );
+
+      const logoHeight =
+        clampNumber(
+          branding?.logo?.height,
+          160
+        );
 
       const logoPosition =
         branding?.logo
           ?.position ||
         "top-right";
-
-      const logoStyles =
-        logoPosition ===
-        "top-left"
-          ? {
-              top: 28,
-              left: 28,
-            }
-          : {
-              top: 28,
-              right: 28,
-            };
-
-      const logoWidth =
-        clampNumber(
-          branding?.logo
-            ?.width,
-          160
-        );
-
-      const logoHeight =
-        clampNumber(
-          branding?.logo
-            ?.height,
-          160
-        );
-
-      const logoShape =
-        branding?.logo
-          ?.style ||
-        "rounded";
-
-      let logoRadius =
-        clampNumber(
-          branding?.logo
-            ?.borderRadius,
-          20
-        );
-
-      if (
-        logoShape ===
-        "circle"
-      ) {
-        logoRadius = 999;
-      }
-
-      if (
-        logoShape ===
-        "square"
-      ) {
-        logoRadius = 8;
-      }
-
-      if (
-        logoShape ===
-        "original"
-      ) {
-        logoRadius = 0;
-      }
-
-      /* ================================================================
-         BUSINESS TEXT COLORS
-         ================================================================ */
 
       const nameColor =
         branding
@@ -2834,9 +2192,10 @@ const TemplatePoster =
           : branding
                 ?.businessName
                 ?.color ===
-            "auto"
+              "auto"
           ? washTextColor
-          : branding?.businessName
+          : branding
+              ?.businessName
               ?.color ||
             washTextColor;
 
@@ -2845,8 +2204,7 @@ const TemplatePoster =
           ?.color === "brand"
           ? brandColor
           : branding?.phone
-                ?.color ===
-            "auto"
+                ?.color === "auto"
           ? washTextColor
           : branding?.phone
               ?.color ||
@@ -2857,16 +2215,11 @@ const TemplatePoster =
           ?.color === "brand"
           ? brandColor
           : branding?.website
-                ?.color ===
-            "auto"
+                ?.color === "auto"
           ? washTextColor
           : branding?.website
               ?.color ||
             washTextColor;
-
-      /* ================================================================
-         RETURN
-         ================================================================ */
 
       return (
         <div
@@ -2879,15 +2232,10 @@ const TemplatePoster =
               CANVAS_HEIGHT,
           }}
         >
-          {/* ============================================================
-              TEMPLATE ARTWORK
-              ============================================================ */}
-
-          {templateUrl ? (
+          {/* TEMPLATE ARTWORK */}
+          {imageUrl ? (
             <img
-              src={
-                templateUrl
-              }
+              src={imageUrl}
               alt=""
               crossOrigin="anonymous"
               draggable={false}
@@ -2902,22 +2250,16 @@ const TemplatePoster =
             </div>
           )}
 
-          {/* ============================================================
-              ALWAYS-ON BOTTOM COLOR WASH
-              ============================================================ */}
-
+          {/* ALWAYS-ON BOTTOM WASH */}
           <div
             className="pointer-events-none absolute inset-0 z-[2]"
             style={{
               background:
-                colorWashBackground,
+                washBackground,
             }}
           />
 
-          {/* ============================================================
-              ADMIN EDITABLE TEXT
-              ============================================================ */}
-
+          {/* ADMIN CONFIGURED TEXT FIELDS */}
           {fields.map(
             (field) => {
               const value =
@@ -2928,9 +2270,9 @@ const TemplatePoster =
                 "";
 
               if (
-                !String(
+                !safeString(
                   value
-                ).trim()
+                )
               ) {
                 return null;
               }
@@ -2939,6 +2281,24 @@ const TemplatePoster =
                 field.align ||
                 field.textAlign ||
                 "center";
+
+              const justifyContent =
+                align ===
+                "left"
+                  ? "flex-start"
+                  : align ===
+                    "right"
+                  ? "flex-end"
+                  : "center";
+
+              const alignItems =
+                field.verticalAlign ===
+                "top"
+                  ? "flex-start"
+                  : field.verticalAlign ===
+                    "bottom"
+                  ? "flex-end"
+                  : "center";
 
               return (
                 <div
@@ -2974,24 +2334,18 @@ const TemplatePoster =
                     display:
                       "flex",
 
-                    alignItems:
-                      field.verticalAlign ===
-                      "top"
-                        ? "flex-start"
-                        : field.verticalAlign ===
-                          "bottom"
-                        ? "flex-end"
-                        : "center",
+                    justifyContent,
 
-                    justifyContent:
-                      align === "left"
-                        ? "flex-start"
-                        : align === "right"
-                        ? "flex-end"
-                        : "center",
+                    alignItems,
 
                     textAlign:
                       align,
+
+                    padding:
+                      clampNumber(
+                        field.padding,
+                        0
+                      ),
 
                     fontFamily:
                       field.fontFamily ||
@@ -3022,12 +2376,6 @@ const TemplatePoster =
                         ? `${field.letterSpacing}px`
                         : undefined,
 
-                    padding:
-                      clampNumber(
-                        field.padding,
-                        0
-                      ),
-
                     whiteSpace:
                       field.maxLines ===
                       1
@@ -3048,17 +2396,27 @@ const TemplatePoster =
             }
           )}
 
-          {/* ============================================================
-              LOGO
-              ============================================================ */}
-
+          {/* LOGO
+              NO BACKGROUND
+              NO BORDER
+              NO SHADOW
+          */}
           {branding?.logo
             ?.enabled &&
             businessInfo.logo && (
               <div
-                className="absolute z-40 flex items-center justify-center overflow-hidden"
+                className="absolute z-40 overflow-visible"
                 style={{
-                  ...logoStyles,
+                  ...(logoPosition ===
+                  "top-left"
+                    ? {
+                        top: 28,
+                        left: 28,
+                      }
+                    : {
+                        top: 28,
+                        right: 28,
+                      }),
 
                   width:
                     logoWidth,
@@ -3066,32 +2424,19 @@ const TemplatePoster =
                   height:
                     logoHeight,
 
-                  /*
-                   * No top/bottom padding.
-                   *
-                   * Only optional horizontal padding,
-                   * defaulting to zero as requested.
-                   */
-                  paddingLeft:
-                    branding?.logo
-                      ?.paddingLeft ??
-                    0,
+                  padding: 0,
 
-                  paddingRight:
-                    branding?.logo
-                      ?.paddingRight ??
-                    0,
+                  margin: 0,
 
-                  paddingTop: 0,
+                  background:
+                    "transparent",
 
-                  paddingBottom: 0,
+                  border: "none",
 
-                  
+                  borderRadius: 0,
 
-                  borderRadius:
-                    logoRadius,
-
-                 
+                  boxShadow:
+                    "none",
                 }}
               >
                 <img
@@ -3100,37 +2445,37 @@ const TemplatePoster =
                   }
                   alt=""
                   crossOrigin="anonymous"
-                  draggable={
-                    false
-                  }
+                  draggable={false}
                   style={{
                     width:
                       "100%",
+
                     height:
                       "100%",
+
                     objectFit:
                       "contain",
+
                     display:
                       "block",
+
+                    background:
+                      "transparent",
                   }}
                 />
               </div>
             )}
 
-          {/* ============================================================
-              BOTTOM BUSINESS BRANDING
-              ============================================================ */}
-
-          {(
-            businessName ||
+          {/* BOTTOM BUSINESS BRANDING */}
+          {(businessName ||
+            address ||
             phone ||
-            website
-          ) && (
+            website) && (
             <div
               className="absolute bottom-0 left-0 right-0 z-30"
               style={{
                 padding:
-                  "0 42px 42px 42px",
+                  "0 42px 34px",
               }}
             >
               <div
@@ -3150,16 +2495,15 @@ const TemplatePoster =
                     "100%",
                 }}
               >
-                {/* =====================================================
-                    LEFT SIDE
-                    BUSINESS NAME
-                    ===================================================== */}
-
+                {/* LEFT */}
                 <div
                   style={{
-                    flex: "1 1 0%",
+                    flex:
+                      "1 1 0%",
+
                     minWidth: 0,
-                    maxWidth: 560,
+
+                    maxWidth: 600,
                   }}
                 >
                   {branding
@@ -3210,20 +2554,63 @@ const TemplatePoster =
                         }
                       </div>
                     )}
+
+                  {/* ADDRESS DIRECTLY BELOW BUSINESS NAME */}
+                  {address &&
+                    branding
+                      ?.businessName
+                      ?.enabled && (
+                      <div
+                        style={{
+                          marginTop: 7,
+
+                          color:
+                            nameColor,
+
+                          fontFamily:
+                            "Poppins, Arial, sans-serif",
+
+                          fontSize: 17,
+
+                          fontWeight: 500,
+
+                          lineHeight: 1.22,
+
+                          maxWidth: 560,
+
+                          whiteSpace:
+                            "normal",
+
+                          overflow:
+                            "hidden",
+
+                          display:
+                            "-webkit-box",
+
+                          WebkitLineClamp: 2,
+
+                          WebkitBoxOrient:
+                            "vertical",
+
+                          textOverflow:
+                            "ellipsis",
+
+                          textShadow:
+                            "0 2px 8px rgba(0,0,0,0.42)",
+                        }}
+                      >
+                        {address}
+                      </div>
+                    )}
                 </div>
 
-                {/* =====================================================
-                    RIGHT SIDE
-                    CONTACT DETAILS
-                    ===================================================== */}
-
+                {/* RIGHT */}
                 <div
                   style={{
                     flex:
                       "0 1 430px",
 
-                    minWidth:
-                      0,
+                    minWidth: 0,
 
                     display:
                       "flex",
@@ -3240,58 +2627,46 @@ const TemplatePoster =
                     gap: 7,
                   }}
                 >
-                  {branding
-                    ?.phone
+                  {branding?.phone
                     ?.enabled &&
                     phone && (
                       <BrandDetailItem
                         icon={
-                          branding
-                            ?.phone
+                          branding?.phone
                             ?.icon !==
                           false ? (
                             <Phone
-                              size={
-                                21
-                              }
+                              size={21}
                             />
                           ) : null
                         }
-                        value={
-                          phone
-                        }
+                        value={phone}
                         color={
                           phoneColor
                         }
                         fontSize={
-                          branding
-                            ?.phone
+                          branding?.phone
                             ?.fontSize ||
                           21
                         }
                         fontWeight={
-                          branding
-                            ?.phone
+                          branding?.phone
                             ?.fontWeight ||
                           600
                         }
                       />
                     )}
 
-                  {branding
-                    ?.website
+                  {branding?.website
                     ?.enabled &&
                     website && (
                       <BrandDetailItem
                         icon={
-                          branding
-                            ?.website
+                          branding?.website
                             ?.icon !==
                           false ? (
                             <Globe
-                              size={
-                                19
-                              }
+                              size={19}
                             />
                           ) : null
                         }
@@ -3302,14 +2677,12 @@ const TemplatePoster =
                           websiteColor
                         }
                         fontSize={
-                          branding
-                            ?.website
+                          branding?.website
                             ?.fontSize ||
                           18
                         }
                         fontWeight={
-                          branding
-                            ?.website
+                          branding?.website
                             ?.fontWeight ||
                           500
                         }
@@ -3325,7 +2698,7 @@ const TemplatePoster =
   );
 
 /* ==========================================================================
-   BRAND DETAIL ITEM
+   BRAND DETAIL
    ========================================================================== */
 
 function BrandDetailItem({
@@ -3413,22 +2786,292 @@ function BrandDetailItem({
 }
 
 /* ==========================================================================
-   FORM CONTROLS
+   LOGO CONTROLS
    ========================================================================== */
 
-function ControlHeading({
-  icon,
-  title,
+function LogoControls({
+  branding,
+  updateBranding,
+}) {
+  const width =
+    clampNumber(
+      branding?.logo?.width,
+      180
+    );
+
+  const height =
+    clampNumber(
+      branding?.logo?.height,
+      160
+    );
+
+  const presets = [
+    {
+      label: "Small",
+      width: 120,
+      height: 110,
+    },
+    {
+      label: "Medium",
+      width: 170,
+      height: 150,
+    },
+    {
+      label: "Large",
+      width: 220,
+      height: 195,
+    },
+    {
+      label: "XL",
+      width: 280,
+      height: 250,
+    },
+  ];
+
+  return (
+    <div className="mt-5 border-t border-slate-100 pt-4">
+      <ControlHeading
+        icon={
+          <ImageIcon size={13} />
+        }
+        title="Logo Controls"
+      />
+
+      <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[8px] font-bold text-slate-500 sm:text-[10px]">
+            Placement
+          </span>
+
+          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[7px] font-bold text-blue-700">
+            {branding?.logo
+              ?.position ===
+            "top-left"
+              ? "Top Left"
+              : "Top Right"}
+          </span>
+        </div>
+
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          {LOGO_POSITIONS.map(
+            (item) => (
+              <button
+                key={
+                  item.value
+                }
+                type="button"
+                onClick={() =>
+                  updateBranding(
+                    "logo",
+                    "position",
+                    item.value
+                  )
+                }
+                className={`rounded-lg border px-2 py-2 text-[8px] font-bold sm:text-[10px] ${
+                  branding
+                    ?.logo
+                    ?.position ===
+                  item.value
+                    ? "border-blue-500 bg-blue-50 text-blue-700"
+                    : "border-slate-200 bg-white text-slate-600"
+                }`}
+              >
+                {item.label}
+              </button>
+            )
+          )}
+        </div>
+
+        <LogoRange
+          label="Width"
+          value={width}
+          min={80}
+          max={320}
+          onChange={(value) =>
+            updateBranding(
+              "logo",
+              "width",
+              value
+            )
+          }
+        />
+
+        <LogoRange
+          label="Height"
+          value={height}
+          min={80}
+          max={320}
+          onChange={(value) =>
+            updateBranding(
+              "logo",
+              "height",
+              value
+            )
+          }
+        />
+
+        <div className="mt-3">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="text-[8px] font-bold text-slate-500 sm:text-[10px]">
+              Quick Size
+            </span>
+
+            <button
+              type="button"
+              onClick={() => {
+                updateBranding(
+                  "logo",
+                  "width",
+                  180
+                );
+
+                updateBranding(
+                  "logo",
+                  "height",
+                  160
+                );
+              }}
+              className="text-[8px] font-bold text-blue-600"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1">
+            {presets.map(
+              (preset) => (
+                <button
+                  key={
+                    preset.label
+                  }
+                  type="button"
+                  onClick={() => {
+                    updateBranding(
+                      "logo",
+                      "width",
+                      preset.width
+                    );
+
+                    updateBranding(
+                      "logo",
+                      "height",
+                      preset.height
+                    );
+                  }}
+                  className="rounded-lg border border-slate-200 bg-white px-1 py-1.5 text-[7px] font-bold text-slate-600 sm:text-[9px]"
+                >
+                  {preset.label}
+                </button>
+              )
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LogoRange({
+  label,
+  value,
+  min,
+  max,
+  onChange,
 }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <span className="text-slate-600">
-        {icon}
-      </span>
+    <div className="mt-3">
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="text-[8px] font-bold text-slate-500 sm:text-[10px]">
+          {label}
+        </span>
 
-      <h4 className="text-[10px] font-bold text-slate-900 sm:text-xs">
-        {title}
-      </h4>
+        <span className="text-[8px] font-bold text-slate-700 sm:text-[10px]">
+          {Math.round(value)} px
+        </span>
+      </div>
+
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step="5"
+        value={value}
+        onChange={(e) =>
+          onChange(
+            Number(
+              e.target.value
+            )
+          )
+        }
+        className="h-1.5 w-full accent-blue-600"
+      />
+    </div>
+  );
+}
+
+/* ==========================================================================
+   WASH CONTROLS
+   ========================================================================== */
+
+function ColorWashControls({
+  branding,
+  updateBranding,
+}) {
+  const opacity = Math.round(
+    Number(
+      branding?.colorWash
+        ?.opacity ?? 0.45
+    ) * 100
+  );
+
+  return (
+    <div className="mt-5 border-t border-slate-100 pt-4">
+      <div className="flex items-center justify-between">
+        <ControlHeading
+          icon={
+            <Sparkles size={13} />
+          }
+          title="Bottom Color Wash"
+        />
+
+        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[7px] font-bold text-emerald-700">
+          ON
+        </span>
+      </div>
+
+      <p className="mt-1 text-[8px] leading-relaxed text-slate-400 sm:text-[10px]">
+        The bottom wash is always enabled for professional readability.
+      </p>
+
+      <ColorInput
+        label="Wash Color"
+        value={
+          branding?.colorWash
+            ?.color ||
+          "#000000"
+        }
+        onChange={(value) =>
+          updateBranding(
+            "colorWash",
+            "color",
+            value
+          )
+        }
+      />
+
+      <RangeControl
+        label="Wash Opacity"
+        value={opacity}
+        min={10}
+        max={70}
+        onChange={(value) =>
+          updateBranding(
+            "colorWash",
+            "opacity",
+            value / 100
+          )
+        }
+      />
     </div>
   );
 }
@@ -3454,28 +3097,20 @@ function ColorInput({
       <div className="flex gap-2">
         <input
           type="color"
-          value={
-            safeColor
-          }
-          onChange={(
-            event
-          ) =>
+          value={safeColor}
+          onChange={(e) =>
             onChange(
-              event.target.value
+              e.target.value
             )
           }
           className="h-9 w-10 rounded-lg border border-slate-200 bg-white p-1"
         />
 
         <input
-          value={
-            value || ""
-          }
-          onChange={(
-            event
-          ) =>
+          value={value || ""}
+          onChange={(e) =>
             onChange(
-              event.target.value
+              e.target.value
             )
           }
           className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 px-2.5 text-[9px] uppercase outline-none focus:border-blue-500 sm:text-xs"
@@ -3509,13 +3144,10 @@ function RangeControl({
         min={min}
         max={max}
         value={value}
-        onChange={(
-          event
-        ) =>
+        onChange={(e) =>
           onChange(
             Number(
-              event.target
-                .value
+              e.target.value
             )
           )
         }
@@ -3526,8 +3158,25 @@ function RangeControl({
 }
 
 /* ==========================================================================
-   BRANDING TOGGLE
+   COMMON CONTROLS
    ========================================================================== */
+
+function ControlHeading({
+  icon,
+  title,
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-slate-600">
+        {icon}
+      </span>
+
+      <h3 className="text-[10px] font-bold text-slate-900 sm:text-xs">
+        {title}
+      </h3>
+    </div>
+  );
+}
 
 function BrandingToggle({
   icon,
@@ -3556,18 +3205,11 @@ function BrandingToggle({
 
       <input
         type="checkbox"
-        checked={Boolean(
-          value
-        )}
-        disabled={
-          disabled
-        }
-        onChange={(
-          event
-        ) =>
+        checked={Boolean(value)}
+        disabled={disabled}
+        onChange={(e) =>
           onChange?.(
-            event.target
-              .checked
+            e.target.checked
           )
         }
         className="h-3.5 w-3.5 accent-blue-600"
@@ -3575,10 +3217,6 @@ function BrandingToggle({
     </label>
   );
 }
-
-/* ==========================================================================
-   BUSINESS ROW
-   ========================================================================== */
 
 function BusinessDataRow({
   icon,
@@ -3597,10 +3235,6 @@ function BusinessDataRow({
     </div>
   );
 }
-
-/* ==========================================================================
-   BRAND STATUS
-   ========================================================================== */
 
 function BrandStatus({
   label,

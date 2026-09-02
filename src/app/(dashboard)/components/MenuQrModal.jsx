@@ -9,9 +9,7 @@ import {
   ExternalLink,
   Download,
   QrCode,
-  Sparkles,
   Utensils,
-  Printer,
   Loader2,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -24,10 +22,13 @@ export default function MenuQrModal({
   slug,
 }) {
   const [copied, setCopied] = useState(false);
-  const [downloadingStandee, setDownloadingStandee] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+
   const standeeRef = useRef(null);
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    return null;
+  }
 
   const origin =
     typeof window !== "undefined"
@@ -36,226 +37,289 @@ export default function MenuQrModal({
 
   const publicUrl = `${origin}/menu/${slug || "demo"}`;
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(publicUrl);
-    setCopied(true);
-    toast.success("Public Menu Link copied to clipboard!");
-    setTimeout(() => setCopied(false), 2500);
-  };
+  const cleanFileName =
+    String(businessName || "Digital-Menu")
+      .trim()
+      .replace(/[^a-zA-Z0-9-_]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "") || "Digital-Menu";
 
-  const handleDownloadQrPng = () => {
+  /* =====================================================
+     COPY MENU LINK
+  ===================================================== */
+  const handleCopyLink = async () => {
     try {
-      const svgElement = document.getElementById("menu-qr-svg");
-      if (!svgElement) return;
+      await navigator.clipboard.writeText(publicUrl);
+      setCopied(true);
+      toast.success("Menu link copied!");
 
-      const svgData = new XMLSerializer().serializeToString(svgElement);
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      const img = new Image();
-
-      img.onload = () => {
-        canvas.width = 1000;
-        canvas.height = 1000;
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, 1000, 1000);
-        ctx.drawImage(img, 100, 100, 800, 800);
-
-        const pngFile = canvas.toDataURL("image/png");
-        const downloadLink = document.createElement("a");
-        const cleanName = (businessName || "Menu").replace(/\s+/g, "-");
-        downloadLink.download = `${cleanName}-Menu-QR.png`;
-        downloadLink.href = pngFile;
-        downloadLink.click();
-        toast.success("QR Code downloaded as PNG!");
-      };
-
-      img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
-    } catch (err) {
-      console.error("QR download error:", err);
-      toast.error("Failed to download QR code image");
+      window.setTimeout(() => {
+        setCopied(false);
+      }, 2500);
+    } catch (error) {
+      console.error("Copy link error:", error);
+      toast.error("Could not copy menu link.");
     }
   };
 
+  /* =====================================================
+     DOWNLOAD FULL FLAT STANDEE PNG
+  ===================================================== */
   const handleDownloadStandee = async () => {
+    if (downloading) return;
+
+    const element = standeeRef.current;
+    if (!element) {
+      toast.error("Printable standee is not available.");
+      return;
+    }
+
     try {
-      const element = standeeRef.current;
-      if (!element) return;
+      setDownloading(true);
+      const toastId = toast.loading("Preparing printable standee...");
+      const { toPng } = await import("html-to-image");
 
-      setDownloadingStandee(true);
-      const toastId = toast.loading("Generating Table Standee PDF...");
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
 
-      const { jsPDF } = await import("jspdf");
-      const htmlToImage = await import("html-to-image");
-
-      const imgData = await htmlToImage.toPng(element, {
-        backgroundColor: "#ffffff",
-        pixelRatio: 3,
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
       });
 
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: [148, 210], // A5 Table Standee Format
-        compress: true,
+      const width = element.scrollWidth;
+      const height = element.scrollHeight;
+
+      const pngDataUrl = await toPng(element, {
+        width,
+        height,
+        pixelRatio: 4,
+        backgroundColor: "#FFFFFF",
+        cacheBust: true,
+        skipFonts: false,
+        style: {
+          margin: "0",
+          transform: "none",
+        },
       });
 
-      pdf.addImage(imgData, "PNG", 0, 0, 148, 210, undefined, "FAST");
-      const cleanName = (businessName || "Menu").replace(/\s+/g, "-");
-      pdf.save(`${cleanName}-Table-Standee.pdf`);
-      toast.success("Printable Table Standee downloaded!", { id: toastId });
-    } catch (err) {
-      console.error("Standee download error:", err);
-      toast.error("Failed to generate standee");
+      const downloadLink = document.createElement("a");
+      downloadLink.download = `${cleanFileName}-Table-Standee.png`;
+      downloadLink.href = pngDataUrl;
+
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+
+      toast.success("Printable standee downloaded!", { id: toastId });
+    } catch (error) {
+      console.error("Standee download error:", error);
+      toast.error("Failed to create printable standee.");
     } finally {
-      setDownloadingStandee(false);
+      setDownloading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-[99999] overflow-y-auto pb-20 sm:pb-6">
-      <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[92vh] my-auto">
-        {/* Header */}
-        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+    <div
+      className="
+        fixed inset-0 z-[99999] flex items-center justify-center
+        overflow-y-auto bg-slate-950/70 p-3 backdrop-blur-sm sm:p-4
+      "
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      {/* =================================================
+          MODAL
+      ================================================= */}
+      <div className="my-auto flex max-h-[94vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+        
+        {/* =================================================
+            HEADER
+        ================================================= */}
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
               <QrCode size={18} />
             </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                Digital Menu Table Standee
+            <div className="min-w-0">
+              <h3 className="truncate text-sm font-bold text-slate-950 sm:text-base">
+                QR Standee
               </h3>
-              <p className="text-xs text-slate-500">
-                Printable A5 Table Display &amp; QR Scanner
+              <p className="mt-0.5 truncate text-[10px] text-slate-500 sm:text-xs">
+                Printable digital menu QR display
               </p>
             </div>
           </div>
+
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+            aria-label="Close"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-200 hover:text-slate-700"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Modal Content */}
-        <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
-          {/* REALISTIC ACRYLIC TABLE STANDEE PREVIEW */}
-          <div className="relative mx-auto max-w-[270px] w-full flex flex-col items-center">
-            {/* STANDEE CARD CONTAINER */}
+        {/* =================================================
+            CONTENT
+        ================================================= */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+          
+          {/* =================================================
+              PRINTABLE FLAT STANDEE PREVIEW
+          ================================================= */}
+          <div className="flex justify-center bg-slate-100/50 p-4 rounded-xl border border-slate-100 mb-5">
             <div
               ref={standeeRef}
-              className="w-full bg-white border-[5px] border-slate-900 rounded-t-2xl p-5 shadow-2xl flex flex-col items-center text-center relative overflow-hidden select-none"
+              className="relative flex w-[280px] max-w-full flex-col items-center overflow-hidden border border-slate-200 bg-white text-center select-none shadow-sm"
+              style={{ aspectRatio: "148 / 210" }}
             >
-              {/* ACRYLIC GLASS REFLECTION */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent pointer-events-none z-10" />
+              {/* INNER BORDER */}
+              <div className="pointer-events-none absolute inset-2 z-20 border border-slate-200" />
 
-              {/* TOP BRANDING */}
-              <div className="space-y-1 mb-3">
-                {logoUrl ? (
-                  <img
-                    src={logoUrl}
-                    alt={businessName}
-                    className="h-10 w-auto object-contain mx-auto mb-1"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-1 font-bold text-sm">
-                    <Utensils size={20} />
-                  </div>
-                )}
-                <h4 className="text-sm font-black text-slate-900 tracking-tight uppercase leading-tight">
-                  {businessName || "Our Restaurant"}
-                </h4>
-                <p className="text-[9px] font-bold text-blue-600 uppercase tracking-widest">
-                  Digital Food &amp; Beverage Menu
-                </p>
-              </div>
+              {/* CONTENT WRAPPER */}
+              <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-4 py-6">
+                
+                {/* --- 1. TOP: LOGO & NAME --- */}
+                <div className="flex w-full flex-col items-center gap-2">
+                  {logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt=""
+                      aria-hidden="true"
+                      crossOrigin="anonymous"
+                      className="h-12 w-auto max-w-[160px] object-contain"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-950 text-white">
+                      <Utensils size={22} />
+                    </div>
+                  )}
 
-              {/* QR CODE DISPLAY */}
-              <div className="bg-slate-50 p-3 rounded-xl border-2 border-slate-200 shadow-xs flex flex-col items-center space-y-2 mb-3">
-                <QRCodeSVG
-                  id="menu-qr-svg"
-                  value={publicUrl}
-                  size={150}
-                  level="H"
-                  includeMargin={false}
-                />
-                <div className="bg-slate-900 text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                  <Sparkles size={11} className="text-amber-400" /> SCAN ME
+                  {businessName && (
+                    <h2 className="line-clamp-2 max-w-[90%] break-words text-center text-lg font-black leading-tight tracking-tight text-slate-950">
+                      {businessName}
+                    </h2>
+                  )}
                 </div>
-              </div>
 
-              {/* BOTTOM SCAN INSTRUCTIONS */}
-              <div className="text-center space-y-0.5">
-                <p className="text-xs font-bold text-slate-900">
-                  Point phone camera to scan
-                </p>
-                <p className="text-[9px] text-slate-500 font-medium">
-                  Instant live menu • No app required
-                </p>
-              </div>
-            </div>
+                {/* --- 2. MIDDLE: QR CODE --- */}
+                <div className="relative mt-2 flex w-full flex-col items-center justify-center">
+                  <div className="shrink-0 rounded-2xl border-2 border-slate-100 bg-white p-2.5 shadow-sm">
+                    <QRCodeSVG
+                      id="menu-qr-svg"
+                      value={publicUrl}
+                      size={150} // Reduced from 205 to prevent overflow
+                      level="H"
+                      includeMargin={false}
+                      bgColor="#FFFFFF"
+                      fgColor="#111827"
+                    />
+                  </div>
+                  
+                  {/* Overlapping Scan Badge */}
+                  <div className="absolute -bottom-3 rounded-full border-2 border-white bg-slate-950 px-5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white shadow-sm">
+                    Scan Menu
+                  </div>
+                </div>
 
-            {/* REALISTIC ACRYLIC / WOODEN TABLE STANDEE BASE */}
-            <div className="w-[108%] h-5 bg-gradient-to-r from-slate-900 via-slate-700 to-slate-900 rounded-b-xl shadow-xl border-t-2 border-slate-500 relative flex items-center justify-center">
-              <div className="w-1/3 h-1 bg-slate-400/40 rounded-full" />
+                {/* --- 3. BOTTOM: INSTRUCTIONS --- */}
+                <div className="mt-4 flex flex-col items-center gap-3">
+                  <div className="text-center">
+                    <p className="text-xs font-bold leading-tight text-slate-900">
+                      Scan with your phone camera
+                    </p>
+                    <p className="mt-0.5 text-[9px] leading-relaxed text-slate-500">
+                      Open the live digital menu instantly.
+                    </p>
+                  </div>
+                  
+                  {/* Bottom Accent */}
+                  <div className="h-1 w-12 shrink-0 rounded-full bg-slate-900" />
+                </div>
+
+              </div>
             </div>
           </div>
 
-          {/* PUBLIC MENU LINK BOX */}
+          {/* =================================================
+              PUBLIC MENU LINK
+          ================================================= */}
           <div>
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-              Public Menu Web Link
+            <label
+              htmlFor="public-menu-url"
+              className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500"
+            >
+              Public Menu Link
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 gap-2">
               <input
+                id="public-menu-url"
                 type="text"
                 readOnly
                 value={publicUrl}
-                className="flex-1 text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-mono focus:outline-none select-all truncate"
+                onFocus={(event) => event.target.select()}
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[10px] font-mono text-slate-700 outline-none"
               />
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="px-3 py-2.5 bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition shrink-0"
+                className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 text-[11px] font-bold text-blue-700 transition hover:bg-blue-100"
               >
-                {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-                {copied ? "Copied" : "Copy"}
+                {copied ? (
+                  <>
+                    <Check size={14} /> Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy size={14} /> Copy
+                  </>
+                )}
               </button>
-              <a
-                href={publicUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="px-3 py-2.5 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition shrink-0"
-                title="Open Live Menu Page"
-              >
-                <ExternalLink size={14} /> Open
-              </a>
             </div>
           </div>
 
-          {/* DOWNLOAD ACTION BUTTONS */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={handleDownloadQrPng}
-              className="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
-            >
-              <Download size={15} /> Download QR PNG
-            </button>
+          {/* =================================================
+              ACTION BUTTONS
+          ================================================= */}
+          <a
+            href={publicUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+          >
+            <ExternalLink size={15} />
+            Open Live Menu
+          </a>
 
-            <button
-              type="button"
-              onClick={handleDownloadStandee}
-              disabled={downloadingStandee}
-              className="w-full py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
-            >
-              {downloadingStandee ? (
-                <Loader2 size={15} className="animate-spin" />
-              ) : (
-                <Printer size={15} />
-              )}
-              Table Standee PDF
-            </button>
+          <button
+            type="button"
+            onClick={handleDownloadStandee}
+            disabled={downloading}
+            className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {downloading ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                Creating Standee...
+              </>
+            ) : (
+              <>
+                <Download size={16} />
+                Download Standee
+              </>
+            )}
+          </button>
+
+          {/* =================================================
+              INFO
+          ================================================= */}
+          <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2.5 text-[10px] leading-relaxed text-blue-900">
+            <strong>Printable PNG:</strong> The downloaded file contains only the flat
+            standee artwork with your logo, business name, QR code, and scan instruction.
           </div>
         </div>
       </div>

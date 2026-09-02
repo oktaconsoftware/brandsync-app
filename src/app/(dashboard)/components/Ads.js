@@ -45,14 +45,14 @@ export default function Ads() {
     <img
       src={currentAd.imageUrl}
       alt={currentAd.title || "Advertisement"}
-      className="w-full h-full object-cover select-none"
+      className="w-full h-full select-none"
     />
   );
 
   return (
     <div className="w-full mb-6">
       {/* Reduced height banner container with premium styling */}
-      <div className="w-full relative overflow-hidden rounded-2xl border border-slate-200/60 shadow-xs bg-slate-50 aspect-[851/200]">
+      <div className="w-full relative overflow-hidden rounded-2xl border border-slate-200/60 shadow-xs bg-slate-50 aspect-[900/400] md:hidden sm:block">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentAd.id || currentIndex}

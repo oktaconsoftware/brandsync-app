@@ -204,14 +204,9 @@ export default function PublicMenuClient({
 
       {/* FOOTER */}
       <footer className="w-full max-w-2xl mt-10 pt-6 border-t border-slate-900 text-center space-y-2 pb-8">
-        <button
-          onClick={scrollToTop}
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition cursor-pointer mb-2"
-        >
-          <ArrowUp size={14} /> Back to top
-        </button>
+       
         <p className="text-xs text-slate-500">
-          Powered by <strong className="text-slate-300">BrandSync AI</strong> — Digital Menu &amp; Brand Automation
+          Powered by <a href="https://brandsync.oktacon.com" target="_blank" rel="noopener noreferrer"><strong className="text-slate-300">BrandSync </strong></a> — Digital Menu &amp; Brand Automation
         </p>
       </footer>
     </div>

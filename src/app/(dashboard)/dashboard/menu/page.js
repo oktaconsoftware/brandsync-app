@@ -314,7 +314,7 @@ export default function MenuBuilder() {
       <div className="flex flex-col sm:flex-row justify-between gap-3 items-start sm:items-center border-b border-slate-200 pb-4 no-print">
         <div>
           <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
-            Dynamic Menu Builder
+            Digital Menu Builder
           </h1>
           {businessName && (
             <p className="text-xs text-slate-500 font-normal mt-0.5">
