@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, Save, Download, CheckCircle2, AlertCircle, QrCode } from "lucide-react";
+import { Plus, Trash2, Save, Download, CheckCircle2, AlertCircle, QrCode, Folder, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import MenuThemeSelector from "@/app/(dashboard)/components/MenuThemeSelector";
 import MenuPreview from "@/app/(dashboard)/components/MenuPreview";
 import MenuQrModal from "@/app/(dashboard)/components/MenuQrModal";
@@ -18,6 +18,7 @@ export default function MenuBuilder() {
   const [saveStatus, setSaveStatus] = useState(null);
   const [deleteCategoryTarget, setDeleteCategoryTarget] = useState(null);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [mobileCategoryIndex, setMobileCategoryIndex] = useState(0);
 
   useEffect(() => {
     fetch("/api/business/menu")
@@ -359,158 +360,248 @@ export default function MenuBuilder() {
       {/* MAIN CONTENT GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* COMPACT EDITOR */}
-        <div className="space-y-4 bg-white p-5 rounded-lg border border-slate-200 shadow-2xs no-print">
+        <div className="space-y-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs no-print">
           <div className="flex justify-between items-center pb-2 border-b border-slate-100">
             <div>
-              <h2 className="font-semibold text-sm text-slate-900">
-                Menu Categories & Items
+              <h2 className="font-bold text-base text-slate-900">
+                Menu Categories &amp; Items
               </h2>
               <p className="text-xs text-slate-500 font-normal">
-                Add and manage menu items dynamically.
+                Organize menu items under category headers.
               </p>
             </div>
 
             <button
               onClick={handleAddMenu}
-              className="flex items-center gap-1 text-xs font-medium bg-slate-900 text-white px-3 py-1.5 rounded-md hover:bg-slate-800 transition"
+              className="flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white px-3.5 py-2 rounded-lg hover:bg-slate-800 transition cursor-pointer shadow-2xs"
             >
               <Plus size={14} />
               Add Category
             </button>
           </div>
 
+          {/* UX HELP GUIDANCE BANNER */}
+          <div className="bg-blue-50/90 border border-blue-200/80 rounded-xl p-3 text-xs text-blue-950 flex items-start gap-2.5">
+            <Info size={16} className="text-blue-600 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-bold text-blue-900">How to create your menu:</p>
+              <p className="text-blue-800/90 leading-relaxed">
+                1. Type a <strong>Category Header Title</strong> below (e.g. <em>Starters</em>, <em>Cold Drinks</em>, <em>Desserts</em>).<br />
+                2. Click <strong>+ Add Item</strong> to add dishes, prices, and descriptions under that category.
+              </p>
+            </div>
+          </div>
+
           {/* EMPTY STATE */}
           {categories.length === 0 && (
-            <div className="border border-dashed border-slate-200 rounded-lg p-8 text-center bg-slate-50/50">
-              <h3 className="font-medium text-sm text-slate-700">
-                Create Your Menu
-              </h3>
-              <p className="text-xs text-slate-500 mt-1 font-normal">
-                Start adding categories and items to build your digital A4 menu.
-              </p>
+            <div className="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center bg-slate-50/50 space-y-3">
+              <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+                <Folder size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold text-sm text-slate-800">
+                  No Categories Added Yet
+                </h3>
+                <p className="text-xs text-slate-500 mt-1 font-normal">
+                  Start by adding your first category (e.g. Starters, Main Course, Drinks).
+                </p>
+              </div>
               <button
                 onClick={handleAddMenu}
-                className="mt-4 inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-md"
+                className="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer"
               >
                 <Plus size={15} />
-                Add Category
+                Add First Category
               </button>
             </div>
           )}
 
-          {/* CATEGORIES LIST */}
-          <div className="space-y-4">
-            {categories.map((category) => (
-              <div
-                key={category.menuId}
-                className="border border-slate-200 rounded-lg p-3.5 space-y-3 bg-slate-50/40"
+          {/* MOBILE STEPPER NAVIGATION BAR (MOBILE ONLY) */}
+          {categories.length > 1 && (
+            <div className="sm:hidden bg-slate-900 text-white p-3 rounded-xl shadow-md flex items-center justify-between gap-2 border border-slate-800 my-2">
+              <button
+                type="button"
+                onClick={() => setMobileCategoryIndex((prev) => Math.max(0, prev - 1))}
+                disabled={mobileCategoryIndex === 0}
+                className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition"
               >
-                {/* CATEGORY HEADER */}
-                <div className="flex items-center justify-between gap-3 pb-2 border-b border-slate-200/80">
-                  <input
-                    type="text"
-                    value={category.menuName}
-                    onChange={(e) =>
-                      handleUpdateMenuName(category.menuId, e.target.value)
-                    }
-                    className="font-semibold text-slate-800 text-sm bg-transparent focus:outline-none focus:border-slate-900 pb-0.5 border-b border-transparent flex-1"
-                    placeholder="Category Name"
-                  />
+                <ChevronLeft size={16} /> Back
+              </button>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() =>
-                        handleAddSubmenu(category.menuId, category.menuName)
-                      }
-                      className="text-xs font-medium flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 px-2 py-1 rounded transition"
-                    >
-                      <Plus size={13} />
-                      Add Item
-                    </button>
+              <div className="text-center min-w-0 flex-1 px-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">
+                  Category {mobileCategoryIndex + 1} of {categories.length}
+                </span>
+                <span className="text-xs font-extrabold text-white truncate block">
+                  {categories[mobileCategoryIndex]?.menuName || "Category"}
+                </span>
+              </div>
 
-                    <button
-                      onClick={() => handleDeleteCategoryClick(category)}
-                      className="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition"
-                      title="Delete Category"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+              <button
+                type="button"
+                onClick={() => setMobileCategoryIndex((prev) => Math.min(categories.length - 1, prev + 1))}
+                disabled={mobileCategoryIndex >= categories.length - 1}
+                className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition shadow-xs"
+              >
+                Next <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+
+          {/* CATEGORIES LIST (MOBILE SHOWS 1 AT A TIME, DESKTOP SHOWS ALL STACKED) */}
+          <div className="space-y-5">
+            {categories.map((category, index) => {
+              const isVisibleOnMobile = index === mobileCategoryIndex;
+
+              return (
+                <div
+                  key={category.menuId}
+                  className={`border-2 border-slate-200 hover:border-slate-300 rounded-xl p-4 space-y-3.5 bg-slate-50/50 shadow-2xs transition-all ${
+                    isVisibleOnMobile ? "block" : "hidden sm:block"
+                  }`}
+                >
+                  {/* CATEGORY HEADER INPUT BOX */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-200">
+                    <div className="flex-1 space-y-1">
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                        <Folder size={12} className="text-slate-700" />
+                        Category Header Title
+                      </label>
+                      <input
+                        type="text"
+                        value={category.menuName}
+                        onChange={(e) =>
+                          handleUpdateMenuName(category.menuId, e.target.value)
+                        }
+                        className="w-full font-bold text-slate-900 text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 shadow-2xs placeholder:text-slate-400"
+                        placeholder="e.g. Starters / Cold Drinks / Desserts"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1 sm:pt-4">
+                      <button
+                        onClick={() =>
+                          handleAddSubmenu(category.menuId, category.menuName)
+                        }
+                        className="text-xs font-semibold flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg shadow-2xs transition cursor-pointer"
+                      >
+                        <Plus size={14} />
+                        Add Item
+                      </button>
+
+                      <button
+                        onClick={() => handleDeleteCategoryClick(category)}
+                        className="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 border border-slate-200 transition cursor-pointer"
+                        title="Delete Category"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                {/* ITEMS */}
-                <div className="space-y-2">
-                  {category.items.map((item) => (
-                    <div
-                      key={item.submenuId}
-                      className="bg-white p-2.5 rounded-md border border-slate-200/80 space-y-1.5"
-                    >
-                      <div className="flex items-center gap-2">
+                  {/* ITEMS */}
+                  <div className="space-y-2.5 pl-1 sm:pl-2">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                      Menu Items under "{category.menuName || "Category"}"
+                    </label>
+                    {category.items.map((item) => (
+                      <div
+                        key={item.submenuId}
+                        className="bg-white p-3 rounded-lg border border-slate-200 shadow-2xs space-y-2 hover:border-slate-300 transition"
+                      >
+                        <div className="flex items-center gap-2">
+                          {/* ITEM NAME INPUT */}
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={item.submenuName}
+                              onChange={(e) =>
+                                handleUpdateItem(
+                                  category.menuId,
+                                  item.submenuId,
+                                  "submenuName",
+                                  e.target.value,
+                                )
+                              }
+                              className="w-full text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900 placeholder:text-slate-400"
+                              placeholder="Item Name (e.g. Classic Latte)"
+                            />
+                          </div>
+
+                          {/* PRICE INPUT */}
+                          <div className="w-28 shrink-0">
+                            <input
+                              type="text"
+                              value={item.price}
+                              onChange={(e) =>
+                                handleUpdateItem(
+                                  category.menuId,
+                                  item.submenuId,
+                                  "price",
+                                  e.target.value,
+                                )
+                              }
+                              className="w-full text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1.5 text-right focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900 placeholder:text-slate-400"
+                              placeholder="Price (e.g. 150)"
+                            />
+                          </div>
+
+                          {/* DELETE ITEM */}
+                          <button
+                            onClick={() =>
+                              handleDeleteItem(category.menuId, item.submenuId)
+                            }
+                            className="text-slate-400 hover:text-red-600 p-1.5 rounded-md hover:bg-red-50 transition cursor-pointer shrink-0"
+                            title="Delete item"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+
+                        {/* ITEM DESCRIPTION */}
                         <input
                           type="text"
-                          value={item.submenuName}
+                          value={item.description || ""}
                           onChange={(e) =>
                             handleUpdateItem(
                               category.menuId,
                               item.submenuId,
-                              "submenuName",
+                              "description",
                               e.target.value,
                             )
                           }
-                          className="flex-1 text-xs font-medium text-slate-800 border-none focus:outline-none bg-transparent"
-                          placeholder="Item Name"
+                          className="w-full text-xs text-slate-600 bg-slate-50/50 border border-slate-200/80 rounded-md px-2.5 py-1 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900 placeholder:text-slate-400 font-normal"
+                          placeholder="Description (e.g. Double shot espresso with steamed milk)"
                         />
-
-                        <div className="flex items-center gap-1 text-xs text-slate-500 font-medium bg-slate-50 px-2 py-1 rounded border border-slate-200">
-                          <span>₹</span>
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={item.price}
-                            onChange={(e) =>
-                              handleUpdateItem(
-                                category.menuId,
-                                item.submenuId,
-                                "price",
-                                e.target.value,
-                              )
-                            }
-                            className="w-16 text-right text-xs font-medium text-slate-800 bg-transparent border-none focus:outline-none"
-                            placeholder="0.00"
-                          />
-                        </div>
-
-                        <button
-                          onClick={() =>
-                            handleDeleteItem(category.menuId, item.submenuId)
-                          }
-                          className="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition"
-                          title="Delete item"
-                        >
-                          <Trash2 size={14} />
-                        </button>
                       </div>
+                    ))}
+                  </div>
 
-                      <input
-                        type="text"
-                        value={item.description || ""}
-                        onChange={(e) =>
-                          handleUpdateItem(
-                            category.menuId,
-                            item.submenuId,
-                            "description",
-                            e.target.value,
-                          )
-                        }
-                        className="w-full text-[11px] text-slate-500 border-none focus:outline-none font-normal placeholder:text-slate-400"
-                        placeholder="Item description (optional)"
-                      />
+                  {/* BOTTOM MOBILE STEPPER BUTTONS FOR THIS CATEGORY */}
+                  {categories.length > 1 && (
+                    <div className="sm:hidden flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => setMobileCategoryIndex((prev) => Math.max(0, prev - 1))}
+                        disabled={mobileCategoryIndex === 0}
+                        className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 disabled:opacity-30 border border-slate-200 cursor-pointer"
+                      >
+                        <ChevronLeft size={15} /> Prev Category
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setMobileCategoryIndex((prev) => Math.min(categories.length - 1, prev + 1))}
+                        disabled={mobileCategoryIndex >= categories.length - 1}
+                        className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white disabled:opacity-30 cursor-pointer"
+                      >
+                        Next Category <ChevronRight size={15} />
+                      </button>
                     </div>
-                  ))}
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

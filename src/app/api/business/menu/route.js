@@ -15,11 +15,36 @@ const LEGACY_MAP = {
   cafe: "botanical-teal",
   "dark-luxury": "obsidian-gold",
   premium: "obsidian-gold",
+  lookies: "lookies-pop",
+  bakery: "lookies-pop",
+  "retro-pop-bakery": "lookies-pop",
+  horangi: "horangi-doodle",
+  korean: "horangi-doodle",
+  "korean-doodle-cafe": "horangi-doodle",
+  brewhaus: "brewhaus-cobalt",
+  cobalt: "brewhaus-cobalt",
+  "midnight-cobalt": "brewhaus-cobalt",
+  "little-joy": "little-joy-artisan",
+  artisan: "little-joy-artisan",
+  "artisan-coastal": "little-joy-artisan",
+  calmo: "calmo-bistro",
+  bistro: "calmo-bistro",
+  "bistro-ultramarine": "calmo-bistro",
 };
 
 function normalizeTheme(id) {
   if (!id) return "classic-minimal";
-  const validThemes = ["classic-minimal", "lavender-elegance", "botanical-teal", "obsidian-gold"];
+  const validThemes = [
+    "classic-minimal",
+    "lavender-elegance",
+    "botanical-teal",
+    "obsidian-gold",
+    "lookies-pop",
+    "horangi-doodle",
+    "brewhaus-cobalt",
+    "little-joy-artisan",
+    "calmo-bistro",
+  ];
   if (validThemes.includes(id)) return id;
   return LEGACY_MAP[id] || "classic-minimal";
 }

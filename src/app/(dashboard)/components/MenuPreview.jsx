@@ -8,12 +8,21 @@ import { getThemeConfig } from "./themes/themeConfig";
  * Tracks Column 1 and Column 2 vertical heights independently so content flows
  * naturally across multiple A4 pages without overflowing or cutting off menu items.
  */
-function paginateCategories(categories) {
+function paginateCategories(categories, styleVariant, layoutColumns = 2) {
   if (!categories || categories.length === 0) return [[]];
 
-  // Maximum allowed units per column in an A4 page (~297mm height)
-  // Header: 12 units, Padding: 8 units. Remaining vertical height per column = 45 units.
-  const MAX_COL_UNITS = 45;
+  // Adjust column height capacity based on padding and 1 vs 2 column layouts
+  // Reserved bottom margin: little-joy-artisan uses 30 units to ensure no overflow onto reserved bottom line
+  const MAX_COL_UNITS =
+    styleVariant === "classic-minimal"
+      ? 33
+      : styleVariant === "little-joy-artisan"
+      ? 30
+      : styleVariant === "horangi-doodle"
+      ? 35
+      : layoutColumns === 1
+      ? 36
+      : 39;
   const catHeaderUnits = 4.5;
 
   const pages = [];
@@ -34,9 +43,8 @@ function paginateCategories(categories) {
         itemUnits += Math.max(1.2, Math.ceil(descLen / 35) * 1.2);
       }
 
-      // Determine target column for the current category segment on this page
-      // In grid-cols-2: items in even index categories go to Col 1, odd go to Col 2
-      const targetIsCol1 = currentPage.length % 2 === 0;
+      // In 1-column mode, all items accumulate into Col 1
+      const targetIsCol1 = layoutColumns === 1 ? true : currentPage.length % 2 === 0;
       const targetColUnits = targetIsCol1 ? col1Units : col2Units;
 
       const neededUnits = (currentCatItems.length === 0 ? catHeaderUnits : 0) + itemUnits;
@@ -64,7 +72,9 @@ function paginateCategories(categories) {
       currentCatItems.push(item);
 
       // Accumulate units into target column
-      if (currentPage.length % 2 === 0) {
+      if (layoutColumns === 1) {
+        col1Units += neededUnits;
+      } else if (currentPage.length % 2 === 0) {
         col1Units += neededUnits;
       } else {
         col2Units += neededUnits;
@@ -94,7 +104,9 @@ function paginateCategories(categories) {
 
 export default function MenuPreview({ themeId, businessName, logoUrl, categories = [] }) {
   const config = getThemeConfig(themeId);
-  const { colors, logo: logoConfig, styleVariant } = config;
+  const { colors, logo: logoConfig, styleVariant, layout, sketches, decorations } = config;
+  const activeSketches = sketches || decorations || {};
+  const layoutColumns = layout?.columns || 2;
 
   // Dynamically inject Google Fonts for selected theme
   useEffect(() => {
@@ -110,10 +122,14 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
   }, [config]);
 
   // Paginate menu items into A4 pages
-  const pages = useMemo(() => paginateCategories(categories), [categories]);
+  const pages = useMemo(
+    () => paginateCategories(categories, styleVariant, layoutColumns),
+    [categories, styleVariant, layoutColumns]
+  );
 
   const logoMode = logoConfig?.mode || "watermark";
   const watermarkOpacity = logoConfig?.opacity || 0.06;
+  const isDark = styleVariant === "obsidian-gold" || styleVariant === "brewhaus-cobalt" || styleVariant === "midnight-cobalt";
 
   return (
     <div className="print-area space-y-8 w-full">
@@ -121,7 +137,7 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
         <div
           key={`a4-page-${pageIndex}`}
           className={`a4-page relative w-full aspect-[1/1.414] shadow-xl rounded-xl overflow-hidden flex flex-col transition-colors duration-300 select-none ${
-            styleVariant === "obsidian-gold" ? "dark-theme" : ""
+            isDark ? "dark-theme" : ""
           }`}
           style={{
             backgroundColor: colors.background,
@@ -130,115 +146,125 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
             border: `1px solid ${colors.border}40`,
           }}
         >
-          {/* BACKGROUND DECORATIVE BORDER CONTAINERS */}
-          <div
-            className="absolute inset-5 sm:inset-6 pointer-events-none rounded-lg"
-            style={{
-              border:
-                styleVariant === "classic-minimal"
-                  ? `3px double ${colors.border}`
-                  : styleVariant === "obsidian-gold"
-                  ? `1.5px solid ${colors.border}`
-                  : `1px solid ${colors.border}80`,
-            }}
-          />
+          {/* THEME BACKGROUND IMAGE FROM PUBLIC FOLDER FOR ORIGINAL 4 THEMES */}
+          {(styleVariant === "classic-minimal" ||
+            styleVariant === "lavender-elegance" ||
+            styleVariant === "botanical-teal" ||
+            styleVariant === "obsidian-gold") &&
+            config.preview && (
+              <img
+                src={config.preview}
+                alt={config.name}
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none z-0"
+              />
+            )}
 
-          {/* CORNER DECORATIONS FOR THEMES */}
-          {styleVariant === "obsidian-gold" && (
+          {/* TOP HEADER CHECKERBOARD BANNER */}
+          {activeSketches.topBanner || activeSketches.checkerHeader ? (
+            <div
+              className="absolute top-0 left-0 right-0 z-10 pointer-events-none overflow-hidden h-10"
+              dangerouslySetInnerHTML={{
+                __html: activeSketches.topBanner || activeSketches.checkerHeader,
+              }}
+            />
+          ) : null}
+
+          {/* SIDE CHECKERBOARD FLANKS */}
+          {activeSketches.sideCheckerBorder && (
             <>
-              {/* TOP-LEFT GOLD ART-DECO CORNER */}
-              <svg
-                className="absolute top-6 left-6 w-8 h-8 pointer-events-none opacity-80"
-                viewBox="0 0 40 40"
-                fill="none"
-              >
-                <path d="M0 0V40H4V4H40V0H0Z" fill={colors.heading} />
-                <path d="M8 8V32H10V10H32V8H8Z" fill={colors.heading} opacity="0.6" />
-              </svg>
-              {/* TOP-RIGHT GOLD ART-DECO CORNER */}
-              <svg
-                className="absolute top-6 right-6 w-8 h-8 pointer-events-none opacity-80 rotate-90"
-                viewBox="0 0 40 40"
-                fill="none"
-              >
-                <path d="M0 0V40H4V4H40V0H0Z" fill={colors.heading} />
-                <path d="M8 8V32H10V10H32V8H8Z" fill={colors.heading} opacity="0.6" />
-              </svg>
-              {/* BOTTOM-LEFT GOLD CORNER */}
-              <svg
-                className="absolute bottom-6 left-6 w-8 h-8 pointer-events-none opacity-80 -rotate-90"
-                viewBox="0 0 40 40"
-                fill="none"
-              >
-                <path d="M0 0V40H4V4H40V0H0Z" fill={colors.heading} />
-                <path d="M8 8V32H10V10H32V8H8Z" fill={colors.heading} opacity="0.6" />
-              </svg>
-              {/* BOTTOM-RIGHT GOLD CORNER */}
-              <svg
-                className="absolute bottom-6 right-6 w-8 h-8 pointer-events-none opacity-80 rotate-180"
-                viewBox="0 0 40 40"
-                fill="none"
-              >
-                <path d="M0 0V40H4V4H40V0H0Z" fill={colors.heading} />
-                <path d="M8 8V32H10V10H32V8H8Z" fill={colors.heading} opacity="0.6" />
-              </svg>
+              <div
+                className="absolute top-0 bottom-0 left-0 w-5 z-10 pointer-events-none overflow-hidden opacity-90"
+                dangerouslySetInnerHTML={{ __html: activeSketches.sideCheckerBorder }}
+              />
+              <div
+                className="absolute top-0 bottom-0 right-0 w-5 z-10 pointer-events-none overflow-hidden opacity-90"
+                dangerouslySetInnerHTML={{ __html: activeSketches.sideCheckerBorder }}
+              />
             </>
           )}
 
-          {styleVariant === "lavender-elegance" && (
-            <>
-              {/* LAVENDER FLORAL CORNER SVGS */}
-              <svg
-                className="absolute top-6 left-6 w-9 h-9 pointer-events-none opacity-70"
-                viewBox="0 0 50 50"
-                fill="none"
-              >
-                <path
-                  d="M5 5C20 5 45 10 45 45M5 5C5 20 10 45 45 45"
-                  stroke={colors.accent}
-                  strokeWidth="1.5"
-                />
-                <circle cx="5" cy="5" r="3" fill={colors.heading} />
-              </svg>
-              <svg
-                className="absolute top-6 right-6 w-9 h-9 pointer-events-none opacity-70 scale-x-[-1]"
-                viewBox="0 0 50 50"
-                fill="none"
-              >
-                <path
-                  d="M5 5C20 5 45 10 45 45M5 5C5 20 10 45 45 45"
-                  stroke={colors.accent}
-                  strokeWidth="1.5"
-                />
-                <circle cx="5" cy="5" r="3" fill={colors.heading} />
-              </svg>
-            </>
+          {/* BACKGROUND WATERMARK SKETCH */}
+          {activeSketches.backgroundWatermark && (
+            <div
+              className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-20"
+              dangerouslySetInnerHTML={{ __html: activeSketches.backgroundWatermark }}
+            />
           )}
 
-          {styleVariant === "botanical-teal" && (
-            <>
-              {/* BOTANICAL LEAF ACCENT SVGS */}
-              <svg
-                className="absolute top-6 left-6 w-8 h-8 pointer-events-none opacity-60"
-                viewBox="0 0 40 40"
-                fill="none"
-              >
-                <path
-                  d="M5 35C5 35 12 15 35 5C35 5 25 28 5 35Z"
-                  fill={colors.accent}
+          {/* THEME ARTWORK / MASCOT / SKETCH SCENE */}
+          {styleVariant !== "little-joy-artisan" &&
+            (activeSketches.mascot ||
+              activeSketches.mascotSvg ||
+              activeSketches.sketchSvg ||
+              activeSketches.footerSketch ||
+              activeSketches.footerCreature ||
+              activeSketches.tigerMascot ||
+              activeSketches.skatingMascot ||
+              activeSketches.foodTruckScene) && (
+              <div
+                className={`absolute pointer-events-none z-10 w-28 h-28 sm:w-36 sm:h-36 ${
+                  activeSketches.mascotPosition === "top-right"
+                    ? "top-5 right-5"
+                    : activeSketches.truckScenePosition === "bottom-left"
+                    ? "bottom-4 left-4"
+                    : "bottom-4 right-4"
+                }`}
+                dangerouslySetInnerHTML={{
+                  __html:
+                    activeSketches.mascot ||
+                    activeSketches.mascotSvg ||
+                    activeSketches.sketchSvg ||
+                    activeSketches.footerSketch ||
+                    activeSketches.footerCreature ||
+                    activeSketches.tigerMascot ||
+                    activeSketches.skatingMascot ||
+                    activeSketches.foodTruckScene,
+                }}
+              />
+            )}
+
+          {/* LITTLE JOY SPECIFIC BOTTOM-RIGHT CREATURE & SPEECH BUBBLE */}
+          {styleVariant === "little-joy-artisan" && (
+            <div className="absolute bottom-4 right-4 pointer-events-none z-10 flex flex-col items-end">
+              {activeSketches.speechBubble && (
+                <div
+                  className="w-32 h-14 -mb-3 mr-2"
+                  dangerouslySetInnerHTML={{ __html: activeSketches.speechBubble }}
                 />
-              </svg>
-              <svg
-                className="absolute top-6 right-6 w-8 h-8 pointer-events-none opacity-60 scale-x-[-1]"
-                viewBox="0 0 40 40"
-                fill="none"
-              >
-                <path
-                  d="M5 35C5 35 12 15 35 5C35 5 25 28 5 35Z"
-                  fill={colors.accent}
+              )}
+              {activeSketches.footerCreature && (
+                <div
+                  className="w-32 h-28 sm:w-36 sm:h-32"
+                  dangerouslySetInnerHTML={{ __html: activeSketches.footerCreature }}
                 />
-              </svg>
-            </>
+              )}
+            </div>
+          )}
+
+          {/* SPEECH BUBBLE FOR OTHER THEMES */}
+          {styleVariant !== "little-joy-artisan" && activeSketches.speechBubble && (
+            <div
+              className="absolute bottom-36 right-4 pointer-events-none z-10 w-32 h-14"
+              dangerouslySetInnerHTML={{ __html: activeSketches.speechBubble }}
+            />
+          )}
+
+          {/* FLOATING STICKER */}
+          {(activeSketches.sticker || activeSketches.ourMenuSticker) && (
+            <div
+              className="absolute top-16 right-5 pointer-events-none z-10 w-32 h-12"
+              dangerouslySetInnerHTML={{
+                __html: activeSketches.sticker || activeSketches.ourMenuSticker,
+              }}
+            />
+          )}
+
+          {/* VERTICAL BADGE */}
+          {activeSketches.verticalBadge && (
+            <div
+              className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none z-10"
+              dangerouslySetInnerHTML={{ __html: activeSketches.verticalBadge }}
+            />
           )}
 
           {/* WATERMARK LOGO LAYER */}
@@ -254,113 +280,296 @@ export default function MenuPreview({ themeId, businessName, logoUrl, categories
           )}
 
           {/* MAIN MENU CONTENT LAYER */}
-          <div className="relative z-10 p-7 sm:p-8 flex flex-col h-full justify-between">
+          <div
+            className={`relative z-10 flex flex-col h-full justify-between ${
+              styleVariant === "classic-minimal" ? "p-8 sm:p-20" : "p-5 sm:p-12"
+            }`}
+          >
             <div>
-              {/* BUSINESS HEADER ON EVERY PAGE */}
-              <div className="text-center pb-6 mb-6">
-                <h1
-                  className="text-2xl sm:text-3xl font-bold tracking-wide mb-1"
-                  style={{
-                    fontFamily: config.fontFamilyHeader,
-                    color: colors.heading,
-                  }}
-                >
-                  {businessName || "My Business"}
-                </h1>
+              {/* BUSINESS HEADER */}
+              {styleVariant === "little-joy-artisan" ? (
+                <div className="flex items-start justify-between pb-4 mb-4">
+                  {/* Left: Title + Surfer Mascot */}
+                  <div className="flex items-center gap-2">
+                    <h1
+                      className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0E4E73] lowercase"
+                      style={{ fontFamily: config.fontFamilyHeader }}
+                    >
+                      {businessName || "little joy"}
+                    </h1>
+                    {activeSketches.headerSurferDoodle && (
+                      <div
+                        className="w-20 h-12 pointer-events-none -mt-3"
+                        dangerouslySetInnerHTML={{ __html: activeSketches.headerSurferDoodle }}
+                      />
+                    )}
+                  </div>
 
-                <div className="flex items-center justify-center gap-3 mt-2">
-                  <span
-                    className="h-[1px] w-12"
-                    style={{ backgroundColor: colors.lineDivider }}
-                  />
-                  <span
-                    className="text-[10px] sm:text-xs uppercase tracking-[0.25em] font-medium"
-                    style={{ color: colors.subtext }}
-                  >
-                    Specialty Menu
-                  </span>
-                  <span
-                    className="h-[1px] w-12"
-                    style={{ backgroundColor: colors.lineDivider }}
-                  />
+                  {/* Right: Open Daily Box */}
+                  <div className="text-right text-[#0E4E73] font-sans">
+                    <div className="font-extrabold text-xs sm:text-sm tracking-tight lowercase">
+                      open daily
+                    </div>
+                    <div className="text-[9px] sm:text-[11px] font-semibold opacity-85 lowercase">
+                      mon - fri 6:30am - 6:00pm
+                    </div>
+                    <div className="text-[9px] sm:text-[11px] font-semibold opacity-85 lowercase">
+                      sat &amp; sun 7:00am - 6:00pm
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="text-center pb-5 mb-5">
+                  {activeSketches.headerFlourish && (
+                    <div
+                      className="w-16 h-10 mx-auto mb-1 pointer-events-none"
+                      dangerouslySetInnerHTML={{ __html: activeSketches.headerFlourish }}
+                    />
+                  )}
 
-              {/* DYNAMIC TWO-COLUMN MENU LAYOUT FOR THIS PAGE */}
+                  <h1
+                    className={`text-2xl sm:text-3xl font-bold tracking-wide mb-1 ${
+                      styleVariant === "horangi-doodle"
+                        ? "text-[#1153C2] text-3xl sm:text-4xl font-black lowercase tracking-tight"
+                        : ""
+                    }`}
+                    style={{
+                      fontFamily: config.fontFamilyHeader,
+                      color: styleVariant === "horangi-doodle" ? "#1153C2" : colors.heading,
+                    }}
+                  >
+                    {businessName || "My Business"}
+                  </h1>
+
+                  <div className="flex items-center justify-center gap-3 mt-2">
+                    <span
+                      className="h-[1px] w-12"
+                      style={{ backgroundColor: colors.lineDivider }}
+                    />
+                    <span
+                      className="text-[10px] sm:text-xs uppercase tracking-[0.25em] font-medium"
+                      style={{ color: colors.subtext }}
+                    >
+                      Specialty Menu
+                    </span>
+                    <span
+                      className="h-[1px] w-12"
+                      style={{ backgroundColor: colors.lineDivider }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* DYNAMIC MENU LAYOUT FOR THIS PAGE (1 OR 2 COLUMNS) */}
               {pageCategories.length === 0 ? (
                 <div className="text-center py-16 text-sm opacity-60">
                   No menu categories added yet. Use the editor on the left to add items.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
-                  {pageCategories.map((category) => (
-                    <div
-                      key={category.menuId}
-                      className="space-y-3 break-inside-avoid"
-                    >
-                      {/* CATEGORY HEADING */}
-                      <div className="pb-1 border-b mb-3" style={{ borderColor: colors.lineDivider }}>
-                        <h2
-                          className="text-base sm:text-lg font-bold tracking-wider uppercase text-center sm:text-left"
-                          style={{
-                            fontFamily: config.fontFamilyHeader,
-                            color: colors.heading,
-                          }}
+                <div
+                  className={
+                    layoutColumns === 1
+                      ? "space-y-6 max-w-xl mx-auto"
+                      : "grid grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-4 sm:gap-y-6"
+                  }
+                >
+                  {pageCategories.map((category) => {
+                    const isSeasonals =
+                      styleVariant === "little-joy-artisan" &&
+                      (category.menuName.toLowerCase().includes("seasonal") ||
+                        category.menuName.toLowerCase().includes("special"));
+
+                    if (isSeasonals) {
+                      return (
+                        <div
+                          key={category.menuId}
+                          className="bg-[#0E4E73] text-white p-6 rounded-[2rem] rounded-tr-[3.5rem] rounded-bl-[2.5rem] shadow-none space-y-3.5 break-inside-avoid relative overflow-hidden"
                         >
-                          {category.menuName}
-                        </h2>
-                      </div>
-
-                      {/* MENU ITEMS */}
-                      <div className="space-y-3">
-                        {category.items.map((item) => (
-                          <div
-                            key={item.submenuId}
-                            className="space-y-0.5 break-inside-avoid"
-                          >
-                            <div className="flex justify-between items-baseline gap-2">
-                              <span
-                                className="font-medium text-sm leading-snug"
-                                style={{
-                                  fontFamily: config.fontFamilyBody,
-                                  color: colors.text,
-                                }}
-                              >
-                                {item.submenuName}
-                              </span>
-
-                              <span
-                                className="h-[1px] flex-1 border-b border-dotted mx-1 opacity-40"
-                                style={{ borderColor: colors.lineDivider }}
-                              />
-
-                              <span
-                                className="font-semibold text-sm whitespace-nowrap"
-                                style={{
-                                  fontFamily: config.fontFamilyPrice,
-                                  color: colors.price,
-                                }}
-                              >
-                                ₹{item.price}
-                              </span>
-                            </div>
-
-                            {item.description && (
-                              <p
-                                className="text-xs leading-normal opacity-75 pr-6"
-                                style={{ color: colors.subtext }}
-                              >
-                                {item.description}
-                              </p>
-                            )}
+                          <div className="pb-1 border-b border-white/20">
+                            <h2
+                              className="text-2xl font-extrabold tracking-tight lowercase text-white"
+                              style={{ fontFamily: config.fontFamilyHeader }}
+                            >
+                              {category.menuName}
+                            </h2>
                           </div>
-                        ))}
+
+                          <div className="space-y-3">
+                            {category.items.map((item) => (
+                              <div key={item.submenuId} className="space-y-0.5">
+                                <div className="flex justify-between items-baseline gap-2">
+                                  <span className="font-bold text-sm leading-snug lowercase text-white">
+                                    {item.submenuName}
+                                  </span>
+                                  <span className="font-bold text-sm whitespace-nowrap text-white">
+                                    {item.price}
+                                  </span>
+                                </div>
+                                {item.description && (
+                                  <p className="text-[11px] leading-normal opacity-90 italic text-cyan-100">
+                                    {item.description}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={category.menuId}
+                        className="space-y-3 break-inside-avoid"
+                      >
+                        {/* CATEGORY HEADING */}
+                        <div
+                          className="pb-1 border-b mb-3"
+                          style={{ borderColor: colors.lineDivider }}
+                        >
+                          <h2
+                            className={`text-base sm:text-lg font-bold tracking-wider uppercase text-center sm:text-left flex items-center gap-2 ${
+                              styleVariant === "little-joy-artisan"
+                                ? "lowercase text-[#0E4E73] text-xl font-extrabold"
+                                : styleVariant === "horangi-doodle"
+                                ? "lowercase text-[#1153C2] text-xl sm:text-2xl font-black tracking-tight"
+                                : ""
+                            }`}
+                            style={{
+                              fontFamily: config.fontFamilyHeader,
+                              color: colors.heading,
+                            }}
+                          >
+                            {/* Horangi Category Doodle Icon if available */}
+                            {styleVariant === "horangi-doodle" && activeSketches.icons && (
+                              <span
+                                className="w-6 h-6 inline-block text-[#1153C2]"
+                                dangerouslySetInnerHTML={{
+                                  __html:
+                                    activeSketches.icons[category.menuName.toLowerCase()] ||
+                                    activeSketches.icons.hotCup ||
+                                    "",
+                                }}
+                              />
+                            )}
+                            {category.menuName}
+                          </h2>
+                        </div>
+
+                        {/* MENU ITEMS */}
+                        <div className="space-y-3">
+                          {category.items.map((item) => (
+                            <div
+                              key={item.submenuId}
+                              className="space-y-0.5 break-inside-avoid"
+                            >
+                              <div className="flex justify-between items-baseline gap-2">
+                                <span
+                                  className={`font-medium text-sm leading-snug ${
+                                    styleVariant === "little-joy-artisan"
+                                      ? "font-bold text-[#0E4E73] lowercase text-base"
+                                      : styleVariant === "horangi-doodle"
+                                      ? "font-bold text-[#1153C2] lowercase text-base"
+                                      : ""
+                                  }`}
+                                  style={{
+                                    fontFamily: config.fontFamilyBody,
+                                    color: colors.text,
+                                  }}
+                                >
+                                  {item.submenuName}
+                                </span>
+
+                                {styleVariant !== "little-joy-artisan" && styleVariant !== "horangi-doodle" && (
+                                  <span
+                                    className="h-[1px] flex-1 border-b border-dotted mx-1 opacity-40"
+                                    style={{ borderColor: colors.lineDivider }}
+                                  />
+                                )}
+
+                                <span
+                                  className={`font-semibold text-sm whitespace-nowrap ${
+                                    styleVariant === "little-joy-artisan"
+                                      ? "font-bold text-[#0E4E73]"
+                                      : styleVariant === "horangi-doodle"
+                                      ? "font-extrabold text-[#1153C2]"
+                                      : ""
+                                  }`}
+                                  style={{
+                                    fontFamily: config.fontFamilyPrice,
+                                    color: colors.price,
+                                  }}
+                                >
+                                  {item.price}
+                                </span>
+                              </div>
+
+                              {item.description && (
+                                <p
+                                  className={`text-xs leading-normal opacity-75 pr-6 ${
+                                    styleVariant === "little-joy-artisan"
+                                      ? "italic text-[#59788A]"
+                                      : styleVariant === "horangi-doodle"
+                                      ? "italic text-[#5E7594] text-xs leading-relaxed"
+                                      : ""
+                                  }`}
+                                  style={{ color: colors.subtext }}
+                                >
+                                  {item.description}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
+
+            {/* LITTLE JOY MILK CHOICES BAR */}
+            {styleVariant === "little-joy-artisan" && (
+              <div className="flex items-center gap-2 mt-4 flex-wrap">
+                {["oat,", "macadamia,", "whole,", "skim,", "breve"].map((pill) => (
+                  <span
+                    key={pill}
+                    className="text-xs font-bold lowercase px-3 py-1 rounded-md bg-[#DDF0F7] text-[#0E4E73] border border-[#C6E4F0] shadow-2xs"
+                  >
+                    {pill}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* BADGE BANNER / BOTTOM PILLS / FOOTER TEXT */}
+            {styleVariant !== "little-joy-artisan" &&
+              (layout?.footerBannerText || layout?.subHeaderBanner) && (
+                <div
+                  className="mt-4 text-center text-[9px] sm:text-[10px] font-bold tracking-widest uppercase py-1.5 px-4 rounded-full mx-auto max-w-sm shadow-2xs border"
+                  style={{
+                    backgroundColor: colors.badgeBg || colors.accent || "#1153C2",
+                    color: colors.badgeText || "#FFFFFF",
+                    borderColor: colors.border,
+                  }}
+                >
+                  {layout.footerBannerText || layout.subHeaderBanner}
+                </div>
+              )}
+
+            {styleVariant !== "little-joy-artisan" && layout?.milkChoicesBar && (
+              <div className="flex items-center justify-center gap-1.5 mt-3">
+                {layout.milkChoicesBar.map((pill) => (
+                  <span
+                    key={pill}
+                    className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border bg-white/50"
+                    style={{ borderColor: colors.border, color: colors.subtext }}
+                  >
+                    {pill}
+                  </span>
+                ))}
+              </div>
+            )}
 
             {/* FOOTER LOGO MODE ONLY (IF ENABLED) */}
             {logoUrl && logoMode === "footer" && (

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import MenuPreview from "@/app/(dashboard)/components/MenuPreview";
-import { Search, Sparkles, Utensils, Share2, Check, ArrowUp } from "lucide-react";
+import { Search, Sparkles, Utensils, Share2, Check, ArrowUp, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function PublicMenuClient({
   businessName,
@@ -13,8 +13,42 @@ export default function PublicMenuClient({
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [copied, setCopied] = useState(false);
+  const [flipKey, setFlipKey] = useState(0);
 
-  // Filter items based on search term
+  const handleCategorySelect = (catId) => {
+    if (activeCategory === catId) return;
+    setActiveCategory(catId);
+    setFlipKey((prev) => prev + 1);
+  };
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+    setFlipKey((prev) => prev + 1);
+  };
+
+  const currentCatIndex =
+    activeCategory === "all"
+      ? -1
+      : categories.findIndex((c) => String(c.menuId) === String(activeCategory));
+
+  const handlePrevCategory = () => {
+    if (activeCategory === "all") return;
+    if (currentCatIndex <= 0) {
+      handleCategorySelect("all");
+    } else {
+      handleCategorySelect(String(categories[currentCatIndex - 1].menuId));
+    }
+  };
+
+  const handleNextCategory = () => {
+    if (activeCategory === "all") {
+      if (categories.length > 0) handleCategorySelect(String(categories[0].menuId));
+    } else if (currentCatIndex < categories.length - 1) {
+      handleCategorySelect(String(categories[currentCatIndex + 1].menuId));
+    }
+  };
+
+  // Filter items based on search term & active category
   const filteredCategories = categories
     .map((cat) => {
       const filteredItems = cat.items.filter(
@@ -80,13 +114,13 @@ export default function PublicMenuClient({
       </header>
 
       {/* SEARCH BAR & CATEGORY PILLS */}
-      <div className="w-full max-w-2xl space-y-3 mb-6">
+      <div className="w-full max-w-2xl space-y-3 mb-4">
         <div className="relative">
           <Search size={16} className="absolute left-3.5 top-3 text-slate-400" />
           <input
             type="text"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={handleSearchChange}
             placeholder="Search food, drinks, or specials..."
             className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition shadow-inner"
           />
@@ -96,19 +130,20 @@ export default function PublicMenuClient({
         {categories.length > 1 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs">
             <button
-              onClick={() => setActiveCategory("all")}
-              className={`px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition cursor-pointer ${
+              onClick={() => handleCategorySelect("all")}
+              className={`px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
                 activeCategory === "all"
                   ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
                   : "bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200"
               }`}
             >
-              All Items
+              <BookOpen size={13} />
+              <span>All Items</span>
             </button>
             {categories.map((cat) => (
               <button
                 key={cat.menuId}
-                onClick={() => setActiveCategory(String(cat.menuId))}
+                onClick={() => handleCategorySelect(String(cat.menuId))}
                 className={`px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition cursor-pointer ${
                   String(activeCategory) === String(cat.menuId)
                     ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
@@ -122,14 +157,49 @@ export default function PublicMenuClient({
         )}
       </div>
 
-      {/* MAIN MENU CARD PREVIEW DISPLAY */}
-      <main className="w-full max-w-2xl">
-        <MenuPreview
-          themeId={themeId}
-          businessName={businessName}
-          logoUrl={logoUrl}
-          categories={filteredCategories}
-        />
+      {/* MOBILE CATEGORY STEPPER BUTTONS */}
+      {categories.length > 1 && (
+        <div className="sm:hidden flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-xs w-full max-w-2xl mb-4 shadow-md">
+          <button
+            onClick={handlePrevCategory}
+            disabled={activeCategory === "all"}
+            className="flex items-center gap-1 font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <ChevronLeft size={16} /> Back
+          </button>
+
+          <div className="text-center min-w-0 flex-1 px-1">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">
+              {activeCategory === "all" ? "All Categories" : `Category ${currentCatIndex + 1} of ${categories.length}`}
+            </span>
+            <span className="text-xs font-extrabold text-white truncate block">
+              {activeCategory === "all" ? "All Items" : categories[currentCatIndex]?.menuName}
+            </span>
+          </div>
+
+          <button
+            onClick={handleNextCategory}
+            disabled={activeCategory !== "all" && currentCatIndex >= categories.length - 1}
+            className="flex items-center gap-1 font-bold px-3 py-1.5 rounded-lg bg-blue-600 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+          >
+            Next <ChevronRight size={16} />
+          </button>
+        </div>
+      )}
+
+      {/* SOFT ELEGANT BOOK PAGE TURN ANIMATION */}
+      <main className="w-full max-w-2xl perspective-[1200px] relative">
+        <div
+          key={flipKey}
+          className="animate-book-open origin-left relative"
+        >
+          <MenuPreview
+            themeId={themeId}
+            businessName={businessName}
+            logoUrl={logoUrl}
+            categories={filteredCategories}
+          />
+        </div>
       </main>
 
       {/* FOOTER */}
