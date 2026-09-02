@@ -1,3 +1,4 @@
+//src\app\api\admin\business\[id]\deactivate\route.js
 import { db } from "@/db";
 import { businesses } from "@/db/schema";
 import { eq } from "drizzle-orm";
