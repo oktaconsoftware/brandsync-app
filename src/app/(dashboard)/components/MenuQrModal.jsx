@@ -105,7 +105,7 @@ export default function MenuQrModal({
       toast.success("Printable Table Standee downloaded!", { id: toastId });
     } catch (err) {
       console.error("Standee download error:", err);
-      toast.error("Failed to generate standee", { id: toastId });
+      toast.error("Failed to generate standee");
     } finally {
       setDownloadingStandee(false);
     }
@@ -113,19 +113,19 @@ export default function MenuQrModal({
 
   return (
     <div className="fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-[99999] overflow-y-auto pb-20 sm:pb-6">
-      <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[90vh] my-auto">
+      <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[92vh] my-auto">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
+        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
               <QrCode size={18} />
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                Digital Menu QR Code
+                Digital Menu Table Standee
               </h3>
               <p className="text-xs text-slate-500">
-                Scan to view menu on any smartphone
+                Printable A5 Table Display &amp; QR Scanner
               </p>
             </div>
           </div>
@@ -139,24 +139,66 @@ export default function MenuQrModal({
 
         {/* Modal Content */}
         <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
-          {/* QR CODE CARD DISPLAY */}
-          <div className="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-xl p-5 text-center">
-            <div className="bg-white p-4 rounded-xl shadow-md border border-slate-200 mb-3">
-              <QRCodeSVG
-                id="menu-qr-svg"
-                value={publicUrl}
-                size={180}
-                level="H"
-                includeMargin={false}
-              />
+          {/* REALISTIC ACRYLIC TABLE STANDEE PREVIEW */}
+          <div className="relative mx-auto max-w-[270px] w-full flex flex-col items-center">
+            {/* STANDEE CARD CONTAINER */}
+            <div
+              ref={standeeRef}
+              className="w-full bg-white border-[5px] border-slate-900 rounded-t-2xl p-5 shadow-2xl flex flex-col items-center text-center relative overflow-hidden select-none"
+            >
+              {/* ACRYLIC GLASS REFLECTION */}
+              <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent pointer-events-none z-10" />
+
+              {/* TOP BRANDING */}
+              <div className="space-y-1 mb-3">
+                {logoUrl ? (
+                  <img
+                    src={logoUrl}
+                    alt={businessName}
+                    className="h-10 w-auto object-contain mx-auto mb-1"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-1 font-bold text-sm">
+                    <Utensils size={20} />
+                  </div>
+                )}
+                <h4 className="text-sm font-black text-slate-900 tracking-tight uppercase leading-tight">
+                  {businessName || "Our Restaurant"}
+                </h4>
+                <p className="text-[9px] font-bold text-blue-600 uppercase tracking-widest">
+                  Digital Food &amp; Beverage Menu
+                </p>
+              </div>
+
+              {/* QR CODE DISPLAY */}
+              <div className="bg-slate-50 p-3 rounded-xl border-2 border-slate-200 shadow-xs flex flex-col items-center space-y-2 mb-3">
+                <QRCodeSVG
+                  id="menu-qr-svg"
+                  value={publicUrl}
+                  size={150}
+                  level="H"
+                  includeMargin={false}
+                />
+                <div className="bg-slate-900 text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                  <Sparkles size={11} className="text-amber-400" /> SCAN ME
+                </div>
+              </div>
+
+              {/* BOTTOM SCAN INSTRUCTIONS */}
+              <div className="text-center space-y-0.5">
+                <p className="text-xs font-bold text-slate-900">
+                  Point phone camera to scan
+                </p>
+                <p className="text-[9px] text-slate-500 font-medium">
+                  Instant live menu • No app required
+                </p>
+              </div>
             </div>
-            <p className="text-xs font-semibold text-slate-800 flex items-center gap-1">
-              <Sparkles size={13} className="text-amber-500" />
-              Scan QR to view menu instantly
-            </p>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Works on iPhone, Android camera, or any browser scanner.
-            </p>
+
+            {/* REALISTIC ACRYLIC / WOODEN TABLE STANDEE BASE */}
+            <div className="w-[108%] h-5 bg-gradient-to-r from-slate-900 via-slate-700 to-slate-900 rounded-b-xl shadow-xl border-t-2 border-slate-500 relative flex items-center justify-center">
+              <div className="w-1/3 h-1 bg-slate-400/40 rounded-full" />
+            </div>
           </div>
 
           {/* PUBLIC MENU LINK BOX */}
@@ -214,53 +256,6 @@ export default function MenuQrModal({
               )}
               Table Standee PDF
             </button>
-          </div>
-        </div>
-
-        {/* HIDDEN OFFSCREEN STANDEE ELEMENT FOR PRINT / PDF CAPTURE */}
-        <div className="absolute top-[-9999px] left-[-9999px] pointer-events-none">
-          <div
-            ref={standeeRef}
-            className="w-[148mm] h-[210mm] bg-white p-8 flex flex-col justify-between items-center text-center font-sans border-8 border-slate-900 select-none relative overflow-hidden"
-          >
-            {/* Top Branding */}
-            <div className="space-y-2">
-              {logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt={businessName}
-                  className="h-16 w-auto object-contain mx-auto mb-2"
-                />
-              ) : (
-                <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-2">
-                  <Utensils size={28} />
-                </div>
-              )}
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight uppercase">
-                {businessName || "Our Restaurant"}
-              </h2>
-              <p className="text-xs font-bold text-blue-600 uppercase tracking-widest">
-                Digital Food &amp; Beverage Menu
-              </p>
-            </div>
-
-            {/* QR Code Frame */}
-            <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-200 shadow-md flex flex-col items-center space-y-3">
-              <QRCodeSVG value={publicUrl} size={220} level="H" />
-              <div className="bg-slate-900 text-white px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles size={12} className="text-amber-400" /> Scan to view menu
-              </div>
-            </div>
-
-            {/* Bottom Instructions */}
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-700">
-                1. Open Camera &rarr; 2. Point at QR &rarr; 3. Tap Link
-              </p>
-              <p className="text-[10px] text-slate-400">
-                Powered by BrandSync AI Digital Menu Platform
-              </p>
-            </div>
           </div>
         </div>
       </div>
