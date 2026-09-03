@@ -1988,7 +1988,8 @@ export async function POST(request) {
                       new Date().toISOString(),
                   },
 
-                  amount: paymentAmountInRupees,
+                  amount:
+                    paymentAmountInPaise,
 
                   currency: "INR",
 
@@ -2056,7 +2057,7 @@ export async function POST(request) {
                   },
 
                   amount:
-                    paymentAmountInRupees,
+                    paymentAmountInPaise,
 
                   currency: "INR",
 
