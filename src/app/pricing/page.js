@@ -1260,14 +1260,7 @@ toast.error(
       }
     );
 
-    /* ===================================================
-       12. RAZORPAY CHECKOUT OPTIONS
 
-       IMPORTANT:
-       Do NOT use image: "/blackbglog.png"
-       on localhost because Razorpay's hosted
-       checkout cannot access localhost assets.
-    =================================================== */
 
     const options = {
       key:
