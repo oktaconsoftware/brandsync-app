@@ -7,12 +7,14 @@ import { auth } from "@/auth";
 export const dynamic = "force-dynamic";
 
 const LEGACY_MAP = {
-  classic: "classic-minimal",
-  minimal: "classic-minimal",
-  restaurant: "classic-minimal",
+  classic: "theme11",
+  minimal: "theme11",
+  restaurant: "theme11",
+  "classic-minimal": "theme11",
   elegant: "lavender-elegance",
-  modern: "botanical-teal",
-  cafe: "botanical-teal",
+  modern: "theme11",
+  cafe: "theme11",
+  "botanical-teal": "theme11",
   "dark-luxury": "obsidian-gold",
   premium: "obsidian-gold",
   lookies: "lookies-pop",
@@ -30,14 +32,20 @@ const LEGACY_MAP = {
   calmo: "calmo-bistro",
   bistro: "calmo-bistro",
   "bistro-ultramarine": "calmo-bistro",
+  theme15: "theme11",
 };
 
 function normalizeTheme(id) {
-  if (!id) return "classic-minimal";
+  if (!id) return "theme11";
   const validThemes = [
-    "classic-minimal",
+    "theme11",
+    "theme12",
+    "theme13",
+    "theme14",
+    "theme16",
+    "theme17",
+    "theme18",
     "lavender-elegance",
-    "botanical-teal",
     "obsidian-gold",
     "lookies-pop",
     "horangi-doodle",
@@ -46,7 +54,7 @@ function normalizeTheme(id) {
     "calmo-bistro",
   ];
   if (validThemes.includes(id)) return id;
-  return LEGACY_MAP[id] || "classic-minimal";
+  return LEGACY_MAP[id] || "theme11";
 }
 
 function slugify(text) {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import MenuPreview from "@/app/(dashboard)/components/MenuPreview";
+import MenuPreview from "@/app/(dashboard)/components/digitalmenu/MenuPreview";
 import { Search, Sparkles, Utensils, Share2, Check, ArrowUp, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function PublicMenuClient({

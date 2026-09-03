@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Plus, Trash2, Save, Download, CheckCircle2, AlertCircle, QrCode, Folder, Info, ChevronLeft, ChevronRight } from "lucide-react";
-import MenuThemeSelector from "@/app/(dashboard)/components/MenuThemeSelector";
-import MenuPreview from "@/app/(dashboard)/components/MenuPreview";
-import MenuQrModal from "@/app/(dashboard)/components/MenuQrModal";
-import { getNormalizedThemeId } from "@/app/(dashboard)/components/themes/themeConfig";
+import React, { useState, useEffect, useRef } from "react";
+import { Plus, Trash2, Download, CheckCircle2, AlertCircle, QrCode, Folder, Info, ChevronLeft, ChevronRight, Loader2, Check } from "lucide-react";
+import MenuThemeSelector from "@/app/(dashboard)/components/digitalmenu/MenuThemeSelector";
+import MenuPreview from "@/app/(dashboard)/components/digitalmenu/MenuPreview";
+import MenuQrModal from "@/app/(dashboard)/components/digitalmenu/MenuQrModal";
+import { getNormalizedThemeId } from "@/app/(dashboard)/components/digitalmenu/themes/themeConfig";
 
 export default function MenuBuilder() {
-  const [theme, setTheme] = useState("classic-minimal");
+  const [theme, setTheme] = useState("theme11");
   const [businessName, setBusinessName] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [slug, setSlug] = useState("");
@@ -35,12 +35,69 @@ export default function MenuBuilder() {
         setSlug(data.slug || "");
         setFlatItems(data.menus || []);
         setLoading(false);
+        // Mark initial load completed after state has been set
+        setTimeout(() => {
+          initialLoadDoneRef.current = true;
+        }, 300);
       })
       .catch((error) => {
         console.error("Error loading menu:", error);
         setLoading(false);
       });
   }, []);
+
+  const initialLoadDoneRef = useRef(false);
+  const saveTimeoutRef = useRef(null);
+
+  // Autosave whenever theme or flatItems change
+  useEffect(() => {
+    // Do not trigger autosave during initial load or while loading
+    if (!initialLoadDoneRef.current || loading) return;
+
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    setSaving(true);
+
+    saveTimeoutRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/business/menu", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            theme,
+            items: flatItems,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Autosave failed");
+        }
+
+        setSaveStatus({ type: "success", message: "All changes saved" });
+        setTimeout(() => setSaveStatus(null), 2500);
+      } catch (error) {
+        console.error("Autosave error:", error);
+        setSaveStatus({
+          type: "error",
+          message: error.message || "Autosave failed",
+        });
+        setTimeout(() => setSaveStatus(null), 4000);
+      } finally {
+        setSaving(false);
+      }
+    }, 800); // 800ms debounce
+
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, [theme, flatItems, loading]);
 
   const categories = Object.values(
     flatItems.reduce((acc, item) => {
@@ -206,19 +263,70 @@ export default function MenuBuilder() {
         compress: true,
       });
 
+      // Capture each page by unscaling in-place to full A4 dimensions
       for (let i = 0; i < printElements.length; i++) {
         const el = printElements[i];
-        const imgData = await htmlToImage.toPng(el, {
-          backgroundColor: "#ffffff",
-          pixelRatio: 2,
-          quality: 0.95,
-        });
+        const wrapper = el.parentElement;
 
+        // 1. Preserve responsive styles
+        const prevTransform = el.style.transform;
+        const prevTransformOrigin = el.style.transformOrigin;
+        const prevBoxShadow = el.style.boxShadow;
+        const prevBorderRadius = el.style.borderRadius;
+        const prevBorder = el.style.border;
+
+        const prevWrapperWidth = wrapper ? wrapper.style.width : "";
+        const prevWrapperHeight = wrapper ? wrapper.style.height : "";
+        const prevWrapperOverflow = wrapper ? wrapper.style.overflow : "";
+
+        let imgData;
+        try {
+          // 2. Expand element and wrapper to unscaled 100% A4 canvas
+          el.style.transform = "none";
+          el.style.transformOrigin = "top left";
+          el.style.boxShadow = "none";
+          el.style.borderRadius = "0px";
+          el.style.border = "none";
+
+          if (wrapper) {
+            wrapper.style.width = "680px";
+            wrapper.style.height = "962px";
+            wrapper.style.overflow = "visible";
+          }
+
+          // Allow DOM to settle
+          await new Promise((resolve) => setTimeout(resolve, 80));
+
+          // 3. Snapshot live element using optimized JPEG compression for small file size (<200KB)
+          imgData = await htmlToImage.toJpeg(el, {
+            backgroundColor: "#ffffff",
+            pixelRatio: 1.4,
+            quality: 0.75,
+            width: 680,
+            height: 962,
+            cacheBust: false,
+          });
+        } finally {
+          // 4. Always restore original responsive mobile/desktop styles
+          el.style.transform = prevTransform;
+          el.style.transformOrigin = prevTransformOrigin;
+          el.style.boxShadow = prevBoxShadow;
+          el.style.borderRadius = prevBorderRadius;
+          el.style.border = prevBorder;
+
+          if (wrapper) {
+            wrapper.style.width = prevWrapperWidth;
+            wrapper.style.height = prevWrapperHeight;
+            wrapper.style.overflow = prevWrapperOverflow;
+          }
+        }
+
+        // 5. Add to PDF - 210mm x 297mm exactly fills standard A4 portrait
         if (i > 0) {
           pdf.addPage("a4", "portrait");
         }
 
-        pdf.addImage(imgData, "PNG", 0, 0, 210, 297, undefined, "FAST");
+        pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
       }
 
       const cleanName = (businessName || "Menu").replace(/\s+/g, "-");
@@ -324,21 +432,27 @@ export default function MenuBuilder() {
         </div>
 
         <div className="flex items-center gap-2.5">
+          {/* AUTOSAVE LIVE STATUS BADGE */}
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200">
+            {saving ? (
+              <>
+                <Loader2 size={13} className="animate-spin text-blue-600" />
+                <span className="text-slate-600">Saving...</span>
+              </>
+            ) : (
+              <>
+                <Check size={13} className="text-emerald-600" strokeWidth={2.5} />
+                <span className="text-slate-600">Autosaved</span>
+              </>
+            )}
+          </div>
+
           <button
             onClick={() => setShowQrModal(true)}
             className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm cursor-pointer"
           >
             <QrCode size={15} />
             QR Code &amp; Standee
-          </button>
-
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-          >
-            <Save size={15} />
-            {saving ? "Saving..." : "Save Menu"}
           </button>
 
           <button
