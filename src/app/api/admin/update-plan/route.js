@@ -4,77 +4,259 @@ import { users, plans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/* =========================================================
+   CALCULATE PLAN PRICES
+
+   MASTER PRICE:
+   6 Months
+
+   Discounts come from Admin Plans page.
+
+   Example:
+   6 Months = ₹2994
+   Yearly   = 5% OFF
+   2 Years  = 15% OFF
+   3 Years  = 20% OFF
+========================================================= */
+
+function calculatePlanPrices(basePrice, discounts) {
+  const base = Math.round(Number(basePrice));
+
+  const safeDiscounts = {
+    halfyearly: Number(discounts?.halfyearly ?? 0),
+    yearly: Number(discounts?.yearly ?? 5),
+    biennial: Number(discounts?.biennial ?? 15),
+    triennial: Number(discounts?.triennial ?? 20),
+  };
+
+  return {
+    halfyearlyPrice: base,
+
+    yearlyPrice: Math.round(
+      base * 2 * (1 - safeDiscounts.yearly / 100)
+    ),
+
+    biennialPrice: Math.round(
+      base * 4 * (1 - safeDiscounts.biennial / 100)
+    ),
+
+    triennialPrice: Math.round(
+      base * 6 * (1 - safeDiscounts.triennial / 100)
+    ),
+  };
+}
+
+/* =========================================================
+   VALIDATE DISCOUNTS
+========================================================= */
+
+function validateDiscounts(discounts) {
+  const normalized = {
+    halfyearly: Number(discounts?.halfyearly ?? 0),
+    yearly: Number(discounts?.yearly ?? 5),
+    biennial: Number(discounts?.biennial ?? 15),
+    triennial: Number(discounts?.triennial ?? 20),
+  };
+
+  for (const [key, value] of Object.entries(normalized)) {
+    if (
+      !Number.isFinite(value) ||
+      value < 0 ||
+      value > 100
+    ) {
+      return {
+        valid: false,
+        message: `${key} discount must be between 0% and 100%.`,
+      };
+    }
+  }
+
+  // 6-month plan is always the master/base price
+  normalized.halfyearly = 0;
+
+  return {
+    valid: true,
+    discounts: normalized,
+  };
+}
+
+/* =========================================================
+   POST
+========================================================= */
+
 export async function POST(request) {
   try {
-    const body = await request.json();
+    /* =====================================================
+       1. READ REQUEST BODY
+    ===================================================== */
 
-    const {
-      planId,
-      interval,
-      adminPassword,
-      monthlyPrice,
-      quarterlyPrice,
-      halfyearlyPrice,
-      yearlyPrice,
-      price,
-    } = body;
+    let body;
 
-    // --------------------------------------------------
-    // 1. Validate required fields
-    // --------------------------------------------------
-
-    if (!planId || !interval || !adminPassword) {
+    try {
+      body = await request.json();
+    } catch {
       return NextResponse.json(
         {
           success: false,
-          message: "Required fields are missing",
+          message: "Invalid request body.",
         },
         { status: 400 }
       );
     }
 
-    // --------------------------------------------------
-    // 2. Find admin user
-    // --------------------------------------------------
+    const {
+      planId,
+      interval,
+      adminPassword,
+      price,
+      discounts,
+    } = body || {};
 
-    const adminResult = await db
-      .select()
+    /* =====================================================
+       2. REQUIRED FIELDS
+    ===================================================== */
+
+    if (
+      planId === undefined ||
+      planId === null ||
+      !interval ||
+      !adminPassword ||
+      price === undefined ||
+      price === null
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Plan ID, billing interval, 6 Months price and admin password are required.",
+        },
+        { status: 400 }
+      );
+    }
+
+    /* =====================================================
+       3. VALIDATE PLAN ID
+    ===================================================== */
+
+    const numericPlanId = Number(planId);
+
+    if (
+      !Number.isInteger(numericPlanId) ||
+      numericPlanId <= 0
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid plan ID.",
+        },
+        { status: 400 }
+      );
+    }
+
+    /* =====================================================
+       4. ONLY HALF-YEARLY IS MASTER PRICE
+    ===================================================== */
+
+    const normalizedInterval = String(interval)
+      .trim()
+      .toLowerCase();
+
+    if (normalizedInterval !== "halfyearly") {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Only the 6 Months base price can be edited. Other plan prices are automatically calculated.",
+        },
+        { status: 400 }
+      );
+    }
+
+    /* =====================================================
+       5. VALIDATE BASE PRICE
+    ===================================================== */
+
+    const basePrice = Number(price);
+
+    if (
+      !Number.isFinite(basePrice) ||
+      basePrice <= 0
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid 6 Months price.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const roundedBasePrice = Math.round(basePrice);
+
+    /* =====================================================
+       6. VALIDATE DISCOUNTS
+    ===================================================== */
+
+    const discountValidation =
+      validateDiscounts(discounts);
+
+    if (!discountValidation.valid) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: discountValidation.message,
+        },
+        { status: 400 }
+      );
+    }
+
+    const finalDiscounts =
+      discountValidation.discounts;
+
+    /* =====================================================
+       7. FIND ADMIN USER
+    ===================================================== */
+
+    const [admin] = await db
+      .select({
+        id: users.id,
+        role: users.role,
+        passwordHash: users.passwordHash,
+      })
       .from(users)
       .where(eq(users.role, "admin"))
       .limit(1);
 
-    if (adminResult.length === 0) {
+    if (!admin) {
       return NextResponse.json(
         {
           success: false,
-          message: "Admin user not found",
+          message: "Admin user not found.",
         },
         { status: 404 }
       );
     }
 
-    const admin = adminResult[0];
-
-    // --------------------------------------------------
-    // 3. Check admin password exists
-    // --------------------------------------------------
+    /* =====================================================
+       8. VERIFY ADMIN PASSWORD
+    ===================================================== */
 
     if (!admin.passwordHash) {
       return NextResponse.json(
         {
           success: false,
-          message: "Admin password authentication is not available",
+          message:
+            "Admin password authentication is not available.",
         },
         { status: 401 }
       );
     }
 
-    // --------------------------------------------------
-    // 4. Verify admin password
-    // --------------------------------------------------
-
     const passwordValid = await bcrypt.compare(
-      adminPassword,
+      String(adminPassword),
       admin.passwordHash
     );
 
@@ -82,137 +264,162 @@ export async function POST(request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid admin password",
+          message: "Invalid admin password.",
         },
         { status: 401 }
       );
     }
 
-    // --------------------------------------------------
-    // 5. Check whether plan exists
-    // --------------------------------------------------
+    /* =====================================================
+       9. FIND PLAN
+    ===================================================== */
 
-    const existingPlan = await db
-      .select()
+    const [existingPlan] = await db
+      .select({
+        id: plans.id,
+        planName: plans.planName,
+        halfyearlyPrice: plans.halfyearlyPrice,
+        yearlyPrice: plans.yearlyPrice,
+        biennialPrice: plans.biennialPrice,
+        triennialPrice: plans.triennialPrice,
+        isActive: plans.isActive,
+      })
       .from(plans)
-      .where(eq(plans.id, Number(planId)))
+      .where(eq(plans.id, numericPlanId))
       .limit(1);
 
-    if (existingPlan.length === 0) {
+    if (!existingPlan) {
       return NextResponse.json(
         {
           success: false,
-          message: "Plan not found",
+          message: "Plan not found.",
         },
         { status: 404 }
       );
     }
 
-    // --------------------------------------------------
-    // 6. Prepare update data
-    // --------------------------------------------------
+    /* =====================================================
+       10. CALCULATE ALL PLAN PRICES
+    ===================================================== */
 
-    let updateData = {};
+    const calculatedPrices =
+      calculatePlanPrices(
+        roundedBasePrice,
+        finalDiscounts
+      );
 
-    if (interval === "monthly") {
-      const monthly = Number(monthlyPrice);
-      const quarterly = Number(quarterlyPrice);
-      const halfyearly = Number(halfyearlyPrice);
-      const yearly = Number(yearlyPrice);
+    /* =====================================================
+       11. UPDATE DATABASE
 
-      if (
-        !Number.isFinite(monthly) ||
-        monthly < 0 ||
-        !Number.isFinite(quarterly) ||
-        quarterly < 0 ||
-        !Number.isFinite(halfyearly) ||
-        halfyearly < 0 ||
-        !Number.isFinite(yearly) ||
-        yearly < 0
-      ) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Invalid price values",
-          },
-          { status: 400 }
-        );
-      }
+       Only final prices are stored in plans table.
 
-      updateData = {
-        monthlyPrice: monthly,
-        quarterlyPrice: quarterly,
-        halfyearlyPrice: halfyearly,
-        yearlyPrice: yearly,
+       6 Months = base price
+       1 Year   = calculated
+       2 Years  = calculated
+       3 Years  = calculated
+    ===================================================== */
+
+    const [updatedPlan] = await db
+      .update(plans)
+      .set({
+        halfyearlyPrice:
+          calculatedPrices.halfyearlyPrice,
+
+        yearlyPrice:
+          calculatedPrices.yearlyPrice,
+
+        biennialPrice:
+          calculatedPrices.biennialPrice,
+
+        triennialPrice:
+          calculatedPrices.triennialPrice,
+
         updatedAt: new Date(),
-      };
-    } else {
-      const newPrice = Number(price);
+      })
+      .where(eq(plans.id, numericPlanId))
+      .returning({
+        id: plans.id,
+        planName: plans.planName,
+        halfyearlyPrice: plans.halfyearlyPrice,
+        yearlyPrice: plans.yearlyPrice,
+        biennialPrice: plans.biennialPrice,
+        triennialPrice: plans.triennialPrice,
+        updatedAt: plans.updatedAt,
+      });
 
-      if (!Number.isFinite(newPrice) || newPrice < 0) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Invalid price",
-          },
-          { status: 400 }
-        );
-      }
-
-      const fieldMap = {
-        quarterly: "quarterlyPrice",
-        halfyearly: "halfyearlyPrice",
-        yearly: "yearlyPrice",
-      };
-
-      const field = fieldMap[interval];
-
-      if (!field) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Invalid billing interval",
-          },
-          { status: 400 }
-        );
-      }
-
-      updateData = {
-        [field]: newPrice,
-        updatedAt: new Date(),
-      };
+    if (!updatedPlan) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Plan prices could not be updated.",
+        },
+        { status: 500 }
+      );
     }
 
-    // --------------------------------------------------
-    // 7. Update plan
-    // --------------------------------------------------
+    /* =====================================================
+       12. LOG
+    ===================================================== */
 
-    await db
-      .update(plans)
-      .set(updateData)
-      .where(eq(plans.id, Number(planId)));
-
-    // --------------------------------------------------
-    // 8. Success response
-    // --------------------------------------------------
-
-    console.log("Plan updated successfully", {
-      planId,
-      interval,
+    console.log("BRANDSYNC PRICING UPDATED", {
       adminId: admin.id,
+
+      planId: numericPlanId,
+
+      basePrice: roundedBasePrice,
+
+      oldPrices: {
+        halfyearly:
+          existingPlan.halfyearlyPrice,
+        yearly:
+          existingPlan.yearlyPrice,
+        biennial:
+          existingPlan.biennialPrice,
+        triennial:
+          existingPlan.triennialPrice,
+      },
+
+      newPrices: calculatedPrices,
+
+      discounts: finalDiscounts,
     });
 
-    return NextResponse.json({
-      success: true,
-      message: "Plan updated successfully",
-    });
+    /* =====================================================
+       13. RESPONSE
+    ===================================================== */
+
+    return NextResponse.json(
+      {
+        success: true,
+
+        message:
+          "Pricing updated successfully.",
+
+        plan: updatedPlan,
+
+        pricing: {
+          baseMonthlyPrice: 499,
+
+          discounts: finalDiscounts,
+
+          prices: calculatedPrices,
+        },
+      },
+      { status: 200 }
+    );
   } catch (error) {
-    console.error("UPDATE PLAN API ERROR:", error);
+    console.error(
+      "UPDATE_PLAN_API_ERROR:",
+      error
+    );
 
     return NextResponse.json(
       {
         success: false,
-        message: "Server error",
+        message:
+          error?.message ||
+          "Server error while updating plan prices.",
       },
       { status: 500 }
     );

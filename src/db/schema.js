@@ -163,14 +163,38 @@ export const payments = pgTable("payments", {
 });
 
 export const plans = pgTable("plans", {
-  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  planName: varchar("plan_name", { length: 50 }).notNull().unique(),
-  monthlyPrice: integer("monthly_price").notNull().default(499),
-  quarterlyPrice: integer("quarterly_price").notNull().default(1422),
-  halfyearlyPrice: integer("half_yearly_price").notNull().default(2695),
-  yearlyPrice: integer("yearly_price").notNull().default(5090),
-  isActive: boolean("is_active").default(true),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  id: integer("id")
+    .primaryKey()
+    .generatedByDefaultAsIdentity(),
+
+  planName: varchar("plan_name", {
+    length: 50,
+  })
+    .notNull()
+    .unique(),
+
+  halfyearlyPrice: integer("half_yearly_price")
+    .notNull()
+    .default(2994),
+
+  yearlyPrice: integer("yearly_price")
+    .notNull()
+    .default(5988),
+
+  biennialPrice: integer("biennial_price")
+    .notNull()
+    .default(11976),
+
+  triennialPrice: integer("triennial_price")
+    .notNull()
+    .default(17964),
+
+  isActive: boolean("is_active")
+    .default(true),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
 });
 
 
