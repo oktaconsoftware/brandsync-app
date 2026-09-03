@@ -4,8 +4,13 @@ import React from "react";
 import { THEMES, getNormalizedThemeId } from "./themes/themeConfig";
 import { Check } from "lucide-react";
 
-export default function MenuThemeSelector({ selectedTheme, onSelectTheme }) {
-  const normalizedSelected = getNormalizedThemeId(selectedTheme);
+export default function MenuThemeSelector({
+  selectedTheme,
+  onSelectTheme,
+}) {
+  const normalizedSelected =
+    getNormalizedThemeId(selectedTheme);
+
   const themeList = Object.values(THEMES);
 
   return (
@@ -16,29 +21,67 @@ export default function MenuThemeSelector({ selectedTheme, onSelectTheme }) {
           <h2 className="text-xs font-bold tracking-tight text-slate-900 sm:text-sm">
             Theme Style
           </h2>
+
           <p className="mt-0.5 text-[9px] text-slate-500 sm:text-[11px]">
-            Choose your menu design ({themeList.length} Styles).
+            Choose your menu design.
           </p>
         </div>
+
+        <span className="text-[8px] font-semibold uppercase tracking-wider text-slate-400 sm:text-[9px]">
+          {themeList.length} Styles
+        </span>
       </div>
 
       {/* THEME GRID */}
-      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-7 sm:gap-2">
+      <div
+        className="
+          grid
+          grid-cols-3
+          gap-1
+
+          sm:grid-cols-3
+          sm:gap-2
+
+          md:grid-cols-4
+          lg:grid-cols-5
+          xl:grid-cols-6
+        "
+      >
         {themeList.map((theme) => {
-          const isSelected = normalizedSelected === theme.id;
+          const isSelected =
+            normalizedSelected === theme.id;
+
           const colors = theme.colors || {};
-          const background = colors.background || "#FFFFFF";
-          const heading = colors.heading || "#111827";
-          const accent = colors.accent || colors.price || heading;
-          const isSingleCol = theme.layout?.columns === 1;
+
+          const background =
+            colors.background || "#FFFFFF";
+
+          const text =
+            colors.text || "#111827";
+
+          const heading =
+            colors.heading || "#111827";
+
+          const accent =
+            colors.accent ||
+            colors.price ||
+            heading ||
+            "#111827";
+
+          const divider =
+            colors.lineDivider ||
+            heading ||
+            "#D1D5DB";
 
           return (
             <button
               key={theme.id}
               type="button"
-              onClick={() => onSelectTheme(theme.id)}
+              onClick={() =>
+                onSelectTheme(theme.id)
+              }
               aria-pressed={isSelected}
-              title={`${theme.name} (${isSingleCol ? "1 Column" : "2 Columns"})`}
+              title={theme.name}
               className={`
                 group
                 relative
@@ -47,95 +90,350 @@ export default function MenuThemeSelector({ selectedTheme, onSelectTheme }) {
                 w-full
                 flex-col
                 overflow-hidden
-                rounded-lg
+                rounded-md
                 border
                 bg-white
                 text-left
                 transition-all
                 duration-150
-                cursor-pointer
+                focus:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-slate-900
+                focus-visible:ring-offset-1
+
                 ${
                   isSelected
-                    ? "border-slate-900 ring-2 ring-slate-900/40 shadow-sm"
-                    : "border-slate-200 hover:border-slate-300 hover:shadow-2xs"
+                    ? "border-slate-900 ring-1 ring-slate-900/20 shadow-sm"
+                    : "border-slate-200 hover:border-slate-300"
                 }
               `}
             >
-              {/* THEME PREVIEW THUMBNAIL (A4 PROPORTION) */}
+              {/* =========================================
+                  SMALL THEME PREVIEW
+              ========================================= */}
               <div
-                className="relative aspect-[1/1.2] w-full overflow-hidden bg-slate-100"
-                style={{ backgroundColor: background }}
+                className="
+                  relative
+                  aspect-[1.35/0.82]
+                  w-full
+                  overflow-hidden
+                "
+                style={{
+                  backgroundColor:
+                    background,
+                  color: text,
+                }}
               >
-                {/* PREVIEW BACKGROUND IMAGE IF AVAILABLE */}
-                {theme.preview ? (
-                  <img
-                    src={theme.preview}
-                    alt={theme.name}
-                    className={`absolute inset-0 h-full w-full object-cover transition-transform duration-200 group-hover:scale-105 ${
-                      theme.objectPosition === "bottom" ||
-                      theme.id === "theme12" ||
-                      theme.id === "theme14" ||
-                      theme.id === "theme16" ||
-                      theme.id === "theme18"
-                        ? "object-bottom"
-                        : "object-center"
-                    }`}
-                  />
-                ) : (
-                  /* VECTOR / CSS THEME FALLBACK */
+                {/* INNER FRAME */}
+                <div
+                  className="
+                    pointer-events-none
+                    absolute
+                    inset-1
+                    rounded-[3px]
+                    border
+                  "
+                  style={{
+                    borderColor:
+                      `${heading}28`,
+                  }}
+                />
+
+                {/* TOP LINE */}
+                <div
+                  className="
+                    absolute
+                    left-2
+                    right-2
+                    top-1.5
+                    h-[1.5px]
+                    rounded-full
+                    opacity-70
+                  "
+                  style={{
+                    backgroundColor:
+                      accent,
+                  }}
+                />
+
+                {/* CENTER */}
+                <div
+                  className="
+                    absolute
+                    inset-0
+                    flex
+                    flex-col
+                    items-center
+                    justify-center
+                    px-2
+                  "
+                >
+                  {/* MINI LOGO */}
                   <div
-                    className="absolute inset-0 flex flex-col items-center justify-center p-2"
-                    style={{ backgroundColor: background }}
+                    className="
+                      mb-1
+                      flex
+                      h-3.5
+                      w-3.5
+                      items-center
+                      justify-center
+                      rounded-full
+                      border
+                    "
+                    style={{
+                      borderColor:
+                        `${heading}35`,
+                    }}
                   >
-                    <div
-                      className="text-[7px] font-extrabold text-center truncate w-full"
-                      style={{ color: heading, fontFamily: theme.fontFamilyHeader }}
-                    >
-                      {theme.name}
+                    <span
+                      className="
+                        h-1
+                        w-1
+                        rounded-full
+                      "
+                      style={{
+                        backgroundColor:
+                          accent,
+                      }}
+                    />
+                  </div>
+
+                  {/* TITLE */}
+                  <div
+                    className="
+                      max-w-[90%]
+                      truncate
+                      text-center
+                      text-[6px]
+                      font-extrabold
+                      leading-none
+                      sm:text-[7px]
+                    "
+                    style={{
+                      color: heading,
+                      fontFamily:
+                        theme.fontFamilyHeader,
+                    }}
+                  >
+                    {theme.name}
+                  </div>
+
+                  {/* DIVIDER */}
+                  <div
+                    className="
+                      my-1
+                      h-px
+                      w-4
+                      opacity-50
+                    "
+                    style={{
+                      backgroundColor:
+                        divider,
+                    }}
+                  />
+
+                  {/* MENU LINES */}
+                  <div className="w-full max-w-[75px] space-y-[3px]">
+                    <div className="flex items-center gap-1">
+                      <span
+                        className="
+                          h-[2px]
+                          flex-1
+                          rounded-full
+                          opacity-55
+                        "
+                        style={{
+                          backgroundColor:
+                            heading,
+                        }}
+                      />
+
+                      <span
+                        className="
+                          h-[2px]
+                          w-3
+                          rounded-full
+                        "
+                        style={{
+                          backgroundColor:
+                            accent,
+                        }}
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <span
+                        className="
+                          h-[2px]
+                          w-[62%]
+                          rounded-full
+                          opacity-30
+                        "
+                        style={{
+                          backgroundColor:
+                            text,
+                        }}
+                      />
+
+                      <span
+                        className="
+                          h-[2px]
+                          w-2.5
+                          rounded-full
+                          opacity-70
+                        "
+                        style={{
+                          backgroundColor:
+                            accent,
+                        }}
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <span
+                        className="
+                          h-[2px]
+                          flex-1
+                          rounded-full
+                          opacity-20
+                        "
+                        style={{
+                          backgroundColor:
+                            text,
+                        }}
+                      />
+
+                      <span
+                        className="
+                          h-[2px]
+                          w-2.5
+                          rounded-full
+                          opacity-60
+                        "
+                        style={{
+                          backgroundColor:
+                            accent,
+                        }}
+                      />
                     </div>
                   </div>
-                )}
+                </div>
 
-                {/* 1-COL / 2-COL PILL BADGE */}
-                <span className="absolute bottom-1 left-1 rounded bg-black/60 backdrop-blur-xs px-1 py-0.5 text-[7px] font-semibold text-white">
-                  {isSingleCol ? "1 Col" : "2 Col"}
-                </span>
-
-                {/* SELECTED CHECKMARK BADGE */}
+                {/* SELECTED CHECK */}
                 {isSelected && (
-                  <div className="absolute right-1 top-1 z-20 flex h-4 w-4 items-center justify-center rounded-full bg-slate-950 text-white shadow">
-                    <Check size={9} strokeWidth={3} />
+                  <div
+                    className="
+                      absolute
+                      right-1
+                      top-1
+                      z-20
+                      flex
+                      h-4
+                      w-4
+                      items-center
+                      justify-center
+                      rounded-full
+                      bg-slate-950
+                      text-white
+                      shadow
+                    "
+                  >
+                    <Check
+                      size={9}
+                      strokeWidth={3}
+                    />
                   </div>
                 )}
               </div>
 
-              {/* THEME NAME & ACCENT */}
+              {/* =========================================
+                  COMPACT FOOTER
+              ========================================= */}
               <div
                 className={`
                   flex
-                  min-h-[26px]
+                  min-h-[28px]
                   items-center
                   justify-between
                   gap-1
                   border-t
                   px-1.5
                   py-1
-                  ${isSelected ? "border-slate-200 bg-slate-50" : "border-slate-100 bg-white"}
+
+                  sm:min-h-[34px]
+                  sm:px-2
+                  sm:py-1.5
+
+                  ${
+                    isSelected
+                      ? "border-slate-200 bg-slate-50"
+                      : "border-slate-100 bg-white"
+                  }
                 `}
               >
-                <span
-                  className={`truncate text-[8px] sm:text-[9px] ${
-                    isSelected ? "font-bold text-slate-950" : "font-semibold text-slate-700"
-                  }`}
-                >
-                  {theme.name}
-                </span>
+                {/* NAME */}
+                <div className="min-w-0 flex-1">
+                  <div
+                    className={`
+                      truncate
+                      text-[7px]
+                      leading-tight
+                      sm:text-[9px]
+                      ${
+                        isSelected
+                          ? "font-bold text-slate-950"
+                          : "font-semibold text-slate-700"
+                      }
+                    `}
+                  >
+                    {theme.name}
+                  </div>
+                </div>
 
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full border border-black/10"
-                  style={{ backgroundColor: accent }}
-                  title="Theme Accent"
-                />
+                {/* COLOR DOTS */}
+                <div className="flex shrink-0 items-center gap-[2px]">
+                  <span
+                    className="
+                      h-1.5
+                      w-1.5
+                      rounded-full
+                      border
+                      border-black/10
+                    "
+                    style={{
+                      backgroundColor:
+                        background,
+                    }}
+                  />
+
+                  <span
+                    className="
+                      h-1.5
+                      w-1.5
+                      rounded-full
+                      border
+                      border-black/10
+                    "
+                    style={{
+                      backgroundColor:
+                        heading,
+                    }}
+                  />
+
+                  <span
+                    className="
+                      h-1.5
+                      w-1.5
+                      rounded-full
+                      border
+                      border-black/10
+                    "
+                    style={{
+                      backgroundColor:
+                        accent,
+                    }}
+                  />
+                </div>
               </div>
             </button>
           );

@@ -400,16 +400,35 @@ export default function MenuPreview({
                   </div>
                 )}
 
-              {/* SPEECH BUBBLE */}
-              {styleVariant !== "little-joy-artisan" &&
-                activeSketches.speechBubble && (
-                  <div
-                    className="pointer-events-none absolute bottom-32 right-6 z-10 h-12 w-28"
-                    dangerouslySetInnerHTML={{
-                      __html: activeSketches.speechBubble,
-                    }}
-                  />
-                )}
+              {/* SPEECH BUBBLE (LITTLE JOY) */}
+              {activeSketches.speechBubble && (
+                <div
+                  className="pointer-events-none absolute bottom-36 right-6 z-10 h-14 w-32"
+                  dangerouslySetInnerHTML={{
+                    __html: activeSketches.speechBubble,
+                  }}
+                />
+              )}
+
+              {/* BACKGROUND WATERMARK (LITTLE JOY) */}
+              {activeSketches.backgroundWatermark && (
+                <div
+                  className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-30"
+                  dangerouslySetInnerHTML={{
+                    __html: activeSketches.backgroundWatermark,
+                  }}
+                />
+              )}
+
+              {/* FOOTER LOGO (BREWHAUS) */}
+              {activeSketches.footerLogo && (
+                <div
+                  className="pointer-events-none absolute bottom-5 left-8 z-10 h-12 w-36"
+                  dangerouslySetInnerHTML={{
+                    __html: activeSketches.footerLogo,
+                  }}
+                />
+              )}
 
               {/* STICKER */}
               {(activeSketches.sticker || activeSketches.ourMenuSticker) && (
@@ -422,7 +441,7 @@ export default function MenuPreview({
                 />
               )}
 
-              {/* VERTICAL BADGE */}
+              {/* VERTICAL BADGE (BREWHAUS) */}
               {activeSketches.verticalBadge && (
                 <div
                   className="pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2"
@@ -478,10 +497,34 @@ export default function MenuPreview({
                     BUSINESS HEADER
                 ======================================= */}
                 <header
-                  className={`shrink-0 ${
+                  className={`relative shrink-0 ${
                     styleVariant === "theme11" ? "text-left" : "text-center"
                   }`}
                 >
+                  {/* HORANGI LOGO LOCKUP */}
+                  {styleVariant === "horangi-doodle" && activeSketches.logoLockup && (
+                    <div
+                      className="mx-auto mb-1 h-11 w-44 pointer-events-none"
+                      dangerouslySetInnerHTML={{ __html: activeSketches.logoLockup }}
+                    />
+                  )}
+
+                  {/* LITTLE JOY CLOUD SURFER DOODLE */}
+                  {styleVariant === "little-joy-artisan" && activeSketches.headerSurferDoodle && (
+                    <div
+                      className="absolute -top-3 left-4 h-12 w-20 pointer-events-none"
+                      dangerouslySetInnerHTML={{ __html: activeSketches.headerSurferDoodle }}
+                    />
+                  )}
+
+                  {/* CALMO HEADER ICONS */}
+                  {styleVariant === "calmo-bistro" && activeSketches.headerIcons && (
+                    <div
+                      className="absolute -top-1 right-4 h-10 w-24 pointer-events-none"
+                      dangerouslySetInnerHTML={{ __html: activeSketches.headerIcons }}
+                    />
+                  )}
+
                   {/* LOGO */}
                   {logoUrl && logoMode === "header" && (
                     <div
@@ -523,6 +566,14 @@ export default function MenuPreview({
                     >
                       {safeBusinessName}
                     </h1>
+                  )}
+
+                  {/* HORANGI HEADER SWIRL */}
+                  {styleVariant === "horangi-doodle" && activeSketches.headerFlourish && (
+                    <div
+                      className="mx-auto mt-1 h-7 w-20 pointer-events-none opacity-80"
+                      dangerouslySetInnerHTML={{ __html: activeSketches.headerFlourish }}
+                    />
                   )}
 
                   {/* SIMPLE DECORATIVE DIVIDER */}
