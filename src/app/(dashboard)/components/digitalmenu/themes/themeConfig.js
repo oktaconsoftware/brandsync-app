@@ -351,34 +351,237 @@ export const THEME_ARTWORK = {
 };
 
 export const THEMES = {
-  "classic-minimal": {
-    id: "classic-minimal",
-    name: "Classic Minimal",
-    preview: "/menu-themes/classic-minimal.png",
+  "theme11": {
+    id: "theme11",
+    name: "Morning Cafe",
+    preview: "/menu-themes/theme11.png",
     fontFamilyHeader: "'Playfair Display', Georgia, serif",
     fontFamilyBody: "'Inter', sans-serif",
     fontFamilyPrice: "'Inter', sans-serif",
     googleFontsUrl:
-      "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap",
+      "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap",
     colors: {
-      background: "#FAF8F5",
-      heading: "#1A1A1A",
-      text: "#383838",
-      price: "#1A1A1A",
-      border: "#2C2C2C",
-      subtext: "#666666",
-      lineDivider: "#D8D3CB",
-      accent: "#2C2C2C",
+      background: "#B8C8BF",
+      heading: "#1B3626",
+      text: "#2B3C31",
+      price: "#1B3626",
+      border: "#8EA596",
+      subtext: "#46594D",
+      lineDivider: "#9DB3A5",
+      accent: "#1B3626",
     },
     logo: {
-      mode: "watermark",
+      mode: "header",
       opacity: 0.06,
       size: 220,
     },
     layout: {
-      columns: 2,
+      columns: 1,
+      contentMaxWidth: "max-w-[62%]",
+      align: "left",
     },
-    styleVariant: "classic-minimal",
+    styleVariant: "theme11",
+  },
+
+  "theme12": {
+    id: "theme12",
+    name: "Rustic Kitchen",
+    preview: "/menu-themes/theme12.png",
+    objectPosition: "bottom",
+    fontFamilyHeader: "'Outfit', sans-serif",
+    fontFamilyBody: "'Inter', sans-serif",
+    fontFamilyPrice: "'Outfit', sans-serif",
+    googleFontsUrl:
+      "https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap",
+    colors: {
+      background: "#EEEEEE",
+      heading: "#22252A",
+      text: "#374151",
+      price: "#DC2626",
+      border: "#D1D5DB",
+      subtext: "#6B7280",
+      lineDivider: "#E5E7EB",
+      accent: "#DC2626",
+    },
+    logo: {
+      mode: "header",
+      opacity: 0.06,
+      size: 220,
+    },
+    layout: {
+      columns: 1,
+      contentMaxWidth: "max-w-md",
+      align: "center",
+      reservedBottom: true,
+    },
+    styleVariant: "theme12",
+  },
+
+  "theme13": {
+    id: "theme13",
+    name: "Hand-Drawn Bistro",
+    preview: "/menu-themes/theme13.png",
+    fontFamilyHeader: "'Playfair Display', Georgia, serif",
+    fontFamilyBody: "'Inter', sans-serif",
+    fontFamilyPrice: "'Inter', sans-serif",
+    googleFontsUrl:
+      "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap",
+    colors: {
+      background: "#9EBFA8",
+      heading: "#332117",
+      text: "#3D2A20",
+      price: "#78350F",
+      border: "#7E9F88",
+      subtext: "#524036",
+      lineDivider: "#88A892",
+      accent: "#78350F",
+    },
+    logo: {
+      mode: "header",
+      opacity: 0.06,
+      size: 220,
+    },
+    layout: {
+      columns: 1,
+      contentMaxWidth: "max-w-lg",
+      align: "center",
+    },
+    styleVariant: "theme13",
+  },
+
+  "theme14": {
+    id: "theme14",
+    name: "Vintage Parchment",
+    preview: "/menu-themes/theme14.png",
+    objectPosition: "bottom",
+    fontFamilyHeader: "'Cinzel', Georgia, serif",
+    fontFamilyBody: "'Montserrat', sans-serif",
+    fontFamilyPrice: "'Montserrat', sans-serif",
+    googleFontsUrl:
+      "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap",
+    colors: {
+      background: "#EADDC7",
+      heading: "#432514",
+      text: "#463426",
+      price: "#92400E",
+      border: "#C7B293",
+      subtext: "#695544",
+      lineDivider: "#CBB698",
+      accent: "#92400E",
+    },
+    logo: {
+      mode: "header",
+      opacity: 0.06,
+      size: 220,
+    },
+    layout: {
+      columns: 1,
+      contentMaxWidth: "max-w-lg",
+      align: "center",
+      reservedBottom: true,
+    },
+    styleVariant: "theme14",
+  },
+
+  "theme16": {
+    id: "theme16",
+    name: "Gourmet Feast",
+    preview: "/menu-themes/theme16.png",
+    objectPosition: "bottom",
+    fontFamilyHeader: "'Outfit', sans-serif",
+    fontFamilyBody: "'Inter', sans-serif",
+    fontFamilyPrice: "'Outfit', sans-serif",
+    googleFontsUrl:
+      "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap",
+    colors: {
+      background: "#EBECEE",
+      heading: "#18181B",
+      text: "#27272A",
+      price: "#EA580C",
+      border: "#D4D4D8",
+      subtext: "#52525B",
+      lineDivider: "#E4E4E7",
+      accent: "#EA580C",
+    },
+    logo: {
+      mode: "header",
+      opacity: 0.06,
+      size: 220,
+    },
+    layout: {
+      columns: 1,
+      contentMaxWidth: "max-w-lg",
+      align: "center",
+      reservedBottom: true,
+    },
+    styleVariant: "theme16",
+  },
+
+  "theme17": {
+    id: "theme17",
+    name: "Espresso Terrace",
+    preview: "/menu-themes/theme17.png",
+    objectPosition: "center",
+    fontFamilyHeader: "'Playfair Display', Georgia, serif",
+    fontFamilyBody: "'Montserrat', sans-serif",
+    fontFamilyPrice: "'Montserrat', sans-serif",
+    googleFontsUrl:
+      "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600;700&display=swap",
+    colors: {
+      background: "#FAF5EB",
+      heading: "#4A1A1A",
+      text: "#331515",
+      price: "#9C412E",
+      border: "#CDBAA8",
+      subtext: "#634747",
+      lineDivider: "#DBCBB8",
+      accent: "#9C412E",
+    },
+    logo: {
+      mode: "header",
+      opacity: 0.06,
+      size: 220,
+    },
+    layout: {
+      columns: 1,
+      contentMaxWidth: "max-w-md",
+      align: "center",
+      reservedBottom: true,
+    },
+    styleVariant: "theme17",
+  },
+
+  "theme18": {
+    id: "theme18",
+    name: "Retro Vinyl Cafe",
+    preview: "/menu-themes/theme18.png",
+    objectPosition: "bottom",
+    fontFamilyHeader: "'Outfit', cursive, sans-serif",
+    fontFamilyBody: "'Inter', sans-serif",
+    fontFamilyPrice: "'Outfit', sans-serif",
+    googleFontsUrl:
+      "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap",
+    colors: {
+      background: "#F6EFE3",
+      heading: "#3A241A",
+      text: "#452E23",
+      price: "#783E1E",
+      border: "#C9B69C",
+      subtext: "#685347",
+      lineDivider: "#D8C7B0",
+      accent: "#783E1E",
+    },
+    logo: {
+      mode: "header",
+      opacity: 0.06,
+      size: 220,
+    },
+    layout: {
+      columns: 1,
+      contentMaxWidth: "max-w-md",
+      align: "center",
+    },
+    styleVariant: "theme18",
   },
 
   "lavender-elegance": {
@@ -409,36 +612,6 @@ export const THEMES = {
       columns: 2,
     },
     styleVariant: "lavender-elegance",
-  },
-
-  "botanical-teal": {
-    id: "botanical-teal",
-    name: "Botanical Teal",
-    preview: "/menu-themes/botanical-teal.png",
-    fontFamilyHeader: "'DM Serif Display', Georgia, serif",
-    fontFamilyBody: "'Inter', sans-serif",
-    fontFamilyPrice: "'Inter', sans-serif",
-    googleFontsUrl:
-      "https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap",
-    colors: {
-      background: "#F3F7F5",
-      heading: "#0F3832",
-      text: "#263B37",
-      price: "#165B54",
-      border: "#165B54",
-      subtext: "#53736D",
-      lineDivider: "#CBE0DC",
-      accent: "#165B54",
-    },
-    logo: {
-      mode: "watermark",
-      opacity: 0.06,
-      size: 220,
-    },
-    layout: {
-      columns: 2,
-    },
-    styleVariant: "botanical-teal",
   },
 
   "obsidian-gold": {
@@ -710,12 +883,14 @@ export const THEMES = {
 };
 
 const LEGACY_MAP = {
-  classic: "classic-minimal",
-  minimal: "classic-minimal",
-  restaurant: "classic-minimal",
+  classic: "theme11",
+  minimal: "theme11",
+  restaurant: "theme11",
+  "classic-minimal": "theme11",
   elegant: "lavender-elegance",
-  modern: "botanical-teal",
-  cafe: "botanical-teal",
+  modern: "theme11",
+  cafe: "theme11",
+  "botanical-teal": "theme11",
   "dark-luxury": "obsidian-gold",
   premium: "obsidian-gold",
   lookies: "lookies-pop",
@@ -733,15 +908,16 @@ const LEGACY_MAP = {
   calmo: "calmo-bistro",
   bistro: "calmo-bistro",
   "bistro-ultramarine": "calmo-bistro",
+  theme15: "theme11",
 };
 
 export function getNormalizedThemeId(id) {
-  if (!id) return "classic-minimal";
+  if (!id) return "theme11";
   if (THEMES[id]) return id;
-  return LEGACY_MAP[id] || "classic-minimal";
+  return LEGACY_MAP[id] || "theme11";
 }
 
 export function getThemeConfig(id) {
   const normId = getNormalizedThemeId(id);
-  return THEMES[normId] || THEMES["classic-minimal"];
+  return THEMES[normId] || THEMES["theme11"];
 }

@@ -85,7 +85,7 @@ export default async function PublicMenuPage({ params }) {
     .where(eq(menus.businessId, biz.id));
 
   // Determine saved theme
-  const savedTheme = rawItems.find((i) => i.theme)?.theme || "classic-minimal";
+  const savedTheme = rawItems.find((i) => i.theme)?.theme || "theme11";
 
   // Group items by category
   const categories = Object.values(
