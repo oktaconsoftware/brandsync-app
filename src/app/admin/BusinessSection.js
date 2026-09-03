@@ -26,6 +26,7 @@ import {
   Check,
   Download,
   FileText,
+  Eye,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { jsPDF } from "jspdf";
@@ -43,8 +44,15 @@ export default function BusinessSection() {
 
   // Transition States (Inline details & edit)
   const [selectedBusiness, setSelectedBusiness] = useState(null);
+  const [originalBusiness, setOriginalBusiness] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editFormData, setEditFormData] = useState({});
+
+  // Password Confirmation Modal State for Sensitive Changes
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmLoading, setConfirmLoading] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
 
   // Deactivation Modal State (Make sure these are present!)
   const [deactivatingBusiness, setDeactivatingBusiness] = useState(null);
@@ -54,6 +62,184 @@ export default function BusinessSection() {
   const [deletingBusiness, setDeletingBusiness] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [adminPassword, setAdminPassword] = useState("");
+
+  // Helper: Normalize Date string to YYYY-MM-DD
+  const normalizeDate = (val) => {
+    if (!val) return "";
+    if (typeof val === "string" && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+      return val;
+    }
+    try {
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return "";
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    } catch (e) {
+      return "";
+    }
+  };
+
+  // Helper: Calculate Subscription End Date based on Start Date & Cycle
+  const calculatePeriodEndDate = (startDateStr, billingCycleStr) => {
+    if (!startDateStr) return "";
+    try {
+      const parts = startDateStr.split("-");
+      if (parts.length !== 3) return "";
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+
+      if (isNaN(year) || isNaN(month) || isNaN(day)) return "";
+
+      let addMonths = 1;
+      const cycle = String(billingCycleStr || "").toLowerCase();
+      if (cycle === "quarterly") addMonths = 3;
+      else if (cycle === "halfyearly") addMonths = 6;
+      else if (cycle === "yearly") addMonths = 12;
+      else addMonths = 1;
+
+      const targetDate = new Date(Date.UTC(year, month + addMonths, day));
+      const targetYear = targetDate.getUTCFullYear();
+      const targetMonth = String(targetDate.getUTCMonth() + 1).padStart(2, "0");
+      const targetDay = String(targetDate.getUTCDate()).padStart(2, "0");
+
+      return `${targetYear}-${targetMonth}-${targetDay}`;
+    } catch (e) {
+      return "";
+    }
+  };
+
+  // Helper: Format Date for Display (e.g. 03 Sep 2026)
+  const formatDisplayDate = (dateVal) => {
+    if (!dateVal) return "Not provided";
+    try {
+      const cleanStr = String(dateVal).split("T")[0];
+      const parts = cleanStr.split("-");
+      if (parts.length === 3) {
+        const year = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10) - 1;
+        const day = parseInt(parts[2], 10);
+        const months = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        if (!isNaN(year) && !isNaN(month) && !isNaN(day) && months[month]) {
+          return `${String(day).padStart(2, "0")} ${months[month]} ${year}`;
+        }
+      }
+      const d = new Date(dateVal);
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+    } catch (e) {}
+    return String(dateVal);
+  };
+
+  // Helper: Normalize all Business fields including Payment & Subscription
+  const normalizeBusinessFields = (biz) => {
+    if (!biz) return {};
+
+    const rawCycle = String(biz.billingCycle || "monthly").toLowerCase();
+    let validCycle = "monthly";
+    if (rawCycle.includes("quarter")) validCycle = "quarterly";
+    else if (rawCycle.includes("half")) validCycle = "halfyearly";
+    else if (rawCycle.includes("year") || rawCycle.includes("annual"))
+      validCycle = "yearly";
+    else validCycle = "monthly";
+
+    const currentPeriodStart = normalizeDate(
+      biz.currentPeriodStart || biz.createdAt || new Date(),
+    );
+
+    const calculatedEnd = calculatePeriodEndDate(
+      currentPeriodStart,
+      validCycle,
+    );
+    const currentPeriodEnd = normalizeDate(
+      biz.currentPeriodEnd || calculatedEnd,
+    );
+
+    let subStatus = String(
+      biz.subscriptionStatus || (biz.isOnboarded ? "active" : "inactive"),
+    ).toLowerCase();
+    if (subStatus !== "active" && subStatus !== "inactive") {
+      subStatus = "active";
+    }
+
+    let payStatus = String(biz.paymentStatus || "pending").toLowerCase();
+    if (payStatus === "paid") payStatus = "success";
+    if (payStatus !== "success" && payStatus !== "pending") {
+      payStatus = "pending";
+    }
+
+    let payGateway = biz.paymentGateway;
+    if (payGateway !== "CASH_MODE" && payGateway !== "TEST_MODE") {
+      payGateway = "CASH_MODE";
+    }
+
+    return {
+      ...biz,
+      billingCycle: validCycle,
+      currentPeriodStart,
+      currentPeriodEnd,
+      subscriptionStatus: subStatus,
+      paymentStatus: payStatus,
+      paymentGateway: payGateway,
+    };
+  };
+
+  // Helper: Detect changes in sensitive payment / subscription fields
+  const hasSensitiveChanges = (orig, curr) => {
+    if (!orig || !curr) return false;
+
+    const origCycle = String(orig.billingCycle || "monthly").toLowerCase();
+    const currCycle = String(curr.billingCycle || "monthly").toLowerCase();
+    if (origCycle !== currCycle) return true;
+
+    const origStart = normalizeDate(orig.currentPeriodStart);
+    const currStart = normalizeDate(curr.currentPeriodStart);
+    if (origStart !== currStart) return true;
+
+    const origEnd = normalizeDate(orig.currentPeriodEnd);
+    const currEnd = normalizeDate(curr.currentPeriodEnd);
+    if (origEnd !== currEnd) return true;
+
+    const origSubStatus = String(
+      orig.subscriptionStatus || "active",
+    ).toLowerCase();
+    const currSubStatus = String(
+      curr.subscriptionStatus || "active",
+    ).toLowerCase();
+    if (origSubStatus !== currSubStatus) return true;
+
+    let origPayStatus = String(orig.paymentStatus || "pending").toLowerCase();
+    if (origPayStatus === "paid") origPayStatus = "success";
+    let currPayStatus = String(curr.paymentStatus || "pending").toLowerCase();
+    if (currPayStatus === "paid") currPayStatus = "success";
+    if (origPayStatus !== currPayStatus) return true;
+
+    const origPayGateway = orig.paymentGateway || "CASH_MODE";
+    const currPayGateway = curr.paymentGateway || "CASH_MODE";
+    if (origPayGateway !== currPayGateway) return true;
+
+    return false;
+  };
 
   // Fetch Businesses on mount
   useEffect(() => {
@@ -78,7 +264,10 @@ export default function BusinessSection() {
         throw new Error("Failed to fetch businesses");
       }
       const data = await response.json();
-      setBusinesses(data || []);
+      const normalizedData = (data || []).map((biz) =>
+        normalizeBusinessFields(biz),
+      );
+      setBusinesses(normalizedData);
     } catch (error) {
       console.error("Error loading businesses:", error);
       toast.error("Failed to load client directory");
@@ -201,9 +390,58 @@ export default function BusinessSection() {
     }
   };
 
-  // Edit / Reactivate submit
+  // Core save executor calling POST /api/admin/update-business
+  const executeSave = async (payloadData) => {
+    setActionLoading(true);
+    const toastId = toast.loading("Saving changes...");
+
+    try {
+      const response = await fetch("/api/admin/update-business", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...payloadData,
+          id: selectedBusiness.id,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        const errMsg =
+          data.error || data.message || "Failed to save business changes";
+        setPasswordError(errMsg);
+        toast.error(errMsg, { id: toastId });
+        return false;
+      }
+
+      toast.success("Business updated successfully", { id: toastId });
+      await fetchBusinesses();
+
+      const updatedNorm = normalizeBusinessFields({
+        ...selectedBusiness,
+        ...payloadData,
+      });
+      setSelectedBusiness(updatedNorm);
+      setOriginalBusiness(updatedNorm);
+      setIsEditMode(false);
+      return true;
+    } catch (error) {
+      console.error("Edit API error:", error);
+      const msg = error.message || "Failed to update business configuration";
+      setPasswordError(msg);
+      toast.error(msg, { id: toastId });
+      return false;
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Edit form submission entry point
   const handleEditSubmit = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     if (!selectedBusiness) return;
 
     if (!editFormData.businessName?.trim()) {
@@ -219,41 +457,36 @@ export default function BusinessSection() {
       return;
     }
 
-    setActionLoading(true);
-    const toastId = toast.loading("Saving changes...");
+    const isSensitive = hasSensitiveChanges(
+      originalBusiness || selectedBusiness,
+      editFormData,
+    );
 
-    try {
-      const response = await fetch(
-        `/api/admin/business/${selectedBusiness.id}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(editFormData),
-        },
-      );
+    if (isSensitive) {
+      setConfirmPassword("");
+      setPasswordError("");
+      setIsPasswordModalOpen(true);
+    } else {
+      await executeSave(editFormData);
+    }
+  };
 
-      const updated = await response.json();
+  // Confirm password modal submit
+  const handleConfirmPaymentChanges = async () => {
+    if (!confirmPassword.trim()) return;
+    setPasswordError("");
+    setConfirmLoading(true);
 
-      if (!response.ok) {
-        throw new Error(updated.message || "Failed to save business changes");
-      }
+    const success = await executeSave({
+      ...editFormData,
+      adminPassword: confirmPassword,
+    });
 
-      // Update list
-      setBusinesses((prev) =>
-        prev.map((biz) => (biz.id === selectedBusiness.id ? updated : biz)),
-      );
-      setSelectedBusiness(updated);
-      setIsEditMode(false);
-      toast.success("Business updated successfully", { id: toastId });
-    } catch (error) {
-      console.error("Edit API error:", error);
-      toast.error(error.message || "Failed to update business configuration", {
-        id: toastId,
-      });
-    } finally {
-      setActionLoading(false);
+    setConfirmLoading(false);
+
+    if (success) {
+      setIsPasswordModalOpen(false);
+      setConfirmPassword("");
     }
   };
 
@@ -432,11 +665,11 @@ export default function BusinessSection() {
     };
   };
 
-  // Generate & download professional tax invoice PDF for business
-  const handleDownloadInvoice = (biz) => {
+  // Generate & open preview of tax invoice PDF for business
+  const handlePreviewInvoice = (biz) => {
     if (!biz) return;
     const toastId = toast.loading(
-      `Generating invoice for ${biz.businessName || "Client"}...`,
+      `Generating invoice preview for ${biz.businessName || "Client"}...`,
     );
 
     try {
@@ -750,16 +983,18 @@ export default function BusinessSection() {
       doc.setFillColor(30, 64, 175);
       doc.rect(0, 292, 210, 5, "F");
 
-      const cleanBizName = (biz.businessName || "client")
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, "-");
-      doc.save(`BrandSync-Invoice-${cleanBizName}-${invoiceNo}.pdf`);
-      toast.success(`Tax invoice downloaded successfully!`, { id: toastId });
+      // Open PDF in new window/tab for Preview instead of automatic file download
+      const pdfBlobUrl = doc.output("bloburl");
+      window.open(pdfBlobUrl, "_blank");
+      toast.success(`Tax invoice preview opened successfully!`, { id: toastId });
     } catch (err) {
-      console.error("Invoice generation error:", err);
-      toast.error("Failed to generate invoice PDF", { id: toastId });
+      console.error("Invoice preview generation error:", err);
+      toast.error("Failed to generate invoice preview PDF", { id: toastId });
     }
   };
+
+  // Alias for backward compatibility
+  const handleDownloadInvoice = handlePreviewInvoice;
 
   // Hardware badge logic
   const getHardwareBadgeStyle = (status) => {
@@ -775,21 +1010,27 @@ export default function BusinessSection() {
 
   // Open Details view
   const handleOpenDetails = (biz) => {
-    setSelectedBusiness(biz);
+    const norm = normalizeBusinessFields(biz);
+    setSelectedBusiness(norm);
+    setOriginalBusiness(norm);
     setIsEditMode(false);
   };
 
   // Open Edit view directly
   const handleOpenEdit = (biz) => {
-    setSelectedBusiness(biz);
+    const norm = normalizeBusinessFields(biz);
+    setSelectedBusiness(norm);
+    setOriginalBusiness(norm);
+    setEditFormData({ ...norm });
     setIsEditMode(true);
-    setEditFormData({ ...biz });
   };
 
   // Toggle Edit mode inside Details
   const toggleEditMode = () => {
     if (!isEditMode) {
-      setEditFormData({ ...selectedBusiness });
+      const norm = normalizeBusinessFields(selectedBusiness);
+      setEditFormData({ ...norm });
+      setOriginalBusiness({ ...norm });
     }
     setIsEditMode(!isEditMode);
   };
@@ -1042,7 +1283,6 @@ export default function BusinessSection() {
                   </label>
                   <input
                     type="text"
-                    required
                     value={editFormData.whatsappNumber || ""}
                     onChange={(e) =>
                       setEditFormData({
@@ -1503,7 +1743,7 @@ export default function BusinessSection() {
                 {/* Hardware & System */}
                 <div className="col-span-full border-b border-slate-100 pb-2 pt-3">
                   <h3 className="text-xs font-bold text-blue-600 uppercase tracking-widest">
-                    Status & Billing
+                    Status & Hardware
                   </h3>
                 </div>
 
@@ -1547,6 +1787,100 @@ export default function BusinessSection() {
                   </select>
                 </div>
 
+                {/* PAYMENT & SUBSCRIPTION DETAILS SECTION */}
+                <div className="col-span-full border-b border-slate-100 pb-2 pt-3">
+                  <h3 className="text-xs font-bold text-blue-600 uppercase tracking-widest">
+                    PAYMENT &amp; SUBSCRIPTION DETAILS
+                  </h3>
+                </div>
+
+                {/* 1. Billing Cycle */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Billing Cycle
+                  </label>
+                  <select
+                    value={editFormData.billingCycle || "monthly"}
+                    onChange={(e) => {
+                      const newCycle = e.target.value;
+                      const newEnd = calculatePeriodEndDate(
+                        editFormData.currentPeriodStart,
+                        newCycle,
+                      );
+                      setEditFormData({
+                        ...editFormData,
+                        billingCycle: newCycle,
+                        currentPeriodEnd: newEnd,
+                      });
+                    }}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500/10 transition-colors shadow-3xs"
+                  >
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="halfyearly">Half-Yearly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                </div>
+
+                {/* 4. Subscription Status */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Subscription Status
+                  </label>
+                  <select
+                    value={editFormData.subscriptionStatus || "active"}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        subscriptionStatus: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500/10 transition-colors shadow-3xs"
+                  >
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+
+                {/* 2. Current Period Start */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Current Period Start
+                  </label>
+                  <input
+                    type="date"
+                    value={editFormData.currentPeriodStart || ""}
+                    onChange={(e) => {
+                      const newStart = e.target.value;
+                      const newEnd = calculatePeriodEndDate(
+                        newStart,
+                        editFormData.billingCycle,
+                      );
+                      setEditFormData({
+                        ...editFormData,
+                        currentPeriodStart: newStart,
+                        currentPeriodEnd: newEnd,
+                      });
+                    }}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500/10 transition-colors shadow-3xs"
+                  />
+                </div>
+
+                {/* 3. Current Period End (Auto Calculated) */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Current Period End (Auto Calculated)
+                  </label>
+                  <input
+                    type="date"
+                    value={editFormData.currentPeriodEnd || ""}
+                    disabled
+                    readOnly
+                    className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-500 outline-none shadow-3xs cursor-not-allowed"
+                  />
+                </div>
+
+                {/* 5. Payment Status */}
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-500 mb-1">
                     Payment Status
@@ -1561,9 +1895,28 @@ export default function BusinessSection() {
                     }
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500/10 transition-colors shadow-3xs"
                   >
+                    <option value="success">Success</option>
                     <option value="pending">Pending</option>
-                    <option value="paid">Paid</option>
-                    <option value="failed">Failed</option>
+                  </select>
+                </div>
+
+                {/* 6. Payment Gateway */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Payment Gateway
+                  </label>
+                  <select
+                    value={editFormData.paymentGateway || "CASH_MODE"}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        paymentGateway: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500/10 transition-colors shadow-3xs"
+                  >
+                    <option value="CASH_MODE">Cash Mode</option>
+                    <option value="TEST_MODE">Test Mode</option>
                   </select>
                 </div>
               </div>
@@ -1797,11 +2150,87 @@ export default function BusinessSection() {
                 />
               </DetailSection>
 
+              {/* PAYMENT & SUBSCRIPTION DETAILS SECTION */}
+              <DetailSection title="10. PAYMENT & SUBSCRIPTION DETAILS">
+                <DetailItem
+                  label="Billing Cycle"
+                  value={
+                    selectedBusiness.billingCycle === "monthly"
+                      ? "Monthly"
+                      : selectedBusiness.billingCycle === "quarterly"
+                        ? "Quarterly"
+                        : selectedBusiness.billingCycle === "halfyearly"
+                          ? "Half-Yearly"
+                          : selectedBusiness.billingCycle === "yearly"
+                            ? "Yearly"
+                            : selectedBusiness.billingCycle || "Monthly"
+                  }
+                />
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">
+                    Subscription Status
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold w-fit border shadow-3xs ${
+                      selectedBusiness.subscriptionStatus === "active"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                        : "bg-slate-50 text-slate-500 border-slate-200"
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        selectedBusiness.subscriptionStatus === "active"
+                          ? "bg-emerald-500"
+                          : "bg-slate-400"
+                      }`}
+                    />
+                    {selectedBusiness.subscriptionStatus === "active"
+                      ? "Active"
+                      : "Inactive"}
+                  </span>
+                </div>
+
+                <DetailItem
+                  label="Current Period Start"
+                  value={formatDisplayDate(selectedBusiness.currentPeriodStart)}
+                />
+                <DetailItem
+                  label="Current Period End"
+                  value={formatDisplayDate(selectedBusiness.currentPeriodEnd)}
+                />
+
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">
+                    Payment Status
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold w-fit border shadow-3xs ${
+                      selectedBusiness.paymentStatus === "success"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                        : "bg-amber-50 text-amber-700 border-amber-100"
+                    }`}
+                  >
+                    {selectedBusiness.paymentStatus === "success"
+                      ? "Success"
+                      : "Pending"}
+                  </span>
+                </div>
+
+                <DetailItem
+                  label="Payment Gateway"
+                  value={
+                    selectedBusiness.paymentGateway === "TEST_MODE"
+                      ? "Test Mode"
+                      : "Cash Mode"
+                  }
+                />
+              </DetailSection>
+
               {/* SECTION 10 — SYSTEM / BILLING */}
               {(() => {
                 const planDetails = getSubscriptionDates(selectedBusiness);
                 return (
-                  <DetailSection title="10. System & Billing">
+                  <DetailSection title="11. System & Billing">
                     <DetailItem
                       label="Purchased Plan"
                       value={planDetails.planName}
@@ -1869,10 +2298,10 @@ export default function BusinessSection() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleDownloadInvoice(selectedBusiness)}
+                        onClick={() => handlePreviewInvoice(selectedBusiness)}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer w-fit"
                       >
-                        <Download size={14} /> Download Tax Invoice (PDF)
+                        <Eye size={14} /> Preview Tax Invoice (PDF)
                       </button>
                     </div>
                   </DetailSection>
@@ -2064,7 +2493,7 @@ export default function BusinessSection() {
                                     e.stopPropagation();
                                     handleDownloadInvoice(biz);
                                   }}
-                                  title="Download Official Tax Invoice PDF"
+                                  title="Preview Official Tax Invoice PDF"
                                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800 rounded-lg text-xs font-semibold transition-colors border border-blue-200 cursor-pointer shadow-3xs"
                                 >
                                   <FileText
@@ -2247,11 +2676,11 @@ export default function BusinessSection() {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleDownloadInvoice(biz);
+                                handlePreviewInvoice(biz);
                               }}
                               className="w-full py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-bold transition-colors border border-blue-200 flex items-center justify-center gap-1.5 cursor-pointer shadow-3xs"
                             >
-                              <FileText size={13} /> Download Tax Invoice (PDF)
+                              <Eye size={13} /> Preview Tax Invoice (PDF)
                             </button>
                           </div>
                         )}
@@ -2396,6 +2825,100 @@ export default function BusinessSection() {
                   <Trash2 size={14} />
                 )}
                 {deleteLoading ? "Deleting..." : "Delete Permanently"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── ADMIN PASSWORD CONFIRMATION MODAL FOR SENSITIVE PAYMENT/SUBSCRIPTION CHANGES ── */}
+      {isPasswordModalOpen && (
+        <div
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !confirmLoading) {
+              setIsPasswordModalOpen(false);
+              setConfirmPassword("");
+              setPasswordError("");
+            }
+          }}
+        >
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-2xl max-w-md w-full p-6 relative animate-in zoom-in-95 duration-200">
+            <div className="text-center mb-5">
+              <div className="w-13 h-13 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-3.5 border border-amber-100 shadow-3xs">
+                <Lock size={26} />
+              </div>
+              <h3 className="text-lg font-bold text-slate-950">
+                Confirm Payment Changes
+              </h3>
+              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+                You are modifying payment or subscription details. Please enter
+                your admin password to confirm these changes.
+              </p>
+            </div>
+
+            {passwordError && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium">
+                {passwordError}
+              </div>
+            )}
+
+            <div className="space-y-2 mb-6">
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                Admin Password
+              </label>
+              <div className="relative">
+                <Lock
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    setPasswordError("");
+                  }}
+                  placeholder="Enter your admin password"
+                  disabled={confirmLoading}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      !confirmLoading &&
+                      confirmPassword.trim()
+                    ) {
+                      handleConfirmPaymentChanges();
+                    }
+                  }}
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500/20 transition-all shadow-3xs disabled:opacity-50"
+                  autoFocus
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPasswordModalOpen(false);
+                  setConfirmPassword("");
+                  setPasswordError("");
+                }}
+                disabled={confirmLoading}
+                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmPaymentChanges}
+                disabled={confirmLoading || !confirmPassword.trim()}
+                className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs disabled:bg-blue-300 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {confirmLoading && (
+                  <Loader2 size={14} className="animate-spin" />
+                )}
+                {confirmLoading ? "Verifying..." : "Confirm & Save"}
               </button>
             </div>
           </div>
