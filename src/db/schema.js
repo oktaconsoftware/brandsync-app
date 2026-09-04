@@ -6,6 +6,7 @@ import {
   timestamp, 
   uuid,
   unique,
+  uniqueIndex,
   primaryKey, 
   boolean, 
   jsonb,
@@ -781,3 +782,100 @@ export const menus = pgTable("menus", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+/* ================= WEBSITE BUILDER / WEBSITE CARD TABLES ================= */
+
+export const websiteCards = pgTable(
+  "website_cards",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    businessId: integer("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+
+    theme: varchar("theme", { length: 50 })
+      .notNull()
+      .default("modern"),
+
+    headerData: jsonb("header_data").default({}),
+
+    heroData: jsonb("hero_data").default({}),
+
+    instagramData: jsonb("instagram_data").default({}),
+
+    photosData: jsonb("photos_data").default([]),
+
+    videosData: jsonb("videos_data").default([]),
+
+    reviewsData: jsonb("reviews_data").default({}),
+
+    footerData: jsonb("footer_data").default({}),
+
+    status: varchar("status", { length: 20 })
+      .notNull()
+      .default("draft"),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => ({
+    uniqueBusinessWebsite: uniqueIndex(
+      "website_cards_business_id_unique"
+    ).on(table.businessId),
+  })
+);
+
+export const websiteItems = pgTable("website_items", {
+  id: integer("id")
+    .primaryKey()
+    .generatedByDefaultAsIdentity(),
+
+  websiteCardId: integer("website_card_id")
+    .notNull()
+    .references(() => websiteCards.id, {
+      onDelete: "cascade",
+    }),
+
+  businessId: integer("business_id")
+    .notNull()
+    .references(() => businesses.id, {
+      onDelete: "cascade",
+    }),
+
+  type: varchar("type", { length: 20 })
+    .notNull(),
+
+  title: varchar("title", { length: 255 })
+    .notNull(),
+
+  description: text("description"),
+
+  imageUrl: text("image_url"),
+
+  price: varchar("price", { length: 100 }),
+
+  sortOrder: integer("sort_order")
+    .notNull()
+    .default(0),
+
+  isActive: boolean("is_active")
+    .notNull()
+    .default(true),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
+});
+
