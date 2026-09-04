@@ -1197,14 +1197,11 @@
 //     );
 //   }
 // }
-
-
 import { db } from "@/db";
 import {
   businesses,
   subscriptions,
   payments,
-  users,
 } from "@/db/schema";
 
 import {
@@ -1215,7 +1212,6 @@ import {
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
-import bcrypt from "bcryptjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -1242,6 +1238,7 @@ function normalizeDate(value) {
     }
 
     const year = date.getUTCFullYear();
+
     const month = String(
       date.getUTCMonth() + 1
     ).padStart(2, "0");
@@ -1257,7 +1254,7 @@ function normalizeDate(value) {
 }
 
 /* =========================================================
-   GATEWAY NORMALIZER
+   PAYMENT GATEWAY NORMALIZER
 ========================================================= */
 
 function normalizeGateway(value) {
@@ -1370,10 +1367,7 @@ function normalizeBillingCycle(value) {
     case "test_mode":
       return "test";
 
-    /*
-     * Old values are still readable so old records
-     * do not break when edited.
-     */
+    /* Old records remain readable */
     case "monthly":
       return "monthly";
 
@@ -1425,22 +1419,27 @@ const VALID_TEST_DAYS = [
 
 /* =========================================================
    ADD DAYS TO DATE
-
-   Uses UTC so date-only values don't shift because
-   of server timezone.
 ========================================================= */
 
-function addDaysToDate(dateString, days) {
+function addDaysToDate(
+  dateString,
+  days
+) {
   const date = new Date(
     `${dateString}T00:00:00.000Z`
   );
 
-  if (Number.isNaN(date.getTime())) {
+  if (
+    Number.isNaN(
+      date.getTime()
+    )
+  ) {
     return null;
   }
 
   date.setUTCDate(
-    date.getUTCDate() + Number(days)
+    date.getUTCDate() +
+      Number(days)
   );
 
   return date;
@@ -1452,7 +1451,7 @@ function addDaysToDate(dateString, days) {
 
 export async function POST(req) {
   /* =======================================================
-     1. ADMIN AUTHENTICATION
+     1. ADMIN AUTH
   ======================================================= */
 
   const session = await auth();
@@ -1477,11 +1476,11 @@ export async function POST(req) {
        2. REQUEST BODY
     ===================================================== */
 
-    const body = await req.json();
+    const body =
+      await req.json();
 
-    const businessId = Number(
-      body?.id
-    );
+    const businessId =
+      Number(body?.id);
 
     if (
       !Number.isSafeInteger(
@@ -1492,7 +1491,8 @@ export async function POST(req) {
       return NextResponse.json(
         {
           success: false,
-          error: "Invalid business ID.",
+          error:
+            "Invalid business ID.",
         },
         {
           status: 400,
@@ -1501,26 +1501,28 @@ export async function POST(req) {
     }
 
     /* =====================================================
-       3. GET BUSINESS
+       3. EXISTING BUSINESS
     ===================================================== */
 
-    const [existingBusiness] =
-      await db
-        .select()
-        .from(businesses)
-        .where(
-          eq(
-            businesses.id,
-            businessId
-          )
+    const [
+      existingBusiness,
+    ] = await db
+      .select()
+      .from(businesses)
+      .where(
+        eq(
+          businesses.id,
+          businessId
         )
-        .limit(1);
+      )
+      .limit(1);
 
     if (!existingBusiness) {
       return NextResponse.json(
         {
           success: false,
-          error: "Business not found.",
+          error:
+            "Business not found.",
         },
         {
           status: 404,
@@ -1529,41 +1531,43 @@ export async function POST(req) {
     }
 
     /* =====================================================
-       4. GET EXISTING SUBSCRIPTION
+       4. EXISTING SUBSCRIPTION
     ===================================================== */
 
-    const [existingSub] =
-      await db
-        .select()
-        .from(subscriptions)
-        .where(
-          eq(
-            subscriptions.userId,
-            existingBusiness.userId
-          )
+    const [
+      existingSub,
+    ] = await db
+      .select()
+      .from(subscriptions)
+      .where(
+        eq(
+          subscriptions.userId,
+          existingBusiness.userId
         )
-        .limit(1);
+      )
+      .limit(1);
 
     /* =====================================================
-       5. GET LATEST EXISTING PAYMENT
+       5. EXISTING PAYMENT
     ===================================================== */
 
-    const [existingPayment] =
-      await db
-        .select()
-        .from(payments)
-        .where(
-          eq(
-            payments.userId,
-            existingBusiness.userId
-          )
+    const [
+      existingPayment,
+    ] = await db
+      .select()
+      .from(payments)
+      .where(
+        eq(
+          payments.userId,
+          existingBusiness.userId
         )
-        .orderBy(
-          desc(
-            payments.createdAt
-          )
+      )
+      .orderBy(
+        desc(
+          payments.createdAt
         )
-        .limit(1);
+      )
+      .limit(1);
 
     /* =====================================================
        6. ORIGINAL SUBSCRIPTION VALUES
@@ -1612,7 +1616,8 @@ export async function POST(req) {
        7. ORIGINAL TEST MODE DAYS
     ===================================================== */
 
-    let originalTestDays = null;
+    let originalTestDays =
+      null;
 
     if (
       existingSub?.gatewayResponse &&
@@ -1621,7 +1626,8 @@ export async function POST(req) {
     ) {
       originalTestDays =
         normalizeTestDays(
-          existingSub.gatewayResponse
+          existingSub
+            .gatewayResponse
             ?.testAccessDays
         );
     }
@@ -1637,7 +1643,7 @@ export async function POST(req) {
       );
 
     /* =====================================================
-       9. CURRENT PAYMENT GATEWAY
+       9. CURRENT GATEWAY
     ===================================================== */
 
     const currentGateway =
@@ -1667,11 +1673,8 @@ export async function POST(req) {
       );
 
     /*
-     * ADMIN CASH / TEST MODE IS NOT A RAZORPAY PAYMENT.
-     *
-     * Once admin activates the account using Cash or
-     * Test Mode, the access/payment record is treated
-     * as captured.
+     * Test Mode and Cash Mode activated by admin
+     * are treated as captured/admin-approved access.
      */
     if (
       (
@@ -1680,7 +1683,8 @@ export async function POST(req) {
         currentGateway ===
           "TEST_MODE"
       ) &&
-      currentSubStatus === "active"
+      currentSubStatus ===
+        "active"
     ) {
       currentPaymentStatus =
         "captured";
@@ -1689,23 +1693,22 @@ export async function POST(req) {
     /* =====================================================
        12. PAID AMOUNT
 
-       DATABASE STORES INR RUPEES.
-
-       ₹499  => 499
-       ₹2994 => 2994
+       Stored in INR RUPEES.
     ===================================================== */
 
     let currentPaidAmount =
-      existingPayment?.amount ?? 0;
+      existingPayment?.amount ??
+      0;
 
     if (
       body.paidAmount !== undefined &&
       body.paidAmount !== null &&
       body.paidAmount !== ""
     ) {
-      const amount = Number(
-        body.paidAmount
-      );
+      const amount =
+        Number(
+          body.paidAmount
+        );
 
       if (
         !Number.isFinite(amount) ||
@@ -1731,10 +1734,12 @@ export async function POST(req) {
        13. TEST MODE ACCESS DAYS
     ===================================================== */
 
-    let currentTestDays = null;
+    let currentTestDays =
+      null;
 
     if (
-      currentBillingCycle === "test"
+      currentBillingCycle ===
+      "test"
     ) {
       currentTestDays =
         normalizeTestDays(
@@ -1745,18 +1750,20 @@ export async function POST(req) {
         );
 
       /*
-       * When editing an existing Test Mode record,
-       * reuse previously stored duration.
+       * When editing existing Test Mode,
+       * use the previously saved duration.
        */
       if (
-        currentTestDays === null
+        currentTestDays ===
+        null
       ) {
         currentTestDays =
           originalTestDays;
       }
 
       if (
-        currentTestDays === null
+        currentTestDays ===
+        null
       ) {
         return NextResponse.json(
           {
@@ -1789,7 +1796,7 @@ export async function POST(req) {
     }
 
     /* =====================================================
-       14. CALCULATE PERIOD DATES
+       14. PERIOD DATES
     ===================================================== */
 
     let currentStart = "";
@@ -1797,15 +1804,15 @@ export async function POST(req) {
 
     /* =====================================================
        TEST MODE
-       
-       ALWAYS:
+
        END = START + TEST DAYS
 
-       Do NOT use body.currentPeriodEnd.
+       The frontend end date is ignored.
     ===================================================== */
 
     if (
-      currentBillingCycle === "test"
+      currentBillingCycle ===
+      "test"
     ) {
       currentStart =
         body.currentPeriodStart
@@ -1869,7 +1876,7 @@ export async function POST(req) {
     }
 
     /* =====================================================
-       15. VALIDATE PERIOD
+       15. VALIDATE PERIOD DATES
     ===================================================== */
 
     if (!currentStart) {
@@ -1899,122 +1906,7 @@ export async function POST(req) {
     }
 
     /* =====================================================
-       16. SENSITIVE CHANGE DETECTION
-    ===================================================== */
-
-    const sensitiveChanged =
-      originalBillingCycle !==
-        currentBillingCycle ||
-
-      originalStart !==
-        currentStart ||
-
-      originalEnd !==
-        currentEnd ||
-
-      originalSubStatus !==
-        currentSubStatus ||
-
-      originalPaymentStatus !==
-        currentPaymentStatus ||
-
-      originalGateway !==
-        currentGateway ||
-
-      String(
-        existingPayment?.amount ??
-          ""
-      ) !==
-        String(
-          currentPaidAmount ??
-            ""
-        ) ||
-
-      String(
-        originalTestDays ??
-          ""
-      ) !==
-        String(
-          currentTestDays ??
-            ""
-        );
-
-    /* =====================================================
-       17. ADMIN PASSWORD
-    ===================================================== */
-
-    if (sensitiveChanged) {
-      const adminPassword =
-        body?.adminPassword;
-
-      if (
-        !adminPassword ||
-        typeof adminPassword !==
-          "string" ||
-        !adminPassword.trim()
-      ) {
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              "Admin password is required to modify payment or subscription details.",
-          },
-          {
-            status: 400,
-          }
-        );
-      }
-
-      const [adminUser] =
-        await db
-          .select()
-          .from(users)
-          .where(
-            eq(
-              users.id,
-              session.user.id
-            )
-          )
-          .limit(1);
-
-      if (
-        !adminUser ||
-        !adminUser.passwordHash
-      ) {
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              "Admin verification failed.",
-          },
-          {
-            status: 403,
-          }
-        );
-      }
-
-      const validPassword =
-        await bcrypt.compare(
-          adminPassword.trim(),
-          adminUser.passwordHash
-        );
-
-      if (!validPassword) {
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              "Incorrect password. Changes were not saved.",
-          },
-          {
-            status: 401,
-          }
-        );
-      }
-    }
-
-    /* =====================================================
-       18. TRANSACTION
+       16. DATABASE TRANSACTION
     ===================================================== */
 
     await db.transaction(
@@ -2032,6 +1924,7 @@ export async function POST(req) {
           "businessName",
           "ownerName",
           "categoryId",
+          "subcategoryIds",
           "businessType",
           "description",
           "logoUrl",
@@ -2054,6 +1947,7 @@ export async function POST(req) {
           "isVerified",
           "marketingCode",
           "brandColor",
+          "isOnboarded",
         ];
 
         for (
@@ -2064,13 +1958,15 @@ export async function POST(req) {
             body[key] !==
             undefined
           ) {
-            businessUpdate[key] =
+            businessUpdate[
+              key
+            ] =
               body[key];
           }
         }
 
         /* =================================================
-           BUSINESS PAYMENT / ACCESS STATUS
+           BUSINESS PAYMENT STATUS
         ================================================= */
 
         if (
@@ -2107,13 +2003,9 @@ export async function POST(req) {
            EXISTING SUBSCRIPTION
 
            IMPORTANT:
-           gatewaySubscriptionId is NEVER updated.
+           gatewaySubscriptionId is NEVER modified.
 
-           This prevents:
-
-           gateway_subscription_id = ""
-
-           from breaking the query.
+           This prevents empty gateway IDs.
         ================================================= */
 
         if (existingSub) {
@@ -2192,11 +2084,10 @@ export async function POST(req) {
                 new Date(),
 
               /*
-               * DO NOT INCLUDE:
+               * gatewaySubscriptionId is intentionally
+               * omitted.
                *
-               * gatewaySubscriptionId
-               *
-               * Existing DB value remains unchanged.
+               * Existing value stays unchanged.
                */
             })
             .where(
@@ -2210,13 +2101,11 @@ export async function POST(req) {
         /* =================================================
            PAYMENT
 
-           EXISTING PAYMENT:
+           EXISTING:
              UPDATE
 
-           NO PAYMENT:
+           NOT EXISTING:
              INSERT
-
-           This is the important Test Mode fix.
         ================================================= */
 
         if (existingPayment) {
@@ -2265,8 +2154,7 @@ export async function POST(req) {
                 currentPaidAmount,
 
               /*
-               * TEST_MODE / CASH_MODE active:
-               * captured
+               * captured / failed / pending
                */
               status:
                 currentPaymentStatus,
@@ -2283,8 +2171,8 @@ export async function POST(req) {
                 new Date(),
 
               /*
-               * DO NOT MODIFY ACTUAL
-               * GATEWAY TRANSACTION DATA:
+               * Keep actual gateway transaction
+               * identifiers unchanged.
                *
                * gatewayOrderId
                * gatewayPaymentId
@@ -2297,15 +2185,13 @@ export async function POST(req) {
                 existingPayment.id
               )
             );
-        }
+        } else {
+          /* =================================================
+             NO PAYMENT EXISTS
 
-        /* =================================================
-           NO PAYMENT ROW → INSERT PAYMENT
+             Create one for Admin Cash/Test activation.
+          ================================================= */
 
-           This is especially important for Test Mode.
-        ================================================= */
-
-        else {
           await tx
             .insert(
               payments
@@ -2323,10 +2209,7 @@ export async function POST(req) {
                 "TEST_MODE",
 
               /*
-               * No fake Razorpay IDs.
-               *
-               * Cash/Test Mode have no
-               * Razorpay transaction IDs.
+               * No fake Razorpay data.
                */
               gatewayOrderId:
                 null,
@@ -2366,8 +2249,8 @@ export async function POST(req) {
                 "INR",
 
               /*
-               * TEST_MODE/CASH_MODE active
-               * => captured
+               * Cash/Test active:
+               * captured
                */
               status:
                 currentPaymentStatus,
@@ -2395,7 +2278,7 @@ export async function POST(req) {
     );
 
     /* =====================================================
-       20. SUCCESS RESPONSE
+       20. SUCCESS
     ===================================================== */
 
     return NextResponse.json(
