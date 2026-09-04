@@ -882,6 +882,7 @@ export default function MarketingDashboardClient({ session }) {
       <IdCardPreviewModal
         previewMember={previewMember}
         setPreviewMember={setPreviewMember}
+        allMarketers={team}
       />
 
       {/* HIDDEN OFFSCREEN CARD RENDER FOR TABLE ID CARD DOWNLOADS */}
@@ -900,6 +901,7 @@ export default function MarketingDashboardClient({ session }) {
               downloadingMember.profitSharingPercentage
             }
             cardRef={tableCardRef}
+            allMarketers={team}
           />
         </div>
       )}

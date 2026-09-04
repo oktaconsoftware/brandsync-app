@@ -4,9 +4,10 @@ import { useRef, useState } from "react";
 import { Download, X, Mail, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import SupportIdCard from "./SupportIdCard";
+import { formatSupportId } from "@/lib/idFormat";
 import { jsPDF } from "jspdf";
 
-export default function SupportIdCardModal({ previewPerson, setPreviewPerson }) {
+export default function SupportIdCardModal({ previewPerson, setPreviewPerson, allSupport = [] }) {
   const modalPassRef = useRef(null);
   const [emailing, setEmailing] = useState(false);
 
@@ -63,6 +64,8 @@ export default function SupportIdCardModal({ previewPerson, setPreviewPerson }) 
       pdf.addImage(imgData, "PNG", 0, 0, 54, 85.6, undefined, "FAST");
       const pdfBase64 = pdf.output("datauristring");
 
+      const formattedId = formatSupportId(previewPerson, allSupport);
+
       const res = await fetch("/api/send-id-card-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -70,9 +73,7 @@ export default function SupportIdCardModal({ previewPerson, setPreviewPerson }) 
           email: previewPerson.email,
           name: previewPerson.name,
           role: `${previewPerson.designation || "Support"} Specialist`,
-          formattedId: previewPerson.id
-            ? `BS-${String(previewPerson.designation || "SUP").substring(0, 3).toUpperCase()}-${previewPerson.id.substring(0, 8).toUpperCase()}`
-            : "BS-SUP-OFFICIAL",
+          formattedId,
           pdfBase64,
         }),
       });
@@ -127,10 +128,13 @@ export default function SupportIdCardModal({ previewPerson, setPreviewPerson }) 
           <div className="scale-[0.85] sm:scale-100 origin-center shrink-0">
             <SupportIdCard
               name={previewPerson.name}
+              email={previewPerson.email}
               mobileNo={previewPerson.mobileNo}
               designation={previewPerson.designation}
               id={previewPerson.id}
+              image={previewPerson.image}
               cardRef={modalPassRef}
+              allSupport={allSupport}
             />
           </div>
         </div>

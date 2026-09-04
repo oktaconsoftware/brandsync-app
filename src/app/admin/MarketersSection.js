@@ -840,6 +840,7 @@ export default function MarketersSection({ initialMarketers = [] }) {
       <IdCardPreviewModal
         previewMember={previewDirector}
         setPreviewMember={setPreviewDirector}
+        allMarketers={allDirectors}
       />
     </div>
   );

@@ -299,6 +299,7 @@ export default function ProfileTab({
               phone={profileForm.phone || currentUser?.phone}
               role={activeRole}
               memberId={memberId}
+              image={profileForm.image || currentUser?.image}
               profitSharingPercentage={currentUser?.profitSharingPercentage || "0"}
               cardRef={cardRef}
             />

@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { Upload, Trash2, Download, ShieldCheck, Mail, Loader2 } from "lucide-react";
 import SupportIdCard from "../admin/SupportIdCard";
+import { formatSupportId } from "@/lib/idFormat";
 import { jsPDF } from "jspdf";
 
 export default function SupportProfileSection({ profile, onRefresh, showToast }) {
@@ -171,9 +172,7 @@ export default function SupportProfileSection({ profile, onRefresh, showToast })
           email: targetEmail,
           name: profileForm.name || profile?.name,
           role: `${profile?.designation || "Support"} Specialist`,
-          formattedId: profile?.id
-            ? `BS-${String(profile?.designation || "SUP").substring(0, 3).toUpperCase()}-${profile.id.substring(0, 8).toUpperCase()}`
-            : "BS-SUP-OFFICIAL",
+          formattedId: formatSupportId(profile),
           pdfBase64,
         }),
       });
@@ -303,9 +302,11 @@ export default function SupportProfileSection({ profile, onRefresh, showToast })
           <div className="scale-[0.84] sm:scale-95 origin-center shrink-0">
             <SupportIdCard
               name={profileForm.name || profile?.name}
+              email={profileForm.email || profile?.email}
               mobileNo={profileForm.mobileNo || profile?.mobileNo}
               designation={profile?.designation || "General"}
               id={profile?.id}
+              image={imagePreview || profile?.image}
               cardRef={cardRef}
             />
           </div>
