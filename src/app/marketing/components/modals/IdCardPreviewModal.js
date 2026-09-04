@@ -5,7 +5,7 @@ import { Download, X } from "lucide-react";
 import toast from "react-hot-toast";
 import MemberIdCard from "../MemberIdCard";
 
-export default function IdCardPreviewModal({ previewMember, setPreviewMember }) {
+export default function IdCardPreviewModal({ previewMember, setPreviewMember, allMarketers = [] }) {
   const modalPassRef = useRef(null);
 
   if (!previewMember) return null;
@@ -63,8 +63,10 @@ export default function IdCardPreviewModal({ previewMember, setPreviewMember }) 
               phone={previewMember.phone}
               role={previewMember.role}
               memberId={previewMember.id}
+              image={previewMember.image || previewMember.profilePicture}
               profitSharingPercentage={previewMember.profitSharingPercentage}
               cardRef={modalPassRef}
+              allMarketers={allMarketers}
             />
           </div>
         </div>

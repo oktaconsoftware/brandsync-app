@@ -518,6 +518,7 @@ export default function SupportPersonSection() {
       <SupportIdCardModal
         previewPerson={previewPerson}
         setPreviewPerson={setPreviewPerson}
+        allSupport={supportPersons}
       />
     </div>
   );

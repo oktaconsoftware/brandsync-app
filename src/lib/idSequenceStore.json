@@ -1,0 +1,221 @@
+{
+  "mCounters": {
+    "mdirector": 7,
+    "m_manager": 6,
+    "m_executive": 9
+  },
+  "sCounters": {
+    "general": 1,
+    "technical": 1,
+    "software": 1,
+    "finance": 1
+  },
+  "marketerMap": {
+    "1b8c7de2-84f5-403b-98a1-b0b9e021ed08": {
+      "role": "mdirector",
+      "seq": 1
+    },
+    "oktaconsoftware@gmail.com": {
+      "role": "mdirector",
+      "seq": 1
+    },
+    "bfd1fc3a-e6d7-43d2-b48b-932f13b9fdd1": {
+      "role": "mdirector",
+      "seq": 2
+    },
+    "om@gmail.com": {
+      "role": "mdirector",
+      "seq": 2
+    },
+    "b023fa7f-d0d2-465b-a890-f68d8bcbd539": {
+      "role": "m_manager",
+      "seq": 1
+    },
+    "pranav@gmail.com": {
+      "role": "m_manager",
+      "seq": 1
+    },
+    "2376a1c7-1924-4a5f-903d-29d1cceb58e5": {
+      "role": "m_executive",
+      "seq": 1
+    },
+    "rohan@gmail.com": {
+      "role": "m_executive",
+      "seq": 1
+    },
+    "9541d745-2277-429d-9814-2f40ef9fbc42": {
+      "role": "m_executive",
+      "seq": 2
+    },
+    "aditya@gmail.com": {
+      "role": "m_executive",
+      "seq": 2
+    },
+    "d5db2fc6-699a-4091-b4b9-4feb25b25d00": {
+      "role": "m_manager",
+      "seq": 2
+    },
+    "kunal@gmail.com": {
+      "role": "m_manager",
+      "seq": 2
+    },
+    "b306540c-95f2-4c3d-bbd1-ecc2f4ed87a1": {
+      "role": "mdirector",
+      "seq": 3
+    },
+    "tukaram@gmail.com": {
+      "role": "mdirector",
+      "seq": 3
+    },
+    "32716f56-191a-44b1-a7ac-80ddf6d8c119": {
+      "role": "m_manager",
+      "seq": 3
+    },
+    "umesh@gmail.com": {
+      "role": "m_manager",
+      "seq": 3
+    },
+    "88d72e57-b87f-46a4-a30a-d89b5ad71ccb": {
+      "role": "m_executive",
+      "seq": 3
+    },
+    "suresh@gmail.com": {
+      "role": "m_executive",
+      "seq": 3
+    },
+    "8f31d71d-8081-4ed8-a1a3-a5d2c90303a1": {
+      "role": "mdirector",
+      "seq": 4
+    },
+    "riya@gmail.com": {
+      "role": "mdirector",
+      "seq": 4
+    },
+    "064469fd-d983-4ea0-89fd-7f1da5601880": {
+      "role": "m_manager",
+      "seq": 4
+    },
+    "piyushsatpute28@gmail.com": {
+      "role": "m_manager",
+      "seq": 4
+    },
+    "b187e9a3-4a48-43ca-916f-c78203654956": {
+      "role": "m_executive",
+      "seq": 4
+    },
+    "arya@gmail.com": {
+      "role": "m_executive",
+      "seq": 4
+    },
+    "89d4912f-015f-43d6-97cc-ac6c2578fb40": {
+      "role": "mdirector",
+      "seq": 5
+    },
+    "ritesh@gmail.com": {
+      "role": "mdirector",
+      "seq": 5
+    },
+    "a78db556-c1f8-405f-874e-6e7d59ae1c24": {
+      "role": "mdirector",
+      "seq": 6
+    },
+    "john@gmail.com": {
+      "role": "mdirector",
+      "seq": 6
+    },
+    "5dca60f1-6b73-4594-832e-90253e6fda38": {
+      "role": "m_manager",
+      "seq": 5
+    },
+    "abc@gmail.com": {
+      "role": "m_manager",
+      "seq": 5
+    },
+    "76bde506-04c3-4974-b820-dd627bfee3f1": {
+      "role": "m_executive",
+      "seq": 5
+    },
+    "xyz@gmail.com": {
+      "role": "m_executive",
+      "seq": 5
+    },
+    "fc98b89a-1b0d-4f3c-a6a9-ca2d5a01016b": {
+      "role": "m_executive",
+      "seq": 6
+    },
+    "pqr@gmail.com": {
+      "role": "m_executive",
+      "seq": 6
+    },
+    "f8fd15c8-335f-4420-ad63-24a46ef8de04": {
+      "role": "mdirector",
+      "seq": 7
+    },
+    "jatin@gmail.com": {
+      "role": "mdirector",
+      "seq": 7
+    },
+    "2370fe7e-7e62-4935-bb4a-a4ccbeccc308": {
+      "role": "m_manager",
+      "seq": 6
+    },
+    "shourya@gmail.com": {
+      "role": "m_manager",
+      "seq": 6
+    },
+    "1f15d001-a7e3-4647-990b-354f6c4e5f2b": {
+      "role": "m_executive",
+      "seq": 7
+    },
+    "rudra@gmail.com": {
+      "role": "m_executive",
+      "seq": 7
+    },
+    "7afa6df5-8fd6-4136-8d64-229785aa021a": {
+      "role": "m_executive",
+      "seq": 8
+    },
+    "ironman@gmail.com": {
+      "role": "m_executive",
+      "seq": 8
+    },
+    "new-uuid-999": {
+      "role": "m_executive",
+      "seq": 9
+    }
+  },
+  "supportMap": {
+    "a4224f0d-7558-4a8f-b049-0e22c948b86b": {
+      "type": "general",
+      "seq": 1
+    },
+    "raphinha@gmail.com": {
+      "type": "general",
+      "seq": 1
+    },
+    "0d0298d5-d72d-4d10-b7ac-60b42fe84804": {
+      "type": "technical",
+      "seq": 1
+    },
+    "pedri@gmail.com": {
+      "type": "technical",
+      "seq": 1
+    },
+    "367485c2-c0c1-4260-a2ee-04377fa56daa": {
+      "type": "software",
+      "seq": 1
+    },
+    "lamine@gmail.com": {
+      "type": "software",
+      "seq": 1
+    },
+    "1b99545e-21c1-41af-84f0-827da8dd7133": {
+      "type": "finance",
+      "seq": 1
+    },
+    "rodri@gmail.com": {
+      "type": "finance",
+      "seq": 1
+    }
+  }
+}

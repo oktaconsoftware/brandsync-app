@@ -1,5 +1,8 @@
 "use client";
 
+import { formatMarketerId } from "@/lib/idFormat";
+import { CheckCircle2, ShieldCheck, Mail, Phone } from "lucide-react";
+
 export default function MemberIdCard({
   name,
   email,
@@ -8,73 +11,74 @@ export default function MemberIdCard({
   memberId,
   profitSharingPercentage,
   cardRef,
+  allMarketers = [],
 }) {
-  const isDirector = role === "marketing" || role === "mdirector";
-  const isManager = role === "m_manager";
+  const isDirector = role === "marketing" || role === "mdirector" || role === "director";
+  const isManager = role === "m_manager" || role === "manager";
 
-  let roleCode = "EXE";
-  let roleTitle = "Marketing Executive";
-  let roleBadge = "Executive";
+  let roleBadgeText = "Marketing Executive";
 
   if (isDirector) {
-    roleCode = "DIR";
-    roleTitle = "Marketing Director";
-    roleBadge = "Director";
+    roleBadgeText = "Marketing Director";
   } else if (isManager) {
-    roleCode = "MGR";
-    roleTitle = "Marketing Manager";
-    roleBadge = "Manager";
+    roleBadgeText = "Marketing Manager";
   }
 
-  const formattedId = memberId
-    ? `BS-${roleCode}-${memberId.substring(0, 8).toUpperCase()}`
-    : `BS-${roleCode}-PREVIEW`;
+  // Format ID sequentially: BS-DIR-0001, BS-MM-0001, BS-EXE-0001
+  const formattedId = formatMarketerId(
+    { id: memberId, memberId, role, formattedId: memberId },
+    allMarketers
+  );
 
-  // Role Themes:
-  // Director: Light Red (Pure Red spectrum)
-  // Manager: Light Yellow / Amber
-  // Executive: Light Blue / Sky
+  // Role Color Identity (Colors Preserved Exactly):
+  // Director: Light Red spectrum
+  // Manager: Light Amber/Yellow spectrum
+  // Executive: Light Sky/Blue spectrum
   const theme = isDirector
     ? {
-        cardBg: "bg-gradient-to-b from-[#fff6f6] via-[#fecaca]/70 to-[#fca5a5]/35",
-        cardBorder: "border-red-300",
-        arcBorder: "border-red-600/90",
-        badgeBg: "bg-red-100 text-red-950 border-red-300",
-        idBg: "bg-red-50/95 text-red-950 border-red-200",
-        roleText: "text-red-700",
+        cardBg: "bg-gradient-to-b from-[#FFF5F5] via-[#FED7D7]/60 to-[#FEB2B2]/30",
+        cardBorder: "border-red-200/90",
+        badgeBg: "bg-red-700 text-white border-red-800 shadow-xs font-semibold",
+        idContainerBg: "bg-white/95 border-red-200/80 shadow-xs",
+        idLabel: "text-red-700/80 font-semibold",
+        accentText: "text-red-900 font-semibold",
+        topPill: "bg-red-100/90 text-red-950 border-red-200 font-semibold",
       }
     : isManager
     ? {
-        cardBg: "bg-gradient-to-b from-[#fffdf0] via-[#fef9c3]/40 to-[#fef08a]/30",
-        cardBorder: "border-amber-200",
-        arcBorder: "border-amber-400/85",
-        badgeBg: "bg-amber-100 text-amber-900 border-amber-300/80",
-        idBg: "bg-amber-50/90 text-amber-950 border-amber-200",
-        roleText: "text-amber-800",
+        cardBg: "bg-gradient-to-b from-[#FFFDF0] via-[#FEF08A]/50 to-[#FDE047]/25",
+        cardBorder: "border-amber-200/90",
+        badgeBg: "bg-amber-500 text-slate-950 border-amber-600 shadow-xs font-semibold",
+        idContainerBg: "bg-white/95 border-amber-200/80 shadow-xs",
+        idLabel: "text-amber-800/80 font-semibold",
+        accentText: "text-amber-950 font-semibold",
+        topPill: "bg-amber-100/90 text-amber-950 border-amber-200 font-semibold",
       }
     : {
-        cardBg: "bg-gradient-to-b from-[#f0f9ff] via-[#e0f2fe]/60 to-[#bae6fd]/30",
-        cardBorder: "border-sky-200",
-        arcBorder: "border-blue-500/85",
-        badgeBg: "bg-blue-100 text-blue-900 border-blue-300/80",
-        idBg: "bg-blue-50/90 text-blue-950 border-blue-200",
-        roleText: "text-blue-800",
+        cardBg: "bg-gradient-to-b from-[#F0F9FF] via-[#BAE6FD]/50 to-[#7DD3FC]/25",
+        cardBorder: "border-sky-200/90",
+        badgeBg: "bg-blue-600 text-white border-blue-700 shadow-xs font-semibold",
+        idContainerBg: "bg-white/95 border-sky-200/80 shadow-xs",
+        idLabel: "text-blue-700/80 font-semibold",
+        accentText: "text-blue-950 font-semibold",
+        topPill: "bg-sky-100/90 text-sky-950 border-sky-200 font-semibold",
       };
 
   return (
     <div
       ref={cardRef}
       id="downloadable-id-card"
-      className={`w-[285px] h-[430px] rounded-none border shadow-2xl flex flex-col justify-between p-6 relative overflow-hidden select-none font-sans text-slate-900 ${theme.cardBg} ${theme.cardBorder}`}
+      className={`w-[285px] h-[430px] rounded-none border shadow-2xl flex flex-col justify-between p-5 relative overflow-hidden select-none font-sans text-slate-900 ${theme.cardBg} ${theme.cardBorder}`}
     >
-      {/* Decorative Brand Arc on the Right */}
-      <div
-        className={`absolute -right-20 top-24 w-52 h-52 rounded-full border-[22px] ${theme.arcBorder} pointer-events-none opacity-90`}
-      />
+      {/* Subtle Corporate Grid Watermark */}
+      <div className="absolute inset-0 opacity-[0.035] bg-[radial-gradient(#0f172a_1px,transparent_1px)] [background-size:12px_12px] pointer-events-none" />
 
-      {/* Top Header: Brand Logo & Role Badge */}
-      <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-900/5 pb-3 shrink-0">
-        <div className="h-8 max-w-[140px] flex items-center">
+      {/* Lanyard Slot Hole Mock */}
+      <div className="relative z-10 w-12 h-1.5 rounded-full bg-slate-900/10 border border-slate-900/15 mx-auto shadow-inner shrink-0" />
+
+      {/* Top Header: Brand Logo & Verified Security Pill */}
+      <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-900/10 pb-3 mt-2 shrink-0">
+        <div className="h-7 max-w-[130px] flex items-center">
           <img
             src="/idlogo.png"
             alt="BrandSync"
@@ -83,53 +87,80 @@ export default function MemberIdCard({
         </div>
 
         <div
-          className={`text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs whitespace-nowrap ${theme.badgeBg}`}
+          className={`text-[8px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs whitespace-nowrap flex items-center gap-1 ${theme.topPill}`}
         >
-          {roleBadge}
+          <ShieldCheck size={10} className="shrink-0" />
+          <span>OFFICIAL PASS</span>
         </div>
       </div>
 
-      {/* Member Details: Multi-line Wrapping Name & Role */}
-      <div className="relative z-10 mt-2 pr-6">
-        <h3 className="text-[17px] font-bold text-slate-900 leading-[1.25] tracking-tight capitalize break-words line-clamp-2 max-w-[210px]">
-          {name || "Member Name"}
-        </h3>
-        <p className={`text-[12px] font-semibold mt-1 ${theme.roleText}`}>
-          {roleTitle}
-        </p>
-      </div>
+      {/* Member Details: Prominent BIG Name & HIGHLIGHTED Role (Semibold & No Profile Pic) */}
+      <div className="relative z-10 my-auto py-2 flex flex-col items-center text-center space-y-3">
+        <div className="w-full">
+          {/* BIG Member Name (Semibold, Bigger than Role) */}
+          <h3 className="text-[22px] font-semibold text-slate-900 leading-[1.25] tracking-tight capitalize break-words line-clamp-2 px-1">
+            {name || "Member Name"}
+          </h3>
 
-      {/* Hero Headline & Member ID */}
-      <div className="relative z-10 my-auto py-1">
-        <h2 className="text-[23px] font-extrabold text-slate-900 leading-[1.15] tracking-tight max-w-[200px]">
-          Brand Growth, Simplified
-        </h2>
-
-        <div className="mt-3 space-y-1">
-          <div
-            className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg w-fit border ${theme.idBg}`}
-          >
-            <span className="text-[9px] uppercase tracking-wider text-slate-500 font-sans font-semibold">
-              ID:
+          {/* HIGHLIGHTED Role Badge (Semibold) */}
+          <div className="mt-2.5 inline-flex items-center justify-center">
+            <span
+              className={`text-[11px] font-semibold uppercase tracking-wider px-3.5 py-1 rounded-md border ${theme.badgeBg}`}
+            >
+              {roleBadgeText}
             </span>
-            {formattedId}
           </div>
-          {phone && (
-            <p className="text-[10px] text-slate-500 font-mono tracking-tight pl-0.5">
-              +91 {phone}
-            </p>
-          )}
         </div>
       </div>
 
-      {/* Card Footer */}
-      <div className="relative z-10 border-t border-slate-900/10 pt-3 flex items-center justify-between shrink-0">
-        <span className="text-[10px] font-semibold tracking-wide text-slate-700">
-          Official Partner Network
-        </span>
-        <span className="text-[8px] font-bold uppercase tracking-widest text-slate-400">
-          Verified Pass
-        </span>
+      {/* Card Body: ID Container & Contact Details (Semibold Text) */}
+      <div className="relative z-10 shrink-0 space-y-2.5">
+        <div className={`rounded-xl p-3 border ${theme.idContainerBg}`}>
+          <div className="flex items-center justify-between border-b border-slate-100 pb-1.5 mb-1.5">
+            <span className={`text-[8.5px] font-semibold uppercase tracking-wider ${theme.idLabel}`}>
+              EMPLOYEE ID
+            </span>
+            <span className="text-[14px] font-mono font-semibold text-slate-900 tracking-wider">
+              {formattedId}
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            {phone && (
+              <div className="flex items-center gap-1.5 text-[10.5px] font-mono text-slate-800 font-semibold">
+                <Phone size={10} className="text-slate-500 shrink-0" />
+                <span>+91 {phone}</span>
+              </div>
+            )}
+            {email && (
+              <div className="flex items-center gap-1.5 text-[10px] text-slate-600 font-semibold truncate">
+                <Mail size={10} className="text-slate-400 shrink-0" />
+                <span className="truncate">{email}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Card Footer */}
+        <div className="border-t border-slate-900/10 pt-2 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-0.5 opacity-40">
+            <div className="w-0.5 h-3 bg-slate-900" />
+            <div className="w-1 h-3 bg-slate-900" />
+            <div className="w-0.5 h-3 bg-slate-900" />
+            <div className="w-1.5 h-3 bg-slate-900" />
+            <div className="w-0.5 h-3 bg-slate-900" />
+            <div className="w-1 h-3 bg-slate-900" />
+          </div>
+
+          <div className="text-right">
+            <span className="block text-[8px] font-semibold uppercase tracking-widest text-slate-800 flex items-center gap-0.5 justify-end">
+              <CheckCircle2 size={9} className="text-emerald-600" /> VERIFIED PASS
+            </span>
+            <span className="block text-[7px] font-semibold text-slate-400 uppercase tracking-wider">
+              BRANDSYNC TECHNOLOGIES
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );

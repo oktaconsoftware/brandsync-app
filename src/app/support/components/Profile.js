@@ -297,9 +297,11 @@ export default function Profile({ profile, onRefresh, showToast, theme = "genera
           <div className="scale-[0.84] sm:scale-95 origin-center shrink-0">
             <SupportIdCard
               name={profileForm.name || profile?.name}
+              email={profileForm.email || profile?.email}
               mobileNo={profileForm.mobileNo || profile?.mobileNo}
               designation={profile?.designation || "General"}
               id={profile?.id}
+              image={imagePreview || profile?.image}
               cardRef={cardRef}
             />
           </div>
