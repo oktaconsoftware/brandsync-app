@@ -11,6 +11,7 @@ import {
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import { uploadToR2 } from "@/lib/r2";
 
 /* =========================================================
    HELPERS
@@ -78,6 +79,52 @@ function normalizeSubcategoryIds(
         Number.isInteger(id) &&
         id > 0
     );
+}
+
+async function uploadBusinessLogoToR2(base64Logo, userId) {
+  if (!base64Logo) {
+    return null;
+  }
+
+  const match = String(base64Logo).match(
+    /^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i
+  );
+
+  if (!match) {
+    throw new Error("Invalid logo image format.");
+  }
+
+  const buffer = Buffer.from(match[2], "base64");
+
+  if (!buffer.length) {
+    throw new Error("Logo image is empty.");
+  }
+
+  const MAX_LOGO_SIZE = 50 * 1024;
+
+  if (buffer.length > MAX_LOGO_SIZE) {
+    throw new Error("Logo image must be 50 KB or smaller.");
+  }
+
+  // IMPORTANT:
+  // brandsync-posts is the R2 bucket.
+  // businessLogo is the folder INSIDE that bucket.
+  const r2Key = `businessLogo/logo-${userId}-${Date.now()}.webp`;
+
+  await uploadToR2({
+    key: r2Key,
+    body: buffer,
+    contentType: "image/webp",
+    cacheControl: "public, max-age=31536000, immutable",
+  });
+
+  const publicBase = process.env.R2_PUBLIC_URL;
+
+  if (!publicBase) {
+    throw new Error("R2_PUBLIC_URL is not configured.");
+  }
+
+  return `${publicBase.replace(/\/+$/, "")}/${r2Key}`;
 }
 
 /* =========================================================
@@ -258,6 +305,15 @@ export async function POST(req) {
             10
       );
 
+      let logoUrl = null;
+
+if (data?.logoUrl) {
+  logoUrl = await uploadBusinessLogoToR2(
+    data.logoUrl,
+    targetUserId
+  );
+}
+
     /* =======================================================
        4. CREATE BUSINESS
        
@@ -293,10 +349,7 @@ export async function POST(req) {
           description:
             safeDescription,
 
-          logoUrl:
-            nullIfEmpty(
-              data?.logoUrl
-            ),
+         logoUrl,
 
           businessPhone:
             nullIfEmpty(

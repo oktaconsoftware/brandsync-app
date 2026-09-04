@@ -4038,26 +4038,28 @@ function BusinessLogo({
   onError,
   small = false,
 }) {
-  const [failed, setFailed] =
-    useState(false);
+  const [failed, setFailed] = useState(false);
 
-  const isFailed =
-    error || failed;
+  // Reset image error whenever the logo URL changes
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  const isFailed = error || failed;
 
   return (
     <div
       className={`${
-        small
-          ? "h-11 w-11"
-          : "h-16 w-16"
+        small ? "h-11 w-11" : "h-16 w-16"
       } rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0`}
     >
       {src && !isFailed ? (
         <img
           src={src}
-          alt=""
+          alt="Business logo"
           className="w-full h-full object-cover"
           onError={() => {
+            console.error("BUSINESS LOGO FAILED:", src);
             setFailed(true);
             onError?.();
           }}
@@ -4065,9 +4067,7 @@ function BusinessLogo({
       ) : (
         <Store
           className="text-slate-400"
-          size={
-            small ? 20 : 28
-          }
+          size={small ? 20 : 28}
         />
       )}
     </div>
