@@ -924,7 +924,7 @@ export default function UnlockClient({
             <div className="max-w-2xl">
               <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.5px] text-[#3956BC]">
                 <Zap size={12} />
-                Ready to grow?
+                Ready to grow ?
               </div>
 
               <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
