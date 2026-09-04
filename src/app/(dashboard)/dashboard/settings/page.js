@@ -881,7 +881,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
-  const [plan, setPlan] = useState("Basic");
+  const [plan, setPlan] = useState("Smart");
   const [dirty, setDirty] = useState(false);
 
   const [locations, setLocations] = useState([]);
@@ -1080,7 +1080,7 @@ export default function SettingsPage() {
             openTime: data.openTime || "10:00",
             closeTime: data.closeTime || "21:00"
           }));
-          setPlan(data.plan || "Basic");
+          setPlan(data.plan || "Smart");
         }
         if (locRes && locRes.ok) {
           const locData = await locRes.json();

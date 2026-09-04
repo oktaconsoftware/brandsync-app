@@ -156,7 +156,7 @@ export function BusinessForm({
     facebookUrl: "",
     youtubeUrl: "",
     websiteUrl: "",
-    whatsappNumber: "",
+    businessPhone: "",
     emailAddress: "",
     googleMapsUrl: "",
     googlePlaceId: "",
@@ -271,7 +271,7 @@ const validateForm = () => {
     const businessName = (form.businessName || "").trim();
     const ownerName = (form.ownerName || "").trim();
     const businessType = (form.businessType || "").trim();
-    const whatsappNumber = (form.whatsappNumber || "").trim();
+    const businessPhone = (form.businessPhone || "").trim();
     const emailAddress = (form.emailAddress || "").trim();
     const shippingAddress = (form.shippingAddress || "").trim();
     const city = (form.city || "").trim();
@@ -301,11 +301,17 @@ const validateForm = () => {
       errors.push({ key: "businessType", message: "Please select your business type." });
     }
 
-    if (!whatsappNumber) {
-      errors.push({ key: "whatsappNumber", message: "Please enter a business number." });
-    } else if (!validatePhone(whatsappNumber)) {
-      errors.push({ key: "whatsappNumber", message: "Please enter a valid number." });
-    }
+   if (!businessPhone) {
+  errors.push({
+    key: "businessPhone",
+    message: "Please enter a business number."
+  });
+} else if (!validatePhone(businessPhone)) {
+  errors.push({
+    key: "businessPhone",
+    message: "Please enter a valid number."
+  });
+}
 
     if (emailAddress && !validateEmail(emailAddress)) {
       errors.push({ key: "emailAddress", message: "Please enter a valid email address." });
@@ -766,7 +772,7 @@ const handleFinalSubmit = async () => {
         
         description: form.description ? String(form.description).replace(/[<>]/g, "").trim() : "",
         logoUrl: form.logoUrl || "",
-        whatsappNumber: String(form.whatsappNumber || "").trim(),
+       businessPhone: String(form.businessPhone || "").trim(),
         emailAddress: String(form.emailAddress || "").trim(),
         instagramUrl: sanitizeUrl(form.instagramUrl),
         facebookUrl: sanitizeUrl(form.facebookUrl),
@@ -1598,19 +1604,14 @@ useEffect(() => {
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <InputField
-                        fieldKey="whatsappNumber"
-                        label="Business number"
+                        fieldKey="businessPhone"
+                        label="Business number (Whatsapp enabled)"
                         leftIcon={
-                          <MessageSquare size={14} />
+                          <Phone size={14} />
                         }
-                        value={
-                          form.whatsappNumber
-                        }
+                        value={form.businessPhone}
                         onChange={(value) =>
-                          set(
-                            "whatsappNumber",
-                            value
-                          )
+                          set("businessPhone", value)
                         }
                         placeholder="+91 98765 43210"
                         required

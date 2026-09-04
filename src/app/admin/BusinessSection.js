@@ -39,27 +39,141 @@ const normalizeDate = (value) => {
   return `${year}-${month}-${day}`;
 };
 
-const addBillingCycle = (dateString, cycle) => {
+const addBillingCycle = (
+  dateString,
+  cycle
+) => {
   if (!dateString) return "";
 
-  const [year, month, day] = dateString.split("-").map(Number);
-  if (!year || !month || !day) return "";
+  const [
+    year,
+    month,
+    day,
+  ] = dateString
+    .split("-")
+    .map(Number);
 
-  const result = new Date(year, month - 1, day);
-  const normalizedCycle = String(cycle || "monthly").toLowerCase();
-
-  if (normalizedCycle === "quarterly") {
-    result.setMonth(result.getMonth() + 3);
-  } else if (normalizedCycle === "halfyearly") {
-    result.setMonth(result.getMonth() + 6);
-  } else if (normalizedCycle === "yearly") {
-    result.setFullYear(result.getFullYear() + 1);
-  } else {
-    result.setMonth(result.getMonth() + 1);
+  if (
+    !year ||
+    !month ||
+    !day
+  ) {
+    return "";
   }
 
-  return normalizeDate(result);
+  const result = new Date(
+    year,
+    month - 1,
+    day
+  );
+
+  const normalizedCycle =
+    String(
+      cycle || ""
+    ).toLowerCase();
+
+  if (
+    normalizedCycle ===
+    "test"
+  ) {
+    return dateString;
+  }
+
+  if (
+    normalizedCycle ===
+    "halfyearly"
+  ) {
+    result.setMonth(
+      result.getMonth() + 6
+    );
+  } else if (
+    normalizedCycle ===
+    "yearly"
+  ) {
+    result.setFullYear(
+      result.getFullYear() + 1
+    );
+  } else if (
+    normalizedCycle ===
+    "biennial"
+  ) {
+    result.setFullYear(
+      result.getFullYear() + 2
+    );
+  } else if (
+    normalizedCycle ===
+    "triennial"
+  ) {
+    result.setFullYear(
+      result.getFullYear() + 3
+    );
+  }
+
+  return normalizeDate(
+    result
+  );
 };
+
+
+const calculateTestEndDate = (
+  startDate,
+  days
+) => {
+  if (
+    !startDate ||
+    !days
+  ) {
+    return "";
+  }
+
+  const result =
+    new Date(
+      `${startDate}T00:00:00`
+    );
+
+  result.setDate(
+    result.getDate() +
+      Number(days)
+  );
+
+  return normalizeDate(
+    result
+  );
+};
+
+const updateStart = (
+  start
+) => {
+  setData((prev) => {
+    const gateway =
+      normalizeGateway(
+        prev.paymentGateway
+      );
+
+    const endDate =
+      gateway ===
+        "TEST_MODE"
+        ? calculateTestEndDate(
+            start,
+            prev.testAccessDays ||
+              3
+          )
+        : addBillingCycle(
+            start,
+            prev.billingCycle
+          );
+
+    return {
+      ...prev,
+      currentPeriodStart:
+        start,
+      currentPeriodEnd:
+        endDate,
+    };
+  });
+};
+
+
 
 const formatDate = (value) => {
   if (!value) return "Not provided";
@@ -172,6 +286,19 @@ export default function BusinessSection() {
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [passwordError, setPasswordError] = useState("");
 
+  const [cashBusiness, setCashBusiness] = useState(null);
+const [cashLoading, setCashLoading] = useState(false);
+
+const [cashForm, setCashForm] = useState({
+  planName: "smart",
+  billingCycle: "halfyearly",
+  amount: "",
+  startDate: new Date().toISOString().split("T")[0],
+  note: "",
+});
+
+
+
   const fetchBusinesses = async () => {
     setLoading(true);
 
@@ -274,6 +401,124 @@ export default function BusinessSection() {
       paidAmount: paymentAmount,
     };
   }
+
+  const openCashActivation = (biz) => {
+  setCashBusiness(biz);
+
+  setCashForm({
+    planName: "smart",
+    billingCycle:
+      String(
+        biz?.billingCycle || "halfyearly"
+      ).toLowerCase(),
+    amount: "",
+    startDate:
+      normalizeDate(
+        new Date()
+      ),
+    note: "",
+  });
+};
+
+const handleCashActivation = async () => {
+  if (!cashBusiness?.id) {
+    return;
+  }
+
+  const amount = Number(
+    cashForm.amount
+  );
+
+  if (
+    !Number.isFinite(amount) ||
+    amount <= 0
+  ) {
+    toast.error(
+      "Enter a valid cash amount."
+    );
+    return;
+  }
+
+  if (!cashForm.startDate) {
+    toast.error(
+      "Select the subscription start date."
+    );
+    return;
+  }
+
+  setCashLoading(true);
+
+  const toastId = toast.loading(
+    "Activating business with cash..."
+  );
+
+  try {
+    const response = await fetch(
+      "/api/payment/create-cash",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+        body: JSON.stringify({
+          businessId:
+            cashBusiness.id,
+
+          planName: "smart",
+
+          billingCycle:
+            cashForm.billingCycle,
+
+          amount,
+
+          startDate:
+            cashForm.startDate,
+
+          note:
+            cashForm.note?.trim() ||
+            null,
+        }),
+      }
+    );
+
+    const data =
+      await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data?.error ||
+          "Failed to activate business."
+      );
+    }
+
+    toast.success(
+      "Cash payment recorded. Business activated.",
+      {
+        id: toastId,
+      }
+    );
+
+    setCashBusiness(null);
+
+    await fetchBusinesses();
+  } catch (error) {
+    console.error(
+      "Cash activation error:",
+      error
+    );
+
+    toast.error(
+      error?.message ||
+        "Unable to activate business.",
+      {
+        id: toastId,
+      }
+    );
+  } finally {
+    setCashLoading(false);
+  }
+};
 
   const displayValue = (value) => {
     if (
@@ -1942,6 +2187,183 @@ export default function BusinessSection() {
             </button>
           </div>
         </Modal>
+
+        <Modal
+  open={!!cashBusiness}
+  title="Activate Business with Cash"
+  onClose={() =>
+    !cashLoading &&
+    setCashBusiness(null)
+  }
+>
+  <div className="space-y-5">
+
+    <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+      <p className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">
+        Cash Payment
+      </p>
+
+      <p className="text-lg font-bold text-slate-900 mt-1">
+        {cashBusiness?.businessName ||
+          "Business"}
+      </p>
+
+      <p className="text-sm text-slate-500 mt-1">
+        The subscription will be activated
+        immediately.
+      </p>
+    </div>
+
+    <div>
+      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+        Plan Name
+      </label>
+
+      <input
+        value="Smart"
+        readOnly
+        className={`${INPUT_CLASS} bg-slate-100`}
+      />
+    </div>
+
+    <div>
+      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+        Billing Cycle
+      </label>
+
+      <select
+        value={
+          cashForm.billingCycle
+        }
+        onChange={(e) =>
+          setCashForm((prev) => ({
+            ...prev,
+            billingCycle:
+              e.target.value,
+          }))
+        }
+        className={INPUT_CLASS}
+      >
+        <option value="monthly">
+          Monthly
+        </option>
+
+        <option value="quarterly">
+          Quarterly
+        </option>
+
+        <option value="halfyearly">
+          Half-Yearly
+        </option>
+
+        <option value="yearly">
+          Yearly
+        </option>
+      </select>
+    </div>
+
+    <div>
+      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+        Custom Cash Amount (₹)
+      </label>
+
+      <input
+        type="number"
+        min="1"
+        step="0.01"
+        value={cashForm.amount}
+        onChange={(e) =>
+          setCashForm((prev) => ({
+            ...prev,
+            amount: e.target.value,
+          }))
+        }
+        className={INPUT_CLASS}
+        placeholder="Enter actual amount received"
+      />
+
+      <p className="text-[11px] text-slate-500 mt-1.5">
+        This is the actual amount received
+        from the business owner.
+      </p>
+    </div>
+
+    <div>
+      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+        Start Date
+      </label>
+
+      <input
+        type="date"
+        value={
+          cashForm.startDate
+        }
+        onChange={(e) =>
+          setCashForm((prev) => ({
+            ...prev,
+            startDate:
+              e.target.value,
+          }))
+        }
+        className={INPUT_CLASS}
+      />
+    </div>
+
+    <div>
+      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+        Payment Note
+      </label>
+
+      <textarea
+        rows={3}
+        value={cashForm.note}
+        onChange={(e) =>
+          setCashForm((prev) => ({
+            ...prev,
+            note: e.target.value,
+          }))
+        }
+        className={INPUT_CLASS}
+        placeholder="Optional note..."
+      />
+    </div>
+
+    <div className="flex justify-end gap-2 pt-2">
+
+      <button
+        type="button"
+        disabled={cashLoading}
+        onClick={() =>
+          setCashBusiness(null)
+        }
+        className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        disabled={cashLoading}
+        onClick={
+          handleCashActivation
+        }
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold disabled:opacity-60"
+      >
+        {cashLoading && (
+          <Loader2
+            size={15}
+            className="animate-spin"
+          />
+        )}
+
+        <Banknote size={15} />
+
+        Confirm Cash & Activate
+      </button>
+
+    </div>
+  </div>
+</Modal>
       </div>
     );
   }
@@ -2738,184 +3160,306 @@ function EditForm({
         </Field>
       </FormSection>
 
-      <FormSection title="Payment & Subscription">
-        <Field label="Plan Type">
-          <input
-            value={
-              data.planType ||
-              data.planName ||
-              "SMART PLAN"
-            }
-            onChange={(e) =>
-              setField(
-                "planType",
-                e.target.value
-              )
-            }
-            className={INPUT_CLASS}
-          />
-        </Field>
+<FormSection title="Payment & Subscription">
 
-        <Field label="Billing Cycle">
-          <select
-            value={
-              data.billingCycle ||
-              "monthly"
-            }
-            onChange={(e) =>
-              updateCycle(
-                e.target.value
-              )
-            }
-            className={INPUT_CLASS}
-          >
-            <option value="monthly">
-              Monthly
-            </option>
+  {/* =====================================================
+      PLAN TYPE
+  ====================================================== */}
 
-            <option value="quarterly">
-              Quarterly
-            </option>
+  <Field label="Plan Type">
+    <input
+      value={
+        data.planType ||
+        data.planName ||
+        "Smart"
+      }
+      onChange={(e) =>
+        setField(
+          "planType",
+          e.target.value
+        )
+      }
+      className={INPUT_CLASS}
+    />
+  </Field>
 
-            <option value="halfyearly">
-              Half-Yearly
-            </option>
 
-            <option value="yearly">
-              Yearly
-            </option>
-          </select>
-        </Field>
+  {/* =====================================================
+      PAYMENT METHOD
+  ====================================================== */}
 
-        <Field label="Current Period Start">
-          <input
-            type="date"
-            value={
-              data.currentPeriodStart ||
-              ""
-            }
-            onChange={(e) =>
-              updateStart(
-                e.target.value
-              )
-            }
-            className={INPUT_CLASS}
-          />
-        </Field>
+  <Field label="Payment Method / Gateway">
+    <select
+      value={
+        normalizeGateway(
+          data.paymentGateway
+        ) || ""
+      }
+      onChange={(e) => {
+        const gateway =
+          e.target.value;
 
-        <Field label="Current Period End">
-          <input
-            type="date"
-            value={
-              data.currentPeriodEnd ||
-              ""
-            }
-            readOnly
-            disabled
-            className={`${INPUT_CLASS} bg-slate-100 cursor-not-allowed`}
-          />
-        </Field>
+        setField(
+          "paymentGateway",
+          gateway
+        );
 
-        <Field label="Subscription Status">
-          <select
-            value={
-              data.subscriptionStatus ||
-              "inactive"
-            }
-            onChange={(e) =>
-              setField(
-                "subscriptionStatus",
-                e.target.value
-              )
-            }
-            className={INPUT_CLASS}
-          >
-            <option value="active">
-              Active
-            </option>
+        /*
+         * Test mode is controlled by
+         * testAccessDays instead of
+         * normal plan billing cycle.
+         */
+        if (
+          gateway === "TEST_MODE"
+        ) {
+          setField(
+            "billingCycle",
+            "test"
+          );
+        }
+      }}
+      className={INPUT_CLASS}
+    >
+      <option value="">
+        Not selected
+      </option>
 
-            <option value="inactive">
-              Inactive
-            </option>
-          </select>
-        </Field>
+      <option value="RAZORPAY">
+        Razorpay / Online
+      </option>
 
-        <Field label="Payment Status">
-          <select
-            value={
-              data.paymentStatus ||
-              "pending"
-            }
-            onChange={(e) =>
-              setField(
-                "paymentStatus",
-                e.target.value
-              )
-            }
-            className={INPUT_CLASS}
-          >
-            <option value="success">
-              Success / Paid
-            </option>
+      <option value="CASH_MODE">
+        Cash
+      </option>
 
-            <option value="pending">
-              Pending
-            </option>
-          </select>
-        </Field>
+      <option value="TEST_MODE">
+        Test Mode
+      </option>
+    </select>
+  </Field>
 
-        <Field label="Payment Method / Gateway">
-          <select
-            value={
-              normalizeGateway(
-                data.paymentGateway
-              ) || ""
-            }
-            onChange={(e) =>
-              setField(
-                "paymentGateway",
-                e.target.value
-              )
-            }
-            className={INPUT_CLASS}
-          >
-            <option value="">
-              Not selected
-            </option>
 
-            <option value="RAZORPAY">
-              Razorpay / Online
-            </option>
+  {/* =====================================================
+      NORMAL PLAN BILLING
+      CASH + RAZORPAY
+  ====================================================== */}
 
-            <option value="CASH_MODE">
-              Cash
-            </option>
+  {normalizeGateway(
+    data.paymentGateway
+  ) !== "TEST_MODE" && (
+    <Field label="Billing Cycle">
+      <select
+        value={
+          data.billingCycle ||
+          "halfyearly"
+        }
+        onChange={(e) =>
+          updateCycle(
+            e.target.value
+          )
+        }
+        className={INPUT_CLASS}
+      >
 
-            <option value="TEST_MODE">
-              Test Mode
-            </option>
-          </select>
-        </Field>
+        <option value="halfyearly">
+          Half-Yearly
+        </option>
 
-        <Field label="Paid Amount (₹)">
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={
-              data.paidAmount ?? ""
-            }
-            onChange={(e) =>
-              setField(
-                "paidAmount",
-                e.target.value
-              )
-            }
-            className={INPUT_CLASS}
-            placeholder="Leave blank if unpaid"
-          />
-        </Field>
-      </FormSection>
+        <option value="yearly">
+          Yearly
+        </option>
+
+        <option value="biennial">
+          Two-Year
+        </option>
+
+        <option value="triennial">
+          Three-Year
+        </option>
+
+      </select>
+    </Field>
+  )}
+
+
+  {/* =====================================================
+      TEST MODE ACCESS
+  ====================================================== */}
+
+  {normalizeGateway(
+    data.paymentGateway
+  ) === "TEST_MODE" && (
+    <Field label="Test Access Duration">
+      <select
+        value={
+          data.testAccessDays ||
+          "3"
+        }
+        onChange={(e) =>
+          setField(
+            "testAccessDays",
+            Number(
+              e.target.value
+            )
+          )
+        }
+        className={INPUT_CLASS}
+      >
+
+        <option value="3">
+          3 Days
+        </option>
+
+        <option value="4">
+          4 Days
+        </option>
+
+        <option value="5">
+          5 Days
+        </option>
+
+        <option value="7">
+          7 Days
+        </option>
+
+        <option value="15">
+          15 Days
+        </option>
+
+        <option value="30">
+          30 Days
+        </option>
+
+      </select>
+    </Field>
+  )}
+
+
+  {/* =====================================================
+      PERIOD START
+  ====================================================== */}
+
+  <Field label="Current Period Start">
+    <input
+      type="date"
+      value={
+        data.currentPeriodStart ||
+        ""
+      }
+      onChange={(e) =>
+        updateStart(
+          e.target.value
+        )
+      }
+      className={INPUT_CLASS}
+    />
+  </Field>
+
+
+  {/* =====================================================
+      PERIOD END
+  ====================================================== */}
+
+  <Field label="Current Period End">
+    <input
+      type="date"
+      value={
+        data.currentPeriodEnd ||
+        ""
+      }
+      readOnly
+      disabled
+      className={`${INPUT_CLASS} bg-slate-100 cursor-not-allowed`}
+    />
+  </Field>
+
+
+  {/* =====================================================
+      SUBSCRIPTION STATUS
+  ====================================================== */}
+
+  <Field label="Subscription Status">
+    <select
+      value={
+        data.subscriptionStatus ||
+        "inactive"
+      }
+      onChange={(e) =>
+        setField(
+          "subscriptionStatus",
+          e.target.value
+        )
+      }
+      className={INPUT_CLASS}
+    >
+
+      <option value="active">
+        Active
+      </option>
+
+      <option value="inactive">
+        Inactive
+      </option>
+
+    </select>
+  </Field>
+
+
+  {/* =====================================================
+      PAYMENT STATUS
+  ====================================================== */}
+
+  <Field label="Payment Status">
+    <select
+      value={
+        data.paymentStatus ||
+        "pending"
+      }
+      onChange={(e) =>
+        setField(
+          "paymentStatus",
+          e.target.value
+        )
+      }
+      className={INPUT_CLASS}
+    >
+
+      <option value="success">
+        Success / Paid
+      </option>
+
+      <option value="pending">
+        Pending
+      </option>
+
+    </select>
+  </Field>
+
+
+  {/* =====================================================
+      PAID AMOUNT
+  ====================================================== */}
+
+  <Field label="Paid Amount (₹)">
+    <input
+      type="number"
+      min="0"
+      step="0.01"
+      value={
+        data.paidAmount ?? ""
+      }
+      onChange={(e) =>
+        setField(
+          "paidAmount",
+          e.target.value
+        )
+      }
+      className={INPUT_CLASS}
+      placeholder="Enter actual amount received"
+    />
+  </Field>
+
+</FormSection>
 
       <div className="flex items-center justify-end gap-2 pt-2">
         <button

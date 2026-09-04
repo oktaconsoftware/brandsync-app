@@ -994,7 +994,7 @@ export async function GET() {
 
         plan:
           userSub?.planType ||
-          "Basic",
+          "Smart",
 
         currentPeriodStart:
           userSub
