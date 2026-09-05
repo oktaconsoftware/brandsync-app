@@ -184,7 +184,7 @@ export default async function AdminDashboard({ searchParams }) {
                 Admin Control Panel
               </h1>
               <p className="text-xs text-slate-500 mt-1">
-                Manage system operations, clients, and platform security
+                Manage system operations, clients, and platform security.
               </p>
             </div>
           </div>
