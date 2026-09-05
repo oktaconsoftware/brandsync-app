@@ -1,8 +1,26 @@
+// /** @type {import('next').NextConfig} */
+// const nextConfig = {
+//   /* config options here */
+//   reactCompiler: true,
+//     images: {
+//     remotePatterns: [
+//       {
+//         protocol: "https",
+//         hostname: "api.dicebear.com",
+//       },
+//     ],
+//   },
+// };
+
+// export default nextConfig;
+
+
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
   reactCompiler: true,
-    images: {
+
+  images: {
     remotePatterns: [
       {
         protocol: "https",
@@ -10,9 +28,8 @@ const nextConfig = {
       },
     ],
   },
+
+  serverExternalPackages: ["sharp"],
 };
 
 export default nextConfig;
-
-
-
