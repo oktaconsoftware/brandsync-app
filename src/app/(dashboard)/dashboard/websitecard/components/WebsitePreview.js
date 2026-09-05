@@ -8,6 +8,7 @@ export default function WebsitePreview({
   theme,
   headerData,
   heroData,
+  aboutData,
   services,
   products,
   instagramData,
@@ -20,6 +21,7 @@ export default function WebsitePreview({
   const props = {
     headerData,
     heroData,
+    aboutData,
     services,
     products,
     instagramData,

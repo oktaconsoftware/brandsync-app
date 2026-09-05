@@ -804,6 +804,8 @@ export const websiteCards = pgTable(
 
     heroData: jsonb("hero_data").default({}),
 
+    aboutData: jsonb("about_data").default({}),
+
     instagramData: jsonb("instagram_data").default({}),
 
     photosData: jsonb("photos_data").default([]),
