@@ -93,6 +93,7 @@ export async function POST(req) {
       theme,
       headerData: body.headerData || {},
       heroData: body.heroData || {},
+      aboutData: body.aboutData || {},
       instagramData: body.instagramData || {},
       photosData: Array.isArray(body.photosData) ? body.photosData : [],
       videosData: Array.isArray(body.videosData) ? body.videosData : [],

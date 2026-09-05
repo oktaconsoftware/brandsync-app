@@ -15,7 +15,7 @@ export async function POST(req) {
     }
 
     const [biz] = await db
-      .select({ id: businesses.id })
+      .select({ id: businesses.id, slug: businesses.slug, businessName: businesses.businessName })
       .from(businesses)
       .where(eq(businesses.userId, session.user.id))
       .limit(1);
@@ -24,7 +24,13 @@ export async function POST(req) {
       return NextResponse.json({ error: "Business not found" }, { status: 404 });
     }
 
-    const body = await req.json();
+    let body = {};
+    try {
+      body = await req.json();
+    } catch (e) {
+      body = {};
+    }
+
     const newStatus = body.status === "published" ? "published" : "draft";
 
     const [card] = await db
@@ -33,11 +39,26 @@ export async function POST(req) {
       .where(eq(websiteCards.businessId, biz.id))
       .limit(1);
 
+    const updatePayload = {
+      status: newStatus,
+      updatedAt: new Date(),
+    };
+
+    if (body.theme) updatePayload.theme = body.theme;
+    if (body.headerData) updatePayload.headerData = body.headerData;
+    if (body.heroData) updatePayload.heroData = body.heroData;
+    if (body.aboutData) updatePayload.aboutData = body.aboutData;
+    if (body.instagramData) updatePayload.instagramData = body.instagramData;
+    if (body.photosData) updatePayload.photosData = body.photosData;
+    if (body.videosData) updatePayload.videosData = body.videosData;
+    if (body.reviewsData) updatePayload.reviewsData = body.reviewsData;
+    if (body.footerData) updatePayload.footerData = body.footerData;
+
     let updatedCard;
     if (card) {
       const [u] = await db
         .update(websiteCards)
-        .set({ status: newStatus, updatedAt: new Date() })
+        .set(updatePayload)
         .where(eq(websiteCards.businessId, biz.id))
         .returning();
       updatedCard = u;
@@ -46,7 +67,15 @@ export async function POST(req) {
         .insert(websiteCards)
         .values({
           businessId: biz.id,
-          theme: "modern",
+          theme: body.theme || "modern",
+          headerData: body.headerData || {},
+          heroData: body.heroData || {},
+          aboutData: body.aboutData || {},
+          instagramData: body.instagramData || {},
+          photosData: body.photosData || [],
+          videosData: body.videosData || [],
+          reviewsData: body.reviewsData || {},
+          footerData: body.footerData || {},
           status: newStatus,
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -55,10 +84,13 @@ export async function POST(req) {
       updatedCard = inserted;
     }
 
+    const slug = biz.slug || biz.id;
+
     return NextResponse.json({
       success: true,
       status: updatedCard.status,
       websiteCard: updatedCard,
+      slug,
     });
   } catch (err) {
     console.error("[POST /api/websitecard/publish]", err);

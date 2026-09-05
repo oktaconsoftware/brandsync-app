@@ -41,6 +41,12 @@ export default function WebsiteCardDashboardPage() {
     buttonLink: "",
   });
 
+  const [aboutData, setAboutData] = useState({
+    title: "",
+    description: "",
+    imageUrl: "",
+  });
+
   const [instagramData, setInstagramData] = useState({
     enabled: true,
     username: "",
@@ -76,6 +82,8 @@ export default function WebsiteCardDashboardPage() {
   const [itemModal, setItemModal] = useState(null); // { type: "service"|"product", item: object|null }
   const [newVideoUrl, setNewVideoUrl] = useState("");
   const [newVideoTitle, setNewVideoTitle] = useState("");
+
+  const isSavingRef = useRef(false);
 
   // DYNAMIC PUBLIC WEBSITE URL RESOLUTION
   const publicSlug = business?.slug || business?.id || "";
@@ -117,6 +125,11 @@ export default function WebsiteCardDashboardPage() {
           buttonText: c.heroData?.buttonText || "Get in Touch",
           buttonLink: c.heroData?.buttonLink || "",
         });
+        setAboutData({
+          title: c.aboutData?.title || `About ${data.business?.businessName || "Us"}`,
+          description: c.aboutData?.description || data.business?.description || "",
+          imageUrl: c.aboutData?.imageUrl || c.aboutData?.image || "",
+        });
         setInstagramData({
           enabled: c.instagramData?.enabled !== false,
           username: c.instagramData?.username || "",
@@ -150,6 +163,11 @@ export default function WebsiteCardDashboardPage() {
           title: data.business?.businessName || "Welcome",
           description: data.business?.description || "",
         }));
+        setAboutData({
+          title: `About ${data.business?.businessName || "Us"}`,
+          description: data.business?.description || "",
+          imageUrl: "",
+        });
         setFooterData((f) => ({
           ...f,
           description: data.business?.description || "",
@@ -168,18 +186,22 @@ export default function WebsiteCardDashboardPage() {
     loadData();
   }, [loadData]);
 
-  // DEBOUNCED AUTO-SAVE EFFECT (1000ms DEBOUNCE)
+  // DEBOUNCED AUTO-SAVE EFFECT (800ms DEBOUNCE WITH OVERLAP PREVENTION)
   useEffect(() => {
     if (!isInitialLoaded) return;
 
     setAutoSaveStatus("saving");
 
     const timer = setTimeout(async () => {
+      if (isSavingRef.current) return;
+      isSavingRef.current = true;
+
       try {
         const payload = {
           theme,
           headerData,
           heroData,
+          aboutData,
           instagramData,
           photosData,
           videosData,
@@ -203,8 +225,10 @@ export default function WebsiteCardDashboardPage() {
       } catch (err) {
         console.error("[AUTO SAVE ERROR]", err);
         setAutoSaveStatus("error");
+      } finally {
+        isSavingRef.current = false;
       }
-    }, 1000);
+    }, 800);
 
     return () => clearTimeout(timer);
   }, [
@@ -212,6 +236,7 @@ export default function WebsiteCardDashboardPage() {
     theme,
     headerData,
     heroData,
+    aboutData,
     instagramData,
     photosData,
     videosData,
@@ -229,6 +254,7 @@ export default function WebsiteCardDashboardPage() {
         theme,
         headerData,
         heroData,
+        aboutData,
         instagramData,
         photosData,
         videosData,
@@ -257,26 +283,42 @@ export default function WebsiteCardDashboardPage() {
     }
   };
 
-  // PUBLISH / UNPUBLISH TOGGLE HANDLER
+  // PUBLISH / UNPUBLISH TOGGLE HANDLER (SAVING LATEST PENDING CHANGES FIRST)
   const handlePublishToggle = async () => {
     const nextStatus = status === "published" ? "draft" : "published";
     setPublishing(true);
+    setAutoSaveStatus("saving");
     try {
+      const payload = {
+        theme,
+        headerData,
+        heroData,
+        aboutData,
+        instagramData,
+        photosData,
+        videosData,
+        reviewsData,
+        footerData,
+        status: nextStatus,
+      };
+
       const res = await fetch("/api/websitecard/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: nextStatus }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to update publish status");
 
       setStatus(data.status);
+      setAutoSaveStatus("saved");
       if (nextStatus === "published") {
         toast.success("Website Published Successfully! 🚀");
       } else {
         toast.success("Website unpublished back to draft.");
       }
     } catch (err) {
+      setAutoSaveStatus("error");
       toast.error(err.message || "Action failed");
     } finally {
       setPublishing(false);
@@ -439,6 +481,8 @@ export default function WebsiteCardDashboardPage() {
             setHeaderData={setHeaderData}
             heroData={heroData}
             setHeroData={setHeroData}
+            aboutData={aboutData}
+            setAboutData={setAboutData}
             servicesList={servicesList}
             productsList={productsList}
             setItemModal={setItemModal}
@@ -479,6 +523,7 @@ export default function WebsiteCardDashboardPage() {
               theme={theme}
               headerData={headerData}
               heroData={heroData}
+              aboutData={aboutData}
               services={servicesList}
               products={productsList}
               instagramData={instagramData}

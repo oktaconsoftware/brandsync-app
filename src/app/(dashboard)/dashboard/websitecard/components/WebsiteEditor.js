@@ -6,6 +6,7 @@ import {
   Check,
   Globe,
   ImagePlus,
+  Info,
   Instagram,
   Loader2,
   MessageCircle,
@@ -359,6 +360,8 @@ export default function WebsiteEditor({
   setHeaderData,
   heroData,
   setHeroData,
+  aboutData,
+  setAboutData,
   servicesList,
   productsList,
   setItemModal,
@@ -388,6 +391,7 @@ export default function WebsiteEditor({
           { id: "theme", label: "Theme", icon: Palette },
           { id: "header", label: "Header", icon: Globe },
           { id: "hero", label: "Hero", icon: Zap },
+          { id: "about", label: "About Us", icon: Info },
           { id: "offerings", label: "Services & Products", icon: ShoppingBag },
           { id: "instagram", label: "Instagram", icon: Instagram },
           { id: "photos", label: "Photos", icon: ImagePlus },
@@ -531,6 +535,34 @@ export default function WebsiteEditor({
               placeholder="https://..."
             />
           </div>
+        </SectionCard>
+      )}
+
+      {/* 4. ABOUT US SECTION */}
+      {activeSection === "about" && (
+        <SectionCard
+          title="About Us Section Configuration"
+          description="Manage About Us section title, detailed story, and featured image"
+        >
+          <Input
+            label="About Us Title"
+            value={aboutData?.title}
+            onChange={(val) => setAboutData((c) => ({ ...c, title: val }))}
+            placeholder="e.g. About Our Business"
+          />
+          <Textarea
+            label="About Us Description"
+            value={aboutData?.description}
+            onChange={(val) => setAboutData((c) => ({ ...c, description: val }))}
+            placeholder="Describe your brand, values, mission, or history..."
+            rows={5}
+          />
+          <SingleImageUploader
+            label="About Us Image"
+            value={aboutData?.imageUrl}
+            onChange={(url) => setAboutData((c) => ({ ...c, imageUrl: url }))}
+            folder="about"
+          />
         </SectionCard>
       )}
 
