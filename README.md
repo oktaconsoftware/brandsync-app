@@ -165,3 +165,9 @@ ON CONFLICT (id) DO UPDATE SET
           </div>
           
         </div>
+
+
+        
+        // VERCEL_TOKEN = vcp_311Q5P6iKCCcQRmPmIhvss3jBB9ZP0ng3gE7HdY2iEtLJ9Gbvl3qS8PD
+// VERCEL_ORG_ID = team_Ix4GB7pXaJwreWgx8ypSCgc0
+// VERCEL_PROJECT_ID = prj_MFxCsyp3eMFAOux8lOUnXwLCpTYF
