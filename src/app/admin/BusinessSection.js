@@ -4031,49 +4031,150 @@ function MiniInfo({
     </div>
   );
 }
+function getBusinessLogoUrl(url) {
+  if (!url) {
+    return "";
+  }
 
+  const value = String(url).trim();
+
+  if (!value) {
+    return "";
+  }
+
+  /*
+   * Base64 should never be used as the stored business logo URL.
+   * Do not try to render it here.
+   */
+  if (value.startsWith("data:image/")) {
+    return "";
+  }
+
+  /*
+   * Your required public R2 structure is:
+
+   * https://pub-....r2.dev/
+   *   brandsync-posts/
+   *     businessLogo/
+   *       business-39.webp
+   */
+
+  try {
+    const parsed = new URL(value);
+
+    const pathname = parsed.pathname;
+
+    /*
+     * Already correct:
+     *
+     * /brandsync-posts/businessLogo/business-39.webp
+     */
+    if (
+      pathname.includes(
+        "/brandsync-posts/businessLogo/"
+      )
+    ) {
+      return value;
+    }
+
+    /*
+     * Existing DB URL may be:
+     *
+     * /businessLogo/business-39.webp
+     *
+     * Add only the missing public folder.
+     */
+    if (
+      pathname.includes(
+        "/businessLogo/"
+      )
+    ) {
+      const fileName =
+        pathname.substring(
+          pathname.indexOf(
+            "/businessLogo/"
+          )
+        );
+
+      parsed.pathname =
+        `/brandsync-posts${fileName}`;
+
+      /*
+       * Cache busting is important because the same
+       * business-{id}.webp object is overwritten.
+       */
+      parsed.searchParams.set(
+        "v",
+        String(Date.now())
+      );
+
+      return parsed.toString();
+    }
+
+    return value;
+  } catch {
+    return value;
+  }
+}
 function BusinessLogo({
   src,
   error = false,
   onError,
   small = false,
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] =
+    useState(false);
 
-  // Reset image error whenever the logo URL changes
+  const logoUrl = useMemo(
+    () => getBusinessLogoUrl(src),
+    [src]
+  );
+
   useEffect(() => {
     setFailed(false);
-  }, [src]);
+  }, [logoUrl]);
 
-  const isFailed = error || failed;
+  const isFailed =
+    Boolean(error) || failed;
 
   return (
     <div
       className={`${
-        small ? "h-11 w-11" : "h-16 w-16"
+        small
+          ? "h-11 w-11"
+          : "h-16 w-16"
       } rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0`}
     >
-      {src && !isFailed ? (
+      {logoUrl && !isFailed ? (
         <img
-          src={src}
+          src={logoUrl}
           alt="Business logo"
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain"
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
           onError={() => {
-            console.error("BUSINESS LOGO FAILED:", src);
+            console.error(
+              "BUSINESS LOGO FAILED:",
+              logoUrl
+            );
+
             setFailed(true);
+
             onError?.();
           }}
         />
       ) : (
         <Store
           className="text-slate-400"
-          size={small ? 20 : 28}
+          size={
+            small ? 20 : 28
+          }
         />
       )}
     </div>
   );
 }
-
 function StatusBadge({
   active,
   verified = false,

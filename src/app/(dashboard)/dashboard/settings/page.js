@@ -1146,6 +1146,7 @@
 //     </div>
 //   );
 // }
+
 "use client";
 
 import {
@@ -1622,19 +1623,87 @@ function InfoField({
    HELPERS
 ========================================================= */
 
-function appendCacheVersion(
-  url,
-  version
-) {
-  if (!url) {
+function normalizeBusinessLogoUrl(url) {
+  if (!url) return "";
+
+  const value = String(url).trim();
+
+  if (!value || value.startsWith("data:image/")) {
     return "";
   }
 
-  const separator = url.includes("?")
-    ? "&"
-    : "?";
+  try {
+    const parsed = new URL(value);
+    const pathname = parsed.pathname;
 
-  return `${url}${separator}v=${version}`;
+    /*
+     * Correct R2 business-logo path:
+     * /brandsync-posts/businessLogo/business-39.webp
+     */
+    if (
+      pathname.includes(
+        "/brandsync-posts/businessLogo/"
+      )
+    ) {
+      return parsed.toString();
+    }
+
+    /*
+     * Older/saved URL may contain only:
+     * /businessLogo/business-39.webp
+     *
+     * Add the required R2 object prefix for display.
+     */
+    if (
+      pathname.includes("/businessLogo/")
+    ) {
+      const logoPath =
+        pathname.substring(
+          pathname.indexOf(
+            "/businessLogo/"
+          )
+        );
+
+      parsed.pathname =
+        `/brandsync-posts${logoPath}`;
+
+      return parsed.toString();
+    }
+
+    return parsed.toString();
+  } catch {
+    return value;
+  }
+}
+
+function appendCacheVersion(url, version) {
+  if (!url) return "";
+
+  const value = String(url).trim();
+
+  if (!value) return "";
+
+  try {
+    const parsed = new URL(value);
+
+    // API already returned a cache-busted URL.
+    if (parsed.searchParams.has("v")) {
+      return parsed.toString();
+    }
+
+    parsed.searchParams.set(
+      "v",
+      String(version)
+    );
+
+    return parsed.toString();
+  } catch {
+    const separator = value.includes("?")
+      ? "&"
+      : "?";
+
+    return `${value}${separator}v=${version}`;
+  }
 }
 
 function normalizeKeywordArray(
@@ -2937,16 +3006,28 @@ export default function SettingsPage() {
      * successful logo upload, even when other fields were
      * edited while the request was running.
      */
-    if (
-      uploadedNewLogo &&
-      serverLogo
-    ) {
-      setInitialLogo(serverLogo);
-      setLogoVersion(Date.now());
+   if (
+  uploadedNewLogo &&
+  serverLogo
+) {
+  const newLogoVersion = Date.now();
 
-      setLogoPreview(null);
-      setPendingLogoData(null);
-    }
+  // Immediately replace the logo URL in the live form state.
+  setFormState((previous) => ({
+    ...previous,
+    logoUrl: serverLogo,
+  }));
+
+  // Also update the saved logo reference.
+  setInitialLogo(serverLogo);
+
+  // Force the browser to request the newly uploaded R2 object.
+  setLogoVersion(newLogoVersion);
+
+  // Clear the temporary upload state.
+  setLogoPreview(null);
+  setPendingLogoData(null);
+}
 
     /*
      * No new logo was uploaded, so there is nothing to
@@ -2954,27 +3035,34 @@ export default function SettingsPage() {
      */
 
     if (!changedWhileSaving) {
-      const serverForm = {
-        ...form,
-        ...updatedBusiness,
+const serverForm = {
+  ...form,
+  ...updatedBusiness,
 
-        /*
-         * Never let a server response containing an
-         * unexpected/undefined array break the UI.
-         */
-        subcategoryIds:
-          Array.isArray(
-            updatedBusiness.subcategoryIds
+  subcategoryIds:
+    Array.isArray(
+      updatedBusiness.subcategoryIds
+    )
+      ? updatedBusiness.subcategoryIds
+          .map(Number)
+          .filter(
+            (id) =>
+              Number.isSafeInteger(id) &&
+              id > 0
           )
-            ? updatedBusiness.subcategoryIds
-                .map(Number)
-                .filter(
-                  (id) =>
-                    Number.isSafeInteger(id) &&
-                    id > 0
-                )
-            : [],
-      };
+      : [],
+
+  // Always preserve the latest server logo.
+  logoUrl:
+    serverLogo ||
+    form.logoUrl ||
+    "",
+};
+
+setFormState(serverForm);
+
+savedFormRef.current =
+  serverForm;
 
       /*
        * Keep the server's actual logo URL.
@@ -3254,17 +3342,17 @@ export default function SettingsPage() {
      DISPLAY LOGO URL
   ======================================================= */
 
-  const currentLogoUrl =
-    appendCacheVersion(
-      form.logoUrl,
-      logoVersion
-    );
+ const currentLogoUrl =
+  appendCacheVersion(
+    form.logoUrl,
+    logoVersion
+  );
 
-  const initialLogoUrl =
-    appendCacheVersion(
-      initialLogo,
-      logoVersion
-    );
+const initialLogoUrl =
+  appendCacheVersion(
+    initialLogo,
+    logoVersion
+  );
 
   /* =======================================================
      RENDER
@@ -3895,20 +3983,23 @@ export default function SettingsPage() {
 
                             <div className="w-16 h-16 rounded-[14px] bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
                               {initialLogoUrl ? (
-                                <img
-                                  src={
-                                    initialLogoUrl
-                                  }
-                                  alt="Current business logo"
-                                  className="w-full h-full object-contain"
-                                  referrerPolicy="no-referrer"
-                                  onError={(
-                                    event
-                                  ) => {
-                                    event.currentTarget.style.display =
-                                      "none";
-                                  }}
-                                />
+                               <img
+  src={currentLogoUrl}
+  alt="Business logo"
+  className="w-full h-full object-contain"
+  loading="lazy"
+  decoding="async"
+  referrerPolicy="no-referrer"
+  onError={(event) => {
+    console.error(
+      "BUSINESS LOGO FAILED:",
+      currentLogoUrl
+    );
+
+    event.currentTarget.style.display =
+      "none";
+  }}
+/>
                               ) : (
                                 <Building2
                                   className="text-slate-300"

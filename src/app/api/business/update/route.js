@@ -1,162 +1,17 @@
-
-// import { NextResponse } from "next/server";
-// import { db } from "@/db";
-// import { businesses } from "@/db/schema";
-// import { eq } from "drizzle-orm";
-// import { auth } from "@/auth";
-
-// export const dynamic = "force-dynamic";
-
-// const bool = (value, fallback = false) => {
-//   if (value === undefined || value === null || value === "") return fallback;
-//   return (
-//     value === true ||
-//     value === "true" ||
-//     value === "on" ||
-//     value === 1 ||
-//     value === "1"
-//   );
-// };
-// const intOr = (value, fallback) =>
-//   Number.isFinite(Number(value)) ? Number(value) : fallback;
-// const clean = (value, fallback = null) => {
-//   if (value === undefined || value === null) return fallback;
-//   const str = String(value).trim();
-//   return str.length ? str : fallback;
-// };
-// const hexOr = (value, fallback) =>
-//   /^#[0-9a-f]{6}$/i.test(String(value || "")) ? value : fallback;
-// const allowed = (value, list, fallback) =>
-//   list.includes(value) ? value : fallback;
-
-// export async function PATCH(req) {
-//   try {
-//     const session = await auth();
-//     if (!session?.user?.id)
-//       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-//     const body = await req.json();
-
-//     const [existingBusiness] = await db
-//       .select()
-//       .from(businesses)
-//       .where(eq(businesses.userId, session.user.id))
-//       .limit(1);
-
-//     if (!existingBusiness) {
-//       return NextResponse.json(
-//         { error: "Business not found" },
-//         { status: 404 },
-//       );
-//     }
-
-//     const normalizeIds = (ids) => {
-//       if (!Array.isArray(ids)) return [];
-
-//       return ids
-//         .map(Number)
-//         .filter(Number.isFinite)
-//         .sort((a, b) => a - b);
-//     };
-
-//     const newCategoryId =
-//       body.categoryId === undefined
-//         ? existingBusiness.categoryId
-//         : body.categoryId
-//           ? Number(body.categoryId)
-//           : null;
-
-//     const newSubcategoryIds =
-//       body.subcategoryIds === undefined
-//         ? normalizeIds(existingBusiness.subcategoryIds)
-//         : normalizeIds(body.subcategoryIds);
-
-//     const oldSubcategoryIds = normalizeIds(existingBusiness.subcategoryIds);
-
-//     const categoryChanged =
-//       Number(existingBusiness.categoryId) !== newCategoryId;
-
-//     const subcategoriesChanged =
-//       JSON.stringify(oldSubcategoryIds) !== JSON.stringify(newSubcategoryIds);
-
-//     const categoryDataChanged = categoryChanged || subcategoriesChanged;
-
-//     const values = {
-//       slug: clean(body.slug),
-//       marketingCode: clean(body.marketingCode),
-//       brandColor: hexOr(body.brandColor, "#3956BC"),
-//       businessName: clean(body.businessName),
-//       ownerName: clean(body.ownerName),
-//       categoryId: newCategoryId,
-//       subcategoryIds: newSubcategoryIds,
-//       businessType: allowed(
-//         body.businessType,
-//         ["Service Based", "Product Based", "Both"],
-//         "Service Based",
-//       ),
-//       description: clean(body.description),
-//       logoUrl: clean(body.logoUrl),
-//       businessPhone: clean(body.businessPhone),
-//       emailAddress: clean(body.emailAddress),
-//       instagramUrl: clean(body.instagramUrl),
-//       facebookUrl: clean(body.facebookUrl),
-//       websiteUrl: clean(body.websiteUrl),
-//       shippingAddress: clean(body.shippingAddress, ""),
-//       city: clean(body.city),
-//       state: clean(body.state),
-//       shippingPincode: clean(body.shippingPincode),
-//       googleMapsUrl: clean(body.googleMapsUrl),
-//       googleReviewUrl: clean(body.googleReviewUrl),
-//       autoKeywords: categoryDataChanged ? null : clean(body.autoKeywords),
-
-//       aiKeywordSuggestions: categoryDataChanged
-//         ? null
-//         : clean(body.aiKeywordSuggestions),
-//       openTime: clean(body.openTime, "10:00"),
-//       closeTime: clean(body.closeTime, "21:00"),
-//       updatedAt: new Date(),
-//     };
-
-//     if (!values.businessName)
-//       return NextResponse.json(
-//         { error: "Business name is required" },
-//         { status: 400 },
-//       );
-//     if (!values.shippingAddress)
-//       return NextResponse.json(
-//         { error: "Shipping address is required" },
-//         { status: 400 },
-//       );
-
-//     const [updated] = await db
-//       .update(businesses)
-//       .set(values)
-//       .where(eq(businesses.userId, session.user.id))
-//       .returning();
-
-//     if (!updated)
-//       return NextResponse.json(
-//         { error: "Business not found" },
-//         { status: 404 },
-//       );
-
-//     return NextResponse.json({ ok: true, business: updated });
-//   } catch (error) {
-//     console.error("[PATCH /api/business/update]", error);
-//     return NextResponse.json(
-//       { error: "Failed to update business" },
-//       { status: 500 },
-//     );
-//   }
-// }
-
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { businesses } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { auth } from "@/auth";
 import sharp from "sharp";
-import { uploadToR2 } from "@/lib/r2";
+
+import {
+  createBusinessLogoKey,
+  uploadBusinessLogoR2,
+  deleteBusinessLogoR2,
+  getBusinessLogoPublicUrl,
+  getBusinessLogoR2KeyFromUrl,
+} from "@/lib/business_logoR2";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -168,6 +23,7 @@ export const runtime = "nodejs";
 const MAX_LOGO_INPUT_SIZE = 10 * 1024 * 1024; // 10 MB
 const MAX_LOGO_OUTPUT_SIZE = 50 * 1024; // 50 KB
 const MAX_LOGO_DIMENSION = 500;
+const MAX_SOURCE_DIMENSION = 10000;
 
 const ALLOWED_BUSINESS_TYPES = [
   "Service Based",
@@ -192,9 +48,9 @@ function clean(value, fallback = null) {
   return String(value).trim() || fallback;
 }
 
-/* ---------------------------------------------------------
+/* =========================================================
    HEX COLOR
---------------------------------------------------------- */
+========================================================= */
 
 function hexOr(value, fallback) {
   const stringValue = String(value ?? "").trim();
@@ -204,52 +60,24 @@ function hexOr(value, fallback) {
     : fallback;
 }
 
-/* ---------------------------------------------------------
+/* =========================================================
    ALLOWED VALUE
---------------------------------------------------------- */
+========================================================= */
 
 function allowed(value, list, fallback) {
   return list.includes(value) ? value : fallback;
 }
 
-/* ---------------------------------------------------------
-   POSITIVE INTEGER
---------------------------------------------------------- */
-
-function positiveIntegerOrNull(value) {
-  if (
-    value === undefined ||
-    value === null ||
-    value === ""
-  ) {
-    return null;
-  }
-
-  const number = Number(value);
-
-  if (
-    !Number.isSafeInteger(number) ||
-    number <= 0
-  ) {
-    return null;
-  }
-
-  return number;
-}
-
-/* ---------------------------------------------------------
+/* =========================================================
    CATEGORY ID
---------------------------------------------------------- */
+========================================================= */
 
 function normalizeCategoryId(value, fallback) {
   if (value === undefined) {
     return fallback;
   }
 
-  if (
-    value === null ||
-    value === ""
-  ) {
+  if (value === null || value === "") {
     return null;
   }
 
@@ -259,17 +87,15 @@ function normalizeCategoryId(value, fallback) {
     !Number.isSafeInteger(number) ||
     number <= 0
   ) {
-    throw new Error(
-      "Invalid category ID."
-    );
+    throw new Error("Invalid category ID.");
   }
 
   return number;
 }
 
-/* ---------------------------------------------------------
+/* =========================================================
    SUBCATEGORY IDS
---------------------------------------------------------- */
+========================================================= */
 
 function normalizeIds(ids) {
   if (!Array.isArray(ids)) {
@@ -289,9 +115,9 @@ function normalizeIds(ids) {
   ).sort((a, b) => a - b);
 }
 
-/* ---------------------------------------------------------
-   COMPARE ARRAYS
---------------------------------------------------------- */
+/* =========================================================
+   ARRAY COMPARISON
+========================================================= */
 
 function arraysEqual(a, b) {
   return (
@@ -301,33 +127,25 @@ function arraysEqual(a, b) {
 }
 
 /* =========================================================
-   LOGO PROCESSING + R2 UPLOAD
+   PROCESS BUSINESS LOGO
 ========================================================= */
 
 /**
  * Accepts:
+ *   data:image/png;base64,...
+ *   data:image/jpeg;base64,...
+ *   data:image/jpg;base64,...
+ *   data:image/webp;base64,...
+ *   data:image/svg+xml;base64,...
  *
- * data:image/png;base64,...
- * data:image/jpeg;base64,...
- * data:image/jpg;base64,...
- * data:image/webp;base64,...
- * data:image/svg+xml;base64,...
+ * Converts to WebP and keeps final image <= 50 KB.
  *
- * Then:
- *   1. validates input
- *   2. decodes Base64
- *   3. verifies image using Sharp
- *   4. converts to WebP
- *   5. compresses <= 50 KB
- *   6. uploads to:
- *
- *      brandsync-posts/businessLogo/business-{id}.webp
- *
- *   7. returns public URL with cache-busting version
+ * IMPORTANT:
+ * This function ONLY processes the image.
+ * It does not upload to R2.
  */
-async function uploadBusinessLogoToR2(
-  logoData,
-  businessId
+async function processBusinessLogo(
+  logoData
 ) {
   if (
     typeof logoData !== "string" ||
@@ -338,26 +156,13 @@ async function uploadBusinessLogoToR2(
     );
   }
 
-  if (
-    !Number.isSafeInteger(
-      Number(businessId)
-    ) ||
-    Number(businessId) <= 0
-  ) {
-    throw new Error(
-      "Invalid business ID for logo upload."
-    );
-  }
-
   const normalizedLogoData =
     logoData.trim();
 
-  /*
-   * Only allow image Base64 data URLs.
-   *
-   * SVG is accepted because Sharp can rasterize it
-   * before converting to WebP.
-   */
+  /* -------------------------------------------------------
+     Validate data URL
+  ------------------------------------------------------- */
+
   const match =
     normalizedLogoData.match(
       /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,([A-Za-z0-9+/=\s]+)$/i
@@ -379,12 +184,10 @@ async function uploadBusinessLogoToR2(
   }
 
   /* -------------------------------------------------------
-     Base64 sanity check
+     Base64 validation
   ------------------------------------------------------- */
 
-  if (
-    base64Data.length % 4 !== 0
-  ) {
+  if (base64Data.length % 4 !== 0) {
     throw new Error(
       "Invalid Base64 logo data."
     );
@@ -424,7 +227,7 @@ async function uploadBusinessLogoToR2(
   }
 
   /* -------------------------------------------------------
-     Verify actual image
+     Verify image
   ------------------------------------------------------- */
 
   let metadata;
@@ -453,10 +256,8 @@ async function uploadBusinessLogoToR2(
   }
 
   /* -------------------------------------------------------
-     Dimension safety
+     Source dimension safety
   ------------------------------------------------------- */
-
-  const MAX_SOURCE_DIMENSION = 10000;
 
   if (
     metadata.width >
@@ -470,7 +271,7 @@ async function uploadBusinessLogoToR2(
   }
 
   /* -------------------------------------------------------
-     Resize
+     Main resize pipeline
   ------------------------------------------------------- */
 
   const baseImage =
@@ -484,7 +285,7 @@ async function uploadBusinessLogoToR2(
     });
 
   /* -------------------------------------------------------
-     Compression
+     Quality compression
   ------------------------------------------------------- */
 
   let finalBuffer = null;
@@ -530,7 +331,7 @@ async function uploadBusinessLogoToR2(
   }
 
   /* -------------------------------------------------------
-     Fallback compression
+     Fallback dimensions
   ------------------------------------------------------- */
 
   if (!finalBuffer) {
@@ -560,12 +361,10 @@ async function uploadBusinessLogoToR2(
 
     outer:
     for (
-      const dimension of
-      fallbackDimensions
+      const dimension of fallbackDimensions
     ) {
       for (
-        const quality of
-        fallbackQualities
+        const quality of fallbackQualities
       ) {
         const candidate =
           await sharp(inputBuffer, {
@@ -595,15 +394,15 @@ async function uploadBusinessLogoToR2(
     }
   }
 
+  /* -------------------------------------------------------
+     Final validation
+  ------------------------------------------------------- */
+
   if (!finalBuffer) {
     throw new Error(
       "Unable to compress the logo to 50 KB or smaller."
     );
   }
-
-  /* -------------------------------------------------------
-     Final safety check
-  ------------------------------------------------------- */
 
   if (
     finalBuffer.length >
@@ -614,101 +413,16 @@ async function uploadBusinessLogoToR2(
     );
   }
 
-  /* =======================================================
-     R2 KEY
-
-     IMPORTANT:
-
-     Keep your EXISTING required structure:
-
-     brandsync-posts/
-       brandsync-posts/
-         businessLogo/
-           business-39.webp
-
-     Therefore the object key is:
-
-       brandsync-posts/businessLogo/business-39.webp
-
-     Do NOT remove "brandsync-posts" from this key.
-  ======================================================= */
-
-  const numericBusinessId =
-    Number(businessId);
-
-  const r2Key =
-    `brandsync-posts/businessLogo/business-${numericBusinessId}.webp`;
-
-  /* -------------------------------------------------------
-     Upload / overwrite
-  ------------------------------------------------------- */
-
-  await uploadToR2({
-    key: r2Key,
-    body: finalBuffer,
-    contentType: "image/webp",
-
-    /*
-     * IMPORTANT:
-     *
-     * The filename is intentionally stable because
-     * business-{id}.webp is overwritten.
-     *
-     * Therefore DO NOT use immutable caching here.
-     */
-    cacheControl:
-      "no-cache, no-store, must-revalidate",
-  });
-
-  /* -------------------------------------------------------
-     Public URL
-  ------------------------------------------------------- */
-
-  const publicBase =
-    process.env.R2_PUBLIC_URL;
-
-  if (
-    !publicBase ||
-    !publicBase.trim()
-  ) {
-    throw new Error(
-      "R2_PUBLIC_URL is not configured."
-    );
-  }
-
-  const cleanPublicBase =
-    publicBase
-      .trim()
-      .replace(/\/+$/, "");
-
-  const cleanKey =
-    r2Key.replace(/^\/+/, "");
-
-  /*
-   * Cache-busting query parameter.
-   *
-   * The actual R2 object remains:
-   *
-   * brandsync-posts/businessLogo/business-39.webp
-   *
-   * The DB URL becomes:
-   *
-   * .../business-39.webp?v=timestamp
-   *
-   * This prevents the browser from showing the
-   * previous cached logo after replacement.
-   */
-  const version =
-    Date.now();
-
-  return `${cleanPublicBase}/${cleanKey}?v=${version}`;
+  return finalBuffer;
 }
 
 /* =========================================================
-   PATCH
+   PATCH /api/business/update
 ========================================================= */
 
 export async function PATCH(req) {
+  let uploadedLogoKey = null;
+
   try {
     /* =======================================================
        1. AUTHENTICATION
@@ -730,12 +444,10 @@ export async function PATCH(req) {
     }
 
     const userId =
-      String(
-        session.user.id
-      );
+      String(session.user.id);
 
     /* =======================================================
-       2. READ JSON
+       2. REQUEST BODY
     ======================================================= */
 
     let body;
@@ -773,14 +485,7 @@ export async function PATCH(req) {
     }
 
     /* =======================================================
-       3. GET AUTHENTICATED BUSINESS
-
-       The query uses BOTH:
-
-         businesses.userId
-         authenticated session user ID
-
-       so a user can never update another business.
+       3. GET CURRENT BUSINESS
     ======================================================= */
 
     const [
@@ -937,37 +642,96 @@ export async function PATCH(req) {
     /* =======================================================
        8. LOGO
 
-       IMPORTANT:
+       logoData:
+         New logo only.
 
-       logoData = new logo upload
+       logoUrl:
+         NEVER accepted from client.
 
-       logoUrl = NEVER accepted from client
+       Existing logo:
+         Preserved automatically.
 
-       No logoData:
-          preserve current DB logo URL
-
-       New logoData:
-          upload/overwrite R2 object
-          save new versioned public URL
+       New logo:
+         1. Process
+         2. Generate unique filename
+         3. Upload to R2
+         4. Update DB
+         5. Delete old R2 object
     ======================================================= */
+
+    const hasNewLogo =
+      typeof body.logoData === "string" &&
+      body.logoData.trim().length > 0;
+
+    const oldLogoUrl =
+      String(
+        existingBusiness.logoUrl || ""
+      ).trim();
+
+    const oldR2Key =
+      hasNewLogo
+        ? getBusinessLogoR2KeyFromUrl(
+            oldLogoUrl
+          )
+        : null;
 
     let finalLogoUrl =
       existingBusiness.logoUrl;
 
-    if (
-      typeof body.logoData ===
-        "string" &&
-      body.logoData.trim()
-    ) {
-      finalLogoUrl =
-        await uploadBusinessLogoToR2(
-          body.logoData,
-          existingBusiness.id
+    if (hasNewLogo) {
+      /* ---------------------------------------------------
+         Process image
+      --------------------------------------------------- */
+
+      const processedLogo =
+        await processBusinessLogo(
+          body.logoData
         );
+
+      /* ---------------------------------------------------
+         Generate unique filename
+      --------------------------------------------------- */
+
+      uploadedLogoKey =
+        createBusinessLogoKey();
+
+      console.log(
+        "[BUSINESS LOGO] Uploading new logo:",
+        uploadedLogoKey
+      );
+
+      /* ---------------------------------------------------
+         Upload to dedicated business R2
+      --------------------------------------------------- */
+
+      await uploadBusinessLogoR2({
+        key: uploadedLogoKey,
+        body: processedLogo,
+      });
+
+      /* ---------------------------------------------------
+         Build public URL
+      --------------------------------------------------- */
+
+      finalLogoUrl =
+        getBusinessLogoPublicUrl(
+          uploadedLogoKey
+        );
+
+      if (!finalLogoUrl) {
+        throw new Error(
+          "Logo upload completed but public URL could not be created."
+        );
+      }
+
+      console.log(
+        "[BUSINESS LOGO] New logo uploaded:",
+        finalLogoUrl
+      );
     }
 
     /* =======================================================
-       9. OTHER BUSINESS FIELDS
+       9. OTHER BUSINESS VALUES
     ======================================================= */
 
     const currentBusinessType =
@@ -998,15 +762,12 @@ export async function PATCH(req) {
           );
 
     /* =======================================================
-       10. BUILD UPDATE VALUES
-
-       Every omitted field preserves its current value.
+       10. BUILD DB UPDATE
     ======================================================= */
 
     const values = {
       slug:
-        body.slug ===
-        undefined
+        body.slug === undefined
           ? existingBusiness.slug
           : clean(
               body.slug
@@ -1049,15 +810,6 @@ export async function PATCH(req) {
           : clean(
               body.description
             ),
-
-      /*
-       * Only server-generated logo URL is stored.
-       *
-       * Base64 is NEVER stored here.
-       */
-      logoUrl:
-        finalLogoUrl ||
-        null,
 
       businessPhone:
         body.businessPhone ===
@@ -1141,10 +893,6 @@ export async function PATCH(req) {
               body.googleReviewUrl
             ),
 
-      /*
-       * If category/subcategory changes,
-       * generated keyword data is invalidated.
-       */
       autoKeywords:
         categoryDataChanged
           ? null
@@ -1189,34 +937,91 @@ export async function PATCH(req) {
         new Date(),
     };
 
-    /* =======================================================
-       11. UPDATE
+    /*
+     * CRITICAL:
+     *
+     * Only a request containing a real new logo
+     * can modify logoUrl.
+     *
+     * This protects the logo from unrelated
+     * automatic-save requests.
+     */
+    if (hasNewLogo) {
+      values.logoUrl =
+        finalLogoUrl;
+    }
 
-       Use both userId and business ID for an extra ownership
-       check. This prevents accidental updates if the database
-       ever contains unexpected duplicate records.
+    /* =======================================================
+       11. UPDATE DATABASE
     ======================================================= */
 
-    const [
-      updatedBusiness,
-    ] = await db
-      .update(businesses)
-      .set(values)
-      .where(
-        and(
-          eq(
-            businesses.id,
-            existingBusiness.id
-          ),
-          eq(
-            businesses.userId,
-            userId
+    let updatedBusiness;
+
+    try {
+      [
+        updatedBusiness,
+      ] = await db
+        .update(businesses)
+        .set(values)
+        .where(
+          and(
+            eq(
+              businesses.id,
+              existingBusiness.id
+            ),
+            eq(
+              businesses.userId,
+              userId
+            )
           )
         )
-      )
-      .returning();
+        .returning();
+    } catch (dbError) {
+      /*
+       * New logo was already uploaded.
+       *
+       * DB failed, so remove the new object
+       * to prevent an orphaned R2 file.
+       */
+      if (uploadedLogoKey) {
+        try {
+          await deleteBusinessLogoR2(
+            uploadedLogoKey
+          );
+
+          console.log(
+            "[BUSINESS LOGO] Removed new logo after DB failure:",
+            uploadedLogoKey
+          );
+        } catch (cleanupError) {
+          console.error(
+            "[BUSINESS LOGO] Failed to remove new logo after DB failure:",
+            cleanupError
+          );
+        }
+      }
+
+      throw dbError;
+    }
 
     if (!updatedBusiness) {
+      /*
+       * Same cleanup for an unexpected empty
+       * database result.
+       */
+      if (uploadedLogoKey) {
+        try {
+          await deleteBusinessLogoR2(
+            uploadedLogoKey
+          );
+        } catch (cleanupError) {
+          console.error(
+            "[BUSINESS LOGO] Failed to clean up new logo:",
+            cleanupError
+          );
+        }
+      }
+
       return NextResponse.json(
         {
           ok: false,
@@ -1224,13 +1029,46 @@ export async function PATCH(req) {
             "Business update failed.",
         },
         {
-          status: 404,
+          status: 500,
         }
       );
     }
 
     /* =======================================================
-       12. RESPONSE
+       12. DELETE OLD LOGO
+    ======================================================= */
+
+    if (
+      hasNewLogo &&
+      oldR2Key &&
+      uploadedLogoKey &&
+      oldR2Key !== uploadedLogoKey
+    ) {
+      try {
+        await deleteBusinessLogoR2(
+          oldR2Key
+        );
+
+        console.log(
+          "[BUSINESS LOGO] Old logo deleted:",
+          oldR2Key
+        );
+      } catch (deleteError) {
+        /*
+         * DB update and new logo are already
+         * successful. Cleanup failure should not
+         * make the API report failure.
+         */
+        console.error(
+          "[BUSINESS LOGO] Failed to delete old logo:",
+          oldR2Key,
+          deleteError
+        );
+      }
+    }
+
+    /* =======================================================
+       13. RESPONSE
     ======================================================= */
 
     return NextResponse.json(
@@ -1238,7 +1076,7 @@ export async function PATCH(req) {
         ok: true,
 
         message:
-          body.logoData
+          hasNewLogo
             ? "Business settings and logo updated successfully."
             : "Business settings updated successfully.",
 

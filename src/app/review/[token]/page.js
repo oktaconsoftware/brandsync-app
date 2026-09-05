@@ -417,42 +417,80 @@ export default async function PublicReviewPage({
      GET BUSINESS
   ======================================================= */
 
+  // const [bizData] =
+  //   await db
+  //     .select({
+  //       id: businesses.id,
+
+  //       businessName:
+  //         businesses.businessName,
+
+  //       googlePlaceId: businesses.googlePlaceId,
+  //       googleReviewUrl:
+  //         businesses.googleReviewUrl,
+
+  //       autoKeywords:
+  //         businesses.autoKeywords,
+
+  //       categoryId:
+  //         businesses.categoryId,
+
+  //       subcategoryIds:
+  //         businesses.subcategoryIds,
+
+  //       brandColor:
+  //         businesses.brandColor,
+  //     })
+  //     .from(businesses)
+  //     .where(
+  //       eq(
+  //         businesses.id,
+  //         businessId
+  //       )
+  //     )
+  //     .limit(1);
+
+  // if (!bizData) {
+  //   notFound();
+  // }
+
   const [bizData] =
-    await db
-      .select({
-        id: businesses.id,
+  await db
+    .select({
+      id: businesses.id,
 
-        businessName:
-          businesses.businessName,
+      businessName:
+        businesses.businessName,
 
-        googlePlaceId: businesses.googlePlaceId,
-        googleReviewUrl:
-          businesses.googleReviewUrl,
+      logoUrl:
+        businesses.logoUrl,
 
-        autoKeywords:
-          businesses.autoKeywords,
+      googlePlaceId:
+        businesses.googlePlaceId,
 
-        categoryId:
-          businesses.categoryId,
+      googleReviewUrl:
+        businesses.googleReviewUrl,
 
-        subcategoryIds:
-          businesses.subcategoryIds,
+      autoKeywords:
+        businesses.autoKeywords,
 
-        brandColor:
-          businesses.brandColor,
-      })
-      .from(businesses)
-      .where(
-        eq(
-          businesses.id,
-          businessId
-        )
+      categoryId:
+        businesses.categoryId,
+
+      subcategoryIds:
+        businesses.subcategoryIds,
+
+      brandColor:
+        businesses.brandColor,
+    })
+    .from(businesses)
+    .where(
+      eq(
+        businesses.id,
+        businessId
       )
-      .limit(1);
-
-  if (!bizData) {
-    notFound();
-  }
+    )
+    .limit(1);
 
   /* =======================================================
      GET CATEGORY / SUBCATEGORY
@@ -460,6 +498,8 @@ export default async function PublicReviewPage({
 
   let categoryName =
     "Local Business";
+
+    
 
   const subcategoryIds =
     Array.isArray(
@@ -518,6 +558,8 @@ export default async function PublicReviewPage({
     }
   }
 
+  const businessLogo =
+  bizData.logoUrl || "";
   /* =======================================================
      REVIEW CLIENT
   ======================================================= */
@@ -530,39 +572,43 @@ export default async function PublicReviewPage({
     : bizData.googleReviewUrl || "";
 
   return (
-    <ReviewGatewayClient
-      shopName={
-        bizData.businessName ||
-        "Our Business"
-      }
-      googleReviewUrl={
-          finalGoogleReviewUrl
-        }
+  <ReviewGatewayClient
+    shopName={
+      bizData.businessName ||
+      "Our Business"
+    }
 
-      token={token}
+    businessLogoUrl={
+      businessLogo
+    }
 
-      sourceTag={
-        sourceTag
-      }
+    googleReviewUrl={
+      finalGoogleReviewUrl
+    }
 
-      autoKeywords={parseBusinessKeywords(
-        bizData.autoKeywords
-      )}
+    token={token}
 
-      category={
-        categoryName
-      }
+    sourceTag={
+      sourceTag
+    }
 
-      brandColor={
-        bizData.brandColor ||
-        "#3956BC"
-      }
+    autoKeywords={parseBusinessKeywords(
+      bizData.autoKeywords
+    )}
 
-      aiLanguage="English"
+    category={
+      categoryName
+    }
 
-      usePersonalization={
-        true
-      }
-    />
-  );
-}
+    brandColor={
+      bizData.brandColor ||
+      "#3956BC"
+    }
+
+    aiLanguage="English"
+
+    usePersonalization={
+      true
+    }
+  />
+);}
