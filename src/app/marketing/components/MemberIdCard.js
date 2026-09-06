@@ -73,9 +73,6 @@ export default function MemberIdCard({
       {/* Subtle Corporate Grid Watermark */}
       <div className="absolute inset-0 opacity-[0.035] bg-[radial-gradient(#0f172a_1px,transparent_1px)] [background-size:12px_12px] pointer-events-none" />
 
-      {/* Lanyard Slot Hole Mock */}
-      <div className="relative z-10 w-12 h-1.5 rounded-full bg-slate-900/10 border border-slate-900/15 mx-auto shadow-inner shrink-0" />
-
       {/* Top Header: Brand Logo & Verified Security Pill */}
       <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-900/10 pb-3 mt-2 shrink-0">
         <div className="h-7 max-w-[130px] flex items-center">
@@ -84,13 +81,6 @@ export default function MemberIdCard({
             alt="BrandSync"
             className="h-full w-auto object-contain"
           />
-        </div>
-
-        <div
-          className={`text-[8px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs whitespace-nowrap flex items-center gap-1 ${theme.topPill}`}
-        >
-          <ShieldCheck size={10} className="shrink-0" />
-          <span>OFFICIAL PASS</span>
         </div>
       </div>
 
@@ -156,8 +146,8 @@ export default function MemberIdCard({
             <span className="block text-[8px] font-semibold uppercase tracking-widest text-slate-800 flex items-center gap-0.5 justify-end">
               <CheckCircle2 size={9} className="text-emerald-600" /> VERIFIED PASS
             </span>
-            <span className="block text-[7px] font-semibold text-slate-400 uppercase tracking-wider">
-              BRANDSYNC TECHNOLOGIES
+            <span className="block text-[7px]  text-rose-900  tracking-wider">
+              BrandSync - Oktacon Softwares
             </span>
           </div>
         </div>

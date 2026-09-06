@@ -38,15 +38,15 @@ export default function MarketersSection({ initialMarketers = [] }) {
   const [shareModalData, setShareModalData] = useState(null);
   const [previewDirector, setPreviewDirector] = useState(null);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    profitSharingPercentage: "0",
-    profilePicture: "",
-    upiId: "",
-    phone: "",
-  });
+const [formData, setFormData] = useState({
+  name: "",
+  email: "",
+  password: "",
+  profitSharingPercentage: "0",
+  maxDiscountPercentage: "0",
+  upiId: "",
+  phone: "",
+});
 
   useEffect(() => {
     fetchDirectors();
@@ -107,15 +107,15 @@ export default function MarketersSection({ initialMarketers = [] }) {
 
   const handleOpenAdd = () => {
     setEditingId(null);
-    setFormData({
-      name: "",
-      email: "",
-      password: "",
-      profitSharingPercentage: "0",
-      profilePicture: "",
-      upiId: "",
-      phone: "",
-    });
+   setFormData({
+        name: "",
+        email: "",
+        password: "",
+        profitSharingPercentage: "0",
+        maxDiscountPercentage: "0",
+        upiId: "",
+        phone: "",
+      });
     setError("");
     setView("add");
   };
@@ -123,15 +123,19 @@ export default function MarketersSection({ initialMarketers = [] }) {
   const handleOpenEdit = (marketer, e) => {
     e.stopPropagation();
     setEditingId(marketer.id);
-    setFormData({
-      name: marketer.name || "",
-      email: marketer.email || "",
-      password: "",
-      profitSharingPercentage: String(marketer.profitSharingPercentage || "0"),
-      profilePicture: marketer.profilePicture || "",
-      upiId: marketer.upiId || "",
-      phone: marketer.phone || "",
-    });
+setFormData({
+  name: marketer.name || "",
+  email: marketer.email || "",
+  password: "",
+  profitSharingPercentage: String(
+    marketer.profitSharingPercentage || "0"
+  ),
+  maxDiscountPercentage: String(
+    marketer.maxDiscountPercentage || "0"
+  ),
+  upiId: marketer.upiId || "",
+  phone: marketer.phone || "",
+});
     setError("");
     setView("add");
   };
@@ -228,17 +232,11 @@ export default function MarketersSection({ initialMarketers = [] }) {
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
             <div className="flex items-center gap-3">
-              {selectedDirector.profilePicture ? (
-                <img
-                  src={selectedDirector.profilePicture}
-                  alt=""
-                  className="w-12 h-12 rounded-full object-cover border border-slate-200"
-                />
-              ) : (
+             
                 <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-base border border-blue-100">
                   {selectedDirector.name?.[0]?.toUpperCase()}
                 </div>
-              )}
+
               <div>
                 <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
                   {selectedDirector.name}
@@ -483,21 +481,28 @@ export default function MarketersSection({ initialMarketers = [] }) {
                   Enter a value between 5% to 80%
                 </p>
               </div>
+<div>
+  <label className="block text-sm font-medium text-slate-700 mb-1">
+    Maximum Discount (%)
+  </label>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Profile Picture URL (Optional)
-                </label>
-                <input
-                  type="url"
-                  name="profilePicture"
-                  value={formData.profilePicture}
-                  onChange={handleChange}
-                  placeholder="https://example.com/avatar.jpg"
-                  className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
+  <input
+    type="number"
+    step="0.1"
+    min="0"
+    max="100"
+    name="maxDiscountPercentage"
+    value={formData.maxDiscountPercentage}
+    onChange={handleChange}
+    placeholder="0 - 100"
+    className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+  />
 
+  <p className="text-xs text-slate-400 mt-1">
+    Maximum discount this Director can offer customers.
+  </p>
+</div>
+          
               <div className="pt-4 flex flex-col-reverse sm:flex-row justify-end gap-3">
                 <button
                   type="button"
@@ -607,17 +612,11 @@ export default function MarketersSection({ initialMarketers = [] }) {
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        {user.profilePicture ? (
-                          <img
-                            src={user.profilePicture}
-                            alt=""
-                            className="w-9 h-9 rounded-full object-cover border border-slate-200"
-                          />
-                        ) : (
+                    
                           <div className="w-9 h-9 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs border border-blue-100">
                             {user.name?.[0]?.toUpperCase()}
                           </div>
-                        )}
+                      
                         <div>
                           <p className="font-bold text-slate-900 group-hover:text-blue-600 transition-colors flex items-center gap-1.5">
                             {user.name}
@@ -713,17 +712,11 @@ export default function MarketersSection({ initialMarketers = [] }) {
                 {/* Header: Avatar, Name/Email and Actions */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    {user.profilePicture ? (
-                      <img
-                        src={user.profilePicture}
-                        alt=""
-                        className="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0"
-                      />
-                    ) : (
+                 
                       <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs border border-blue-100 shrink-0">
                         {user.name?.[0]?.toUpperCase()}
                       </div>
-                    )}
+                  
                     <div className="min-w-0">
                       <h4 className="font-bold text-slate-900 text-sm truncate leading-tight flex items-center gap-1">
                         {user.name}

@@ -61,6 +61,9 @@ export const businesses = pgTable("businesses", {
   slug: varchar("slug", { length: 255 }).unique(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   marketingCode: varchar("marketing_code", { length: 255 }),
+  marketingId: text("marketing_id").references(() => marketers.id, {
+  onDelete: "set null",
+}),
   brandColor: varchar("brand_color", { length: 10 }).default("#3182ce"), 
   businessName:   varchar("business_name",   { length: 255 }), 
   ownerName:      varchar("owner_name",      { length: 255 }),
@@ -618,24 +621,81 @@ export const feedbackSubmissions = pgTable("feedback_submissions", {
 });
 
 
-export const marketers = pgTable('marketers', {
-  id: text('id').primaryKey(),
-  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  profilePicture: text('profile_picture'),
-  image: text('image'),
-  onboarded: boolean('onboarded').default(false).notNull(),
-  passwordHash: text('password_hash').notNull(),
-  role: text("role").notNull(), // 'mdirector', 'm_manager', 'm_executive'
-  parentId: text("parent_id"), // <--- ADDED: Single source of truth for hierarchy
-  profitSharingPercentage: real('profit_sharing_percentage').default(0).notNull(),
-  mmid: text('mmid'),
-  meid: text('meid'),
-  upiId: text('upi_id'), 
-  phone: text('phone'), 
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+
+export const marketers = pgTable("marketers", {
+  id: text("id").primaryKey(),
+
+  userId: text("user_id")
+    .references(() => users.id, { onDelete: "cascade" }),
+
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+
+  profilePicture: text("profile_picture"),
+  image: text("image"),
+
+  onboarded: boolean("onboarded").default(false).notNull(),
+
+  passwordHash: text("password_hash").notNull(),
+
+  role: text("role").notNull(),
+
+  parentId: text("parent_id"),
+
+  profitSharingPercentage: real("profit_sharing_percentage")
+    .default(0)
+    .notNull(),
+
+  maxDiscountPercentage: real("max_discount_percentage")
+    .default(0)
+    .notNull(),
+
+  mmid: text("mmid"),
+  meid: text("meid"),
+
+  upiId: text("upi_id"),
+  phone: text("phone"),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const commissions = pgTable("commissions", {
+  id: text("id").primaryKey(),
+
+  marketerId: text("marketer_id")
+    .notNull()
+    .references(() => marketers.id, {
+      onDelete: "cascade",
+    }),
+
+  businessId: integer("business_id")
+    .notNull()
+    .references(() => businesses.id, {
+      onDelete: "cascade",
+    }),
+
+  paymentId: text("payment_id"),
+
+  subscriptionId: text("subscription_id"),
+
+  originalAmount: real("original_amount").notNull(),
+
+  discountAmount: real("discount_amount").notNull(),
+
+  finalAmount: real("final_amount").notNull(),
+
+  commissionPercentage: real("commission_percentage").notNull(),
+
+  commissionAmount: real("commission_amount").notNull(),
+
+  status: text("status").default("pending").notNull(),
+
+  type: text("type").default("initial").notNull(),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+
+  paidAt: timestamp("paid_at"),
 });
 
 
