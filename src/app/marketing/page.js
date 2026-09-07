@@ -1,26 +1,94 @@
+// // import { auth } from "@/auth";
+// // import { redirect } from "next/navigation";
+// // import MarketingDashboardClient from "./MarketingDashboardClient";
+
+// // export const dynamic = "force-dynamic";
+
+// // export default async function MarketingDashboard() {
+// //   // 1. Authenticate and verify role (allow both marketing and m manager roles)
+// //   const session = await auth();
+  
+// //   if (!session) redirect("/auth");
+  
+// //   const role = session.user?.role;
+// //   if (role !== "marketing" && role !== "m_manager") {
+// //     redirect("/dashboard");
+// //   }
+
+// //   // 2. Delegate render to the interactive Client Component
+// //   return (
+// //     <MarketingDashboardClient session={session} />
+// //   );
+// // }
+
+
 // import { auth } from "@/auth";
 // import { redirect } from "next/navigation";
+// import { db } from "@/db";
+// import { marketers } from "@/db/schema";
+// import { eq } from "drizzle-orm";
 // import MarketingDashboardClient from "./MarketingDashboardClient";
 
 // export const dynamic = "force-dynamic";
 
 // export default async function MarketingDashboard() {
-//   // 1. Authenticate and verify role (allow both marketing and m manager roles)
 //   const session = await auth();
-  
-//   if (!session) redirect("/auth");
-  
-//   const role = session.user?.role;
-//   if (role !== "marketing" && role !== "m_manager") {
+
+//   if (!session) {
+//     redirect("/auth");
+//   }
+
+//   const userId = session.user?.id;
+//   const userRole = session.user?.role;
+
+//   // Marketing users only
+//   if (userRole !== "marketing") {
 //     redirect("/dashboard");
 //   }
 
-//   // 2. Delegate render to the interactive Client Component
+//   if (!userId) {
+//     redirect("/auth");
+//   }
+
+//   // Find the marketer record belonging to this logged-in user.
+//   const [marketer] = await db
+//     .select({
+//       id: marketers.id,
+//       userId: marketers.userId,
+//       name: marketers.name,
+//       email: marketers.email,
+//       role: marketers.role,
+//       parentId: marketers.parentId,
+//       profitSharingPercentage:
+//         marketers.profitSharingPercentage,
+//       maxDiscountPercentage:
+//         marketers.maxDiscountPercentage,
+//       onboarded: marketers.onboarded,
+//       profilePicture: marketers.profilePicture,
+//       upiId: marketers.upiId,
+//       phone: marketers.phone,
+//       createdAt: marketers.createdAt,
+//     })
+//     .from(marketers)
+//     .where(eq(marketers.userId, userId))
+//     .limit(1);
+
+//   if (!marketer) {
+//     redirect("/dashboard");
+//   }
+
+//   // This page is the MD dashboard.
+//   if (marketer.role !== "mdirector") {
+//     redirect("/dashboard");
+//   }
+
 //   return (
-//     <MarketingDashboardClient session={session} />
+//     <MarketingDashboardClient
+//       session={session}
+//       marketer={marketer}
+//     />
 //   );
 // }
-
 
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
@@ -32,6 +100,10 @@ import MarketingDashboardClient from "./MarketingDashboardClient";
 export const dynamic = "force-dynamic";
 
 export default async function MarketingDashboard() {
+  /* =========================================================
+     AUTHENTICATION
+  ========================================================= */
+
   const session = await auth();
 
   if (!session) {
@@ -41,51 +113,73 @@ export default async function MarketingDashboard() {
   const userId = session.user?.id;
   const userRole = session.user?.role;
 
-  // Marketing users only
-  if (userRole !== "marketing") {
-    redirect("/dashboard");
-  }
-
   if (!userId) {
     redirect("/auth");
   }
 
-  // Find the marketer record belonging to this logged-in user.
-  const [marketer] = await db
-    .select({
-      id: marketers.id,
-      userId: marketers.userId,
-      name: marketers.name,
-      email: marketers.email,
-      role: marketers.role,
-      parentId: marketers.parentId,
-      profitSharingPercentage:
-        marketers.profitSharingPercentage,
-      maxDiscountPercentage:
-        marketers.maxDiscountPercentage,
-      onboarded: marketers.onboarded,
-      profilePicture: marketers.profilePicture,
-      upiId: marketers.upiId,
-      phone: marketers.phone,
-      createdAt: marketers.createdAt,
-    })
-    .from(marketers)
-    .where(eq(marketers.userId, userId))
-    .limit(1);
+  /* =========================================================
+     MARKETING USER CHECK
+  ========================================================= */
 
-  if (!marketer) {
+  if (userRole !== "marketing") {
     redirect("/dashboard");
   }
 
-  // This page is the MD dashboard.
-  if (marketer.role !== "mdirector") {
+  /* =========================================================
+     FIND MARKETER RECORD
+  ========================================================= */
+const [marketerRecord] = await db
+  .select({
+    id: marketers.id,
+    userId: marketers.userId,
+    name: marketers.name,
+    email: marketers.email,
+    role: marketers.role,
+    parentId: marketers.parentId,
+
+    // IMPORTANT
+    marketingCode: marketers.marketingCode,
+
+    profitSharingPercentage: marketers.profitSharingPercentage,
+    maxDiscountPercentage: marketers.maxDiscountPercentage,
+    onboarded: marketers.onboarded,
+    profilePicture: marketers.profilePicture,
+    image: marketers.image,
+    upiId: marketers.upiId,
+    phone: marketers.phone,
+    createdAt: marketers.createdAt,
+    updatedAt: marketers.updatedAt,
+  })
+  .from(marketers)
+  .where(eq(marketers.userId, userId))
+  .limit(1);
+  /* =========================================================
+     MARKETER NOT FOUND
+  ========================================================= */
+
+  if (!marketerRecord) {
     redirect("/dashboard");
   }
+
+  /* =========================================================
+     ONLY MARKETING DIRECTOR CAN ACCESS THIS PAGE
+  ========================================================= */
+
+  if (
+    marketerRecord.role !==
+    "mdirector"
+  ) {
+    redirect("/dashboard");
+  }
+
+  /* =========================================================
+     DASHBOARD
+  ========================================================= */
 
   return (
     <MarketingDashboardClient
       session={session}
-      marketer={marketer}
+      marketer={marketerRecord}
     />
   );
 }

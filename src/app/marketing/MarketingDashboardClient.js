@@ -23,7 +23,7 @@ import IdCardPreviewModal from "./components/modals/IdCardPreviewModal";
 
 export default function MarketingDashboardClient({
   session,
-  marketer = null,
+  marketer,
 }) {
   const [currentUser, setCurrentUser] = useState({
     id: session?.user?.id || "",
@@ -1349,57 +1349,30 @@ export default function MarketingDashboardClient({
                   </section>
                 )}
 
-              {activeTab ===
-                "referrals" && (
-                <WelcomeStatsHeader
-                  currentUser={
-                    currentUser
-                  }
-                  marketerName={
-                    marketerName
-                  }
-                  marketerRole={
-                    organizationalRole
-                  }
-                  marketerId={
-                    marketerId
-                  }
-                  loadingReferrals={
-                    loadingReferrals
-                  }
-                  referrals={
-                    referrals
-                  }
-                  activeGoogleLinks={
-                    activeGoogleLinks
-                  }
-                  grossBalance={
-                    grossBalance
-                  }
-                  netOverride={
-                    netOverride
-                  }
-                  maxDiscountPercentage={
-                    currentUser.maxDiscountPercentage
-                  }
-                  onViewHierarchy={
-                    handleViewHierarchy
-                  }
-                  onRefresh={() => {
-                    fetchReferrals();
-                    fetchTeam();
-                    toast.success(
-                      "Refreshed data!"
-                    );
-                  }}
-                  onAddMemberClick={
-                    organizationalRole ===
-                    "mdirector"
-                      ? handleOpenAddMemberModal
-                      : undefined
-                  }
-                />
-              )}
+     {activeTab === "referrals" && (
+  <WelcomeStatsHeader
+    currentUser={currentUser}
+    marketer={marketer}
+    marketerName={marketerName}
+    marketerRole={organizationalRole}
+    marketerId={marketerId}
+    marketingCode={marketer?.marketingCode || ""}
+    loadingReferrals={loadingReferrals}
+    referrals={referrals}
+    activeGoogleLinks={activeGoogleLinks}
+    grossBalance={grossBalance}
+    netOverride={netOverride}
+    onViewHierarchy={handleViewHierarchy}
+    onRefresh={async () => {
+      await Promise.all([
+        fetchProfile(),
+        fetchReferrals(),
+        fetchTeam(),
+      ]);
+    }}
+    onAddMemberClick={handleOpenAddMemberModal}
+  />
+)}
 
               {activeTab ===
                 "referrals" && (

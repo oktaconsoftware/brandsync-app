@@ -55,44 +55,179 @@ export const sessions = pgTable("session", {
 
 /* ================= BUSINESS & PLAN TABLES ================= */
 
+// export const businesses = pgTable("businesses", {
+//   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+//   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+//   slug: varchar("slug", { length: 255 }).unique(),
+//   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+//   marketingCode: varchar("marketing_code", { length: 255 }),
+//   marketingId: text("marketing_id").references(() => marketers.id, {
+//   onDelete: "set null",
+// }),
+//   brandColor: varchar("brand_color", { length: 10 }).default("#3182ce"), 
+//   businessName:   varchar("business_name",   { length: 255 }), 
+//   ownerName:      varchar("owner_name",      { length: 255 }),
+//   categoryId: integer("category_id").references(() => categories.id,{onDelete: "set null",}),
+//   subcategoryIds: integer("subcategory_ids").array(),
+//   businessType:   varchar("business_type",   { length: 30 }).default("Service Based"),
+//   description:    text("description"),
+//   logoUrl:        text("logo_url"),
+//   businessPhone:  varchar("business_phone",  { length: 20 }),
+//   emailAddress:   varchar("email_address",   { length: 255 }),
+//   instagramUrl:   text("instagram_url"),
+//   facebookUrl:    text("facebook_url"),
+//   websiteUrl:     text("website_url"),
+//   shippingAddress: text("shipping_address").notNull(),
+//   city:            varchar("city",            { length: 100 }),
+//   state:           varchar("state",           { length: 100 }),
+//   shippingPincode: varchar("shipping_pincode", { length: 10 }),
+//   googleMapsUrl:   text("google_maps_url"),
+//   googleReviewUrl: text("google_review_url"),
+//   autoKeywords:    text("auto_keywords"),
+//   aiKeywordSuggestions: text("ai_keyword_suggestions"),
+//   openTime:   varchar("open_time",  { length: 10 }).default("10:00"),
+//   closeTime:  varchar("close_time", { length: 10 }).default("21:00"),
+//   isOnboarded:    boolean("is_onboarded").default(false).notNull(),
+//   shippingStatus: text("shipping_status").default("in-production"),
+//   isVerified:    boolean("is_verified").default(false),
+//   googlePlaceId: text("google_place_id"),
+//   createdAt: timestamp("created_at").defaultNow().notNull(),
+//   paymentStatus: text("payment_status").default("pending"),
+// });
+
 export const businesses = pgTable("businesses", {
-  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
-  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  slug: varchar("slug", { length: 255 }).unique(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-  marketingCode: varchar("marketing_code", { length: 255 }),
-  marketingId: text("marketing_id").references(() => marketers.id, {
-  onDelete: "set null",
-}),
-  brandColor: varchar("brand_color", { length: 10 }).default("#3182ce"), 
-  businessName:   varchar("business_name",   { length: 255 }), 
-  ownerName:      varchar("owner_name",      { length: 255 }),
-  categoryId: integer("category_id").references(() => categories.id,{onDelete: "set null",}),
-  subcategoryIds: integer("subcategory_ids").array(),
-  businessType:   varchar("business_type",   { length: 30 }).default("Service Based"),
-  description:    text("description"),
-  logoUrl:        text("logo_url"),
-  businessPhone:  varchar("business_phone",  { length: 20 }),
-  emailAddress:   varchar("email_address",   { length: 255 }),
-  instagramUrl:   text("instagram_url"),
-  facebookUrl:    text("facebook_url"),
-  websiteUrl:     text("website_url"),
-  shippingAddress: text("shipping_address").notNull(),
-  city:            varchar("city",            { length: 100 }),
-  state:           varchar("state",           { length: 100 }),
-  shippingPincode: varchar("shipping_pincode", { length: 10 }),
-  googleMapsUrl:   text("google_maps_url"),
-  googleReviewUrl: text("google_review_url"),
-  autoKeywords:    text("auto_keywords"),
-  aiKeywordSuggestions: text("ai_keyword_suggestions"),
-  openTime:   varchar("open_time",  { length: 10 }).default("10:00"),
-  closeTime:  varchar("close_time", { length: 10 }).default("21:00"),
-  isOnboarded:    boolean("is_onboarded").default(false).notNull(),
-  shippingStatus: text("shipping_status").default("in-production"),
-  isVerified:    boolean("is_verified").default(false),
-  googlePlaceId: text("google_place_id"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  paymentStatus: text("payment_status").default("pending"),
+  id: integer("id")
+    .primaryKey()
+    .generatedByDefaultAsIdentity(),
+
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, {
+      onDelete: "cascade",
+    }),
+
+  slug: varchar("slug", {
+    length: 255,
+  }).unique(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
+
+  marketingCode: varchar("marketing_code", {
+    length: 255,
+  }),
+
+  marketingId: text("marketing_id")
+    .references(() => marketers.id, {
+      onDelete: "set null",
+    }),
+
+  brandColor: varchar("brand_color", {
+    length: 10,
+  }).default("#3182ce"),
+
+  businessName: varchar("business_name", {
+    length: 255,
+  }),
+
+  ownerName: varchar("owner_name", {
+    length: 255,
+  }),
+
+  categoryId: integer("category_id")
+    .references(() => categories.id, {
+      onDelete: "set null",
+    }),
+
+  subcategoryIds: integer(
+    "subcategory_ids"
+  ).array(),
+
+  businessType: varchar("business_type", {
+    length: 30,
+  }).default("Service Based"),
+
+  description: text("description"),
+
+  logoUrl: text("logo_url"),
+
+  businessPhone: varchar("business_phone", {
+    length: 20,
+  }),
+
+  emailAddress: varchar("email_address", {
+    length: 255,
+  }),
+
+  instagramUrl: text("instagram_url"),
+
+  facebookUrl: text("facebook_url"),
+
+  websiteUrl: text("website_url"),
+
+  shippingAddress: text(
+    "shipping_address"
+  ).notNull(),
+
+  city: varchar("city", {
+    length: 100,
+  }),
+
+  state: varchar("state", {
+    length: 100,
+  }),
+
+  shippingPincode: varchar(
+    "shipping_pincode",
+    {
+      length: 10,
+    }
+  ),
+
+  googleMapsUrl: text("google_maps_url"),
+
+  googleReviewUrl: text(
+    "google_review_url"
+  ),
+
+  autoKeywords: text("auto_keywords"),
+
+  aiKeywordSuggestions: text(
+    "ai_keyword_suggestions"
+  ),
+
+  openTime: varchar("open_time", {
+    length: 10,
+  }).default("10:00"),
+
+  closeTime: varchar("close_time", {
+    length: 10,
+  }).default("21:00"),
+
+  isOnboarded: boolean("is_onboarded")
+    .default(false)
+    .notNull(),
+
+  shippingStatus: text(
+    "shipping_status"
+  ).default("in-production"),
+
+  isVerified: boolean(
+    "is_verified"
+  ).default(false),
+
+  googlePlaceId: text(
+    "google_place_id"
+  ),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  paymentStatus: text(
+    "payment_status"
+  ).default("pending"),
 });
 
 export const categories = pgTable("categories", {
@@ -622,42 +757,109 @@ export const feedbackSubmissions = pgTable("feedback_submissions", {
 
 
 
+// export const marketers = pgTable("marketers", {
+//    id: text("id").primaryKey(),
+
+//   userId: text("user_id")
+//     .references(() => users.id),
+
+//   name: text("name").notNull(),
+
+//   email: text("email").unique().notNull(),
+
+//   marketingCode: varchar("marketing_code", {
+//     length: 255,
+//   }).unique(),
+
+//   profilePicture: text("profile_picture"),
+//   image: text("image"),
+
+//   onboarded: boolean("onboarded").default(false).notNull(),
+
+//   passwordHash: text("password_hash").notNull(),
+
+//   role: text("role").notNull(),
+
+//   parentId: text("parent_id"),
+
+//   profitSharingPercentage: real("profit_sharing_percentage")
+//     .default(0)
+//     .notNull(),
+
+//   maxDiscountPercentage: real("max_discount_percentage")
+//     .default(0)
+//     .notNull(),
+
+//   mmid: text("mmid"),
+//   meid: text("meid"),
+
+//   upiId: text("upi_id"),
+//   phone: text("phone"),
+
+//   createdAt: timestamp("created_at").defaultNow().notNull(),
+//   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+// });
+
 export const marketers = pgTable("marketers", {
   id: text("id").primaryKey(),
 
   userId: text("user_id")
-    .references(() => users.id, { onDelete: "cascade" }),
+    .references(() => users.id, {
+      onDelete: "set null",
+    }),
 
   name: text("name").notNull(),
-  email: text("email").notNull().unique(),
+
+  email: text("email").unique().notNull(),
+
+  marketingCode: varchar("marketing_code", {
+    length: 255,
+  }).unique(),
 
   profilePicture: text("profile_picture"),
+
   image: text("image"),
 
-  onboarded: boolean("onboarded").default(false).notNull(),
+  onboarded: boolean("onboarded")
+    .default(false)
+    .notNull(),
 
   passwordHash: text("password_hash").notNull(),
 
   role: text("role").notNull(),
 
-  parentId: text("parent_id"),
+  parentId: text("parent_id")
+    .references(() => marketers.id, {
+      onDelete: "set null",
+    }),
 
-  profitSharingPercentage: real("profit_sharing_percentage")
+  profitSharingPercentage: real(
+    "profit_sharing_percentage"
+  )
     .default(0)
     .notNull(),
 
-  maxDiscountPercentage: real("max_discount_percentage")
+  maxDiscountPercentage: real(
+    "max_discount_percentage"
+  )
     .default(0)
     .notNull(),
 
   mmid: text("mmid"),
+
   meid: text("meid"),
 
   upiId: text("upi_id"),
+
   phone: text("phone"),
 
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
 });
 
 export const commissions = pgTable("commissions", {

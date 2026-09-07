@@ -299,7 +299,6 @@
 //   }
 // }
 // src/app/api/admin/marketers/route.js
-
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
@@ -307,6 +306,10 @@ import { db } from "@/db";
 import { users, marketers } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { auth } from "@/auth";
+
+/* =========================================================================
+   HELPERS
+========================================================================= */
 
 function parsePercentage(
   value,
@@ -316,7 +319,9 @@ function parsePercentage(
   const parsed = Number(value);
 
   if (!Number.isFinite(parsed)) {
-    throw new Error(`${label} must be a valid number.`);
+    throw new Error(
+      `${label} must be a valid number.`
+    );
   }
 
   if (parsed < min || parsed > max) {
@@ -328,46 +333,105 @@ function parsePercentage(
   return parsed;
 }
 
+function generateMarketingCode() {
+  return crypto
+    .randomUUID()
+    .toUpperCase();
+}
+
+/* =========================================================================
+   GET - MARKETING DIRECTORS
+========================================================================= */
+
 export async function GET() {
   const session = await auth();
 
-  if (!session || session.user.role !== "admin") {
+  if (
+    !session ||
+    session.user?.role !== "admin"
+  ) {
     return NextResponse.json(
-      { message: "Unauthorized" },
-      { status: 403 }
+      {
+        message:
+          "Unauthorized",
+      },
+      {
+        status: 403,
+      }
     );
   }
 
   try {
-    const directors = await db
-      .select({
-        id: marketers.id,
-        userId: marketers.userId,
-        name: marketers.name,
-        email: marketers.email,
-        profilePicture: marketers.profilePicture,
-        onboarded: marketers.onboarded,
-        role: marketers.role,
-        parentId: marketers.parentId,
-        profitSharingPercentage:
-          marketers.profitSharingPercentage,
-        maxDiscountPercentage:
-          marketers.maxDiscountPercentage,
-        upiId: marketers.upiId,
-        phone: marketers.phone,
-        createdAt: marketers.createdAt,
-      })
-      .from(marketers)
-      .where(eq(marketers.role, "mdirector"))
-      .orderBy(desc(marketers.createdAt));
+    const directors =
+      await db
+        .select({
+          id:
+            marketers.id,
+
+          userId:
+            marketers.userId,
+
+          name:
+            marketers.name,
+
+          email:
+            marketers.email,
+
+          marketingCode:
+            marketers.marketingCode,
+
+          profilePicture:
+            marketers.profilePicture,
+
+          onboarded:
+            marketers.onboarded,
+
+          role:
+            marketers.role,
+
+          parentId:
+            marketers.parentId,
+
+          profitSharingPercentage:
+            marketers.profitSharingPercentage,
+
+          maxDiscountPercentage:
+            marketers.maxDiscountPercentage,
+
+          upiId:
+            marketers.upiId,
+
+          phone:
+            marketers.phone,
+
+          createdAt:
+            marketers.createdAt,
+        })
+        .from(marketers)
+        .where(
+          eq(
+            marketers.role,
+            "mdirector"
+          )
+        )
+        .orderBy(
+          desc(
+            marketers.createdAt
+          )
+        );
 
     return NextResponse.json(
-      { marketers: directors },
-      { status: 200 }
+      {
+        marketers:
+          directors,
+      },
+      {
+        status: 200,
+      }
     );
   } catch (error) {
     console.error(
-      "Failed to fetch Marketing Directors:",
+      "FAILED TO FETCH MARKETING DIRECTORS:",
       error
     );
 
@@ -377,36 +441,59 @@ export async function GET() {
           error?.message ||
           "Failed to fetch Marketing Directors.",
       },
-      { status: 500 }
+      {
+        status: 500,
+      }
     );
   }
 }
 
-export async function POST(request) {
-  const session = await auth();
+/* =========================================================================
+   POST - CREATE MARKETING DIRECTOR
+========================================================================= */
 
-  if (!session || session.user.role !== "admin") {
+export async function POST(
+  request
+) {
+  const session =
+    await auth();
+
+  if (
+    !session ||
+    session.user?.role !== "admin"
+  ) {
     return NextResponse.json(
-      { message: "Unauthorized" },
-      { status: 403 }
+      {
+        message:
+          "Unauthorized",
+      },
+      {
+        status: 403,
+      }
     );
   }
 
   try {
-    const body = await request.json();
+    const body =
+      await request.json();
 
     const name =
-      typeof body.name === "string"
+      typeof body.name ===
+      "string"
         ? body.name.trim()
         : "";
 
     const email =
-      typeof body.email === "string"
-        ? body.email.trim().toLowerCase()
+      typeof body.email ===
+      "string"
+        ? body.email
+            .trim()
+            .toLowerCase()
         : "";
 
     const password =
-      typeof body.password === "string"
+      typeof body.password ===
+      "string"
         ? body.password
         : "";
 
@@ -417,158 +504,258 @@ export async function POST(request) {
       body.maxDiscountPercentage;
 
     const profilePicture =
-      typeof body.profilePicture === "string" &&
+      typeof body.profilePicture ===
+        "string" &&
       body.profilePicture.trim()
         ? body.profilePicture.trim()
         : null;
 
     const upiId =
-      typeof body.upiId === "string" &&
+      typeof body.upiId ===
+        "string" &&
       body.upiId.trim()
         ? body.upiId.trim()
         : null;
 
     const phone =
-      typeof body.phone === "string" &&
+      typeof body.phone ===
+        "string" &&
       body.phone.trim()
         ? body.phone.trim()
         : null;
 
-    if (!name || !email || !password) {
+    /* ---------------------------------------------------------------------
+       VALIDATION
+    --------------------------------------------------------------------- */
+
+    if (
+      !name ||
+      !email ||
+      !password
+    ) {
       return NextResponse.json(
         {
           message:
             "Name, email, and password are required.",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
-    if (phone && !/^\d{10}$/.test(phone)) {
+    if (
+      phone &&
+      !/^\d{10}$/.test(phone)
+    ) {
       return NextResponse.json(
         {
           message:
             "Phone number must be exactly 10 digits and contain only numbers.",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
-    const profitShare = parsePercentage(
-      profitSharingPercentage,
-      "Profit sharing percentage",
-      {
-        min: 5,
-        max: 80,
-      }
-    );
-
-    const maxDiscount = parsePercentage(
-      maxDiscountPercentage,
-      "Maximum discount percentage",
-      {
-        min: 0,
-        max: 100,
-      }
-    );
-
-    const passwordHash = await bcrypt.hash(
-      password,
-      10
-    );
-
-    const newDirector = await db.transaction(
-      async (tx) => {
-        // Create login/user account.
-        const [insertedUser] = await tx
-          .insert(users)
-          .values({
-            name,
-            email,
-            passwordHash,
-            role: "marketing",
-            onboarded: true,
-          })
-          .returning({
-            id: users.id,
-          });
-
-        if (!insertedUser) {
-          throw new Error(
-            "Failed to create user account."
-          );
+    const profitShare =
+      parsePercentage(
+        profitSharingPercentage,
+        "Profit sharing percentage",
+        {
+          min: 5,
+          max: 80,
         }
+      );
 
-        // Create Marketing Director record.
-        // MD is always top-level: parentId = null.
-        const [insertedMarketer] = await tx
-          .insert(marketers)
-          .values({
-            id: crypto.randomUUID(),
-            userId: insertedUser.id,
-            name,
-            email,
-            passwordHash,
-            role: "mdirector",
-            parentId: null,
-            onboarded: true,
-
-            profitSharingPercentage: profitShare,
-            maxDiscountPercentage: maxDiscount,
-
-            upiId,
-            phone,
-            profilePicture,
-          })
-          .returning({
-            id: marketers.id,
-            userId: marketers.userId,
-            name: marketers.name,
-            email: marketers.email,
-            profilePicture: marketers.profilePicture,
-            onboarded: marketers.onboarded,
-            role: marketers.role,
-            parentId: marketers.parentId,
-            profitSharingPercentage:
-              marketers.profitSharingPercentage,
-            maxDiscountPercentage:
-              marketers.maxDiscountPercentage,
-            upiId: marketers.upiId,
-            phone: marketers.phone,
-            createdAt: marketers.createdAt,
-          });
-
-        if (!insertedMarketer) {
-          throw new Error(
-            "Failed to create Marketing Director."
-          );
+    const maxDiscount =
+      parsePercentage(
+        maxDiscountPercentage,
+        "Maximum discount percentage",
+        {
+          min: 0,
+          max: 100,
         }
+      );
 
-        return insertedMarketer;
-      }
-    );
+    const passwordHash =
+      await bcrypt.hash(
+        password,
+        10
+      );
+
+    /*
+     * Every MD gets a permanent unique referral code.
+     */
+    const marketingCode =
+      generateMarketingCode();
+
+    /* ---------------------------------------------------------------------
+       CREATE USER + MARKETING DIRECTOR
+    --------------------------------------------------------------------- */
+
+    const newDirector =
+      await db.transaction(
+        async (tx) => {
+          /*
+           * Create login/user account.
+           */
+          const [
+            insertedUser,
+          ] = await tx
+            .insert(users)
+            .values({
+              name,
+              email,
+              passwordHash,
+              role: "marketing",
+              onboarded: true,
+            })
+            .returning({
+              id:
+                users.id,
+            });
+
+          if (!insertedUser) {
+            throw new Error(
+              "Failed to create user account."
+            );
+          }
+
+          /*
+           * Create Marketing Director.
+           *
+           * MD is always top-level:
+           * parentId = null.
+           */
+          const [
+            insertedMarketer,
+          ] = await tx
+            .insert(marketers)
+            .values({
+              id:
+                crypto.randomUUID(),
+
+              userId:
+                insertedUser.id,
+
+              name,
+
+              email,
+
+              /*
+               * Unique referral/signup code.
+               */
+              marketingCode,
+
+              passwordHash,
+
+              role:
+                "mdirector",
+
+              parentId:
+                null,
+
+              onboarded:
+                true,
+
+              profitSharingPercentage:
+                profitShare,
+
+              maxDiscountPercentage:
+                maxDiscount,
+
+              upiId,
+
+              phone,
+
+              profilePicture,
+            })
+            .returning({
+              id:
+                marketers.id,
+
+              userId:
+                marketers.userId,
+
+              name:
+                marketers.name,
+
+              email:
+                marketers.email,
+
+              marketingCode:
+                marketers.marketingCode,
+
+              profilePicture:
+                marketers.profilePicture,
+
+              onboarded:
+                marketers.onboarded,
+
+              role:
+                marketers.role,
+
+              parentId:
+                marketers.parentId,
+
+              profitSharingPercentage:
+                marketers.profitSharingPercentage,
+
+              maxDiscountPercentage:
+                marketers.maxDiscountPercentage,
+
+              upiId:
+                marketers.upiId,
+
+              phone:
+                marketers.phone,
+
+              createdAt:
+                marketers.createdAt,
+            });
+
+          if (!insertedMarketer) {
+            throw new Error(
+              "Failed to create Marketing Director."
+            );
+          }
+
+          return insertedMarketer;
+        }
+      );
 
     return NextResponse.json(
       {
         message:
           "Marketing Director created successfully.",
-        marketer: newDirector,
+
+        marketer:
+          newDirector,
       },
-      { status: 201 }
+      {
+        status: 201,
+      }
     );
   } catch (error) {
     console.error(
-      "Error creating Marketing Director:",
+      "ERROR CREATING MARKETING DIRECTOR:",
       error
     );
 
-    if (error?.code === "23505") {
+    if (
+      error?.code ===
+      "23505"
+    ) {
       return NextResponse.json(
         {
           message:
-            "A user with this email already exists.",
+            "A user with this email or marketing code already exists.",
         },
-        { status: 409 }
+        {
+          status: 409,
+        }
       );
     }
 
@@ -578,41 +765,65 @@ export async function POST(request) {
           error?.message ||
           "Failed to create Marketing Director.",
       },
-      { status: 500 }
+      {
+        status: 500,
+      }
     );
   }
 }
 
-export async function PUT(request) {
-  const session = await auth();
+/* =========================================================================
+   PUT - UPDATE MARKETING DIRECTOR
+========================================================================= */
 
-  if (!session || session.user.role !== "admin") {
+export async function PUT(
+  request
+) {
+  const session =
+    await auth();
+
+  if (
+    !session ||
+    session.user?.role !== "admin"
+  ) {
     return NextResponse.json(
-      { message: "Unauthorized" },
-      { status: 403 }
+      {
+        message:
+          "Unauthorized",
+      },
+      {
+        status: 403,
+      }
     );
   }
 
   try {
-    const body = await request.json();
+    const body =
+      await request.json();
 
     const id =
-      typeof body.id === "string"
+      typeof body.id ===
+      "string"
         ? body.id.trim()
         : "";
 
     const name =
-      typeof body.name === "string"
+      typeof body.name ===
+      "string"
         ? body.name.trim()
         : "";
 
     const email =
-      typeof body.email === "string"
-        ? body.email.trim().toLowerCase()
+      typeof body.email ===
+      "string"
+        ? body.email
+            .trim()
+            .toLowerCase()
         : "";
 
     const password =
-      typeof body.password === "string"
+      typeof body.password ===
+      "string"
         ? body.password
         : "";
 
@@ -623,188 +834,318 @@ export async function PUT(request) {
       body.maxDiscountPercentage;
 
     const profilePicture =
-      typeof body.profilePicture === "string" &&
+      typeof body.profilePicture ===
+        "string" &&
       body.profilePicture.trim()
         ? body.profilePicture.trim()
         : null;
 
     const upiId =
-      typeof body.upiId === "string" &&
+      typeof body.upiId ===
+        "string" &&
       body.upiId.trim()
         ? body.upiId.trim()
         : null;
 
     const phone =
-      typeof body.phone === "string" &&
+      typeof body.phone ===
+        "string" &&
       body.phone.trim()
         ? body.phone.trim()
         : null;
 
-    if (!id || !name || !email) {
+    if (
+      !id ||
+      !name ||
+      !email
+    ) {
       return NextResponse.json(
         {
           message:
             "ID, name, and email are required.",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
-    if (phone && !/^\d{10}$/.test(phone)) {
+    if (
+      phone &&
+      !/^\d{10}$/.test(phone)
+    ) {
       return NextResponse.json(
         {
           message:
             "Phone number must be exactly 10 digits and contain only numbers.",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
-    const profitShare = parsePercentage(
-      profitSharingPercentage,
-      "Profit sharing percentage",
-      {
-        min: 5,
-        max: 80,
-      }
-    );
-
-    const maxDiscount = parsePercentage(
-      maxDiscountPercentage,
-      "Maximum discount percentage",
-      {
-        min: 0,
-        max: 100,
-      }
-    );
-
-    const updatedDirector = await db.transaction(
-      async (tx) => {
-        const [existingMarketer] = await tx
-          .select({
-            userId: marketers.userId,
-            role: marketers.role,
-          })
-          .from(marketers)
-          .where(eq(marketers.id, id));
-
-        if (!existingMarketer) {
-          throw new Error("MARKETER_NOT_FOUND");
+    const profitShare =
+      parsePercentage(
+        profitSharingPercentage,
+        "Profit sharing percentage",
+        {
+          min: 5,
+          max: 80,
         }
+      );
 
-        if (existingMarketer.role !== "mdirector") {
-          throw new Error("NOT_A_DIRECTOR");
+    const maxDiscount =
+      parsePercentage(
+        maxDiscountPercentage,
+        "Maximum discount percentage",
+        {
+          min: 0,
+          max: 100,
         }
+      );
 
-        const userUpdateData = {
-          name,
-          email,
-          updatedAt: new Date(),
-        };
+    const updatedDirector =
+      await db.transaction(
+        async (tx) => {
+          /*
+           * Get existing MD.
+           */
+          const [
+            existingMarketer,
+          ] = await tx
+            .select({
+              userId:
+                marketers.userId,
 
-        if (password) {
-          userUpdateData.passwordHash =
-            await bcrypt.hash(password, 10);
-        }
+              role:
+                marketers.role,
 
-        if (existingMarketer.userId) {
-          await tx
-            .update(users)
-            .set(userUpdateData)
+              marketingCode:
+                marketers.marketingCode,
+            })
+            .from(marketers)
             .where(
               eq(
-                users.id,
-                existingMarketer.userId
+                marketers.id,
+                id
               )
             );
-        }
 
-        const marketerUpdateData = {
-          name,
-          email,
-          profitSharingPercentage: profitShare,
-          maxDiscountPercentage: maxDiscount,
-          upiId,
-          phone,
-          profilePicture,
-          updatedAt: new Date(),
-        };
+          if (!existingMarketer) {
+            throw new Error(
+              "MARKETER_NOT_FOUND"
+            );
+          }
 
-        if (password) {
-          marketerUpdateData.passwordHash =
-            userUpdateData.passwordHash;
-        }
+          if (
+            existingMarketer.role !==
+            "mdirector"
+          ) {
+            throw new Error(
+              "NOT_A_DIRECTOR"
+            );
+          }
 
-        const [updated] = await tx
-          .update(marketers)
-          .set(marketerUpdateData)
-          .where(eq(marketers.id, id))
-          .returning({
-            id: marketers.id,
-            userId: marketers.userId,
-            name: marketers.name,
-            email: marketers.email,
-            profilePicture: marketers.profilePicture,
-            onboarded: marketers.onboarded,
-            role: marketers.role,
-            parentId: marketers.parentId,
+          /* ----------------------------------------------------------------
+             UPDATE USER LOGIN
+          ---------------------------------------------------------------- */
+
+          const userUpdateData = {
+            name,
+            email,
+            updatedAt:
+              new Date(),
+          };
+
+          if (password) {
+            userUpdateData.passwordHash =
+              await bcrypt.hash(
+                password,
+                10
+              );
+          }
+
+          if (
+            existingMarketer.userId
+          ) {
+            await tx
+              .update(users)
+              .set(
+                userUpdateData
+              )
+              .where(
+                eq(
+                  users.id,
+                  existingMarketer.userId
+                )
+              );
+          }
+
+          /* ----------------------------------------------------------------
+             UPDATE MARKETING DIRECTOR
+             
+             IMPORTANT:
+             Do NOT generate a new marketingCode here.
+             The existing referral URL must remain permanent.
+          ---------------------------------------------------------------- */
+
+          const marketerUpdateData = {
+            name,
+
+            email,
+
             profitSharingPercentage:
-              marketers.profitSharingPercentage,
+              profitShare,
+
             maxDiscountPercentage:
-              marketers.maxDiscountPercentage,
-            upiId: marketers.upiId,
-            phone: marketers.phone,
-            createdAt: marketers.createdAt,
-          });
+              maxDiscount,
 
-        if (!updated) {
-          throw new Error(
-            "Failed to update Marketing Director."
-          );
+            upiId,
+
+            phone,
+
+            profilePicture,
+
+            updatedAt:
+              new Date(),
+          };
+
+          if (password) {
+            marketerUpdateData.passwordHash =
+              userUpdateData.passwordHash;
+          }
+
+          const [
+            updated,
+          ] = await tx
+            .update(marketers)
+            .set(
+              marketerUpdateData
+            )
+            .where(
+              eq(
+                marketers.id,
+                id
+              )
+            )
+            .returning({
+              id:
+                marketers.id,
+
+              userId:
+                marketers.userId,
+
+              name:
+                marketers.name,
+
+              email:
+                marketers.email,
+
+              /*
+               * Preserve existing referral code.
+               */
+              marketingCode:
+                marketers.marketingCode,
+
+              profilePicture:
+                marketers.profilePicture,
+
+              onboarded:
+                marketers.onboarded,
+
+              role:
+                marketers.role,
+
+              parentId:
+                marketers.parentId,
+
+              profitSharingPercentage:
+                marketers.profitSharingPercentage,
+
+              maxDiscountPercentage:
+                marketers.maxDiscountPercentage,
+
+              upiId:
+                marketers.upiId,
+
+              phone:
+                marketers.phone,
+
+              createdAt:
+                marketers.createdAt,
+            });
+
+          if (!updated) {
+            throw new Error(
+              "Failed to update Marketing Director."
+            );
+          }
+
+          return updated;
         }
-
-        return updated;
-      }
-    );
+      );
 
     return NextResponse.json(
       {
         message:
           "Marketing Director updated successfully.",
-        marketer: updatedDirector,
+
+        marketer:
+          updatedDirector,
       },
-      { status: 200 }
+      {
+        status: 200,
+      }
     );
   } catch (error) {
-    if (error?.message === "MARKETER_NOT_FOUND") {
+    if (
+      error?.message ===
+      "MARKETER_NOT_FOUND"
+    ) {
       return NextResponse.json(
-        { message: "Marketer not found." },
-        { status: 404 }
+        {
+          message:
+            "Marketer not found.",
+        },
+        {
+          status: 404,
+        }
       );
     }
 
-    if (error?.message === "NOT_A_DIRECTOR") {
+    if (
+      error?.message ===
+      "NOT_A_DIRECTOR"
+    ) {
       return NextResponse.json(
         {
           message:
             "This endpoint can only update Marketing Directors.",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
     console.error(
-      "Error updating Marketing Director:",
+      "ERROR UPDATING MARKETING DIRECTOR:",
       error
     );
 
-    if (error?.code === "23505") {
+    if (
+      error?.code ===
+      "23505"
+    ) {
       return NextResponse.json(
         {
           message:
             "A user with this email already exists.",
         },
-        { status: 409 }
+        {
+          status: 409,
+        }
       );
     }
 
@@ -814,105 +1155,178 @@ export async function PUT(request) {
           error?.message ||
           "Failed to update Marketing Director.",
       },
-      { status: 500 }
+      {
+        status: 500,
+      }
     );
   }
 }
 
-export async function DELETE(request) {
-  const session = await auth();
+/* =========================================================================
+   DELETE - MARKETING DIRECTOR
+========================================================================= */
 
-  if (!session || session.user.role !== "admin") {
+export async function DELETE(
+  request
+) {
+  const session =
+    await auth();
+
+  if (
+    !session ||
+    session.user?.role !== "admin"
+  ) {
     return NextResponse.json(
-      { message: "Unauthorized" },
-      { status: 403 }
+      {
+        message:
+          "Unauthorized",
+      },
+      {
+        status: 403,
+      }
     );
   }
 
   try {
-    const { searchParams } = new URL(
+    const {
+      searchParams,
+    } = new URL(
       request.url
     );
 
-    const id = searchParams.get("id");
+    const id =
+      searchParams.get("id");
 
     if (!id) {
       return NextResponse.json(
         {
-          message: "Marketer ID is required.",
+          message:
+            "Marketer ID is required.",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
-    const [director] = await db
-      .select({
-        id: marketers.id,
-        userId: marketers.userId,
-        role: marketers.role,
-      })
-      .from(marketers)
-      .where(eq(marketers.id, id));
+    const [director] =
+      await db
+        .select({
+          id:
+            marketers.id,
+
+          userId:
+            marketers.userId,
+
+          role:
+            marketers.role,
+        })
+        .from(marketers)
+        .where(
+          eq(
+            marketers.id,
+            id
+          )
+        );
 
     if (!director) {
       return NextResponse.json(
-        { message: "Marketer not found." },
-        { status: 404 }
+        {
+          message:
+            "Marketer not found.",
+        },
+        {
+          status: 404,
+        }
       );
     }
 
-    if (director.role !== "mdirector") {
+    if (
+      director.role !==
+      "mdirector"
+    ) {
       return NextResponse.json(
         {
           message:
             "Only Marketing Directors can be deleted from this section.",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
-    // Prevent deleting an MD who still has MM/ME members.
-    const children = await db
-      .select({
-        id: marketers.id,
-      })
-      .from(marketers)
-      .where(eq(marketers.parentId, id));
+    /*
+     * Do not allow deleting an MD
+     * while team members still belong
+     * under that MD.
+     */
+    const children =
+      await db
+        .select({
+          id:
+            marketers.id,
+        })
+        .from(marketers)
+        .where(
+          eq(
+            marketers.parentId,
+            id
+          )
+        );
 
-    if (children.length > 0) {
+    if (
+      children.length > 0
+    ) {
       return NextResponse.json(
         {
           message:
             "Cannot delete Director. This Director has team members assigned to them.",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
-    await db.transaction(async (tx) => {
-      await tx
-        .delete(marketers)
-        .where(eq(marketers.id, id));
-
-      if (director.userId) {
+    await db.transaction(
+      async (tx) => {
         await tx
-          .delete(users)
+          .delete(marketers)
           .where(
-            eq(users.id, director.userId)
+            eq(
+              marketers.id,
+              id
+            )
           );
+
+        if (
+          director.userId
+        ) {
+          await tx
+            .delete(users)
+            .where(
+              eq(
+                users.id,
+                director.userId
+              )
+            );
+        }
       }
-    });
+    );
 
     return NextResponse.json(
       {
         message:
           "Marketing Director and user deleted successfully.",
       },
-      { status: 200 }
+      {
+        status: 200,
+      }
     );
   } catch (error) {
     console.error(
-      "Failed to delete Marketing Director:",
+      "FAILED TO DELETE MARKETING DIRECTOR:",
       error
     );
 
@@ -922,7 +1336,9 @@ export async function DELETE(request) {
           error?.message ||
           "Failed to delete Marketing Director.",
       },
-      { status: 500 }
+      {
+        status: 500,
+      }
     );
   }
 }

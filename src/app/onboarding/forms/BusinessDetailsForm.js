@@ -708,143 +708,647 @@ const validateForm = () => {
     return () => clearTimeout(timeout);
   }, [form]);
 
-const handleFinalSubmit = async () => {
-    console.log("1. Submit process started!");
+// const handleFinalSubmit = async () => {
+//     console.log("1. Submit process started!");
     
-    if (loading) {
-      console.log("Process stopped: already loading.");
-      return;
-    }
+//     if (loading) {
+//       console.log("Process stopped: already loading.");
+//       return;
+//     }
 
-    console.log("2. Running form validation...");
+//     console.log("2. Running form validation...");
 
-    if (!form.googleMapsUrl?.trim() || !form.googlePlaceId?.trim()) {
-      toast.error(
-        "Please add and verify your Google Maps business link before continuing.",
-        { duration: 4000 }
-      );
-      focusField("googleMapsUrl");
-      return;
-    }
+//     if (!form.googleMapsUrl?.trim() || !form.googlePlaceId?.trim()) {
+//       toast.error(
+//         "Please add and verify your Google Maps business link before continuing.",
+//         { duration: 4000 }
+//       );
+//       focusField("googleMapsUrl");
+//       return;
+//     }
 
-    if (!validateForm()) {
-      console.log("Process stopped: Validation failed.");
-      return;
-    }
+//     if (!validateForm()) {
+//       console.log("Process stopped: Validation failed.");
+//       return;
+//     }
 
-    console.log("3. Validation passed! Starting API request...");
-    setLoading(true);
+//     console.log("3. Validation passed! Starting API request...");
+//     setLoading(true);
 
-    const toastId = toast.loading("Saving your business setup...");
+//     const toastId = toast.loading("Saving your business setup...");
 
-    try {
-      const sanitizeUrl = (url) => {
-        if (!url) return "";
-        const trimmed = String(url).trim();
-        if (/^javascript:/i.test(trimmed)) return "";
-        if (!/^https?:\/\//i.test(trimmed)) return `https://${trimmed}`;
-        return trimmed;
-      };
+//     try {
+//       const sanitizeUrl = (url) => {
+//         if (!url) return "";
+//         const trimmed = String(url).trim();
+//         if (/^javascript:/i.test(trimmed)) return "";
+//         if (!/^https?:\/\//i.test(trimmed)) return `https://${trimmed}`;
+//         return trimmed;
+//       };
 
-      const pendingSignupRaw = window.sessionStorage.getItem("pending_signup");
-      let pendingSignup = null;
+//    const pendingSignupRaw =
+//   window.sessionStorage.getItem(
+//     "pending_signup"
+//   );
 
+// const pendingRefRaw =
+//   window.sessionStorage.getItem(
+//     "pending_ref"
+//   );
+
+// let pendingSignup = null;
+
+// try {
+//   if (pendingSignupRaw) {
+//     pendingSignup =
+//       JSON.parse(
+//         pendingSignupRaw
+//       );
+//   }
+// } catch (error) {
+//   console.error(
+//     "Pending signup parse failed:",
+//     error
+//   );
+// }
+
+// /*
+//  * Recover referral even when the user has
+//  * removed ?ref=CODE from the URL.
+//  */
+// const recoveredMarketingCode =
+//   String(
+//     pendingSignup?.marketingCode ||
+//       pendingRefRaw ||
+//       ""
+//   )
+//     .trim()
+//     .toUpperCase();
+
+// if (pendingSignup) {
+//   pendingSignup = {
+//     ...pendingSignup,
+//     marketingCode:
+//       recoveredMarketingCode || null,
+//   };
+// } else if (recoveredMarketingCode) {
+//   pendingSignup = {
+//     marketingCode:
+//       recoveredMarketingCode,
+//   };
+// }
+
+//       console.log("4. Building payload securely...");
+      
+//       // CRASH-PROOF PAYLOAD: Wrapped everything in String( ... || "")
+//       const safePayload = {
+//         businessName: String(form.businessName || "").replace(/[<>]/g, "").trim(),
+//         ownerName: String(form.ownerName || "").replace(/[<>]/g, "").trim(),
+
+//         // NEW: Database IDs mapped correctly
+//         categoryId: Number(form.categoryId),
+//         subcategoryIds: (form.subcategoryIds || []).map(Number),
+
+//         businessType: form.businessType || "Service Based",
+        
+//         description: form.description ? String(form.description).replace(/[<>]/g, "").trim() : "",
+//         logoUrl: form.logoUrl || "",
+//        businessPhone: String(form.businessPhone || "").trim(),
+//         emailAddress: String(form.emailAddress || "").trim(),
+//         instagramUrl: sanitizeUrl(form.instagramUrl),
+//         facebookUrl: sanitizeUrl(form.facebookUrl),
+//         youtubeUrl: sanitizeUrl(form.youtubeUrl),
+//         websiteUrl: sanitizeUrl(form.websiteUrl),
+//         shippingAddress: String(form.shippingAddress || "").trim(),
+//         city: String(form.city || "").trim(),
+//         state: String(form.state || "").trim(),
+//         shippingPincode: String(form.shippingPincode || "").trim(),
+        // googleMapsUrl: sanitizeUrl(form.googleMapsUrl),
+        // googlePlaceId: String(form.googlePlaceId || "").trim(),
+        // googleReviewUrl: sanitizeUrl(form.googleMapsUrl),
+//         openTime: form.openTime || "10:00",
+//         closeTime: form.closeTime || "21:00",
+//         weeklyOff: form.weeklyOff || "",
+//   /*
+//    * Referral travels to the server.
+//    */
+//   signupData: pendingSignup,
+//         hasGoogle: Boolean(form.googleMapsUrl),
+//       };
+
+//       console.log("5. Payload built successfully:", safePayload);
+
+//       const res = await fetch("/api/onboarding/complete", {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify(safePayload),
+//       });
+
+//       console.log("6. API response received, status:", res.status);
+
+//       const data = await res.json().catch(() => ({}));
+
+//       if (!res.ok) {
+//         throw new Error(data.error || "Unable to complete your setup.");
+//       }
+
+//  window.sessionStorage.removeItem(
+//   "pending_signup"
+// );
+
+// window.sessionStorage.removeItem(
+//   "pending_ref"
+// );
+//       try {
+//         window.localStorage.removeItem(DRAFT_KEY);
+//       } catch {}
+
+//       toast.dismiss(toastId);
+//       toast.success("Setup complete. Redirecting to pricing...", {
+//         duration: 2500,
+//       });
+
+//       setCompleted(true);
+
+//       if (pendingSignup) {
+//         await signIn("credentials", {
+//           email: pendingSignup.email,
+//           password: pendingSignup.password,
+//           redirect: false,
+//         }).catch(() => {});
+//       }
+
+//       setTimeout(() => {
+//         window.location.href = "/pricing";
+//       }, 800);
+      
+//     } catch (error) {
+//       console.error("X. ONBOARDING_SUBMIT_ERROR:", error);
+//       toast.dismiss(toastId);
+//       toast.error(error.message || "Something went wrong while saving your setup.", {
+//         duration: 5000,
+//       });
+//       setLoading(false);
+//     }
+//   };
+
+const handleFinalSubmit = async () => {
+  console.log("1. Submit process started!");
+
+  if (loading) {
+    console.log("Process stopped: already loading.");
+    return;
+  }
+
+  console.log("2. Running form validation...");
+
+  /* =====================================================
+     GOOGLE VALIDATION
+  ===================================================== */
+
+  if (
+    !form.googleMapsUrl?.trim() ||
+    !form.googlePlaceId?.trim()
+  ) {
+    toast.error(
+      "Please add and verify your Google Maps business link before continuing.",
+      {
+        duration: 4000,
+      }
+    );
+
+    focusField("googleMapsUrl");
+    return;
+  }
+
+  /* =====================================================
+     FORM VALIDATION
+  ===================================================== */
+
+  if (!validateForm()) {
+    console.log("Process stopped: Validation failed.");
+    return;
+  }
+
+  console.log("3. Validation passed! Starting API request...");
+
+  setLoading(true);
+
+  const toastId = toast.loading(
+    "Saving your business setup..."
+  );
+
+  try {
+    /* =====================================================
+       URL SANITIZER
+    ===================================================== */
+
+    const sanitizeUrl = (url) => {
+      if (!url) {
+        return "";
+      }
+
+      const trimmed = String(url).trim();
+
+      if (/^javascript:/i.test(trimmed)) {
+        return "";
+      }
+
+      if (!/^https?:\/\//i.test(trimmed)) {
+        return `https://${trimmed}`;
+      }
+
+      return trimmed;
+    };
+
+    /* =====================================================
+       RESTORE SIGNUP DATA
+    ===================================================== */
+
+    const pendingSignupRaw =
+      window.sessionStorage.getItem("pending_signup");
+
+    const pendingRefRaw =
+      window.sessionStorage.getItem("pending_ref");
+
+    let pendingSignup = null;
+
+    if (pendingSignupRaw) {
       try {
-        if (pendingSignupRaw) {
-          pendingSignup = JSON.parse(pendingSignupRaw);
+        const parsed = JSON.parse(
+          pendingSignupRaw
+        );
+
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          !Array.isArray(parsed)
+        ) {
+          pendingSignup = parsed;
         }
       } catch (error) {
-        console.error("Pending signup parse failed:", error);
+        console.error(
+          "PENDING_SIGNUP_PARSE_ERROR:",
+          error
+        );
       }
-
-      console.log("4. Building payload securely...");
-      
-      // CRASH-PROOF PAYLOAD: Wrapped everything in String( ... || "")
-      const safePayload = {
-        businessName: String(form.businessName || "").replace(/[<>]/g, "").trim(),
-        ownerName: String(form.ownerName || "").replace(/[<>]/g, "").trim(),
-
-        // NEW: Database IDs mapped correctly
-        categoryId: Number(form.categoryId),
-        subcategoryIds: (form.subcategoryIds || []).map(Number),
-
-        businessType: form.businessType || "Service Based",
-        
-        description: form.description ? String(form.description).replace(/[<>]/g, "").trim() : "",
-        logoUrl: form.logoUrl || "",
-       businessPhone: String(form.businessPhone || "").trim(),
-        emailAddress: String(form.emailAddress || "").trim(),
-        instagramUrl: sanitizeUrl(form.instagramUrl),
-        facebookUrl: sanitizeUrl(form.facebookUrl),
-        youtubeUrl: sanitizeUrl(form.youtubeUrl),
-        websiteUrl: sanitizeUrl(form.websiteUrl),
-        shippingAddress: String(form.shippingAddress || "").trim(),
-        city: String(form.city || "").trim(),
-        state: String(form.state || "").trim(),
-        shippingPincode: String(form.shippingPincode || "").trim(),
-        googleMapsUrl: sanitizeUrl(form.googleMapsUrl),
-        googlePlaceId: String(form.googlePlaceId || "").trim(),
-        googleReviewUrl: sanitizeUrl(form.googleMapsUrl),
-        openTime: form.openTime || "10:00",
-        closeTime: form.closeTime || "21:00",
-        weeklyOff: form.weeklyOff || "",
-        signupData: pendingSignup,
-        hasGoogle: Boolean(form.googleMapsUrl),
-      };
-
-      console.log("5. Payload built successfully:", safePayload);
-
-      const res = await fetch("/api/onboarding/complete", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(safePayload),
-      });
-
-      console.log("6. API response received, status:", res.status);
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data.error || "Unable to complete your setup.");
-      }
-
-      console.log("7. Success! Cleaning up...");
-      window.sessionStorage.removeItem("pending_signup");
-
-      try {
-        window.localStorage.removeItem(DRAFT_KEY);
-      } catch {}
-
-      toast.dismiss(toastId);
-      toast.success("Setup complete. Redirecting to pricing...", {
-        duration: 2500,
-      });
-
-      setCompleted(true);
-
-      if (pendingSignup) {
-        await signIn("credentials", {
-          email: pendingSignup.email,
-          password: pendingSignup.password,
-          redirect: false,
-        }).catch(() => {});
-      }
-
-      setTimeout(() => {
-        window.location.href = "/pricing";
-      }, 800);
-      
-    } catch (error) {
-      console.error("X. ONBOARDING_SUBMIT_ERROR:", error);
-      toast.dismiss(toastId);
-      toast.error(error.message || "Something went wrong while saving your setup.", {
-        duration: 5000,
-      });
-      setLoading(false);
     }
-  };
+
+    /* =====================================================
+       RESTORE MARKETING REFERRAL
+
+       IMPORTANT:
+       Do NOT force uppercase here.
+       Backend should perform case-insensitive lookup.
+    ===================================================== */
+
+    const marketingCode = String(
+      pendingSignup?.marketingCode ||
+        pendingRefRaw ||
+        ""
+    ).trim();
+
+    if (pendingSignup) {
+      pendingSignup = {
+        ...pendingSignup,
+        marketingCode: marketingCode || null,
+      };
+    } else if (marketingCode) {
+      pendingSignup = {
+        marketingCode,
+      };
+    }
+
+    console.log(
+      "4. SIGNUP / REFERRAL DATA:",
+      {
+        hasPendingSignup: Boolean(
+          pendingSignup
+        ),
+        marketingCode:
+          marketingCode || null,
+      }
+    );
+
+    /* =====================================================
+       BUILD SAFE PAYLOAD
+    ===================================================== */
+
+    const safePayload = {
+      businessName: String(
+        form.businessName || ""
+      )
+        .replace(/[<>]/g, "")
+        .trim(),
+
+      ownerName: String(
+        form.ownerName || ""
+      )
+        .replace(/[<>]/g, "")
+        .trim(),
+
+      categoryId: Number(
+        form.categoryId
+      ),
+
+      subcategoryIds:
+        Array.isArray(
+          form.subcategoryIds
+        )
+          ? form.subcategoryIds
+              .map(Number)
+              .filter(
+                (id) =>
+                  Number.isInteger(id) &&
+                  id > 0
+              )
+          : [],
+
+      businessType: String(
+        form.businessType ||
+          "Service Based"
+      ).trim(),
+
+      description: form.description
+        ? String(form.description)
+            .replace(/[<>]/g, "")
+            .trim()
+        : "",
+
+      logoUrl:
+        typeof form.logoUrl === "string"
+          ? form.logoUrl.trim()
+          : "",
+
+      businessPhone: String(
+        form.businessPhone || ""
+      ).trim(),
+
+      emailAddress: String(
+        form.emailAddress || ""
+      ).trim(),
+
+      instagramUrl: sanitizeUrl(
+        form.instagramUrl
+      ),
+
+      facebookUrl: sanitizeUrl(
+        form.facebookUrl
+      ),
+
+      youtubeUrl: sanitizeUrl(
+        form.youtubeUrl
+      ),
+
+      websiteUrl: sanitizeUrl(
+        form.websiteUrl
+      ),
+
+      shippingAddress: String(
+        form.shippingAddress || ""
+      ).trim(),
+
+      city: String(
+        form.city || ""
+      ).trim(),
+
+      state: String(
+        form.state || ""
+      ).trim(),
+
+      shippingPincode: String(
+        form.shippingPincode || ""
+      ).trim(),
+
+      /* =====================================================
+         GOOGLE BUSINESS
+      ===================================================== */
+
+      googleMapsUrl: sanitizeUrl(
+        form.googleMapsUrl
+      ),
+
+      googlePlaceId: String(
+        form.googlePlaceId || ""
+      ).trim(),
+
+      openTime:
+        form.openTime || "10:00",
+
+      closeTime:
+        form.closeTime || "21:00",
+
+      weeklyOff:
+        form.weeklyOff || "",
+
+      /* =====================================================
+         REFERRAL DATA
+      ===================================================== */
+
+      signupData: pendingSignup,
+
+      hasGoogle: Boolean(
+        form.googleMapsUrl?.trim() &&
+        form.googlePlaceId?.trim()
+      ),
+    };
+
+    console.log(
+      "5. Payload built successfully:",
+      {
+        ...safePayload,
+
+        signupData: pendingSignup
+          ? {
+              email:
+                pendingSignup.email ||
+                null,
+
+              hasPassword:
+                Boolean(
+                  pendingSignup.password
+                ),
+
+              marketingCode:
+                pendingSignup.marketingCode ||
+                null,
+            }
+          : null,
+      }
+    );
+
+    /* =====================================================
+       SEND TO SERVER
+    ===================================================== */
+
+    const res = await fetch(
+      "/api/onboarding/complete",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+
+        credentials: "include",
+
+        cache: "no-store",
+
+        body: JSON.stringify(
+          safePayload
+        ),
+      }
+    );
+
+    console.log(
+      "6. API response received, status:",
+      res.status
+    );
+
+    const data = await res
+      .json()
+      .catch(() => ({}));
+
+    console.log(
+      "7. API response body:",
+      data
+    );
+
+    /* =====================================================
+       API ERROR
+    ===================================================== */
+
+    if (!res.ok) {
+      throw new Error(
+        data?.error ||
+          "Unable to complete your setup."
+      );
+    }
+
+    /* =====================================================
+       CLEANUP ONLY AFTER SUCCESS
+    ===================================================== */
+
+    console.log(
+      "8. Onboarding successful. Cleaning up..."
+    );
+
+    window.sessionStorage.removeItem(
+      "pending_signup"
+    );
+
+    window.sessionStorage.removeItem(
+      "pending_ref"
+    );
+
+    try {
+      window.localStorage.removeItem(
+        DRAFT_KEY
+      );
+    } catch (error) {
+      console.warn(
+        "DRAFT_CLEANUP_ERROR:",
+        error
+      );
+    }
+
+    toast.dismiss(toastId);
+
+    toast.success(
+      "Setup complete. Redirecting to pricing...",
+      {
+        duration: 2500,
+      }
+    );
+
+    setCompleted(true);
+
+    /* =====================================================
+       LOGIN NEW OWNER
+    ===================================================== */
+
+    if (
+      pendingSignup?.email &&
+      pendingSignup?.password
+    ) {
+      console.log(
+        "9. Creating owner session..."
+      );
+
+      const signInResult =
+        await signIn(
+          "credentials",
+          {
+            email:
+              pendingSignup.email,
+
+            password:
+              pendingSignup.password,
+
+            redirect: false,
+          }
+        );
+
+      console.log(
+        "OWNER SIGN-IN RESULT:",
+        {
+          ok:
+            signInResult?.ok,
+
+          error:
+            signInResult?.error ||
+            null,
+        }
+      );
+    }
+
+    /* =====================================================
+       REDIRECT TO PRICING
+    ===================================================== */
+
+    setTimeout(() => {
+      window.location.href =
+        "/pricing";
+    }, 800);
+  } catch (error) {
+    console.error(
+      "=================================================="
+    );
+
+    console.error(
+      "X. ONBOARDING_SUBMIT_ERROR"
+    );
+
+    console.error(
+      "MESSAGE:",
+      error?.message
+    );
+
+    console.error(
+      "STACK:",
+      error?.stack
+    );
+
+    console.error(
+      "=================================================="
+    );
+
+    toast.dismiss(toastId);
+
+    toast.error(
+      error?.message ||
+        "Something went wrong while saving your setup.",
+      {
+        duration: 5000,
+      }
+    );
+
+    setLoading(false);
+  }
+};
 
 //new Add this right above `return (`
   const activeSubcategories = dbSubcategories.filter(
