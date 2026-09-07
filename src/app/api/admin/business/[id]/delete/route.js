@@ -1,4 +1,5 @@
 import { db } from "@/db";
+import { deleteFromR2 } from "@/lib/r2";
 import {
   users,
   businesses,
@@ -93,6 +94,14 @@ export async function DELETE(request, { params }) {
     }
 
     const businessOwnerId = targetBusiness.userId;
+
+    if (targetBusiness.slug) {
+      try {
+        await deleteFromR2(`menus/${targetBusiness.slug}.json`);
+      } catch (r2DelErr) {
+        console.warn("Could not delete R2 menu file for business:", r2DelErr);
+      }
+    }
 
     // 6. Inspect which tables physically exist in the database to prevent unmigrated table failures
     const existingTableRows = await db.execute(

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { menus, businesses } from "@/db/schema";
+import { businesses, menus } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
+import { uploadToR2, getR2Object, getBackgroundPublicUrl } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,7 @@ function slugify(text) {
     .replace(/-+$/, "");
 }
 
-// GET - Fetch current business menu
+// GET - Fetch current business menu from Cloudflare R2
 export async function GET() {
   try {
     // 1. Authenticate user
@@ -112,22 +113,31 @@ export async function GET() {
       }
     }
 
-    // 3. Get only this business's menu
-    const items = await db
-      .select()
-      .from(menus)
-      .where(eq(menus.businessId, business.id));
+    // 3. Fetch menu data directly from R2 bucket key: menus/[slug].json
+    const key = `menus/${activeSlug}.json`;
+    try {
+      const r2Buffer = await getR2Object(key);
+      const menuData = JSON.parse(r2Buffer.toString("utf-8"));
 
-    const rawTheme = items.find((i) => i.theme)?.theme;
-    const savedTheme = normalizeTheme(rawTheme);
-
-    return NextResponse.json({
-      theme: savedTheme,
-      businessName: business.businessName || business.ownerName || "",
-      logoUrl: business.logoUrl || "",
-      slug: activeSlug,
-      menus: items,
-    });
+      return NextResponse.json({
+        theme: normalizeTheme(menuData.theme),
+        businessName: business.businessName || business.ownerName || "",
+        logoUrl: business.logoUrl || "",
+        slug: activeSlug,
+        menus: menuData.menus || [],
+        r2Url: getBackgroundPublicUrl(key),
+      });
+    } catch (r2Error) {
+      // If menu file doesn't exist yet in R2, return initial state
+      return NextResponse.json({
+        theme: "theme11",
+        businessName: business.businessName || business.ownerName || "",
+        logoUrl: business.logoUrl || "",
+        slug: activeSlug,
+        menus: [],
+        r2Url: getBackgroundPublicUrl(key),
+      });
+    }
   } catch (error) {
     console.error("[GET /api/business/menu]", error);
 
@@ -138,7 +148,7 @@ export async function GET() {
   }
 }
 
-// POST - Save current business menu
+// POST - Save current business menu directly into Cloudflare R2 & record R2 JSON URL in menus table
 export async function POST(req) {
   try {
     // 1. Authenticate user
@@ -165,47 +175,70 @@ export async function POST(req) {
       );
     }
 
-    const businessId = business.id;
+    // Ensure business has a slug
+    let activeSlug = business.slug;
+    if (!activeSlug) {
+      activeSlug = slugify(business.businessName || business.ownerName) || `biz-${business.id}`;
+      try {
+        await db
+          .update(businesses)
+          .set({ slug: activeSlug })
+          .where(eq(businesses.id, business.id));
+      } catch (e) {
+        console.warn("Could not auto-set business slug", e);
+      }
+    }
 
     // 3. Read request body
     const { theme, items } = await req.json();
     const selectedTheme = normalizeTheme(theme);
 
-    // 4. Delete existing menu of THIS business only
-    await db
-      .delete(menus)
-      .where(eq(menus.businessId, businessId));
+    // 4. Construct JSON payload for R2
+    const key = `menus/${activeSlug}.json`;
+    const payload = {
+      slug: activeSlug,
+      businessName: business.businessName || business.ownerName || "",
+      logoUrl: business.logoUrl || "",
+      theme: selectedTheme,
+      updatedAt: new Date().toISOString(),
+      menus: Array.isArray(items) ? items : [],
+    };
 
-    // 5. Insert latest menu records
-    if (Array.isArray(items) && items.length > 0) {
-      const toInsert = items.map((item) => ({
-        businessId,
+    // 5. Overwrite menus/[slug].json directly in R2 bucket
+    await uploadToR2({
+      key,
+      body: JSON.stringify(payload, null, 2),
+      contentType: "application/json",
+      cacheControl: "no-cache, no-store, must-revalidate",
+    });
+
+    const jsonUrl = getBackgroundPublicUrl(key);
+
+    // 6. Record R2 JSON file URL in menus table in PostgreSQL
+    try {
+      await db.delete(menus).where(eq(menus.businessId, business.id));
+      await db.insert(menus).values({
+        businessId: business.id,
         userId: session.user.id,
-
-        menuId: Number(item.menuId),
-        submenuId: Number(item.submenuId),
-
-        menuName: String(item.menuName || ""),
-        submenuName: String(item.submenuName || ""),
-
-        price: String(item.price || "0.00"),
-
-        description: item.description || null,
+        menuId: 0,
+        submenuId: 0,
+        menuName: "R2_CONFIG",
+        submenuName: key,
+        price: "0.00",
+        description: jsonUrl,
         theme: selectedTheme,
-
-        isAvailable: item.isAvailable ?? true,
-        isActive: item.isActive ?? true,
-      }));
-
-      await db
-        .insert(menus)
-        .values(toInsert);
+        isAvailable: true,
+        isActive: true,
+      });
+    } catch (dbErr) {
+      console.warn("Could not record R2 URL in menus table:", dbErr);
     }
 
     return NextResponse.json({
       success: true,
-      message: "Menu saved successfully",
+      message: "Menu saved successfully to R2",
       theme: selectedTheme,
+      r2Url: jsonUrl,
     });
   } catch (error) {
     console.error("[POST /api/business/menu]", error);
@@ -216,3 +249,4 @@ export async function POST(req) {
     );
   }
 }
+

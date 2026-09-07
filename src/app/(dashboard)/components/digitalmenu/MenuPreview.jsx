@@ -26,6 +26,8 @@ function paginateCategories(categories, styleVariant, layoutColumns = 2) {
       ? 25 // Left 62% reserved for text (croissants on right)
       : styleVariant === "theme13"
       ? 25 // Border frames
+      : styleVariant === "lavender-elegance"
+      ? 28 // Lavender elegance border frame padding
       : layoutColumns === 1
       ? 26
       : styleVariant === "little-joy-artisan"
@@ -144,9 +146,24 @@ export default function MenuPreview({
 
   const activeSketches = sketches || decorations || {};
 
-  // For theme11-theme16: strictly 1 column! For other themes: 2 columns!
+  // Themes specifically configured to render in 2-column layout:
+  // theme12: Rustic Kitchen
+  // theme13: Hand-Drawn Bistro
+  // theme14: Vintage Parchment
+  // theme16: Gourmet Feast
+  // theme18: Retro Vinyl Cafe
+  const TWO_COLUMN_THEMES = [
+    "theme12",
+    "theme13",
+    "theme14",
+    "theme16",
+    "theme18",
+  ];
+
+  const isTwoColumnTheme = TWO_COLUMN_THEMES.includes(styleVariant);
   const isSingleColumn =
-    styleVariant?.startsWith("theme1") || layout?.columns === 1;
+    !isTwoColumnTheme &&
+    (styleVariant?.startsWith("theme1") || layout?.columns === 1);
   const layoutColumns = isSingleColumn ? 1 : 2;
 
   /* ---------------------------------------
@@ -482,13 +499,15 @@ export default function MenuPreview({
                       : styleVariant === "theme13"
                       ? "px-10 py-10"
                       : styleVariant === "theme14"
-                      ? "px-16 py-8 pb-36"
+                      ? "px-10 py-8 pb-36"
                       : styleVariant === "theme16"
                       ? "px-8 py-6 pb-44"
                       : styleVariant === "theme17"
                       ? "px-16 pt-14 pb-36"
                       : styleVariant === "theme18"
                       ? "px-10 pt-16 pb-28"
+                      : styleVariant === "lavender-elegance"
+                      ? "px-14 py-12"
                       : "px-10 py-10"
                   }
                 `}

@@ -7,6 +7,53 @@ import MenuPreview from "@/app/(dashboard)/components/digitalmenu/MenuPreview";
 import MenuQrModal from "@/app/(dashboard)/components/digitalmenu/MenuQrModal";
 import { getNormalizedThemeId } from "@/app/(dashboard)/components/digitalmenu/themes/themeConfig";
 
+// Continuous watermark category suggestions
+const CATEGORY_PLACEHOLDERS = [
+  "e.g. Starters & Appetizers",
+  "e.g. Specialty Coffee & Teas",
+  "e.g. Main Course & Curries",
+  "e.g. Wood-Fired Pizzas",
+  "e.g. Cold Drinks & Mocktails",
+  "e.g. Burgers & Sandwiches",
+  "e.g. Desserts & Pastries",
+  "e.g. Breakfast & Brunch",
+];
+
+// Clean typewriter hook
+function useTypewriter(words = CATEGORY_PLACEHOLDERS, typeSpeed = 70, deleteSpeed = 35, pauseTime = 1400) {
+  const [text, setText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [wordIndex, setWordIndex] = useState(0);
+
+  useEffect(() => {
+    let timeout;
+    const currentWord = words[wordIndex % words.length];
+
+    if (!isDeleting && text === currentWord) {
+      // Pause at the end of the word before erasing
+      timeout = setTimeout(() => setIsDeleting(true), pauseTime);
+    } else if (isDeleting && text === "") {
+      // Advance to the next category after clearing
+      setIsDeleting(false);
+      setWordIndex((prev) => (prev + 1) % words.length);
+      timeout = setTimeout(() => {}, 250);
+    } else {
+      // Character-by-character typing or erasing
+      timeout = setTimeout(() => {
+        setText((prev) =>
+          isDeleting
+            ? currentWord.substring(0, prev.length - 1)
+            : currentWord.substring(0, prev.length + 1)
+        );
+      }, isDeleting ? deleteSpeed : typeSpeed);
+    }
+
+    return () => clearTimeout(timeout);
+  }, [text, isDeleting, wordIndex, words, typeSpeed, deleteSpeed, pauseTime]);
+
+  return text;
+}
+
 export default function MenuBuilder() {
   const [theme, setTheme] = useState("theme11");
   const [businessName, setBusinessName] = useState("");
@@ -18,7 +65,33 @@ export default function MenuBuilder() {
   const [saveStatus, setSaveStatus] = useState(null);
   const [deleteCategoryTarget, setDeleteCategoryTarget] = useState(null);
   const [showQrModal, setShowQrModal] = useState(false);
-  const [mobileCategoryIndex, setMobileCategoryIndex] = useState(0);
+  const [currentCategoryIndex, setCurrentCategoryIndex] = useState(0);
+
+  const categories = Object.values(
+    flatItems.reduce((acc, item) => {
+      if (!acc[item.menuId]) {
+        acc[item.menuId] = {
+          menuId: item.menuId,
+          menuName: item.menuName,
+          items: [],
+        };
+      }
+
+      acc[item.menuId].items.push(item);
+
+      return acc;
+    }, {}),
+  );
+
+  // Animated typing watermark
+  const typingCategoryPlaceholder = useTypewriter(CATEGORY_PLACEHOLDERS);
+
+  // Ensure currentCategoryIndex stays within valid bounds when categories change
+  useEffect(() => {
+    if (categories.length > 0 && currentCategoryIndex >= categories.length) {
+      setCurrentCategoryIndex(categories.length - 1);
+    }
+  }, [categories.length, currentCategoryIndex]);
 
   useEffect(() => {
     fetch("/api/business/menu")
@@ -51,7 +124,6 @@ export default function MenuBuilder() {
 
   // Autosave whenever theme or flatItems change
   useEffect(() => {
-    // Do not trigger autosave during initial load or while loading
     if (!initialLoadDoneRef.current || loading) return;
 
     if (saveTimeoutRef.current) {
@@ -99,21 +171,7 @@ export default function MenuBuilder() {
     };
   }, [theme, flatItems, loading]);
 
-  const categories = Object.values(
-    flatItems.reduce((acc, item) => {
-      if (!acc[item.menuId]) {
-        acc[item.menuId] = {
-          menuId: item.menuId,
-          menuName: item.menuName,
-          items: [],
-        };
-      }
 
-      acc[item.menuId].items.push(item);
-
-      return acc;
-    }, {}),
-  );
 
   const handleAddMenu = () => {
     const newMenuId =
@@ -121,10 +179,11 @@ export default function MenuBuilder() {
         ? Math.max(...flatItems.map((item) => item.menuId)) + 1
         : 1;
 
+    // Set menuName as empty string so typing watermark appears immediately
     const newItem = {
       menuId: newMenuId,
       submenuId: 1,
-      menuName: "New Category",
+      menuName: "",
       submenuName: "New Item",
       price: "100.00",
       description: "",
@@ -133,6 +192,7 @@ export default function MenuBuilder() {
     };
 
     setFlatItems((prev) => [...prev, newItem]);
+    setCurrentCategoryIndex(categories.length);
   };
 
   const handleAddSubmenu = (menuId, menuName) => {
@@ -146,7 +206,7 @@ export default function MenuBuilder() {
     const newItem = {
       menuId,
       submenuId: newSubId,
-      menuName,
+      menuName: menuName || "Category",
       submenuName: "New Item",
       price: "150.00",
       description: "",
@@ -201,43 +261,7 @@ export default function MenuBuilder() {
       prev.filter((item) => item.menuId !== deleteCategoryTarget.menuId),
     );
     setDeleteCategoryTarget(null);
-  };
-
-  const handleSave = async () => {
-    if (saving) return;
-    setSaving(true);
-    setSaveStatus(null);
-
-    try {
-      const res = await fetch("/api/business/menu", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          theme,
-          items: flatItems,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to save menu");
-      }
-
-      setSaveStatus({ type: "success", message: "Menu saved successfully!" });
-      setTimeout(() => setSaveStatus(null), 3500);
-    } catch (error) {
-      console.error("Failed to save menu:", error);
-      setSaveStatus({
-        type: "error",
-        message: error.message || "Failed to save menu",
-      });
-      setTimeout(() => setSaveStatus(null), 5000);
-    } finally {
-      setSaving(false);
-    }
+    setCurrentCategoryIndex((prev) => Math.max(0, prev - 1));
   };
 
   const [downloading, setDownloading] = useState(false);
@@ -263,12 +287,10 @@ export default function MenuBuilder() {
         compress: true,
       });
 
-      // Capture each page by unscaling in-place to full A4 dimensions
       for (let i = 0; i < printElements.length; i++) {
         const el = printElements[i];
         const wrapper = el.parentElement;
 
-        // 1. Preserve responsive styles
         const prevTransform = el.style.transform;
         const prevTransformOrigin = el.style.transformOrigin;
         const prevBoxShadow = el.style.boxShadow;
@@ -281,7 +303,6 @@ export default function MenuBuilder() {
 
         let imgData;
         try {
-          // 2. Expand element and wrapper to unscaled 100% A4 canvas
           el.style.transform = "none";
           el.style.transformOrigin = "top left";
           el.style.boxShadow = "none";
@@ -294,10 +315,8 @@ export default function MenuBuilder() {
             wrapper.style.overflow = "visible";
           }
 
-          // Allow DOM to settle
           await new Promise((resolve) => setTimeout(resolve, 80));
 
-          // 3. Snapshot live element using optimized JPEG compression for small file size (<200KB)
           imgData = await htmlToImage.toJpeg(el, {
             backgroundColor: "#ffffff",
             pixelRatio: 1.4,
@@ -307,7 +326,6 @@ export default function MenuBuilder() {
             cacheBust: false,
           });
         } finally {
-          // 4. Always restore original responsive mobile/desktop styles
           el.style.transform = prevTransform;
           el.style.transformOrigin = prevTransformOrigin;
           el.style.boxShadow = prevBoxShadow;
@@ -321,7 +339,6 @@ export default function MenuBuilder() {
           }
         }
 
-        // 5. Add to PDF - 210mm x 297mm exactly fills standard A4 portrait
         if (i > 0) {
           pdf.addPage("a4", "portrait");
         }
@@ -341,14 +358,6 @@ export default function MenuBuilder() {
       setDownloading(false);
     }
   };
-
-  if (loading) {
-    return (
-      <div className="p-8 text-center text-sm font-medium text-slate-500">
-        Loading Menu Builder...
-      </div>
-    );
-  }
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
@@ -530,48 +539,68 @@ export default function MenuBuilder() {
             </div>
           )}
 
-          {/* MOBILE STEPPER NAVIGATION BAR (MOBILE ONLY) */}
+          {/* STEPPER NAVIGATION BAR (DESKTOP & MOBILE) */}
           {categories.length > 1 && (
-            <div className="sm:hidden bg-slate-900 text-white p-3 rounded-xl shadow-md flex items-center justify-between gap-2 border border-slate-800 my-2">
+            <div className="bg-slate-900 text-white p-3 rounded-xl shadow-md flex items-center justify-between gap-2 border border-slate-800 my-2">
               <button
                 type="button"
-                onClick={() => setMobileCategoryIndex((prev) => Math.max(0, prev - 1))}
-                disabled={mobileCategoryIndex === 0}
-                className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition"
+                onClick={() => setCurrentCategoryIndex((prev) => Math.max(0, prev - 1))}
+                disabled={currentCategoryIndex === 0}
+                className="flex items-center gap-1 text-xs font-bold px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition"
               >
-                <ChevronLeft size={16} /> Back
+                <ChevronLeft size={16} /> Prev Category
               </button>
 
               <div className="text-center min-w-0 flex-1 px-1">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">
-                  Category {mobileCategoryIndex + 1} of {categories.length}
+                  Category {currentCategoryIndex + 1} of {categories.length}
                 </span>
-                <span className="text-xs font-extrabold text-white truncate block">
-                  {categories[mobileCategoryIndex]?.menuName || "Category"}
+                <span className="text-xs sm:text-sm font-extrabold text-white truncate block">
+                  {categories[currentCategoryIndex]?.menuName || "Category"}
                 </span>
               </div>
 
               <button
                 type="button"
-                onClick={() => setMobileCategoryIndex((prev) => Math.min(categories.length - 1, prev + 1))}
-                disabled={mobileCategoryIndex >= categories.length - 1}
-                className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition shadow-xs"
+                onClick={() => setCurrentCategoryIndex((prev) => Math.min(categories.length - 1, prev + 1))}
+                disabled={currentCategoryIndex >= categories.length - 1}
+                className="flex items-center gap-1 text-xs font-bold px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition shadow-xs"
               >
-                Next <ChevronRight size={16} />
+                Next Category <ChevronRight size={16} />
               </button>
             </div>
           )}
 
-          {/* CATEGORIES LIST (MOBILE SHOWS 1 AT A TIME, DESKTOP SHOWS ALL STACKED) */}
+          {/* QUICK CATEGORY PILL TABS FOR DESKTOP & MOBILE */}
+          {categories.length > 1 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+              {categories.map((cat, idx) => (
+                <button
+                  key={cat.menuId}
+                  type="button"
+                  onClick={() => setCurrentCategoryIndex(idx)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 ${
+                    idx === currentCategoryIndex
+                      ? "bg-slate-900 text-white shadow-2xs"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200"
+                  }`}
+                >
+                  {idx + 1}. {cat.menuName || "Category"}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* CATEGORIES LIST */}
           <div className="space-y-5">
             {categories.map((category, index) => {
-              const isVisibleOnMobile = index === mobileCategoryIndex;
+              const isVisible = index === currentCategoryIndex;
 
               return (
                 <div
                   key={category.menuId}
                   className={`border-2 border-slate-200 hover:border-slate-300 rounded-xl p-4 space-y-3.5 bg-slate-50/50 shadow-2xs transition-all ${
-                    isVisibleOnMobile ? "block" : "hidden sm:block"
+                    isVisible ? "block" : "hidden"
                   }`}
                 >
                   {/* CATEGORY HEADER INPUT BOX */}
@@ -587,8 +616,12 @@ export default function MenuBuilder() {
                         onChange={(e) =>
                           handleUpdateMenuName(category.menuId, e.target.value)
                         }
-                        className="w-full font-bold text-slate-900 text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 shadow-2xs placeholder:text-slate-400"
-                        placeholder="e.g. Starters / Cold Drinks / Desserts"
+                        className="w-full font-bold text-slate-900 text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 shadow-2xs placeholder:text-slate-400 placeholder:font-normal"
+                        placeholder={
+                          typingCategoryPlaceholder
+                            ? `${typingCategoryPlaceholder}|`
+                            : "e.g. Starters"
+                        }
                       />
                     </div>
 
@@ -691,23 +724,27 @@ export default function MenuBuilder() {
                     ))}
                   </div>
 
-                  {/* BOTTOM MOBILE STEPPER BUTTONS FOR THIS CATEGORY */}
+                  {/* BOTTOM STEPPER BUTTONS FOR THIS CATEGORY (DESKTOP & MOBILE) */}
                   {categories.length > 1 && (
-                    <div className="sm:hidden flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
+                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
                       <button
                         type="button"
-                        onClick={() => setMobileCategoryIndex((prev) => Math.max(0, prev - 1))}
-                        disabled={mobileCategoryIndex === 0}
-                        className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 disabled:opacity-30 border border-slate-200 cursor-pointer"
+                        onClick={() => setCurrentCategoryIndex((prev) => Math.max(0, prev - 1))}
+                        disabled={currentCategoryIndex === 0}
+                        className="flex items-center gap-1 text-xs font-bold px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-30 border border-slate-200 cursor-pointer transition"
                       >
                         <ChevronLeft size={15} /> Prev Category
                       </button>
 
+                      <span className="text-[11px] font-bold text-slate-500">
+                        {currentCategoryIndex + 1} of {categories.length}
+                      </span>
+
                       <button
                         type="button"
-                        onClick={() => setMobileCategoryIndex((prev) => Math.min(categories.length - 1, prev + 1))}
-                        disabled={mobileCategoryIndex >= categories.length - 1}
-                        className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white disabled:opacity-30 cursor-pointer"
+                        onClick={() => setCurrentCategoryIndex((prev) => Math.min(categories.length - 1, prev + 1))}
+                        disabled={currentCategoryIndex >= categories.length - 1}
+                        className="flex items-center gap-1 text-xs font-bold px-3.5 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-30 cursor-pointer transition"
                       >
                         Next Category <ChevronRight size={15} />
                       </button>
@@ -740,7 +777,7 @@ export default function MenuBuilder() {
             <p className="text-xs text-slate-600 font-normal leading-relaxed">
               Are you sure you want to delete{" "}
               <strong className="font-semibold text-slate-800">
-                "{deleteCategoryTarget.menuName}"
+                "{deleteCategoryTarget.menuName || "Unnamed Category"}"
               </strong>
               ? This will also remove all items inside this category.
             </p>
