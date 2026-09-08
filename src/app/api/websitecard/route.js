@@ -8,6 +8,17 @@ export const dynamic = "force-dynamic";
 
 const ALLOWED_THEMES = ["modern", "minimal", "bold", "luxury", "fashion"];
 
+export function getLimitsForBusinessType(rawType) {
+  const bt = String(rawType || "").toLowerCase().trim();
+  if (bt === "product based" || bt === "product_based" || bt === "product") {
+    return { products: 20, services: 0 };
+  }
+  if (bt === "both") {
+    return { products: 10, services: 10 };
+  }
+  return { products: 0, services: 20 };
+}
+
 /* =========================================================
    GET /api/websitecard
    STRICTLY READ-ONLY. Returns null if no website card exists.
@@ -21,7 +32,24 @@ export async function GET() {
     }
 
     const [biz] = await db
-      .select({ id: businesses.id, businessName: businesses.businessName, slug: businesses.slug })
+      .select({
+        id: businesses.id,
+        businessName: businesses.businessName,
+        slug: businesses.slug,
+        businessType: businesses.businessType,
+        description: businesses.description,
+        logoUrl: businesses.logoUrl,
+        businessPhone: businesses.businessPhone,
+        emailAddress: businesses.emailAddress,
+        shippingAddress: businesses.shippingAddress,
+        city: businesses.city,
+        state: businesses.state,
+        shippingPincode: businesses.shippingPincode,
+        instagramUrl: businesses.instagramUrl,
+        facebookUrl: businesses.facebookUrl,
+        googleMapsUrl: businesses.googleMapsUrl,
+        googleReviewUrl: businesses.googleReviewUrl,
+      })
       .from(businesses)
       .where(eq(businesses.userId, session.user.id))
       .limit(1);
@@ -29,6 +57,9 @@ export async function GET() {
     if (!biz) {
       return NextResponse.json({ error: "Business not found" }, { status: 404 });
     }
+
+    const businessType = biz.businessType || "Service Based";
+    const limits = getLimitsForBusinessType(businessType);
 
     const [card] = await db
       .select()
@@ -49,6 +80,8 @@ export async function GET() {
       business: biz,
       websiteCard: card || null,
       items: items || [],
+      businessType,
+      limits,
     });
   } catch (err) {
     console.error("[GET /api/websitecard]", err);
