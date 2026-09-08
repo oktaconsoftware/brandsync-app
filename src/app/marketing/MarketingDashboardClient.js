@@ -14,7 +14,7 @@ import ReferralsTab from "./components/ReferralsTab";
 import TeamTab from "./components/TeamTab";
 import PaymentsTab from "./components/PaymentsTab";
 import ProfileTab from "./components/ProfileTab";
-
+import CouponManager from "./components/CouponManager";
 import AddMemberModal from "./components/modals/AddMemberModal";
 import EditMemberModal from "./components/modals/EditMemberModal";
 import PayUpiModal from "./components/modals/PayUpiModal";
@@ -239,48 +239,48 @@ export default function MarketingDashboardClient({
    * MM and ME can generate sales for their MD,
    * but they do not receive direct BrandSync commission.
    */
-  const getBusinessCommission = (
-    business,
-    targetMarketerId
-  ) => {
-    if (!isPaidBusiness(business)) {
-      return 0;
-    }
+const getBusinessCommission = (
+  business,
+  targetMarketerId
+) => {
+  if (!isPaidBusiness(business)) {
+    return 0;
+  }
 
-    if (organizationalRole !== "mdirector") {
-      return 0;
-    }
+  if (organizationalRole !== "mdirector") {
+    return 0;
+  }
 
-    const isCurrentDirector =
-      targetMarketerId ===
-        currentUser.marketerProfileId ||
-      targetMarketerId === currentUser.id;
+  const isCurrentDirector =
+    targetMarketerId ===
+      currentUser.marketerProfileId ||
+    targetMarketerId === currentUser.id;
 
-    if (!isCurrentDirector) {
-      return 0;
-    }
+  if (!isCurrentDirector) {
+    return 0;
+  }
 
-    if (
-      !isBusinessOwnedByCurrentDirector(
-        business
-      )
-    ) {
-      return 0;
-    }
+  if (
+    !isBusinessOwnedByCurrentDirector(
+      business
+    )
+  ) {
+    return 0;
+  }
 
-    const paidAmount =
-      getBusinessAmount(business);
+  const paidAmount =
+    getBusinessAmount(business);
 
-    const commissionRate =
-      Number(
-        currentUser.profitSharingPercentage
-      ) || 0;
+  const commissionRate =
+    Number(
+      currentUser.profitSharingPercentage
+    ) || 0;
 
-    return (
-      (paidAmount * commissionRate) /
-      100
-    );
-  };
+  return (
+    (paidAmount * commissionRate) /
+    100
+  );
+};
 
   const calculateTotalBalance = (
     targetMarketerId = marketerId
@@ -1292,62 +1292,7 @@ export default function MarketingDashboardClient({
               }}
             />
           ) : (
-            <>
-              {organizationalRole ===
-                "mdirector" &&
-                activeTab ===
-                  "referrals" && (
-                  <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-                    <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-                      <p className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">
-                        Profit Share
-                      </p>
-
-                      <p className="mt-1 text-xl font-semibold text-slate-900">
-                        {
-                          currentUser.profitSharingPercentage
-                        }
-                        %
-                      </p>
-                    </div>
-
-                    <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-                      <p className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">
-                        Max Discount
-                      </p>
-
-                      <p className="mt-1 text-xl font-semibold text-slate-900">
-                        {
-                          currentUser.maxDiscountPercentage
-                        }
-                        %
-                      </p>
-                    </div>
-
-                    <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-                      <p className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">
-                        Team Members
-                      </p>
-
-                      <p className="mt-1 text-xl font-semibold text-slate-900">
-                        {team.length}
-                      </p>
-                    </div>
-
-                    <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-                      <p className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">
-                        MD Commission
-                      </p>
-
-                      <p className="mt-1 text-xl font-semibold text-slate-900">
-                        ₹
-                        {grossBalance.toLocaleString(
-                          "en-IN"
-                        )}
-                      </p>
-                    </div>
-                  </section>
-                )}
+            <>   
 
      {activeTab === "referrals" && (
   <WelcomeStatsHeader
@@ -1522,6 +1467,13 @@ export default function MarketingDashboardClient({
                   }
                 />
               )}
+
+              {activeTab === "coupons" && (
+                <CouponManager
+                  marketer={marketer}
+                />
+              )}
+
             </>
           )}
         </div>

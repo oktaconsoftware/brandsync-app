@@ -14,6 +14,7 @@ import {
   real,
   serial,
   decimal,
+  numeric,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("user", {
@@ -122,6 +123,32 @@ export const businesses = pgTable("businesses", {
     .references(() => marketers.id, {
       onDelete: "set null",
     }),
+
+    couponId: integer("coupon_id")
+  .references(() => coupons.id, {
+    onDelete: "set null",
+  }),
+
+couponCode: varchar("coupon_code", {
+  length: 100,
+}),
+
+originalAmount: numeric("original_amount", {
+  precision: 10,
+  scale: 2,
+}),
+
+discountAmount: numeric("discount_amount", {
+  precision: 10,
+  scale: 2,
+})
+  .notNull()
+  .default("0"),
+
+finalAmount: numeric("final_amount", {
+  precision: 10,
+  scale: 2,
+}),
 
   brandColor: varchar("brand_color", {
     length: 10,
@@ -852,6 +879,74 @@ export const marketers = pgTable("marketers", {
   upiId: text("upi_id"),
 
   phone: text("phone"),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
+});
+
+export const coupons = pgTable("coupons", {
+  id: serial("id").primaryKey(),
+
+  code: varchar("code", {
+    length: 100,
+  })
+    .notNull()
+    .unique(),
+
+  // Exact marketer who created the coupon
+  marketingId: text("marketing_id")
+    .references(() => marketers.id, {
+      onDelete: "cascade",
+    })
+    .notNull(),
+
+  // Snapshot of the marketer's referral code
+  marketingCode: varchar("marketing_code", {
+    length: 255,
+  }),
+
+  // percentage | fixed
+  discountType: varchar("discount_type", {
+    length: 20,
+  })
+    .notNull()
+    .default("percentage"),
+
+  // Example: 10 means 10%
+  // or 500 means ₹500 for fixed discount
+  discountValue: numeric("discount_value", {
+    precision: 10,
+    scale: 2,
+  }).notNull(),
+
+  // Optional maximum discount for percentage coupons
+  maxDiscountAmount: numeric("max_discount_amount", {
+    precision: 10,
+    scale: 2,
+  }),
+
+  // Maximum number of times coupon can be used
+  usageLimit: integer("usage_limit"),
+
+  // Current number of successful uses
+  usedCount: integer("used_count")
+    .notNull()
+    .default(0),
+
+  validFrom: timestamp("valid_from"),
+
+  validUntil: timestamp("valid_until"),
+
+  status: varchar("status", {
+    length: 20,
+  })
+    .notNull()
+    .default("active"),
 
   createdAt: timestamp("created_at")
     .defaultNow()

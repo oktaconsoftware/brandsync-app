@@ -169,6 +169,7 @@ export function BusinessForm({
     openTime: "",
     closeTime: "",
     weeklyOff: "",
+    couponCode: "",
   });
 
   /* =========================================================
@@ -626,37 +627,42 @@ const validateForm = () => {
       );
     }
 
-    try {
-      const pendingRaw =
-        window.sessionStorage.getItem(
-          "pending_signup"
-        );
+  try {
+  const pendingRaw =
+    window.sessionStorage.getItem(
+      "pending_signup"
+    );
 
-      if (pendingRaw) {
-        const pending =
-          JSON.parse(pendingRaw);
+  if (pendingRaw) {
+    const pending =
+      JSON.parse(pendingRaw);
 
-        if (!mergedData.ownerName) {
-          mergedData.ownerName =
-            pending.ownerName || "";
-        }
-
-        if (!mergedData.businessName) {
-          mergedData.businessName =
-            pending.businessName || "";
-        }
-
-        if (!mergedData.emailAddress) {
-          mergedData.emailAddress =
-            pending.email || "";
-        }
-      }
-    } catch (error) {
-      console.error(
-        "Signup data restore failed:",
-        error
-      );
+    if (!mergedData.ownerName) {
+      mergedData.ownerName =
+        pending.ownerName || "";
     }
+
+    if (!mergedData.businessName) {
+      mergedData.businessName =
+        pending.businessName || "";
+    }
+
+    if (!mergedData.emailAddress) {
+      mergedData.emailAddress =
+        pending.email || "";
+    }
+
+    if (!mergedData.couponCode) {
+      mergedData.couponCode =
+        pending.couponCode || "";
+    }
+  }
+} catch (error) {
+  console.error(
+    "Signup data restore failed:",
+    error
+  );
+}
 
     if (initialGoogleLink) {
       mergedData.googleReviewUrl =
@@ -708,191 +714,6 @@ const validateForm = () => {
     return () => clearTimeout(timeout);
   }, [form]);
 
-// const handleFinalSubmit = async () => {
-//     console.log("1. Submit process started!");
-    
-//     if (loading) {
-//       console.log("Process stopped: already loading.");
-//       return;
-//     }
-
-//     console.log("2. Running form validation...");
-
-//     if (!form.googleMapsUrl?.trim() || !form.googlePlaceId?.trim()) {
-//       toast.error(
-//         "Please add and verify your Google Maps business link before continuing.",
-//         { duration: 4000 }
-//       );
-//       focusField("googleMapsUrl");
-//       return;
-//     }
-
-//     if (!validateForm()) {
-//       console.log("Process stopped: Validation failed.");
-//       return;
-//     }
-
-//     console.log("3. Validation passed! Starting API request...");
-//     setLoading(true);
-
-//     const toastId = toast.loading("Saving your business setup...");
-
-//     try {
-//       const sanitizeUrl = (url) => {
-//         if (!url) return "";
-//         const trimmed = String(url).trim();
-//         if (/^javascript:/i.test(trimmed)) return "";
-//         if (!/^https?:\/\//i.test(trimmed)) return `https://${trimmed}`;
-//         return trimmed;
-//       };
-
-//    const pendingSignupRaw =
-//   window.sessionStorage.getItem(
-//     "pending_signup"
-//   );
-
-// const pendingRefRaw =
-//   window.sessionStorage.getItem(
-//     "pending_ref"
-//   );
-
-// let pendingSignup = null;
-
-// try {
-//   if (pendingSignupRaw) {
-//     pendingSignup =
-//       JSON.parse(
-//         pendingSignupRaw
-//       );
-//   }
-// } catch (error) {
-//   console.error(
-//     "Pending signup parse failed:",
-//     error
-//   );
-// }
-
-// /*
-//  * Recover referral even when the user has
-//  * removed ?ref=CODE from the URL.
-//  */
-// const recoveredMarketingCode =
-//   String(
-//     pendingSignup?.marketingCode ||
-//       pendingRefRaw ||
-//       ""
-//   )
-//     .trim()
-//     .toUpperCase();
-
-// if (pendingSignup) {
-//   pendingSignup = {
-//     ...pendingSignup,
-//     marketingCode:
-//       recoveredMarketingCode || null,
-//   };
-// } else if (recoveredMarketingCode) {
-//   pendingSignup = {
-//     marketingCode:
-//       recoveredMarketingCode,
-//   };
-// }
-
-//       console.log("4. Building payload securely...");
-      
-//       // CRASH-PROOF PAYLOAD: Wrapped everything in String( ... || "")
-//       const safePayload = {
-//         businessName: String(form.businessName || "").replace(/[<>]/g, "").trim(),
-//         ownerName: String(form.ownerName || "").replace(/[<>]/g, "").trim(),
-
-//         // NEW: Database IDs mapped correctly
-//         categoryId: Number(form.categoryId),
-//         subcategoryIds: (form.subcategoryIds || []).map(Number),
-
-//         businessType: form.businessType || "Service Based",
-        
-//         description: form.description ? String(form.description).replace(/[<>]/g, "").trim() : "",
-//         logoUrl: form.logoUrl || "",
-//        businessPhone: String(form.businessPhone || "").trim(),
-//         emailAddress: String(form.emailAddress || "").trim(),
-//         instagramUrl: sanitizeUrl(form.instagramUrl),
-//         facebookUrl: sanitizeUrl(form.facebookUrl),
-//         youtubeUrl: sanitizeUrl(form.youtubeUrl),
-//         websiteUrl: sanitizeUrl(form.websiteUrl),
-//         shippingAddress: String(form.shippingAddress || "").trim(),
-//         city: String(form.city || "").trim(),
-//         state: String(form.state || "").trim(),
-//         shippingPincode: String(form.shippingPincode || "").trim(),
-        // googleMapsUrl: sanitizeUrl(form.googleMapsUrl),
-        // googlePlaceId: String(form.googlePlaceId || "").trim(),
-        // googleReviewUrl: sanitizeUrl(form.googleMapsUrl),
-//         openTime: form.openTime || "10:00",
-//         closeTime: form.closeTime || "21:00",
-//         weeklyOff: form.weeklyOff || "",
-//   /*
-//    * Referral travels to the server.
-//    */
-//   signupData: pendingSignup,
-//         hasGoogle: Boolean(form.googleMapsUrl),
-//       };
-
-//       console.log("5. Payload built successfully:", safePayload);
-
-//       const res = await fetch("/api/onboarding/complete", {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify(safePayload),
-//       });
-
-//       console.log("6. API response received, status:", res.status);
-
-//       const data = await res.json().catch(() => ({}));
-
-//       if (!res.ok) {
-//         throw new Error(data.error || "Unable to complete your setup.");
-//       }
-
-//  window.sessionStorage.removeItem(
-//   "pending_signup"
-// );
-
-// window.sessionStorage.removeItem(
-//   "pending_ref"
-// );
-//       try {
-//         window.localStorage.removeItem(DRAFT_KEY);
-//       } catch {}
-
-//       toast.dismiss(toastId);
-//       toast.success("Setup complete. Redirecting to pricing...", {
-//         duration: 2500,
-//       });
-
-//       setCompleted(true);
-
-//       if (pendingSignup) {
-//         await signIn("credentials", {
-//           email: pendingSignup.email,
-//           password: pendingSignup.password,
-//           redirect: false,
-//         }).catch(() => {});
-//       }
-
-//       setTimeout(() => {
-//         window.location.href = "/pricing";
-//       }, 800);
-      
-//     } catch (error) {
-//       console.error("X. ONBOARDING_SUBMIT_ERROR:", error);
-//       toast.dismiss(toastId);
-//       toast.error(error.message || "Something went wrong while saving your setup.", {
-//         duration: 5000,
-//       });
-//       setLoading(false);
-//     }
-//   };
 
 const handleFinalSubmit = async () => {
   console.log("1. Submit process started!");
@@ -1010,17 +831,30 @@ const handleFinalSubmit = async () => {
         ""
     ).trim();
 
-    if (pendingSignup) {
-      pendingSignup = {
-        ...pendingSignup,
-        marketingCode: marketingCode || null,
-      };
-    } else if (marketingCode) {
-      pendingSignup = {
-        marketingCode,
-      };
-    }
+ const couponCode =
+  typeof form.couponCode === "string"
+    ? form.couponCode.trim().toUpperCase()
+    : "";
 
+if (pendingSignup) {
+  pendingSignup = {
+    ...pendingSignup,
+    marketingCode:
+      marketingCode || null,
+    couponCode:
+      couponCode || null,
+  };
+} else if (
+  marketingCode ||
+  couponCode
+) {
+  pendingSignup = {
+    marketingCode:
+      marketingCode || null,
+    couponCode:
+      couponCode || null,
+  };
+}
     console.log(
       "4. SIGNUP / REFERRAL DATA:",
       {
@@ -1142,6 +976,13 @@ const handleFinalSubmit = async () => {
 
       weeklyOff:
         form.weeklyOff || "",
+
+      couponCode:
+  typeof form.couponCode === "string"
+    ? form.couponCode
+        .trim()
+        .toUpperCase()
+    : "",
 
       /* =====================================================
          REFERRAL DATA
@@ -2309,6 +2150,51 @@ useEffect(() => {
 </div>
 
                   </Reveal>
+
+                  {/* =========================================================
+    COUPON CODE
+========================================================= */}
+<Reveal>
+  <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+    <div className="flex items-center gap-3 mb-3">
+      <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+        <Tags size={17} />
+      </div>
+
+      <div>
+        <label
+          htmlFor="couponCode"
+          className="block text-sm font-semibold text-slate-800"
+        >
+          Coupon Code
+        </label>
+
+        <p className="text-xs text-slate-500 font-normal mt-0.5">
+          Enter the coupon code shared by your BrandSync marketing representative.
+        </p>
+      </div>
+    </div>
+
+    <input
+      id="couponCode"
+      name="couponCode"
+      type="text"
+      value={form.couponCode || ""}
+      onChange={(event) => {
+        const value = event.target.value
+          .toUpperCase()
+          .replace(/\s+/g, "")
+          .slice(0, 50);
+
+        set("couponCode", value);
+      }}
+      placeholder="Enter coupon code"
+      autoComplete="off"
+      maxLength={50}
+      className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm font-mono text-slate-800 outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400"
+    />
+  </div>
+</Reveal>
 
                   {/* Submit */}
                   <Reveal>
