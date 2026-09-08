@@ -97,13 +97,23 @@ export async function uploadWebsiteImage(file, folder = "general") {
   return { url: result.url, key: result.key };
 }
 
-export async function deleteWebsiteImage(key) {
-  if (!key) return;
-  try {
-    await fetch(`/api/websitecard/upload?key=${encodeURIComponent(key)}`, {
-      method: "DELETE",
-    });
-  } catch (err) {
-    console.warn("Failed to delete image from R2:", err);
+export async function deleteWebsiteImage(keyOrUrl) {
+  if (!keyOrUrl) return { success: true };
+
+  const str = String(keyOrUrl);
+  const isWebsiteOwned = str.includes("website/") || str.includes("website%2F");
+
+  // If image is original business logo from businesses table or non-website image, skip R2 delete
+  if (!isWebsiteOwned) {
+    return { success: true, skipped: true, message: "Original business image preserved in R2" };
   }
+
+  const res = await fetch(`/api/websitecard/upload?key=${encodeURIComponent(keyOrUrl)}`, {
+    method: "DELETE",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) {
+    throw new Error(data.error || "Failed to delete image from Cloudflare R2");
+  }
+  return data;
 }

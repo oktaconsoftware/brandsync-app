@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { deleteFromR2 } from "@/lib/websiteBuilderR2";
 import { db } from "@/db";
 import { businesses, websiteCards, websiteItems } from "@/db/schema";
 import { auth } from "@/auth";
@@ -77,6 +78,17 @@ async function ensureWebsiteCard(businessId) {
   return card;
 }
 
+function getLimitsForBusinessType(rawType) {
+  const bt = String(rawType || "").toLowerCase().trim();
+  if (bt === "product based" || bt === "product_based" || bt === "product") {
+    return { products: 20, services: 0 };
+  }
+  if (bt === "both") {
+    return { products: 10, services: 10 };
+  }
+  return { products: 0, services: 20 };
+}
+
 /* =========================================================
    POST /api/websitecard/items
    Create a new service or product item (or update if id supplied)
@@ -90,7 +102,7 @@ export async function POST(req) {
     }
 
     const [biz] = await db
-      .select({ id: businesses.id })
+      .select({ id: businesses.id, businessType: businesses.businessType })
       .from(businesses)
       .where(eq(businesses.userId, session.user.id))
       .limit(1);
@@ -112,6 +124,41 @@ export async function POST(req) {
     const title = String(body.title || "").trim();
     if (!title) {
       return NextResponse.json({ error: "Item title is required" }, { status: 400 });
+    }
+
+    // LIMIT CHECK FOR CREATING NEW ITEM (!body.id)
+    if (!body.id) {
+      const limits = getLimitsForBusinessType(biz.businessType);
+      const isProduct = rawType === "product";
+      const allowedLimit = isProduct ? limits.products : limits.services;
+      const itemLabel = isProduct ? "products" : "services";
+
+      if (allowedLimit <= 0) {
+        return NextResponse.json(
+          { error: `Maximum 0 ${itemLabel} allowed for your business type` },
+          { status: 400 }
+        );
+      }
+
+      // COUNT ALL EXISTING ITEMS (active + inactive) FOR THIS BUSINESS & TYPE
+      const [{ count }] = await db
+        .select({ count: sql`count(*)` })
+        .from(websiteItems)
+        .where(
+          and(
+            eq(websiteItems.businessId, biz.id),
+            eq(websiteItems.type, rawType)
+          )
+        );
+
+      const currentTotalCount = Number(count || 0);
+
+      if (currentTotalCount >= allowedLimit) {
+        return NextResponse.json(
+          { error: `Maximum ${allowedLimit} ${itemLabel} allowed for your business type` },
+          { status: 400 }
+        );
+      }
     }
 
     const card = await ensureWebsiteCard(biz.id);
@@ -299,19 +346,46 @@ export async function DELETE(req) {
     const itemId = Number(id);
 
     // Enforce business ownership check before deleting
-    const deleted = await db
-      .delete(websiteItems)
+    const [existingItem] = await db
+      .select({ id: websiteItems.id, imageUrl: websiteItems.imageUrl })
+      .from(websiteItems)
       .where(
         and(
           eq(websiteItems.id, itemId),
           eq(websiteItems.businessId, biz.id)
         )
       )
-      .returning();
+      .limit(1);
 
-    if (!deleted.length) {
+    if (!existingItem) {
       return NextResponse.json({ error: "Item not found or unauthorized" }, { status: 404 });
     }
+
+    if (existingItem.imageUrl) {
+      let cleanKey = String(existingItem.imageUrl);
+      if (cleanKey.startsWith("http://") || cleanKey.startsWith("https://")) {
+        try {
+          cleanKey = new URL(cleanKey).pathname;
+        } catch (e) {}
+      }
+      cleanKey = cleanKey.replace(/^\/+/, "").replace(/^brandsync-posts\//, "").replace(/^\/+/, "");
+      if (cleanKey.startsWith(`website/${biz.id}/`)) {
+        try {
+          await deleteFromR2(cleanKey);
+        } catch (r2Err) {
+          console.warn("Could not delete item image from R2:", r2Err);
+        }
+      }
+    }
+
+    await db
+      .delete(websiteItems)
+      .where(
+        and(
+          eq(websiteItems.id, itemId),
+          eq(websiteItems.businessId, biz.id)
+        )
+      );
 
     return NextResponse.json({ success: true, deletedId: itemId });
   } catch (err) {

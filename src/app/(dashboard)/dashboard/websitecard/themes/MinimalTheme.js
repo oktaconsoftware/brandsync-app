@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Instagram, Menu, Star, X } from "lucide-react";
-import { formatPrice, getYouTubeVideoId } from "./helpers";
+import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
+import HeroSectionRenderer from "./HeroSectionRenderer";
+import AboutSectionRenderer from "./AboutSectionRenderer";
+import HeaderSectionRenderer from "./HeaderSectionRenderer";
 
 export default function MinimalTheme({
   headerData = {},
@@ -19,8 +22,45 @@ export default function MinimalTheme({
 
   const bizName = headerData.businessName || business?.businessName || "Business Name";
   const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
-  const heroImg = heroData.image || heroData.imageUrl;
-  const aboutImg = aboutData.imageUrl || aboutData.image;
+  const heroImg = heroData.image || heroData.imageUrl || business?.logoUrl;
+  const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
+
+  const minimalHeaderTheme = {
+    logoClass: "w-7 h-7 sm:w-8 sm:h-8 object-contain rounded shrink-0",
+    bizNameClass: "font-bold uppercase tracking-wider text-slate-900 truncate text-xs sm:text-sm",
+    navLinkClass: "hover:text-slate-900 transition text-[10px] sm:text-[11px] uppercase tracking-widest text-slate-500 font-medium",
+    ctaClass: "hidden sm:inline-block px-3 py-1.5 border border-slate-900 text-slate-900 text-[10px] uppercase font-bold tracking-widest hover:bg-slate-900 hover:text-white transition shrink-0 ml-2",
+    mobileButtonClass: "md:hidden p-1.5 text-slate-900 hover:bg-slate-50 border border-slate-200 transition focus:outline-none",
+    pillNavClass: "hidden md:flex items-center gap-1 bg-slate-50 border border-slate-200 p-1 rounded-none shadow-none",
+    pillLinkClass: "px-3 py-1 text-[10px] uppercase font-medium tracking-widest text-slate-600 hover:bg-slate-900 hover:text-white transition",
+  };
+
+  const minimalHeroTheme = {
+    containerClass: "px-4 sm:px-8 py-10 sm:py-16 max-w-6xl mx-auto border-b border-slate-100",
+    titleClass: "text-2xl sm:text-4xl font-light text-slate-900 uppercase tracking-wide leading-tight mb-3",
+    subtitleClass: "text-slate-500 text-xs tracking-wider uppercase mb-3 font-medium",
+    descClass: "text-slate-600 leading-relaxed mb-6 text-xs sm:text-sm font-light",
+    buttonClass: "inline-block px-6 py-2.5 bg-slate-900 text-white text-[10px] uppercase tracking-widest font-bold",
+    imageContainerClass: "overflow-hidden border border-slate-100 rounded-sm max-h-80 sm:max-h-96 w-full shadow-xs",
+    cardClass: "bg-white border border-slate-200 rounded-sm p-6 sm:p-8 space-y-3 shadow-xs",
+    badgeClass: "text-slate-500 border border-slate-300 text-[9px] uppercase tracking-widest px-2.5 py-0.5 rounded-xs inline-block",
+    overlayBg: "bg-slate-900/80",
+    overlayTitleClass: "text-2xl sm:text-4xl font-light text-white uppercase tracking-wide leading-tight mb-3",
+    overlaySubtitleClass: "text-slate-300 text-xs tracking-widest uppercase mb-3 font-medium",
+    overlayDescClass: "text-slate-300 text-xs sm:text-sm leading-relaxed mb-6 max-w-xl mx-auto font-light",
+  };
+
+  const minimalAboutTheme = {
+    containerClass: "px-4 sm:px-8 py-14 sm:py-20 border-b border-slate-100 max-w-6xl mx-auto",
+    titleClass: "text-xl sm:text-3xl font-light text-slate-900 uppercase tracking-wider mb-3",
+    descClass: "text-slate-600 leading-relaxed text-xs sm:text-sm font-light whitespace-pre-line",
+    badgeClass: "text-[10px] font-bold text-slate-400 uppercase tracking-[0.25em] inline-block mb-2",
+    imageContainerClass: "overflow-hidden border border-slate-100 rounded-sm max-h-80 w-full",
+    cardClass: "bg-slate-50/50 border border-slate-200 rounded-sm p-6 sm:p-10 space-y-4",
+    bannerOverlayBg: "bg-slate-900/80",
+    bannerTitleClass: "text-2xl sm:text-4xl font-light text-white uppercase tracking-wider mb-3",
+    bannerDescClass: "text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl mx-auto font-light whitespace-pre-line",
+  };
 
   const activeServices = (services || []).filter((s) => s && s.isActive !== false);
   const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
@@ -29,60 +69,31 @@ export default function MinimalTheme({
     .filter(Boolean);
   const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
 
-  const navItems = [
-    { label: "Home", href: "#home" },
-    { label: "About Us", href: "#about" },
-    { label: "Services", href: "#services" },
-    { label: "Products", href: "#products" },
-    { label: "Instagram", href: "#instagram" },
-    { label: "Gallery", href: "#gallery" },
-    { label: "Videos", href: "#videos" },
-    { label: "Reviews", href: "#reviews" },
-    { label: "Contact", href: "#contact" },
-  ];
+  const navItems = getNavigationItems({
+    headerData,
+    activeServices,
+    activeProducts,
+    instagramData,
+    activePhotos,
+    activeVideos,
+    reviewsData,
+  });
 
   return (
     <div className="bg-white text-slate-900 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-slate-200 sm:rounded-xl shadow-sm relative">
       {/* 1. HEADER */}
-      <header className="border-b border-slate-100 px-4 sm:px-8 py-4 flex items-center justify-between bg-white max-w-6xl mx-auto sticky top-0 z-30">
-        <div className="flex items-center gap-3 min-w-0">
-          {logo && <img src={logo} alt="" className="w-7 h-7 object-contain rounded shrink-0" />}
-          <span className="font-bold uppercase tracking-wider text-slate-900 truncate">{bizName}</span>
+      <header className="border-b border-slate-100 bg-white sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4">
+          <HeaderSectionRenderer
+            style={headerData.style}
+            headerData={headerData}
+            business={business}
+            navItems={navItems}
+            isMobileMenuOpen={isMobileMenuOpen}
+            setIsMobileMenuOpen={setIsMobileMenuOpen}
+            themeStyle={minimalHeaderTheme}
+          />
         </div>
-
-        {headerData.showNavigation !== false && (
-          <>
-            {/* DESKTOP NAV */}
-            <nav className="hidden md:flex gap-5 text-[10px] text-slate-500 uppercase tracking-widest">
-              {navItems.map((item) => (
-                <a key={item.href} href={item.href} className="hover:text-slate-900 transition">
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-
-            {/* MOBILE HAMBURGER BUTTON */}
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-1.5 text-slate-900 hover:bg-slate-50 border border-slate-200 transition"
-              aria-label="Toggle Navigation Menu"
-            >
-              {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </>
-        )}
-
-        {headerData.ctaText && (
-          <a
-            href={headerData.ctaLink || "#"}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden sm:inline-block px-3 py-1.5 border border-slate-900 text-slate-900 text-[10px] uppercase font-bold tracking-widest hover:bg-slate-900 hover:text-white transition shrink-0 ml-2"
-          >
-            {headerData.ctaText}
-          </a>
-        )}
       </header>
 
       {/* MOBILE HAMBURGER NAV OVERLAY (MINIMAL STYLING) */}
@@ -97,7 +108,7 @@ export default function MinimalTheme({
           <nav className="flex flex-col space-y-3">
             {navItems.map((item) => (
               <a
-                key={item.href}
+                key={item.key || item.href}
                 href={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="text-xs uppercase font-medium tracking-widest text-slate-700 hover:text-slate-950 transition"
@@ -110,60 +121,21 @@ export default function MinimalTheme({
       )}
 
       {/* 2. HERO */}
-      <section id="home" className="px-4 sm:px-6 py-12 sm:py-20 border-b border-slate-100 max-w-4xl mx-auto text-center">
-        {heroData.title && (
-          <h1 className="text-2xl sm:text-4xl font-light text-slate-900 uppercase tracking-wide leading-tight mb-3">
-            {heroData.title}
-          </h1>
-        )}
-        {heroData.subtitle && (
-          <p className="text-slate-500 text-xs tracking-wider uppercase mb-3 font-medium">
-            {heroData.subtitle}
-          </p>
-        )}
-        {heroData.description && (
-          <p className="text-slate-600 leading-relaxed mb-6 max-w-xl mx-auto text-xs sm:text-sm">
-            {heroData.description}
-          </p>
-        )}
-        {heroImg && (
-          <div className="mb-6 overflow-hidden border border-slate-100 rounded-sm max-h-72 sm:max-h-96 w-full max-w-3xl mx-auto shadow-sm">
-            <img src={heroImg} alt="" className="w-full h-full object-cover" />
-          </div>
-        )}
-        {heroData.buttonText && (
-          <a
-            href={heroData.buttonLink || "#"}
-            className="inline-block px-6 py-2.5 bg-slate-900 text-white text-[10px] uppercase tracking-widest font-bold"
-          >
-            {heroData.buttonText}
-          </a>
-        )}
-      </section>
+      <HeroSectionRenderer
+        style={heroData.style}
+        heroData={heroData}
+        heroImg={heroImg}
+        themeStyle={minimalHeroTheme}
+      />
 
-      {/* 3. ABOUT US (MINIMAL DESIGN) */}
-      {(aboutData.title || aboutData.description || aboutImg) && (
-        <section id="about" className="px-4 sm:px-8 py-14 sm:py-20 border-b border-slate-100 max-w-4xl mx-auto">
-          <div className="text-center space-y-6">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.25em]">
-              About Us
-            </p>
-            <h2 className="text-xl sm:text-3xl font-light text-slate-900 uppercase tracking-wider">
-              {aboutData.title || `About ${bizName}`}
-            </h2>
-            {aboutImg && (
-              <div className="my-6 max-w-2xl mx-auto overflow-hidden border border-slate-100">
-                <img src={aboutImg} alt="" className="w-full max-h-80 object-cover" />
-              </div>
-            )}
-            {aboutData.description && (
-              <p className="text-slate-600 leading-relaxed max-w-2xl mx-auto text-xs sm:text-sm font-light whitespace-pre-line">
-                {aboutData.description}
-              </p>
-            )}
-          </div>
-        </section>
-      )}
+      {/* 3. ABOUT US */}
+      <AboutSectionRenderer
+        style={aboutData.style}
+        aboutData={aboutData}
+        aboutImg={aboutImg}
+        bizName={bizName}
+        themeStyle={minimalAboutTheme}
+      />
 
       {/* 4. SERVICES & PRODUCTS */}
       {(activeServices.length > 0 || activeProducts.length > 0) && (
@@ -172,7 +144,7 @@ export default function MinimalTheme({
             Offerings
           </h2>
           {activeServices.length > 0 && (
-            <div id="services" className="mb-10 sm:mb-12">
+            <div id="services" className="scroll-mt-20 mb-10 sm:mb-12">
               <h3 className="text-xs uppercase tracking-wider font-bold mb-4 sm:mb-6 border-b border-slate-100 pb-2">
                 Services
               </h3>
@@ -193,7 +165,7 @@ export default function MinimalTheme({
             </div>
           )}
           {activeProducts.length > 0 && (
-            <div id="products">
+            <div id="products" className="scroll-mt-20">
               <h3 className="text-xs uppercase tracking-wider font-bold mb-4 sm:mb-6 border-b border-slate-100 pb-2">
                 Products
               </h3>
@@ -218,7 +190,7 @@ export default function MinimalTheme({
 
       {/* 5. INSTAGRAM */}
       {instagramData.enabled !== false && instagramData.username && (
-        <section id="instagram" className="px-4 sm:px-6 py-8 sm:py-12 border-b border-slate-100 text-center max-w-4xl mx-auto">
+        <section id="instagram" className="scroll-mt-20 px-4 sm:px-6 py-8 sm:py-12 border-b border-slate-100 text-center max-w-4xl mx-auto">
           <h2 className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-2">
             Instagram
           </h2>
@@ -238,7 +210,7 @@ export default function MinimalTheme({
 
       {/* 6. PHOTOS */}
       {activePhotos.length > 0 && (
-        <section id="gallery" className="px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-100 max-w-6xl mx-auto">
+        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-100 max-w-6xl mx-auto">
           <h2 className="text-xs uppercase tracking-widest text-slate-400 font-bold text-center mb-6 sm:mb-10">
             Gallery
           </h2>
@@ -254,7 +226,7 @@ export default function MinimalTheme({
 
       {/* 7. YOUTUBE VIDEOS */}
       {activeVideos.length > 0 && (
-        <section id="videos" className="px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-100 max-w-6xl mx-auto">
+        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-100 max-w-6xl mx-auto">
           <h2 className="text-xs uppercase tracking-widest text-slate-400 font-bold text-center mb-6 sm:mb-10">
             Videos
           </h2>
@@ -283,7 +255,7 @@ export default function MinimalTheme({
 
       {/* 8. GOOGLE REVIEWS */}
       {reviewsData.enabled !== false && (reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) && (
-        <section id="reviews" className="px-4 sm:px-6 py-8 sm:py-12 border-b border-slate-100 text-center max-w-4xl mx-auto">
+        <section id="reviews" className="scroll-mt-20 px-4 sm:px-6 py-8 sm:py-12 border-b border-slate-100 text-center max-w-4xl mx-auto">
           <h2 className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-3">
             Customer Reviews
           </h2>
@@ -301,7 +273,7 @@ export default function MinimalTheme({
       )}
 
       {/* 9. FOOTER */}
-      <footer id="contact" className="px-4 sm:px-8 py-10 sm:py-16 bg-slate-900 text-white text-center space-y-4">
+      <footer id="contact" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 bg-slate-900 text-white text-center space-y-4">
         <p className="font-bold text-xs tracking-wider uppercase">{bizName}</p>
         {footerData.description && <p className="text-slate-400 text-[11px] sm:text-xs max-w-md mx-auto">{footerData.description}</p>}
         <div className="text-[11px] sm:text-xs text-slate-300 space-y-1">

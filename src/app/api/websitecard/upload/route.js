@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { uploadToR2, deleteFromR2, getBackgroundPublicUrl } from "@/lib/r2";
+import { uploadToR2, deleteFromR2, getBackgroundPublicUrl } from "@/lib/websiteBuilderR2";
 import { auth } from "@/auth";
 import { db } from "@/db";
 import { businesses } from "@/db/schema";
@@ -154,7 +154,13 @@ export async function DELETE(req) {
     // Ownership Verification: Key must strictly start with website/{biz.id}/
     const expectedPrefix = `website/${biz.id}/`;
     if (!cleanKey.startsWith(expectedPrefix)) {
-      return NextResponse.json({ success: false, error: "Access denied. Key does not belong to business." }, { status: 403 });
+      // Original business logo from businesses table or non-website image:
+      // Return success with skipped flag so reference is cleanly removed from Website Builder without deleting original R2 file or throwing errors.
+      return NextResponse.json({
+        success: true,
+        skipped: true,
+        message: "Original business image preserved. Reference removed from Website Builder.",
+      });
     }
 
     await deleteFromR2(cleanKey);
@@ -165,3 +171,5 @@ export async function DELETE(req) {
     return NextResponse.json({ success: false, error: "Failed to delete image from R2" }, { status: 500 });
   }
 }
+
+

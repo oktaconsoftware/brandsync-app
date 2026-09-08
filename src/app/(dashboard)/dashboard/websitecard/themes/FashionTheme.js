@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Instagram, Menu, Star, X } from "lucide-react";
-import { formatPrice, getYouTubeVideoId } from "./helpers";
+import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
+import HeroSectionRenderer from "./HeroSectionRenderer";
+import AboutSectionRenderer from "./AboutSectionRenderer";
+import HeaderSectionRenderer from "./HeaderSectionRenderer";
 
 export default function FashionTheme({
   headerData = {},
@@ -18,9 +21,46 @@ export default function FashionTheme({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const bizName = headerData.businessName || business?.businessName || "Business Name";
-  const logo = headerData.logo || business?.logoUrl;
-  const heroImg = heroData.image || heroData.imageUrl;
-  const aboutImg = aboutData.imageUrl || aboutData.image;
+  const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
+  const heroImg = heroData.image || heroData.imageUrl || business?.logoUrl;
+  const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
+
+  const fashionHeaderTheme = {
+    logoClass: "w-8 h-8 object-contain rounded-full shrink-0 border border-stone-200",
+    bizNameClass: "font-serif italic font-bold text-sm sm:text-base tracking-wide text-stone-900 truncate",
+    navLinkClass: "hover:text-rose-950 transition font-serif italic text-xs text-stone-600",
+    ctaClass: "hidden sm:inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-stone-900 text-stone-100 text-[10px] uppercase font-bold tracking-widest rounded-full hover:bg-stone-800 transition shrink-0 ml-2",
+    mobileButtonClass: "md:hidden p-2 rounded-full bg-white border border-stone-200 text-stone-800 hover:bg-stone-200 transition focus:outline-none",
+    pillNavClass: "hidden md:flex items-center gap-2 bg-stone-200/70 border border-stone-300/60 p-1.5 rounded-full shadow-2xs",
+    pillLinkClass: "px-3.5 py-1 rounded-full font-serif italic text-xs text-stone-700 hover:text-rose-950 hover:bg-white transition",
+  };
+
+  const fashionHeroTheme = {
+    containerClass: "px-4 sm:px-6 py-10 sm:py-16 text-center max-w-6xl mx-auto border-b border-stone-200",
+    titleClass: "font-serif italic text-2xl sm:text-4xl text-stone-900 leading-tight mb-3",
+    subtitleClass: "text-stone-500 uppercase tracking-widest text-[10px] sm:text-xs font-bold mb-4",
+    descClass: "text-stone-600 text-xs sm:text-sm leading-relaxed mb-6 max-w-md mx-auto",
+    buttonClass: "inline-block px-6 sm:px-7 py-2.5 sm:py-3 bg-rose-950 text-rose-50 text-[10px] uppercase tracking-widest font-bold rounded-full shadow",
+    imageContainerClass: "rounded-2xl overflow-hidden shadow-md max-h-80 sm:max-h-96 w-full",
+    cardClass: "bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-3",
+    badgeClass: "font-serif italic text-rose-900 text-xs uppercase tracking-widest px-3 py-1 bg-rose-50 rounded-full border border-rose-100 inline-block",
+    overlayBg: "bg-stone-950/75",
+    overlayTitleClass: "font-serif italic text-2xl sm:text-4xl text-white leading-tight mb-3",
+    overlaySubtitleClass: "text-rose-200 uppercase tracking-widest text-[10px] sm:text-xs font-bold mb-4",
+    overlayDescClass: "text-stone-200 text-xs sm:text-sm leading-relaxed mb-6 max-w-xl mx-auto",
+  };
+
+  const fashionAboutTheme = {
+    containerClass: "px-4 sm:px-8 py-12 sm:py-20 border-t border-stone-200 bg-stone-100/60 max-w-6xl mx-auto",
+    titleClass: "font-serif italic text-xl sm:text-3xl text-stone-900 leading-snug mb-3",
+    descClass: "text-stone-600 text-xs sm:text-sm leading-relaxed whitespace-pre-line font-sans",
+    badgeClass: "font-serif italic text-rose-900 text-xs uppercase tracking-widest inline-block mb-2",
+    imageContainerClass: "rounded-2xl overflow-hidden aspect-[4/5] shadow-md max-h-80 w-full",
+    cardClass: "bg-white border border-stone-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-4",
+    bannerOverlayBg: "bg-stone-950/75",
+    bannerTitleClass: "font-serif italic text-2xl sm:text-4xl text-white leading-snug mb-3",
+    bannerDescClass: "text-stone-200 text-xs sm:text-sm leading-relaxed max-w-2xl mx-auto whitespace-pre-line font-sans",
+  };
 
   const activeServices = (services || []).filter((s) => s && s.isActive !== false);
   const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
@@ -29,58 +69,31 @@ export default function FashionTheme({
     .filter(Boolean);
   const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
 
-  const navItems = [
-    { label: "Home", href: "#home" },
-    { label: "About Us", href: "#about" },
-    { label: "Services", href: "#services" },
-    { label: "Products", href: "#products" },
-    { label: "Instagram", href: "#instagram" },
-    { label: "Gallery", href: "#gallery" },
-    { label: "Videos", href: "#videos" },
-    { label: "Reviews", href: "#reviews" },
-    { label: "Contact", href: "#contact" },
-  ];
+  const navItems = getNavigationItems({
+    headerData,
+    activeServices,
+    activeProducts,
+    instagramData,
+    activePhotos,
+    activeVideos,
+    reviewsData,
+  });
 
   return (
     <div className="bg-stone-50 text-stone-900 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-stone-200 sm:rounded-xl shadow-sm relative">
       {/* 1. HEADER */}
-      <header className="border-b border-stone-200 px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between bg-stone-100 sticky top-0 z-30">
-        <div className="flex items-center gap-3 min-w-0">
-          {logo && <img src={logo} alt="" className="w-8 h-8 object-contain rounded-full shrink-0" />}
-          <span className="font-serif italic font-bold text-sm sm:text-base tracking-wide text-stone-900 truncate">{bizName}</span>
+      <header className="border-b border-stone-200 bg-stone-100 sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-5">
+          <HeaderSectionRenderer
+            style={headerData.style}
+            headerData={headerData}
+            business={business}
+            navItems={navItems}
+            isMobileMenuOpen={isMobileMenuOpen}
+            setIsMobileMenuOpen={setIsMobileMenuOpen}
+            themeStyle={fashionHeaderTheme}
+          />
         </div>
-
-        {headerData.showNavigation !== false && (
-          <>
-            {/* DESKTOP NAV */}
-            <nav className="hidden md:flex gap-6 font-serif italic text-xs text-stone-600">
-              {navItems.map((item) => (
-                <a key={item.href} href={item.href} className="hover:text-rose-950 transition">
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-
-            {/* MOBILE HAMBURGER BUTTON */}
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 rounded-full bg-white border border-stone-200 text-stone-800 hover:bg-stone-200 transition"
-              aria-label="Toggle Menu"
-            >
-              {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </>
-        )}
-
-        {headerData.ctaText && (
-          <a
-            href={headerData.ctaLink || "#"}
-            className="hidden sm:inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-stone-900 text-stone-100 text-[10px] uppercase font-bold tracking-widest rounded-full hover:bg-stone-800 transition shrink-0 ml-2"
-          >
-            {headerData.ctaText}
-          </a>
-        )}
       </header>
 
       {/* MOBILE HAMBURGER NAV OVERLAY (FASHION THEME) */}
@@ -95,7 +108,7 @@ export default function FashionTheme({
           <nav className="flex flex-col space-y-3 font-serif italic text-sm">
             {navItems.map((item) => (
               <a
-                key={item.href}
+                key={item.key || item.href}
                 href={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="text-stone-800 hover:text-rose-900 transition"
@@ -108,64 +121,21 @@ export default function FashionTheme({
       )}
 
       {/* 2. HERO */}
-      <section id="home" className="px-4 sm:px-6 py-12 sm:py-16 text-center max-w-3xl mx-auto">
-        {heroData.title && (
-          <h1 className="font-serif italic text-2xl sm:text-4xl text-stone-900 leading-tight mb-3">
-            {heroData.title}
-          </h1>
-        )}
-        {heroData.subtitle && (
-          <p className="text-stone-500 uppercase tracking-widest text-[10px] sm:text-xs font-bold mb-4">
-            {heroData.subtitle}
-          </p>
-        )}
-        {heroData.description && (
-          <p className="text-stone-600 text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-6">
-            {heroData.description}
-          </p>
-        )}
-        {heroImg && (
-          <div className="mb-6 rounded-2xl overflow-hidden max-h-72 sm:max-h-96 w-full shadow-md">
-            <img src={heroImg} alt="" className="w-full h-full object-cover" />
-          </div>
-        )}
-        {heroData.buttonText && (
-          <a
-            href={heroData.buttonLink || "#"}
-            className="inline-block px-6 sm:px-7 py-2.5 sm:py-3 bg-rose-950 text-rose-50 text-[10px] uppercase tracking-widest font-bold rounded-full shadow"
-          >
-            {heroData.buttonText}
-          </a>
-        )}
-      </section>
+      <HeroSectionRenderer
+        style={heroData.style}
+        heroData={heroData}
+        heroImg={heroImg}
+        themeStyle={fashionHeroTheme}
+      />
 
-      {/* 3. ABOUT US (FASHION EDITORIAL DESIGN) */}
-      {(aboutData.title || aboutData.description || aboutImg) && (
-        <section id="about" className="px-4 sm:px-8 py-12 sm:py-20 border-t border-stone-200 bg-stone-100/60 max-w-5xl mx-auto">
-          <div className="bg-white border border-stone-200 rounded-3xl p-6 sm:p-10 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            {aboutImg && (
-              <div className="md:col-span-5">
-                <div className="rounded-2xl overflow-hidden aspect-[4/5] shadow-md max-h-80 w-full">
-                  <img src={aboutImg} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-500" />
-                </div>
-              </div>
-            )}
-            <div className={aboutImg ? "md:col-span-7 space-y-4" : "md:col-span-12 space-y-4 text-center max-w-3xl mx-auto"}>
-              <span className="font-serif italic text-rose-900 text-xs uppercase tracking-widest">
-                — Brand Journal & Philosophy
-              </span>
-              <h2 className="font-serif italic text-xl sm:text-3xl text-stone-900 leading-snug">
-                {aboutData.title || `About ${bizName}`}
-              </h2>
-              {aboutData.description && (
-                <p className="text-stone-600 text-xs sm:text-sm leading-relaxed whitespace-pre-line font-sans">
-                  {aboutData.description}
-                </p>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* 3. ABOUT US */}
+      <AboutSectionRenderer
+        style={aboutData.style}
+        aboutData={aboutData}
+        aboutImg={aboutImg}
+        bizName={bizName}
+        themeStyle={fashionAboutTheme}
+      />
 
       {/* 4. SERVICES / PRODUCTS */}
       {(activeServices.length > 0 || activeProducts.length > 0) && (
@@ -175,7 +145,7 @@ export default function FashionTheme({
               Curated Lookbook
             </h2>
             {activeServices.length > 0 && (
-              <div id="services">
+              <div id="services" className="scroll-mt-20">
                 <h3 className="font-serif italic text-xs sm:text-sm text-stone-800 mb-4 pb-2 border-b border-stone-200">
                   Services
                 </h3>
@@ -194,7 +164,7 @@ export default function FashionTheme({
               </div>
             )}
             {activeProducts.length > 0 && (
-              <div id="products">
+              <div id="products" className="scroll-mt-20">
                 <h3 className="font-serif italic text-xs sm:text-sm text-stone-800 mb-4 pb-2 border-b border-stone-200">
                   Products
                 </h3>
@@ -218,7 +188,7 @@ export default function FashionTheme({
 
       {/* 5. INSTAGRAM */}
       {instagramData.enabled !== false && instagramData.username && (
-        <section id="instagram" className="px-4 sm:px-6 py-8 sm:py-12 border-t border-stone-200 text-center bg-rose-50/50 max-w-4xl mx-auto">
+        <section id="instagram" className="scroll-mt-20 px-4 sm:px-6 py-8 sm:py-12 border-t border-stone-200 text-center bg-rose-50/50 max-w-4xl mx-auto">
           <p className="font-serif italic text-base text-stone-900 mb-1">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
@@ -235,7 +205,7 @@ export default function FashionTheme({
 
       {/* 6. PHOTOS */}
       {activePhotos.length > 0 && (
-        <section id="gallery" className="px-4 sm:px-8 py-10 sm:py-16 border-t border-stone-200 max-w-6xl mx-auto">
+        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-t border-stone-200 max-w-6xl mx-auto">
           <h2 className="font-serif italic text-sm sm:text-base text-stone-800 text-center mb-6 sm:mb-10">
             Editorial Gallery
           </h2>
@@ -251,7 +221,7 @@ export default function FashionTheme({
 
       {/* 7. YOUTUBE VIDEOS */}
       {activeVideos.length > 0 && (
-        <section id="videos" className="px-4 sm:px-8 py-10 sm:py-16 border-t border-stone-200 max-w-6xl mx-auto">
+        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-t border-stone-200 max-w-6xl mx-auto">
           <h2 className="font-serif italic text-sm sm:text-base text-stone-800 text-center mb-6 sm:mb-10">
             Runway & Behind The Scenes
           </h2>
@@ -279,7 +249,7 @@ export default function FashionTheme({
 
       {/* 8. GOOGLE REVIEWS */}
       {reviewsData.enabled !== false && (reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) && (
-        <section id="reviews" className="px-4 sm:px-6 py-8 sm:py-12 border-t border-stone-200 text-center max-w-4xl mx-auto">
+        <section id="reviews" className="scroll-mt-20 px-4 sm:px-6 py-8 sm:py-12 border-t border-stone-200 text-center max-w-4xl mx-auto">
           <h2 className="font-serif italic text-sm sm:text-base text-stone-800 mb-3">Customer Stories</h2>
           <a
             href={reviewsData.googleReviewUrl || reviewsData.googleMapsUrl}
@@ -293,7 +263,7 @@ export default function FashionTheme({
       )}
 
       {/* 9. FOOTER */}
-      <footer id="contact" className="px-4 sm:px-8 py-10 sm:py-16 bg-stone-900 text-stone-100 text-center space-y-3">
+      <footer id="contact" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 bg-stone-900 text-stone-100 text-center space-y-3">
         <p className="font-serif italic text-base">{bizName}</p>
         {footerData.description && <p className="text-stone-400 text-xs max-w-md mx-auto">{footerData.description}</p>}
         <div className="text-[11px] text-stone-300 space-y-1">

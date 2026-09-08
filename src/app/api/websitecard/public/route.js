@@ -22,6 +22,16 @@ export async function loadPublicWebsiteData(slug) {
       logoUrl: businesses.logoUrl,
       phone: businesses.businessPhone,
       email: businesses.emailAddress,
+      businessPhone: businesses.businessPhone,
+      emailAddress: businesses.emailAddress,
+      shippingAddress: businesses.shippingAddress,
+      city: businesses.city,
+      state: businesses.state,
+      shippingPincode: businesses.shippingPincode,
+      instagramUrl: businesses.instagramUrl,
+      facebookUrl: businesses.facebookUrl,
+      googleMapsUrl: businesses.googleMapsUrl,
+      googleReviewUrl: businesses.googleReviewUrl,
     })
     .from(businesses)
     .where(eq(businesses.slug, slug))
@@ -37,6 +47,16 @@ export async function loadPublicWebsiteData(slug) {
         logoUrl: businesses.logoUrl,
         phone: businesses.businessPhone,
         email: businesses.emailAddress,
+        businessPhone: businesses.businessPhone,
+        emailAddress: businesses.emailAddress,
+        shippingAddress: businesses.shippingAddress,
+        city: businesses.city,
+        state: businesses.state,
+        shippingPincode: businesses.shippingPincode,
+        instagramUrl: businesses.instagramUrl,
+        facebookUrl: businesses.facebookUrl,
+        googleMapsUrl: businesses.googleMapsUrl,
+        googleReviewUrl: businesses.googleReviewUrl,
       })
       .from(businesses)
       .where(eq(businesses.id, Number(slug)))
