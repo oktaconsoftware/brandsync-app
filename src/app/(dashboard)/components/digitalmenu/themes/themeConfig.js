@@ -421,6 +421,7 @@ export const THEMES = {
     id: "theme13",
     name: "Hand-Drawn Bistro",
     preview: "/menu-themes/theme13.png",
+    objectPosition: "bottom",
     fontFamilyHeader: "'Playfair Display', Georgia, serif",
     fontFamilyBody: "'Inter', sans-serif",
     fontFamilyPrice: "'Inter', sans-serif",
