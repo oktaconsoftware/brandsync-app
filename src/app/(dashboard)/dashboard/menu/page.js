@@ -280,6 +280,38 @@ export default function MenuBuilder() {
       const { jsPDF } = await import("jspdf");
       const htmlToImage = await import("html-to-image");
 
+      // Pre-convert all background and logo images to Base64 data URLs
+      // Fixes iOS Safari / WebKit issue where multi-page background images fail to render
+      const allImgs = Array.from(document.querySelectorAll(".a4-page img"));
+      const originalSrcs = allImgs.map((img) => ({ img, src: img.src }));
+
+      for (const item of originalSrcs) {
+        const { img, src } = item;
+        if (src && !src.startsWith("data:")) {
+          try {
+            const res = await fetch(src, { mode: "cors", cache: "force-cache" });
+            const blob = await res.blob();
+            const base64Data = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result);
+              reader.onerror = () => resolve(null);
+              reader.readAsDataURL(blob);
+            });
+            if (base64Data) {
+              img.src = base64Data;
+              if (img.decode) {
+                await img.decode().catch(() => {});
+              }
+            }
+          } catch (e) {
+            console.warn("Could not pre-convert image to Base64:", src, e);
+          }
+        }
+      }
+
+      // Small pause to let Safari WebKit render Base64 bitmap data
+      await new Promise((resolve) => setTimeout(resolve, 150));
+
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
@@ -315,12 +347,12 @@ export default function MenuBuilder() {
             wrapper.style.overflow = "visible";
           }
 
-          await new Promise((resolve) => setTimeout(resolve, 80));
+          await new Promise((resolve) => setTimeout(resolve, 100));
 
           imgData = await htmlToImage.toJpeg(el, {
             backgroundColor: "#ffffff",
-            pixelRatio: 1.4,
-            quality: 0.75,
+            pixelRatio: 1.5,
+            quality: 0.85,
             width: 680,
             height: 962,
             cacheBust: false,
@@ -346,8 +378,36 @@ export default function MenuBuilder() {
         pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
       }
 
+      // Restore original img sources
+      for (const item of originalSrcs) {
+        if (item.img && item.src) {
+          item.img.src = item.src;
+        }
+      }
+
       const cleanName = (businessName || "Menu").replace(/\s+/g, "-");
       const fileName = `${cleanName}-Menu.pdf`;
+
+      // On iOS / Mobile devices, use Web Share API if supported for seamless PDF saving/sharing
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (isMobile) {
+        try {
+          const blob = pdf.output("blob");
+          const file = new File([blob], fileName, { type: "application/pdf" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: fileName,
+            });
+            setSaveStatus({ type: "success", message: "PDF menu ready!" });
+            setTimeout(() => setSaveStatus(null), 3500);
+            return;
+          }
+        } catch (shareErr) {
+          // User dismissed native share modal or share API unsupported, fall back to pdf.save()
+        }
+      }
+
       pdf.save(fileName);
       setSaveStatus({ type: "success", message: "PDF downloaded successfully!" });
       setTimeout(() => setSaveStatus(null), 3500);
@@ -440,37 +500,54 @@ export default function MenuBuilder() {
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-2 sm:gap-2.5">
           {/* AUTOSAVE LIVE STATUS BADGE */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200">
+          <div className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 min-w-0">
             {saving ? (
               <>
-                <Loader2 size={13} className="animate-spin text-blue-600" />
-                <span className="text-slate-600">Saving...</span>
+                <Loader2 size={13} className="animate-spin text-blue-600 shrink-0" />
+                <span className="text-slate-600 truncate">Saving...</span>
               </>
             ) : (
               <>
-                <Check size={13} className="text-emerald-600" strokeWidth={2.5} />
-                <span className="text-slate-600">Autosaved</span>
+                <Check size={13} className="text-emerald-600 shrink-0" strokeWidth={2.5} />
+                <span className="text-slate-600 truncate">
+                  <span className="sm:hidden">Saved</span>
+                  <span className="hidden sm:inline">Autosaved</span>
+                </span>
               </>
             )}
           </div>
 
+          {/* QR CODE & STANDEE BUTTON */}
           <button
             onClick={() => setShowQrModal(true)}
-            className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm cursor-pointer"
+            className="flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-2.5 sm:px-3.5 py-2 rounded-xl sm:rounded-lg transition shadow-xs cursor-pointer active:scale-95 min-w-0"
           >
-            <QrCode size={15} />
-            QR Code &amp; Standee
+            <QrCode size={15} className="shrink-0" />
+            <span className="truncate">
+              <span className="sm:hidden">QR Standee</span>
+              <span className="hidden sm:inline">QR Code &amp; Standee</span>
+            </span>
           </button>
 
+          {/* DOWNLOAD PDF BUTTON */}
           <button
             onClick={handleDownloadPdf}
             disabled={downloading}
-            className="flex items-center gap-1.5 border border-slate-200 text-slate-700 bg-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer"
+            className="flex items-center justify-center gap-1.5 border border-slate-200 text-slate-700 bg-white text-xs font-medium px-2.5 sm:px-3.5 py-2 rounded-xl sm:rounded-lg hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer active:scale-95 min-w-0"
           >
-            <Download size={15} />
-            {downloading ? "Generating PDF..." : "Download PDF"}
+            <Download size={15} className="shrink-0" />
+            <span className="truncate">
+              {downloading ? (
+                <span>Generating...</span>
+              ) : (
+                <>
+                  <span className="sm:hidden">PDF</span>
+                  <span className="hidden sm:inline">Download PDF</span>
+                </>
+              )}
+            </span>
           </button>
         </div>
       </div>

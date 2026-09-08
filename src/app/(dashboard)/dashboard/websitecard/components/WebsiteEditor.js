@@ -22,7 +22,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import { uploadWebsiteImage } from "../utils/imageCompressor";
+import { deleteWebsiteImage, uploadWebsiteImage } from "../utils/imageCompressor";
 import { formatPrice } from "../themes/helpers";
 
 /* =========================================================
@@ -64,6 +64,100 @@ const THEMES = [
 /* =========================================================
    UI FORM COMPONENTS
 ========================================================= */
+
+export function StyleSelector({ label, selectedStyle, onSelectStyle, options }) {
+  return (
+    <div>
+      <label className="block text-[10px] uppercase tracking-wider font-black text-slate-400 mb-2">
+        {label}
+      </label>
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+        {options.map((opt) => {
+          const isSelected = (selectedStyle || "style1") === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => onSelectStyle(opt.id)}
+              className={`p-1.5 rounded-xl border text-center transition flex flex-col items-center justify-between min-h-[72px] ${isSelected
+                ? "border-[#3956BC] bg-blue-50/80 ring-2 ring-[#3956BC]/20 text-[#3956BC]"
+                : "border-slate-200 bg-white hover:border-slate-300 text-slate-600"
+                }`}
+            >
+              <div className="w-full h-7 bg-slate-100 rounded-lg p-1 flex items-center justify-center relative overflow-hidden border border-slate-200/60">
+                {opt.iconType === "left-text" && (
+                  <div className="w-full flex gap-1 items-center">
+                    <div className="w-1/2 space-y-0.5">
+                      <div className="h-1 bg-slate-400 rounded w-full" />
+                      <div className="h-0.5 bg-slate-300 rounded w-2/3" />
+                    </div>
+                    <div className="w-1/2 h-4 bg-[#3956BC]/40 rounded" />
+                  </div>
+                )}
+                {opt.iconType === "left-image" && (
+                  <div className="w-full flex gap-1 items-center">
+                    <div className="w-1/2 h-4 bg-[#3956BC]/40 rounded" />
+                    <div className="w-1/2 space-y-0.5">
+                      <div className="h-1 bg-slate-400 rounded w-full" />
+                      <div className="h-0.5 bg-slate-300 rounded w-2/3" />
+                    </div>
+                  </div>
+                )}
+                {opt.iconType === "centered" && (
+                  <div className="w-full flex flex-col items-center gap-0.5">
+                    <div className="w-2/3 h-2.5 bg-[#3956BC]/40 rounded" />
+                    <div className="h-1 bg-slate-400 rounded w-3/4" />
+                  </div>
+                )}
+                {opt.iconType === "full-bg" && (
+                  <div className="w-full h-full bg-[#3956BC]/30 rounded flex items-center justify-center">
+                    <div className="h-1 bg-white rounded w-2/3" />
+                  </div>
+                )}
+                {opt.iconType === "split-card" && (
+                  <div className="w-full h-full relative flex items-center justify-center">
+                    <div className="absolute inset-0 bg-slate-300/60 rounded" />
+                    <div className="relative z-10 w-3/4 h-4 bg-white border border-[#3956BC] rounded p-0.5">
+                      <div className="h-0.5 bg-[#3956BC] rounded w-1/2" />
+                    </div>
+                  </div>
+                )}
+              </div>
+              <span className="text-[9px] font-bold tracking-tight truncate w-full mt-1">
+                {opt.name}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const HERO_LAYOUT_OPTIONS = [
+  { id: "style1", name: "Style 1", iconType: "left-text" },
+  { id: "style2", name: "Style 2", iconType: "left-image" },
+  { id: "style3", name: "Style 3", iconType: "centered" },
+  { id: "style4", name: "Style 4", iconType: "full-bg" },
+  { id: "style5", name: "Style 5", iconType: "split-card" },
+];
+
+const ABOUT_LAYOUT_OPTIONS = [
+  { id: "style1", name: "Style 1", iconType: "left-text" },
+  { id: "style2", name: "Style 2", iconType: "left-image" },
+  { id: "style3", name: "Style 3", iconType: "centered" },
+  { id: "style4", name: "Style 4", iconType: "full-bg" },
+  { id: "style5", name: "Style 5", iconType: "split-card" },
+];
+
+const HEADER_LAYOUT_OPTIONS = [
+  { id: "style1", name: "Classic", iconType: "left-text" },
+  { id: "style2", name: "Centered", iconType: "centered" },
+  { id: "style3", name: "Brand + CTA", iconType: "left-text" },
+  { id: "style4", name: "Minimal", iconType: "left-text" },
+  { id: "style5", name: "Premium Pill", iconType: "split-card" },
+  { id: "style6", name: "Centered Split", iconType: "centered" },
+];
 
 export function Input({ label, value, onChange, placeholder = "", type = "text" }) {
   return (
@@ -131,14 +225,12 @@ export function Toggle({ label, value, onChange }) {
     >
       <span className="text-xs font-bold text-slate-700">{label}</span>
       <span
-        className={`relative inline-block w-10 h-5 rounded-full transition ${
-          value ? "bg-emerald-500" : "bg-slate-300"
-        }`}
+        className={`relative inline-block w-10 h-5 rounded-full transition ${value ? "bg-emerald-500" : "bg-slate-300"
+          }`}
       >
         <span
-          className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${
-            value ? "left-5" : "left-0.5"
-          }`}
+          className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${value ? "left-5" : "left-0.5"
+            }`}
         />
       </span>
     </button>
@@ -147,6 +239,7 @@ export function Toggle({ label, value, onChange }) {
 
 export function SingleImageUploader({ label, value, onChange, folder = "general" }) {
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const handleFile = async (file) => {
     if (!file) return;
@@ -154,16 +247,40 @@ export function SingleImageUploader({ label, value, onChange, folder = "general"
       toast.error("Please select a valid image file");
       return;
     }
+    const oldUrl = value;
     setUploading(true);
     const toastId = toast.loading("Compressing & uploading image...");
     try {
       const { url } = await uploadWebsiteImage(file, folder);
       onChange(url);
       toast.success("Image uploaded (~50 KB WebP)! ✨", { id: toastId });
+
+      if (oldUrl) {
+        try {
+          await deleteWebsiteImage(oldUrl);
+        } catch (delErr) {
+          console.warn("Could not delete old R2 image on replace:", delErr);
+        }
+      }
     } catch (err) {
       toast.error(err.message || "Failed to upload image", { id: toastId });
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleRemove = async () => {
+    if (!value) return;
+    setDeleting(true);
+    const toastId = toast.loading("Deleting image from Cloudflare R2...");
+    try {
+      await deleteWebsiteImage(value);
+      onChange("");
+      toast.success("Image permanently deleted from R2! 🗑️", { id: toastId });
+    } catch (err) {
+      toast.error(err.message || "Failed to delete image from R2", { id: toastId });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -174,44 +291,61 @@ export function SingleImageUploader({ label, value, onChange, folder = "general"
           {label}
         </label>
       )}
-      <div className="flex gap-3 items-center">
-        <label className="w-20 h-20 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0 hover:border-[#3956BC] transition relative">
-          {value ? (
+      {value ? (
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 bg-slate-50 border border-slate-200 p-2.5 rounded-2xl">
+          <div className="w-16 h-16 rounded-xl border border-slate-200 overflow-hidden bg-white shrink-0 shadow-xs">
             <img src={value} alt="" className="w-full h-full object-cover" />
-          ) : uploading ? (
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs hover:bg-slate-100 cursor-pointer transition">
+              {uploading ? (
+                <Loader2 size={13} className="animate-spin text-[#3956BC]" />
+              ) : (
+                <ImagePlus size={13} className="text-[#3956BC]" />
+              )}
+              <span>{uploading ? "Uploading..." : "Change Image"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={uploading || deleting}
+                onChange={(e) => handleFile(e.target.files?.[0])}
+              />
+            </label>
+            <button
+              type="button"
+              disabled={deleting || uploading}
+              onClick={handleRemove}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold rounded-xl shadow-2xs hover:bg-rose-100 transition disabled:opacity-50"
+            >
+              {deleting ? (
+                <Loader2 size={13} className="animate-spin text-rose-600" />
+              ) : (
+                <Trash2 size={13} className="text-rose-500" />
+              )}
+              <span>{deleting ? "Deleting..." : "Remove Image"}</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <label className="w-full h-16 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 flex items-center justify-center gap-2 cursor-pointer hover:border-[#3956BC] hover:bg-blue-50/30 transition text-slate-500 p-3">
+          {uploading ? (
             <Loader2 size={18} className="animate-spin text-[#3956BC]" />
           ) : (
             <>
-              <ImagePlus size={20} className="text-slate-400" />
-              <span className="text-[9px] font-bold text-slate-400 mt-1">
-                Upload
-              </span>
+              <ImagePlus size={18} className="text-[#3956BC]" />
+              <span className="text-xs font-bold text-slate-700">Upload Image</span>
             </>
           )}
           <input
             type="file"
             accept="image/*"
             className="hidden"
+            disabled={uploading}
             onChange={(e) => handleFile(e.target.files?.[0])}
           />
         </label>
-        <div className="flex-1 space-y-1.5">
-          <Input
-            value={value}
-            onChange={onChange}
-            placeholder="Or paste image URL (https://...)"
-          />
-          {value && (
-            <button
-              type="button"
-              onClick={() => onChange("")}
-              className="text-[10px] text-rose-500 font-bold hover:underline"
-            >
-              Remove Image
-            </button>
-          )}
-        </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -362,6 +496,8 @@ export default function WebsiteEditor({
   setHeroData,
   aboutData,
   setAboutData,
+  businessType = "Service Based",
+  limits = { products: 0, services: 20 },
   servicesList,
   productsList,
   setItemModal,
@@ -383,6 +519,42 @@ export default function WebsiteEditor({
   footerData,
   setFooterData,
 }) {
+  const serviceLimit = limits?.services ?? 20;
+  const productLimit = limits?.products ?? 0;
+  const isServiceAllowed = serviceLimit > 0 || servicesList.length > 0;
+  const isProductAllowed = productLimit > 0 || productsList.length > 0;
+
+  const handleAddServiceClick = () => {
+    if (serviceLimit <= 0) {
+      toast.error("Services are not allowed for your business type");
+      return;
+    }
+    if (servicesList.length >= serviceLimit) {
+      toast.error(`Maximum ${serviceLimit} services allowed for your business type`);
+      return;
+    }
+    setItemModal({ type: "service", item: null });
+  };
+
+  const handleAddProductClick = () => {
+    if (productLimit <= 0) {
+      toast.error("Products are not allowed for your business type");
+      return;
+    }
+    if (productsList.length >= productLimit) {
+      toast.error(`Maximum ${productLimit} products allowed for your business type`);
+      return;
+    }
+    setItemModal({ type: "product", item: null });
+  };
+
+  const offeringsTabLabel =
+    productLimit > 0 && serviceLimit === 0
+      ? "Products"
+      : serviceLimit > 0 && productLimit === 0
+        ? "Services"
+        : "Services & Products";
+
   return (
     <div className="space-y-6">
       {/* SECTION SELECTION TABS */}
@@ -392,7 +564,7 @@ export default function WebsiteEditor({
           { id: "header", label: "Header", icon: Globe },
           { id: "hero", label: "Hero", icon: Zap },
           { id: "about", label: "About Us", icon: Info },
-          { id: "offerings", label: "Services & Products", icon: ShoppingBag },
+          { id: "offerings", label: offeringsTabLabel, icon: ShoppingBag },
           { id: "instagram", label: "Instagram", icon: Instagram },
           { id: "photos", label: "Photos", icon: ImagePlus },
           { id: "videos", label: "YouTube", icon: Youtube },
@@ -405,11 +577,10 @@ export default function WebsiteEditor({
             <button
               key={tab.id}
               onClick={() => setActiveSection(tab.id)}
-              className={`px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition ${
-                isActive
-                  ? "bg-[#3956BC] text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
+              className={`px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition ${isActive
+                ? "bg-[#3956BC] text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100"
+                }`}
             >
               <Icon size={14} />
               <span>{tab.label}</span>
@@ -431,11 +602,10 @@ export default function WebsiteEditor({
                 <div
                   key={t.id}
                   onClick={() => setTheme(t.id)}
-                  className={`p-4 rounded-xl border cursor-pointer transition flex items-center justify-between ${
-                    isSelected
-                      ? "border-[#3956BC] bg-blue-50/50 shadow-sm"
-                      : "border-slate-200 bg-white hover:border-slate-300"
-                  }`}
+                  className={`p-4 rounded-xl border cursor-pointer transition flex items-center justify-between ${isSelected
+                    ? "border-[#3956BC] bg-blue-50/50 shadow-sm"
+                    : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
                 >
                   <div className="flex items-center gap-3">
                     <span className="text-xl">{t.emoji}</span>
@@ -458,7 +628,13 @@ export default function WebsiteEditor({
 
       {/* 2. HEADER SECTION */}
       {activeSection === "header" && (
-        <SectionCard title="Header Section Configuration" description="Configure navigation logo and header CTA button">
+        <SectionCard title="Header Section Configuration" description="Select header layout style, logo, menu items & CTA button">
+          <StyleSelector
+            label="Header Layout Style"
+            selectedStyle={headerData.style || "style1"}
+            onSelectStyle={(st) => setHeaderData((c) => ({ ...c, style: st }))}
+            options={HEADER_LAYOUT_OPTIONS}
+          />
           <SingleImageUploader
             label="Business Logo"
             value={headerData.logo}
@@ -476,6 +652,88 @@ export default function WebsiteEditor({
             value={headerData.showNavigation}
             onChange={(val) => setHeaderData((c) => ({ ...c, showNavigation: val }))}
           />
+
+          {headerData.showNavigation !== false && (
+            <div className="pt-3 border-t border-slate-100 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="block text-[10px] uppercase tracking-wider font-black text-slate-400">
+                  Navigation Menu Management
+                </label>
+                <span className="text-[10px] font-bold text-slate-400">
+                  Enable or disable menu items
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
+                {[
+                  { key: "home", label: "Home" },
+                  { key: "about", label: "About Us" },
+                  { key: "products", label: "Products", disabled: !isProductAllowed, note: !isProductAllowed ? "(Not allowed for business)" : "" },
+                  { key: "services", label: "Services", disabled: !isServiceAllowed, note: !isServiceAllowed ? "(Not allowed for business)" : "" },
+                  { key: "instagram", label: "Instagram" },
+                  { key: "photos", label: "Photos" },
+                  { key: "youtube", label: "YouTube" },
+                  { key: "reviews", label: "Reviews" },
+                  { key: "contact", label: "Contact" },
+                ].map((item) => {
+                  const menuItems = headerData.menuItems || {};
+                  const isChecked = menuItems[item.key] ?? true;
+
+                  const handleMenuItemToggle = (newVal) => {
+                    setHeaderData((prev) => ({
+                      ...prev,
+                      menuItems: {
+                        ...(prev.menuItems || {
+                          home: true,
+                          about: true,
+                          products: true,
+                          services: true,
+                          instagram: true,
+                          photos: true,
+                          youtube: true,
+                          reviews: true,
+                          contact: true,
+                        }),
+                        [item.key]: newVal,
+                      },
+                    }));
+                  };
+
+                  return (
+                    <div
+                      key={item.key}
+                      className={`flex items-center justify-between px-3 py-2 bg-white rounded-lg border border-slate-200/80 shadow-2xs ${
+                        item.disabled ? "opacity-60" : ""
+                      }`}
+                    >
+                      <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        {item.label}
+                        {item.note && <span className="text-[10px] text-slate-400 font-normal">{item.note}</span>}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={item.disabled}
+                        onClick={() => handleMenuItemToggle(!isChecked)}
+                        className="relative inline-block w-8 h-4 rounded-full transition"
+                      >
+                        <span
+                          className={`absolute inset-0 rounded-full transition-colors ${
+                            isChecked && !item.disabled ? "bg-emerald-500" : "bg-slate-300"
+                          }`}
+                        />
+                        <span
+                          className={`absolute top-0.5 w-3 h-3 bg-white rounded-full shadow transition-all ${
+                            isChecked && !item.disabled ? "left-[17px]" : "left-0.5"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <Input
               label="CTA Button Text"
@@ -496,6 +754,12 @@ export default function WebsiteEditor({
       {/* 3. HERO SECTION */}
       {activeSection === "hero" && (
         <SectionCard title="Hero Section Configuration" description="Main banner title, subtitle, description & hero image">
+          <StyleSelector
+            label="Hero Layout / Select Style"
+            selectedStyle={heroData.style || "style1"}
+            onSelectStyle={(st) => setHeroData((c) => ({ ...c, style: st }))}
+            options={HERO_LAYOUT_OPTIONS}
+          />
           <Input
             label="Hero Title"
             value={heroData.title}
@@ -544,6 +808,12 @@ export default function WebsiteEditor({
           title="About Us Section Configuration"
           description="Manage About Us section title, detailed story, and featured image"
         >
+          <StyleSelector
+            label="About Us Layout / Select Style"
+            selectedStyle={aboutData?.style || "style1"}
+            onSelectStyle={(st) => setAboutData((c) => ({ ...c, style: st }))}
+            options={ABOUT_LAYOUT_OPTIONS}
+          />
           <Input
             label="About Us Title"
             value={aboutData?.title}
@@ -566,104 +836,114 @@ export default function WebsiteEditor({
         </SectionCard>
       )}
 
-      {/* 4. SERVICES / PRODUCTS SECTION */}
+      {/* 5. SERVICES / PRODUCTS SECTION */}
       {activeSection === "offerings" && (
         <div className="space-y-6">
           {/* SERVICES LIST */}
-          <SectionCard
-            title="Services"
-            description="Manage active services offered by your business"
-            action={
-              <button
-                onClick={() => setItemModal({ type: "service", item: null })}
-                className="px-3 py-1.5 rounded-lg bg-[#3956BC] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-blue-700 transition"
-              >
-                <Plus size={14} /> Add Service
-              </button>
-            }
-          >
-            {servicesList.length === 0 ? (
-              <p className="text-xs text-slate-400 italic py-2 text-center">No services added yet.</p>
-            ) : (
-              <div className="space-y-2">
-                {servicesList.map((s) => (
-                  <div key={s.id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between bg-slate-50/50">
-                    <div className="flex items-center gap-3">
-                      {s.imageUrl && <img src={s.imageUrl} alt="" className="w-10 h-10 object-cover rounded-lg" />}
-                      <div>
-                        <p className="text-xs font-bold text-slate-800">{s.title}</p>
-                        {s.price && <p className="text-[10px] text-[#3956BC] font-bold">{formatPrice(s.price)}</p>}
+          {isServiceAllowed && (
+            <SectionCard
+              title={`Services (${servicesList.length}/${serviceLimit})`}
+              description={`Manage services offered by your business (Max limit: ${serviceLimit})`}
+              action={
+                serviceLimit > 0 && (
+                  <button
+                    onClick={handleAddServiceClick}
+                    disabled={servicesList.length >= serviceLimit}
+                    className="px-3 py-1.5 rounded-lg bg-[#3956BC] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Plus size={14} /> Add Service
+                  </button>
+                )
+              }
+            >
+              {servicesList.length === 0 ? (
+                <p className="text-xs text-slate-400 italic py-2 text-center">No services added yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {servicesList.map((s) => (
+                    <div key={s.id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between bg-slate-50/50">
+                      <div className="flex items-center gap-3">
+                        {s.imageUrl && <img src={s.imageUrl} alt="" className="w-10 h-10 object-cover rounded-lg" />}
+                        <div>
+                          <p className="text-xs font-bold text-slate-800">{s.title}</p>
+                          {s.price && <p className="text-[10px] text-[#3956BC] font-bold">{formatPrice(s.price)}</p>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setItemModal({ type: "service", item: s })}
+                          className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition"
+                        >
+                          <Pencil size={14} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteItem(s.id, s.title)}
+                          className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition"
+                        >
+                          <Trash2 size={14} />
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setItemModal({ type: "service", item: s })}
-                        className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteItem(s.id, s.title)}
-                        className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </SectionCard>
+                  ))}
+                </div>
+              )}
+            </SectionCard>
+          )}
 
           {/* PRODUCTS LIST */}
-          <SectionCard
-            title="Products"
-            description="Manage products available on your website"
-            action={
-              <button
-                onClick={() => setItemModal({ type: "product", item: null })}
-                className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-slate-800 transition"
-              >
-                <Plus size={14} /> Add Product
-              </button>
-            }
-          >
-            {productsList.length === 0 ? (
-              <p className="text-xs text-slate-400 italic py-2 text-center">No products added yet.</p>
-            ) : (
-              <div className="space-y-2">
-                {productsList.map((p) => (
-                  <div key={p.id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between bg-slate-50/50">
-                    <div className="flex items-center gap-3">
-                      {p.imageUrl && <img src={p.imageUrl} alt="" className="w-10 h-10 object-cover rounded-lg" />}
-                      <div>
-                        <p className="text-xs font-bold text-slate-800">{p.title}</p>
-                        {p.price && <p className="text-[10px] text-slate-900 font-bold">{formatPrice(p.price)}</p>}
+          {isProductAllowed && (
+            <SectionCard
+              title={`Products (${productsList.length}/${productLimit})`}
+              description={`Manage products available on your website (Max limit: ${productLimit})`}
+              action={
+                productLimit > 0 && (
+                  <button
+                    onClick={handleAddProductClick}
+                    disabled={productsList.length >= productLimit}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Plus size={14} /> Add Product
+                  </button>
+                )
+              }
+            >
+              {productsList.length === 0 ? (
+                <p className="text-xs text-slate-400 italic py-2 text-center">No products added yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {productsList.map((p) => (
+                    <div key={p.id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between bg-slate-50/50">
+                      <div className="flex items-center gap-3">
+                        {p.imageUrl && <img src={p.imageUrl} alt="" className="w-10 h-10 object-cover rounded-lg" />}
+                        <div>
+                          <p className="text-xs font-bold text-slate-800">{p.title}</p>
+                          {p.price && <p className="text-[10px] text-slate-900 font-bold">{formatPrice(p.price)}</p>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setItemModal({ type: "product", item: p })}
+                          className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition"
+                        >
+                          <Pencil size={14} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteItem(p.id, p.title)}
+                          className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition"
+                        >
+                          <Trash2 size={14} />
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setItemModal({ type: "product", item: p })}
-                        className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteItem(p.id, p.title)}
-                        className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </SectionCard>
+                  ))}
+                </div>
+              )}
+            </SectionCard>
+          )}
         </div>
       )}
 
-      {/* 5. INSTAGRAM SECTION */}
+      {/* 6. INSTAGRAM SECTION */}
       {activeSection === "instagram" && (
         <SectionCard title="Instagram Section" description="Display your Instagram profile & username">
           <Toggle

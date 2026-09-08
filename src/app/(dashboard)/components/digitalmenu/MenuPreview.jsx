@@ -19,13 +19,12 @@ function paginateCategories(categories, styleVariant, layoutColumns = 2) {
       : styleVariant === "theme17"
       ? 21 // Top border + bottom terrace table
       : styleVariant === "theme12" ||
+        styleVariant === "theme13" ||
         styleVariant === "theme14" ||
         styleVariant === "theme18"
-      ? 23 // Bottom reserved for kitchen utensils / spices / waves
+      ? 23 // Bottom reserved for kitchen utensils / spices / bistro illustration / waves
       : styleVariant === "theme11"
       ? 25 // Left 62% reserved for text (croissants on right)
-      : styleVariant === "theme13"
-      ? 25 // Border frames
       : styleVariant === "lavender-elegance"
       ? 28 // Lavender elegance border frame padding
       : layoutColumns === 1
@@ -311,6 +310,7 @@ export default function MenuPreview({
                   className={`pointer-events-none absolute inset-0 z-0 h-full w-full object-cover ${
                     config.objectPosition === "bottom" ||
                     styleVariant === "theme12" ||
+                    styleVariant === "theme13" ||
                     styleVariant === "theme14" ||
                     styleVariant === "theme16" ||
                     styleVariant === "theme18"
@@ -321,6 +321,7 @@ export default function MenuPreview({
                     objectPosition:
                       config.objectPosition === "bottom" ||
                       styleVariant === "theme12" ||
+                      styleVariant === "theme13" ||
                       styleVariant === "theme14" ||
                       styleVariant === "theme16" ||
                       styleVariant === "theme18"
@@ -497,7 +498,7 @@ export default function MenuPreview({
                       : styleVariant === "theme12"
                       ? "px-8 py-6 pb-32"
                       : styleVariant === "theme13"
-                      ? "px-10 py-10"
+                      ? "px-10 py-6 pb-36"
                       : styleVariant === "theme14"
                       ? "px-10 py-8 pb-36"
                       : styleVariant === "theme16"

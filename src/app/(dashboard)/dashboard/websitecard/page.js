@@ -8,13 +8,15 @@ import PublishSection from "./components/PublishSection";
 import WebsiteEditor, { ItemModal } from "./components/WebsiteEditor";
 import WebsitePreview from "./components/WebsitePreview";
 import { deleteWebsiteImage, uploadWebsiteImage } from "./utils/imageCompressor";
-import { getYouTubeVideoId } from "./themes/helpers";
+import { DEFAULT_MENU_ITEMS, getYouTubeVideoId } from "./themes/helpers";
 
 export default function WebsiteCardDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [business, setBusiness] = useState(null);
+  const [businessType, setBusinessType] = useState("Service Based");
+  const [limits, setLimits] = useState({ products: 0, services: 20 });
 
   // INITIAL LOAD PROTECTION FLAG FOR AUTO-SAVE
   const [isInitialLoaded, setIsInitialLoaded] = useState(false);
@@ -25,11 +27,13 @@ export default function WebsiteCardDashboardPage() {
   const [status, setStatus] = useState("draft");
 
   const [headerData, setHeaderData] = useState({
+    style: "style1",
     logo: "",
     businessName: "",
     showNavigation: true,
     ctaText: "Contact Us",
     ctaLink: "",
+    menuItems: DEFAULT_MENU_ITEMS,
   });
 
   const [heroData, setHeroData] = useState({
@@ -105,73 +109,113 @@ export default function WebsiteCardDashboardPage() {
 
       setBusiness(data.business || null);
       setItems(data.items || []);
+      setBusinessType(data.businessType || data.business?.businessType || "Service Based");
+      setLimits(data.limits || { products: 0, services: 20 });
+
+      const b = data.business || {};
+      const defaultAddress = [b.shippingAddress, b.city, b.state, b.shippingPincode].filter(Boolean).join(", ");
 
       if (data.websiteCard) {
         const c = data.websiteCard;
         setTheme(c.theme || "modern");
         setStatus(c.status || "draft");
         setHeaderData({
-          logo: c.headerData?.logo || data.business?.logoUrl || "",
-          businessName: c.headerData?.businessName || data.business?.businessName || "",
+          style: c.headerData?.style || "style1",
+          logo: c.headerData?.logo !== undefined ? (c.headerData?.logo || c.headerData?.logoUrl || "") : (b.logoUrl || ""),
+          businessName: c.headerData?.businessName || b.businessName || "",
           showNavigation: c.headerData?.showNavigation !== false,
           ctaText: c.headerData?.ctaText || "Contact Us",
           ctaLink: c.headerData?.ctaLink || "",
+          menuItems: c.headerData?.menuItems ? { ...DEFAULT_MENU_ITEMS, ...c.headerData.menuItems } : DEFAULT_MENU_ITEMS,
         });
         setHeroData({
-          title: c.heroData?.title || data.business?.businessName || "Welcome to Our Business",
+          style: c.heroData?.style || "style1",
+          title: c.heroData?.title || b.businessName || "Welcome to Our Business",
           subtitle: c.heroData?.subtitle || "Quality Products & Services",
-          description: c.heroData?.description || data.business?.description || "",
-          image: c.heroData?.image || "",
+          description: c.heroData?.description || b.description || "",
+          image: c.heroData?.image !== undefined ? (c.heroData?.image || c.heroData?.imageUrl || "") : (b.logoUrl || ""),
           buttonText: c.heroData?.buttonText || "Get in Touch",
           buttonLink: c.heroData?.buttonLink || "",
         });
         setAboutData({
-          title: c.aboutData?.title || `About ${data.business?.businessName || "Us"}`,
-          description: c.aboutData?.description || data.business?.description || "",
-          imageUrl: c.aboutData?.imageUrl || c.aboutData?.image || "",
+          style: c.aboutData?.style || "style1",
+          title: c.aboutData?.title || (b.businessName ? `About ${b.businessName}` : "About Us"),
+          description: c.aboutData?.description || b.description || "",
+          imageUrl: c.aboutData?.imageUrl !== undefined ? (c.aboutData?.imageUrl || c.aboutData?.image || "") : (b.logoUrl || ""),
         });
         setInstagramData({
           enabled: c.instagramData?.enabled !== false,
           username: c.instagramData?.username || "",
-          profileUrl: c.instagramData?.profileUrl || "",
+          profileUrl: c.instagramData?.profileUrl || b.instagramUrl || "",
         });
-        setPhotosData(Array.isArray(c.photosData) ? c.photosData : []);
+        
+        const initialPhotos = Array.isArray(c.photosData) ? c.photosData : [];
+        setPhotosData(initialPhotos);
         setVideosData(Array.isArray(c.videosData) ? c.videosData : []);
+        
         setReviewsData({
           enabled: c.reviewsData?.enabled !== false,
-          googleReviewUrl: c.reviewsData?.googleReviewUrl || "",
-          googleMapsUrl: c.reviewsData?.googleMapsUrl || "",
+          googleReviewUrl: c.reviewsData?.googleReviewUrl || b.googleReviewUrl || "",
+          googleMapsUrl: c.reviewsData?.googleMapsUrl || b.googleMapsUrl || "",
         });
         setFooterData({
-          description: c.footerData?.description || data.business?.description || "",
-          phone: c.footerData?.phone || "",
-          email: c.footerData?.email || "",
-          address: c.footerData?.address || "",
-          instagram: c.footerData?.instagram || "",
-          facebook: c.footerData?.facebook || "",
+          description: c.footerData?.description || b.description || "",
+          phone: c.footerData?.phone || b.businessPhone || "",
+          email: c.footerData?.email || b.emailAddress || "",
+          address: c.footerData?.address || defaultAddress || "",
+          instagram: c.footerData?.instagram || b.instagramUrl || "",
+          facebook: c.footerData?.facebook || b.facebookUrl || "",
           linkedin: c.footerData?.linkedin || "",
           youtube: c.footerData?.youtube || "",
         });
       } else {
-        setHeaderData((h) => ({
-          ...h,
-          businessName: data.business?.businessName || "",
-          logo: data.business?.logoUrl || "",
-        }));
-        setHeroData((hr) => ({
-          ...hr,
-          title: data.business?.businessName || "Welcome",
-          description: data.business?.description || "",
-        }));
-        setAboutData({
-          title: `About ${data.business?.businessName || "Us"}`,
-          description: data.business?.description || "",
-          imageUrl: "",
+        // Initial Website Builder Creation with Business Table Defaults
+        setHeaderData({
+          style: "style1",
+          logo: b.logoUrl || "",
+          businessName: b.businessName || "",
+          showNavigation: true,
+          ctaText: "Contact Us",
+          ctaLink: "",
+          menuItems: DEFAULT_MENU_ITEMS,
         });
-        setFooterData((f) => ({
-          ...f,
-          description: data.business?.description || "",
-        }));
+        setHeroData({
+          style: "style1",
+          title: b.businessName || "Welcome to Our Business",
+          subtitle: "Quality Products & Services",
+          description: b.description || "",
+          image: b.logoUrl || "",
+          buttonText: "Get in Touch",
+          buttonLink: "",
+        });
+        setAboutData({
+          style: "style1",
+          title: b.businessName ? `About ${b.businessName}` : "About Us",
+          description: b.description || "",
+          imageUrl: b.logoUrl || "",
+        });
+        setInstagramData({
+          enabled: true,
+          username: "",
+          profileUrl: b.instagramUrl || "",
+        });
+        setPhotosData(b.logoUrl ? [{ id: "default-logo-1", url: b.logoUrl, alt: b.businessName || "Business Logo", sortOrder: 1 }] : []);
+        setVideosData([]);
+        setReviewsData({
+          enabled: true,
+          googleReviewUrl: b.googleReviewUrl || "",
+          googleMapsUrl: b.googleMapsUrl || "",
+        });
+        setFooterData({
+          description: b.description || "",
+          phone: b.businessPhone || "",
+          email: b.emailAddress || "",
+          address: defaultAddress || "",
+          instagram: b.instagramUrl || "",
+          facebook: b.facebookUrl || "",
+          linkedin: "",
+          youtube: "",
+        });
       }
     } catch (err) {
       toast.error(err.message || "Could not fetch website data");
@@ -350,9 +394,18 @@ export default function WebsiteCardDashboardPage() {
   const handleDeleteItem = async (id, title) => {
     if (!window.confirm(`Delete "${title}"?`)) return;
     try {
+      const itemToDelete = servicesList.find((s) => s.id === id) || productsList.find((p) => p.id === id);
       const res = await fetch(`/api/websitecard/items?id=${id}`, { method: "DELETE" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to delete item");
+
+      if (itemToDelete?.imageUrl) {
+        try {
+          await deleteWebsiteImage(itemToDelete.imageUrl);
+        } catch (r2Err) {
+          console.warn("Could not delete item image from R2:", r2Err);
+        }
+      }
 
       toast.success("Item deleted");
       await loadData();
@@ -395,9 +448,18 @@ export default function WebsiteCardDashboardPage() {
   };
 
   const handleRemovePhoto = async (photo) => {
-    setPhotosData((prev) => prev.filter((p) => p.id !== photo.id));
-    if (photo.key) {
-      await deleteWebsiteImage(photo.key);
+    const photoKeyOrUrl = photo.key || photo.url;
+    if (!photoKeyOrUrl) {
+      setPhotosData((prev) => prev.filter((p) => p.id !== photo.id));
+      return;
+    }
+    const toastId = toast.loading("Deleting gallery photo from Cloudflare R2...");
+    try {
+      await deleteWebsiteImage(photoKeyOrUrl);
+      setPhotosData((prev) => prev.filter((p) => p.id !== photo.id));
+      toast.success("Gallery photo deleted from R2! 🗑️", { id: toastId });
+    } catch (err) {
+      toast.error(err.message || "Failed to delete photo from R2", { id: toastId });
     }
   };
 
@@ -469,7 +531,6 @@ export default function WebsiteCardDashboardPage() {
       />
 
       {/* MAIN TWO COLUMN LAYOUT: EDITOR (LEFT) + LIVE PREVIEW (RIGHT) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: CONSOLIDATED SINGLE WEBSITE EDITOR */}
         <div className="lg:col-span-6">
           <WebsiteEditor
@@ -483,6 +544,8 @@ export default function WebsiteCardDashboardPage() {
             setHeroData={setHeroData}
             aboutData={aboutData}
             setAboutData={setAboutData}
+            businessType={businessType}
+            limits={limits}
             servicesList={servicesList}
             productsList={productsList}
             setItemModal={setItemModal}
@@ -505,9 +568,7 @@ export default function WebsiteCardDashboardPage() {
             setFooterData={setFooterData}
           />
         </div>
-
-        {/* RIGHT COLUMN: LIVE PREVIEW */}
-        <div className="lg:col-span-6 sticky top-6">
+      <div className="lg:col-span-6 sticky top-6">
           <div className="bg-slate-900 rounded-2xl p-3 mb-3 flex items-center justify-between text-white text-xs font-bold">
             <div className="flex items-center gap-2">
               <Eye size={15} className="text-emerald-400" />
@@ -535,7 +596,6 @@ export default function WebsiteCardDashboardPage() {
             />
           </div>
         </div>
-      </div>
     </div>
   );
 }
