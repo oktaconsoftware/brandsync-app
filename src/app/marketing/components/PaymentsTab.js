@@ -248,7 +248,7 @@ export default function PaymentsTab({
                           : "bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200"
                       }`}
                     >
-                      <Coins size={13} /> Pay UPI Payout.
+                      <Coins size={13} /> Pay UPI Payout
                     </button>
                   </div>
                 );
