@@ -304,7 +304,7 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { db } from "@/db";
 import { users, marketers } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc ,inArray  } from "drizzle-orm";
 import { auth } from "@/auth";
 
 /* =========================================================================
@@ -1166,167 +1166,164 @@ export async function PUT(
    DELETE - MARKETING DIRECTOR
 ========================================================================= */
 
-export async function DELETE(
-  request
-) {
-  const session =
-    await auth();
+export async function DELETE(request) {
+  const session = await auth();
 
-  if (
-    !session ||
-    session.user?.role !== "admin"
-  ) {
+  if (!session || session.user.role !== "admin") {
     return NextResponse.json(
-      {
-        message:
-          "Unauthorized",
-      },
-      {
-        status: 403,
-      }
+      { message: "Unauthorized" },
+      { status: 403 }
     );
   }
 
   try {
-    const {
-      searchParams,
-    } = new URL(
-      request.url
-    );
-
-    const id =
-      searchParams.get("id");
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
 
     if (!id) {
       return NextResponse.json(
-        {
-          message:
-            "Marketer ID is required.",
-        },
-        {
-          status: 400,
-        }
+        { message: "Marketer ID is required." },
+        { status: 400 }
       );
     }
 
-    const [director] =
-      await db
-        .select({
-          id:
-            marketers.id,
-
-          userId:
-            marketers.userId,
-
-          role:
-            marketers.role,
-        })
-        .from(marketers)
-        .where(
-          eq(
-            marketers.id,
-            id
-          )
-        );
+    /*
+     * ------------------------------------------------------------
+     * 1. Get the MD
+     * ------------------------------------------------------------
+     */
+    const [director] = await db
+      .select({
+        id: marketers.id,
+        userId: marketers.userId,
+        role: marketers.role,
+      })
+      .from(marketers)
+      .where(eq(marketers.id, id))
+      .limit(1);
 
     if (!director) {
       return NextResponse.json(
-        {
-          message:
-            "Marketer not found.",
-        },
-        {
-          status: 404,
-        }
+        { message: "Marketing Director not found." },
+        { status: 404 }
       );
     }
 
-    if (
-      director.role !==
-      "mdirector"
-    ) {
+    if (director.role !== "mdirector") {
       return NextResponse.json(
         {
           message:
             "Only Marketing Directors can be deleted from this section.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
     /*
-     * Do not allow deleting an MD
-     * while team members still belong
-     * under that MD.
+     * ------------------------------------------------------------
+     * 2. Get ALL marketers in this MD hierarchy
+     * ------------------------------------------------------------
      */
-    const children =
-      await db
-        .select({
-          id:
-            marketers.id,
-        })
-        .from(marketers)
-        .where(
-          eq(
-            marketers.parentId,
-            id
-          )
-        );
+    const allMarketers = await db
+      .select({
+        id: marketers.id,
+        userId: marketers.userId,
+        parentId: marketers.parentId,
+        role: marketers.role,
+      })
+      .from(marketers);
 
-    if (
-      children.length > 0
-    ) {
-      return NextResponse.json(
-        {
-          message:
-            "Cannot delete Director. This Director has team members assigned to them.",
-        },
-        {
-          status: 400,
-        }
-      );
+    /*
+     * parentId -> children
+     */
+    const childrenByParent = new Map();
+
+    for (const marketer of allMarketers) {
+      const parentId = marketer.parentId || null;
+
+      if (!childrenByParent.has(parentId)) {
+        childrenByParent.set(parentId, []);
+      }
+
+      childrenByParent.get(parentId).push(marketer);
     }
 
-    await db.transaction(
-      async (tx) => {
+    /*
+     * Recursively collect MM + ME
+     */
+    const teamMembers = [];
+
+    const collectTeam = (parentId) => {
+      const children = childrenByParent.get(parentId) || [];
+
+      for (const child of children) {
+        teamMembers.push(child);
+        collectTeam(child.id);
+      }
+    };
+
+    collectTeam(id);
+
+    /*
+     * ------------------------------------------------------------
+     * 3. Build marketer IDs + user IDs BEFORE deletion
+     * ------------------------------------------------------------
+     */
+
+    const marketerIds = [
+      director.id,
+      ...teamMembers.map((member) => member.id),
+    ];
+
+    const userIds = [
+      director.userId,
+      ...teamMembers.map((member) => member.userId),
+    ].filter(Boolean);
+
+    console.log("BRANDSYNC MD DELETE", {
+      directorId: director.id,
+      marketerIds,
+      userIds,
+    });
+
+    /*
+     * ------------------------------------------------------------
+     * 4. Delete everything in one transaction
+     * ------------------------------------------------------------
+     */
+    await db.transaction(async (tx) => {
+      /*
+       * Delete marketer records first
+       */
+      if (marketerIds.length > 0) {
         await tx
           .delete(marketers)
-          .where(
-            eq(
-              marketers.id,
-              id
-            )
-          );
-
-        if (
-          director.userId
-        ) {
-          await tx
-            .delete(users)
-            .where(
-              eq(
-                users.id,
-                director.userId
-              )
-            );
-        }
+          .where(inArray(marketers.id, marketerIds));
       }
-    );
+
+      /*
+       * Then delete corresponding users
+       */
+      if (userIds.length > 0) {
+        await tx
+          .delete(users)
+          .where(inArray(users.id, userIds));
+      }
+    });
 
     return NextResponse.json(
       {
+        success: true,
         message:
-          "Marketing Director and user deleted successfully.",
+          "Marketing Director, complete team, and login accounts deleted successfully.",
+        deletedMarketers: marketerIds.length,
+        deletedUsers: userIds.length,
       },
-      {
-        status: 200,
-      }
+      { status: 200 }
     );
   } catch (error) {
     console.error(
-      "FAILED TO DELETE MARKETING DIRECTOR:",
+      "Failed to delete Marketing Director hierarchy:",
       error
     );
 
@@ -1334,11 +1331,9 @@ export async function DELETE(
       {
         message:
           error?.message ||
-          "Failed to delete Marketing Director.",
+          "Failed to delete Marketing Director hierarchy.",
       },
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }

@@ -1738,6 +1738,9 @@ const handleCashActivation = async () => {
                       <th className="px-5 py-4 text-[11px] uppercase tracking-wider text-slate-500">
                         Payment
                       </th>
+                      <th className="px-5 py-4 text-[11px] uppercase tracking-wider text-slate-500">
+  Marketing
+</th>
 
                       <th className="px-5 py-4 text-[11px] uppercase tracking-wider text-slate-500 text-right">
                         Actions
@@ -1850,6 +1853,47 @@ const handleCashActivation = async () => {
                               )}
                             </p>
                           </td>
+
+                          <td className="px-5 py-4">
+  {biz.marketingSource === "Referral" ? (
+    <>
+      <p className="text-sm font-semibold text-slate-800">
+        {biz.referralMarketer?.name || "Marketing"}
+      </p>
+
+      <p className="text-xs text-slate-500 mt-0.5">
+        Referral
+        {biz.referralMarketer?.role
+          ? ` · ${biz.referralMarketer.role}`
+          : ""}
+      </p>
+    </>
+  ) : biz.marketingSource === "Coupon" ? (
+    <>
+      <p className="text-sm font-semibold text-slate-800">
+        Direct
+      </p>
+
+      <p className="text-xs text-slate-500 mt-0.5">
+        Coupon: {biz.couponCode}
+      </p>
+
+      <p className="text-xs text-slate-500">
+        By {biz.couponMarketer || "Marketing"}
+      </p>
+    </>
+  ) : (
+    <>
+      <p className="text-sm font-semibold text-slate-800">
+        Direct
+      </p>
+
+      <p className="text-xs text-slate-500 mt-0.5">
+        No marketer assigned
+      </p>
+    </>
+  )}
+</td>
 
                           <td className="px-5 py-4">
                             <div
@@ -4004,7 +4048,7 @@ function ActionButton({
       type="button"
       title={title}
       onClick={onClick}
-      className={`p-2 rounded-lg transition-colors ${
+      className={`p-0 rounded-lg transition-colors ${
         danger
           ? "text-slate-400 hover:text-red-600 hover:bg-red-50"
           : "text-slate-400 hover:text-blue-600 hover:bg-blue-50"
