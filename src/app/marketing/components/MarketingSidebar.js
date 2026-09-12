@@ -32,26 +32,14 @@ export default function MarketingSidebar({
       <div className="min-h-0 flex flex-col">
         {/* BRAND */}
         <div className="p-5 lg:p-6 border-b border-slate-800 flex items-center gap-3">
-          <img
-            src="/apple-touch-icon.png"
-            alt="BrandSync"
-            className="w-10 h-10 rounded-xl object-contain shrink-0 border border-slate-700 bg-slate-800"
-          />
+         
 
           <div className="min-w-0">
-            <h1 className="text-lg lg:text-xl font-semibold text-white tracking-wide leading-tight truncate">
-              BrandSync
-            </h1>
-
-            <span className="text-[10px] lg:text-xs text-blue-400 font-semibold uppercase tracking-wider block mt-0.5 truncate">
-              {isDirector
-                ? "Marketing Director"
-                : marketerRole === "m_manager"
-                  ? "Marketing Manager"
-                  : marketerRole === "m_executive"
-                    ? "Marketing Executive"
-                    : "Marketing"}
-            </span>
+           <img
+              src="/blackbglog.png"
+              alt="BrandSync"
+              className="w-auto h-10 object-contain shrink-0"
+            />
           </div>
         </div>
 

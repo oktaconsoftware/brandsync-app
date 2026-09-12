@@ -15,7 +15,9 @@ import {
 export default function UserMenu({
   email,
   avatar,
+  businessLogo,
   role = "user",
+  marketer,
 }) {
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -26,6 +28,7 @@ export default function UserMenu({
   // =========================================================
   // Close when clicking outside
   // =========================================================
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -52,6 +55,7 @@ export default function UserMenu({
   // =========================================================
   // Escape key
   // =========================================================
+
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -76,6 +80,7 @@ export default function UserMenu({
   // =========================================================
   // Logout
   // =========================================================
+
   const handleLogout = async () => {
     if (loggingOut) return;
 
@@ -83,75 +88,141 @@ export default function UserMenu({
 
     try {
       if (typeof window !== "undefined") {
-        // Clear application data
         localStorage.clear();
         sessionStorage.clear();
 
-        // Clear frontend-accessible cookies
-        document.cookie.split(";").forEach((cookie) => {
-          const eqPos = cookie.indexOf("=");
+        document.cookie
+          .split(";")
+          .forEach((cookie) => {
+            const eqPos =
+              cookie.indexOf("=");
 
-          const name =
-            eqPos > -1
-              ? cookie.substring(0, eqPos).trim()
-              : cookie.trim();
+            const name =
+              eqPos > -1
+                ? cookie
+                    .substring(
+                      0,
+                      eqPos
+                    )
+                    .trim()
+                : cookie.trim();
 
-          if (name) {
-            document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;`;
-          }
-        });
+            if (name) {
+              document.cookie =
+                `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;`;
+            }
+          });
       }
 
-      // NextAuth clears the secure HTTP-only session
       await signOut({
         callbackUrl: "/",
       });
     } catch (error) {
-      console.error("LOGOUT_ERROR:", error);
+      console.error(
+        "LOGOUT_ERROR:",
+        error
+      );
+
       setLoggingOut(false);
     }
   };
 
   // =========================================================
-  // Roles
+  // Normalize role
   // =========================================================
-  const normalizedRole = String(role || "user").toLowerCase();
+
+  const normalizedRole = String(
+    role || "user"
+  )
+    .trim()
+    .toLowerCase();
+
+  // =========================================================
+  // Role detection
+  // =========================================================
 
   const isAdmin =
-    normalizedRole ===
-      String(
-        process.env.NEXT_PUBLIC_ADMIN_ROLE || "admin"
-      ).toLowerCase() ||
     normalizedRole === "admin";
 
+  /*
+   * Marketing accounts:
+   *
+   * MD:
+   * users.role = "marketing"
+   *
+   * MM:
+   * users.role = "m_manager"
+   *
+   * We also support "mdirector" in case the
+   * marketer role is passed directly to this component.
+   */
   const isMarketing =
-    normalizedRole === "marketing";
+    normalizedRole === "marketing" ||
+    normalizedRole === "mdirector" ||
+    normalizedRole === "m_manager";
+
+  const isMarketingDirector =
+    normalizedRole === "marketing" ||
+    normalizedRole === "mdirector";
+
+  const isMarketingManager =
+    normalizedRole === "m_manager";
 
   const displayRole = isAdmin
     ? "Admin"
-    : isMarketing
-      ? "Marketing"
-      : "Owner";
+    : isMarketingDirector
+      ? "Marketing Director"
+      : isMarketingManager
+        ? "Marketing Manager"
+        : "Owner";
 
   // =========================================================
   // User information
   // =========================================================
-  const safeEmail = email || "User";
+
+  const safeEmail =
+    email || "User";
 
   const emailName =
-    safeEmail.split("@")[0] || "User";
+    safeEmail.split("@")[0] ||
+    "User";
 
   const fallbackAvatar =
     `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
       safeEmail
     )}&backgroundColor=2563eb`;
 
-  const imageSrc =
-    avatar || fallbackAvatar;
+ const imageSrc =
+  isMarketing
+    ? marketer?.profilePicture ||
+      marketer?.image ||
+      avatar ||
+      fallbackAvatar
+    : businessLogo ||
+      avatar ||
+      fallbackAvatar;
+
+  // =========================================================
+  // Role-based destination
+  // =========================================================
+
+  const dashboardHref = isAdmin
+    ? "/admin"
+    : isMarketing
+      ? "/marketing"
+      : "/dashboard";
+
+  const dashboardLabel = isAdmin
+    ? "Admin panel"
+    : isMarketing
+      ? "Marketing Dashboard"
+      : "Dashboard";
 
   // =========================================================
   // Render
   // =========================================================
+  
+
   return (
     <div
       ref={menuRef}
@@ -160,12 +231,17 @@ export default function UserMenu({
       {/* =====================================================
           TRIGGER
       ====================================================== */}
+
       <button
         ref={buttonRef}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() =>
+          setOpen(
+            (current) => !current
+          )
+        }
         className={`group flex min-h-[44px] items-center gap-2 rounded-full border p-1 pl-1 pr-2.5 transition-all duration-200 active:scale-[0.98] sm:pr-3 ${
           open
             ? "border-white/20 bg-white/[0.08] shadow-lg shadow-black/10"
@@ -173,6 +249,7 @@ export default function UserMenu({
         }`}
       >
         {/* Avatar */}
+
         <div className="relative shrink-0">
           <img
             src={imageSrc}
@@ -184,6 +261,7 @@ export default function UserMenu({
         </div>
 
         {/* Name */}
+
         <div className="hidden min-w-0 text-left sm:block">
           <p className="max-w-[110px] truncate text-[11px] font-semibold text-slate-200 md:max-w-[140px] md:text-xs">
             {emailName}
@@ -207,12 +285,14 @@ export default function UserMenu({
       {/* =====================================================
           DROPDOWN
       ====================================================== */}
+
       {open && (
         <div
           role="menu"
           className="absolute right-0 z-[100] mt-2 w-[min(300px,calc(100vw-2rem))] origin-top-right rounded-2xl border border-white/10 bg-[#06152a]/95 p-1.5 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.75)] backdrop-blur-2xl"
         >
           {/* User info */}
+
           <div className="rounded-xl border border-white/5 bg-white/[0.045] p-3">
             <div className="flex items-start gap-3">
               <img
@@ -239,42 +319,68 @@ export default function UserMenu({
             </div>
           </div>
 
-          {/* Menu items */}
+          {/* =================================================
+              MENU
+          ================================================== */}
+
           <div className="mt-1.5 space-y-0.5">
             {isAdmin ? (
               <MenuLink
                 href="/admin"
-                icon={<Shield size={15} />}
+                icon={
+                  <Shield size={15} />
+                }
                 label="Admin panel"
-                onClick={() => setOpen(false)}
+                onClick={() =>
+                  setOpen(false)
+                }
               />
             ) : isMarketing ? (
               <MenuLink
-                href="/marketing-dashboard"
-                icon={<Megaphone size={15} />}
-                label="Marketing hub"
-                onClick={() => setOpen(false)}
+                href="/marketing"
+                icon={
+                  <Megaphone size={15} />
+                }
+                label="Marketing Dashboard"
+                onClick={() =>
+                  setOpen(false)
+                }
               />
             ) : (
               <>
                 <MenuLink
                   href="/dashboard"
-                  icon={<LayoutDashboard size={15} />}
+                  icon={
+                    <LayoutDashboard
+                      size={15}
+                    />
+                  }
                   label="Dashboard"
-                  onClick={() => setOpen(false)}
+                  onClick={() =>
+                    setOpen(false)
+                  }
                 />
 
                 <MenuLink
                   href="/dashboard/settings"
-                  icon={<Settings size={15} />}
+                  icon={
+                    <Settings
+                      size={15}
+                    />
+                  }
                   label="Account settings"
-                  onClick={() => setOpen(false)}
+                  onClick={() =>
+                    setOpen(false)
+                  }
                 />
               </>
             )}
           </div>
 
-          {/* Logout */}
+          {/* =================================================
+              LOGOUT
+          ================================================== */}
+
           <div className="mt-1.5 border-t border-white/10 pt-1.5">
             <button
               type="button"

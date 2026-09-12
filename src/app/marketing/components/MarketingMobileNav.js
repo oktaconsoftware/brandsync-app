@@ -68,7 +68,7 @@ export default function MarketingMobileNav({
         mx-auto
         w-[calc(100%-24px)]
         max-w-xl
-        rounded-2xl
+        rounded-full
         border
         border-white/10
         bg-slate-950/95
@@ -87,77 +87,74 @@ export default function MarketingMobileNav({
 
           return (
             <button
-              key={item.id}
-              type="button"
-              onClick={() => handleItemClick(item)}
-              aria-label={item.ariaLabel}
-              aria-current={
-                isActive ? "page" : undefined
-              }
-              className="
-                relative
-                min-w-0
-                h-14
-                rounded-xl
-                flex
-                flex-col
-                items-center
-                justify-center
-                gap-0.5
-                cursor-pointer
-                touch-manipulation
-                focus:outline-none
-                focus-visible:ring-2
-                focus-visible:ring-white/50
-                transition-all
-                duration-200
-                active:scale-95
-              "
-            >
-              <span
-                className={`
-                  absolute
-                  inset-x-2
-                  top-1.5
-                  bottom-1.5
-                  rounded-xl
-                  transition-all
-                  duration-200
-                  ${
-                    isActive
-                      ? "bg-white"
-                      : "bg-transparent"
-                  }
-                `}
-              />
+  key={item.id}
+  type="button"
+  onClick={() => handleItemClick(item)}
+  aria-label={item.ariaLabel}
+  aria-current={isActive ? "page" : undefined}
+  className="
+    relative
+    min-w-0
+    h-18
+    rounded-full
+    flex
+    flex-col
+    items-center
+    justify-center
+    gap-0.5
+    cursor-pointer
+    touch-manipulation
+    focus:outline-none
+    focus-visible:ring-2
+    focus-visible:ring-white/50
+    transition-all
+    duration-200
+    active:scale-95
+  "
+>
+  <span
+    className={`
+      absolute
+      inset-x-1.5
+      inset-y-1
+      rounded-full
+      transition-all
+      duration-200
+      ${
+        isActive
+          ? "bg-white"
+          : "bg-transparent"
+      }
+    `}
+  />
 
-              <span className="relative z-10 flex flex-col items-center justify-center gap-1">
-                <Icon
-                  size={20}
-                  strokeWidth={isActive ? 2.3 : 2}
-                  className={
-                    isActive
-                      ? "text-slate-900"
-                      : "text-slate-400"
-                  }
-                />
+  <span className="relative z-10 flex flex-col items-center justify-center gap-1">
+    <Icon
+      size={20}
+      strokeWidth={isActive ? 2.3 : 2}
+      className={
+        isActive
+          ? "text-slate-900"
+          : "text-slate-400"
+      }
+    />
 
-                <span
-                  className={`
-                    text-[10px]
-                    leading-none
-                    font-semibold
-                    ${
-                      isActive
-                        ? "text-slate-900"
-                        : "text-slate-400"
-                    }
-                  `}
-                >
-                  {item.label}
-                </span>
-              </span>
-            </button>
+    <span
+      className={`
+        text-[10px]
+        leading-none
+        font-semibold
+        ${
+          isActive
+            ? "text-slate-900"
+            : "text-slate-400"
+        }
+      `}
+    >
+      {item.label}
+    </span>
+  </span>
+</button>
           );
         })}
       </div>

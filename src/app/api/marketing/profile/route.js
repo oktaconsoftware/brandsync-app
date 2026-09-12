@@ -13,7 +13,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2 MB
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024 * 1024;
 
 const ALLOWED_IMAGE_TYPES = {
   "image/jpeg": "jpg",

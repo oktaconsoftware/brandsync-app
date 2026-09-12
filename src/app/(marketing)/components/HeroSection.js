@@ -885,7 +885,7 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE } },
 };
 
-export default function HeroSection({ user }) {
+export default function HeroSection({ user, marketer, business }) {
   const industries = [
     { name: "Restaurants", emoji: "🍽️" },
     { name: "Retail Stores", emoji: "🛍️" },
@@ -985,11 +985,12 @@ export default function HeroSection({ user }) {
       </Link>
     </>
   ) : (
-    <UserMenu
-      email={user.email}
-      avatar={user.image}
-      role={role}
-    />
+   <UserMenu
+  email={user?.email}
+  avatar={user?.image}
+  businessLogo={business?.logoUrl}
+  role={user?.role}
+/>
   )}
 </div>
 

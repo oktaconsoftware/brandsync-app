@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
 import toast, { Toaster } from "react-hot-toast";
-
+import imageCompression from "browser-image-compression";
 import MemberIdCard from "./components/MemberIdCard";
 import MarketingSidebar from "./components/MarketingSidebar";
 import MarketingMobileNav from "./components/MarketingMobileNav";
@@ -806,33 +806,71 @@ const getBusinessCommission = (
     }, 150);
   };
 
-  const handleProfilePictureChange = (
-    event
-  ) => {
-    const file =
-      event.target.files?.[0];
 
-    if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
+const handleProfilePictureChange = async (event) => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  try {
+    toast.loading("Optimizing profile picture...", {
+      id: "profile-image-compression",
+    });
+
+    const options = {
+      maxSizeMB: 0.05, // approximately 50 KB
+      maxWidthOrHeight: 800,
+      useWebWorker: true,
+      fileType: "image/webp",
+      initialQuality: 0.75,
+    };
+
+    let compressedFile = await imageCompression(file, options);
+
+    // Make sure it is actually below 50 KB.
+    if (compressedFile.size > 50 * 1024) {
+      compressedFile = await imageCompression(file, {
+        maxSizeMB: 0.045,
+        maxWidthOrHeight: 600,
+        useWebWorker: true,
+        fileType: "image/webp",
+        initialQuality: 0.55,
+      });
+    }
+
+    if (compressedFile.size > 50 * 1024) {
       toast.error(
-        "Profile picture must be less than 2MB."
+        "Could not optimize this image below 50KB.",
+        {
+          id: "profile-image-compression",
+        }
       );
       return;
     }
 
-    const reader =
-      new FileReader();
+    const reader = new FileReader();
 
     reader.onloadend = () => {
       setProfileForm((previous) => ({
         ...previous,
         image: reader.result,
       }));
+
+      toast.success("Profile picture optimized", {
+        id: "profile-image-compression",
+      });
     };
 
-    reader.readAsDataURL(file);
-  };
+    reader.readAsDataURL(compressedFile);
+  } catch (error) {
+    console.error("PROFILE IMAGE COMPRESSION ERROR:", error);
+
+    toast.error("Failed to optimize profile picture", {
+      id: "profile-image-compression",
+    });
+  }
+};
 
   const handleProfileUpdate = async (
     event
