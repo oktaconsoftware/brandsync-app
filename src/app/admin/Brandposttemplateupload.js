@@ -30,6 +30,11 @@ const CATEGORY_OPTIONS = [
     value: "Festival",
     templateType: "festival",
   },
+    {
+    label: "Motivational",
+    value: "Motivational",
+    templateType: "motivational",
+  },
   {
     label: "Business",
     value: "Business",
