@@ -714,72 +714,6 @@ export const ecommerceOrderItems = pgTable(
   }
 );
 
-export const ecommerceCarts = pgTable(
-  "ecommerce_carts",
-  {
-    id: integer("id")
-      .primaryKey()
-      .generatedByDefaultAsIdentity(),
-
-    businessId: integer("business_id")
-      .references(() => businesses.id, {
-        onDelete: "cascade",
-      })
-      .notNull(),
-
-    cartToken: varchar(
-      "cart_token",
-      {
-        length: 255,
-      }
-    ).notNull(),
-
-    customerName: varchar(
-      "customer_name",
-      {
-        length: 255,
-      }
-    ),
-
-    customerPhone: varchar(
-      "customer_phone",
-      {
-        length: 30,
-      }
-    ),
-
-    customerAddress: text(
-      "customer_address"
-    ),
-
-    items: jsonb("items")
-      .default([])
-      .notNull(),
-
-    status: varchar(
-      "status",
-      {
-        length: 30,
-      }
-    )
-      .default("active")
-      .notNull(),
-
-    createdAt: timestamp(
-      "created_at"
-    )
-      .defaultNow()
-      .notNull(),
-
-    updatedAt: timestamp(
-      "updated_at"
-    )
-      .defaultNow()
-      .notNull(),
-  }
-);
-
-
 // New support table
 
 export const support = pgTable("support", {
@@ -1271,4 +1205,72 @@ export const websiteItems = pgTable("website_items", {
     .defaultNow()
     .notNull(),
 });
+
+/* ================= E-COMMERCE CARTS ================= */
+
+export const ecommerceCarts = pgTable(
+  "ecommerce_carts",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    businessId: integer("business_id")
+      .references(() => businesses.id, {
+        onDelete: "cascade",
+      })
+      .notNull(),
+
+    cartToken: varchar(
+      "cart_token",
+      {
+        length: 255,
+      }
+    ).notNull(),
+
+    customerName: varchar(
+      "customer_name",
+      {
+        length: 255,
+      }
+    ),
+
+    customerPhone: varchar(
+      "customer_phone",
+      {
+        length: 30,
+      }
+    ),
+
+    customerAddress: text(
+      "customer_address"
+    ),
+
+    items: jsonb("items")
+      .default([])
+      .notNull(),
+
+    status: varchar(
+      "status",
+      {
+        length: 30,
+      }
+    )
+      .default("active")
+      .notNull(),
+
+    createdAt: timestamp(
+      "created_at"
+    )
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp(
+      "updated_at"
+    )
+      .defaultNow()
+      .notNull(),
+  }
+);
+
 
