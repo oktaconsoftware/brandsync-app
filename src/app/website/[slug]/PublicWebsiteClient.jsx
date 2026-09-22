@@ -2,6 +2,11 @@
 
 import { useMemo } from "react";
 import WebsitePreview from "@/app/(dashboard)/dashboard/websitecard/components/WebsitePreview";
+import { CartProvider } from "@/components/cart/CartContext";
+import AddToCartModal from "@/components/cart/AddToCartModal";
+import CartDrawer from "@/components/cart/CartDrawer";
+import FloatingCartButton from "@/components/cart/FloatingCartButton";
+import OrderSuccessModal from "@/components/cart/OrderSuccessModal";
 
 export default function PublicWebsiteClient({ business, websiteCard, items = [] }) {
   const theme = websiteCard?.theme || "modern";
@@ -18,21 +23,29 @@ export default function PublicWebsiteClient({ business, websiteCard, items = [] 
   const products = useMemo(() => (items || []).filter((i) => i.type === "product"), [items]);
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      <WebsitePreview
-        theme={theme}
-        headerData={headerData}
-        heroData={heroData}
-        aboutData={aboutData}
-        services={services}
-        products={products}
-        instagramData={instagramData}
-        photosData={photosData}
-        videosData={videosData}
-        reviewsData={reviewsData}
-        footerData={footerData}
-        business={business}
-      />
-    </div>
+    <CartProvider business={business} items={items}>
+      <div className="min-h-screen bg-slate-100 text-slate-900 relative">
+        <WebsitePreview
+          theme={theme}
+          headerData={headerData}
+          heroData={heroData}
+          aboutData={aboutData}
+          services={services}
+          products={products}
+          instagramData={instagramData}
+          photosData={photosData}
+          videosData={videosData}
+          reviewsData={reviewsData}
+          footerData={footerData}
+          business={business}
+        />
+
+        {/* E-Commerce Cart & WhatsApp Order Modals */}
+        <FloatingCartButton />
+        <AddToCartModal />
+        <CartDrawer />
+        <OrderSuccessModal />
+      </div>
+    </CartProvider>
   );
 }

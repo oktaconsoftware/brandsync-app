@@ -4,6 +4,7 @@ import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
+import OfferingCardRenderer from "./OfferingCardRenderer";
 
 export default function BoldTheme({
   headerData = {},
@@ -137,50 +138,55 @@ export default function BoldTheme({
         themeStyle={boldAboutTheme}
       />
 
-      {/* 4. SERVICES / PRODUCTS */}
-      {(activeServices.length > 0 || activeProducts.length > 0) && (
-        <section className="px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-800 bg-slate-900/50 max-w-6xl mx-auto">
-          <h2 className="text-xs uppercase font-black tracking-widest text-amber-400 text-center mb-8 sm:mb-12">
-            Services & Products
-          </h2>
-          {activeServices.length > 0 && (
-            <div id="services" className="scroll-mt-20 mb-10 sm:mb-12">
-              <h3 className="text-xs uppercase font-black tracking-wider text-slate-300 mb-4 pb-2 border-b border-slate-800">
-                Services
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-                {activeServices.map((item) => (
-                  <div key={item.id || item.title} className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-                    {item.imageUrl && <img src={item.imageUrl} alt="" className="w-full h-36 sm:h-44 object-cover rounded-lg" />}
-                    <div className="flex justify-between items-center">
-                      <span className="font-black text-white text-xs sm:text-sm">{item.title}</span>
-                      {item.price && <span className="px-2 py-1 bg-amber-400/10 text-amber-400 font-bold rounded">{formatPrice(item.price)}</span>}
-                    </div>
-                    {item.description && <p className="text-slate-400 text-[11px] sm:text-xs">{item.description}</p>}
-                  </div>
-                ))}
-              </div>
+      {/* 4. PRODUCTS SECTION (Independent Section) */}
+      {activeProducts.length > 0 && (
+        <section id="products" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-800 bg-slate-950/40">
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="text-center space-y-1">
+              <span className="text-amber-400 font-bold text-xs uppercase tracking-widest bg-amber-400/10 px-3.5 py-1 rounded-full border border-amber-400/20 inline-block">
+                Featured Products
+              </span>
+              <h2 className="text-xl sm:text-3xl font-bold text-white tracking-tight">
+                Our Products
+              </h2>
             </div>
-          )}
-          {activeProducts.length > 0 && (
-            <div id="products" className="scroll-mt-20">
-              <h3 className="text-xs uppercase font-black tracking-wider text-slate-300 mb-4 pb-2 border-b border-slate-800">
-                Products
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-                {activeProducts.map((item) => (
-                  <div key={item.id || item.title} className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-                    {item.imageUrl && <img src={item.imageUrl} alt="" className="w-full h-40 sm:h-48 object-cover rounded-lg" />}
-                    <div className="flex justify-between items-center">
-                      <span className="font-black text-white text-xs sm:text-sm">{item.title}</span>
-                      {item.price && <span className="px-2 py-1 bg-amber-400/10 text-amber-400 font-bold rounded">{formatPrice(item.price)}</span>}
-                    </div>
-                    {item.description && <p className="text-slate-400 text-[11px] sm:text-xs">{item.description}</p>}
-                  </div>
-                ))}
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              {activeProducts.map((item) => (
+                <OfferingCardRenderer
+                  key={item.id || item.title}
+                  item={item}
+                  type="product"
+                  theme="bold"
+                />
+              ))}
             </div>
-          )}
+          </div>
+        </section>
+      )}
+
+      {/* 5. SERVICES SECTION (Independent Section) */}
+      {activeServices.length > 0 && (
+        <section id="services" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-800 bg-slate-900/40">
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="text-center space-y-1">
+              <span className="text-amber-400 font-bold text-xs uppercase tracking-widest bg-amber-400/10 px-3.5 py-1 rounded-full border border-amber-400/20 inline-block">
+                Professional Services
+              </span>
+              <h2 className="text-xl sm:text-3xl font-bold text-white tracking-tight">
+                Services Offered
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              {activeServices.map((item) => (
+                <OfferingCardRenderer
+                  key={item.id || item.title}
+                  item={item}
+                  type="service"
+                  theme="bold"
+                />
+              ))}
+            </div>
+          </div>
         </section>
       )}
 

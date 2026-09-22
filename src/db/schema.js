@@ -676,8 +676,19 @@ export const ecommerceOrderItems = pgTable(
       )
       .notNull(),
 
+    itemType: varchar(
+      "item_type",
+      {
+        length: 30,
+      }
+    ).default("product"),
+
     productId: integer(
       "product_id"
+    ),
+
+    serviceId: integer(
+      "service_id"
     ),
 
     productName: varchar(
@@ -699,6 +710,71 @@ export const ecommerceOrderItems = pgTable(
     total: integer(
       "total"
     )
+      .notNull(),
+  }
+);
+
+export const ecommerceCarts = pgTable(
+  "ecommerce_carts",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    businessId: integer("business_id")
+      .references(() => businesses.id, {
+        onDelete: "cascade",
+      })
+      .notNull(),
+
+    cartToken: varchar(
+      "cart_token",
+      {
+        length: 255,
+      }
+    ).notNull(),
+
+    customerName: varchar(
+      "customer_name",
+      {
+        length: 255,
+      }
+    ),
+
+    customerPhone: varchar(
+      "customer_phone",
+      {
+        length: 30,
+      }
+    ),
+
+    customerAddress: text(
+      "customer_address"
+    ),
+
+    items: jsonb("items")
+      .default([])
+      .notNull(),
+
+    status: varchar(
+      "status",
+      {
+        length: 30,
+      }
+    )
+      .default("active")
+      .notNull(),
+
+    createdAt: timestamp(
+      "created_at"
+    )
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp(
+      "updated_at"
+    )
+      .defaultNow()
       .notNull(),
   }
 );

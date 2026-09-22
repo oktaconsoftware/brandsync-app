@@ -19,6 +19,7 @@ import {
   ecommerceStores,
   ecommerceOrders,
   ecommerceOrderItems,
+  ecommerceCarts,
   feedbackSubmissions,
   googleBusinessConnections,
   brandPosts,
@@ -137,6 +138,12 @@ export async function DELETE(request, { params }) {
         await tx
           .delete(ecommerceStores)
           .where(eq(ecommerceStores.businessId, businessId));
+      }
+
+      if (existingTables.has("ecommerce_carts")) {
+        await tx
+          .delete(ecommerceCarts)
+          .where(eq(ecommerceCarts.businessId, businessId));
       }
 
       // Step B: Digital Card Related Tables
