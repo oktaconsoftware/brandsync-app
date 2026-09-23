@@ -5,6 +5,7 @@ import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
+import ContactSectionRenderer from "./ContactSectionRenderer";
 
 export default function FashionTheme({
   headerData = {},
@@ -266,8 +267,15 @@ export default function FashionTheme({
         </section>
       )}
 
-      {/* 9. FOOTER */}
-      <footer id="contact" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 bg-stone-900 text-stone-100 text-center space-y-3">
+      {/* 9. CONTACT US */}
+      <ContactSectionRenderer
+        business={business}
+        footerData={footerData}
+        theme="fashion"
+      />
+
+      {/* 10. FOOTER */}
+      <footer className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 bg-stone-900 text-stone-100 text-center space-y-3">
         <p className="font-serif italic text-base">{bizName}</p>
         {footerData.description && <p className="text-stone-400 text-xs max-w-md mx-auto">{footerData.description}</p>}
         <div className="text-[11px] text-stone-300 space-y-1">

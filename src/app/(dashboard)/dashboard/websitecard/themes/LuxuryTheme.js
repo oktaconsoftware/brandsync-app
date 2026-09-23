@@ -5,6 +5,7 @@ import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
+import ContactSectionRenderer from "./ContactSectionRenderer";
 
 export default function LuxuryTheme({
   headerData = {},
@@ -267,8 +268,15 @@ export default function LuxuryTheme({
         </section>
       )}
 
-      {/* 9. FOOTER */}
-      <footer id="contact" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 bg-[#06080e] border-t border-emerald-900/30 text-center font-sans space-y-3">
+      {/* 9. CONTACT US */}
+      <ContactSectionRenderer
+        business={business}
+        footerData={footerData}
+        theme="luxury"
+      />
+
+      {/* 10. FOOTER */}
+      <footer className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 bg-[#06080e] border-t border-emerald-900/30 text-center font-sans space-y-3">
         <p className="font-serif text-sm tracking-widest text-emerald-400">{bizName}</p>
         {footerData.description && <p className="text-slate-400 text-xs max-w-md mx-auto">{footerData.description}</p>}
         <div className="text-[11px] text-slate-400 space-y-1">
