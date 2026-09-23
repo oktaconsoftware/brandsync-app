@@ -5,6 +5,7 @@ import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
+import ContactSectionRenderer from "./ContactSectionRenderer";
 
 export default function MinimalTheme({
   headerData = {},
@@ -264,8 +265,15 @@ export default function MinimalTheme({
         </section>
       )}
 
-      {/* 9. FOOTER */}
-      <footer id="contact" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 bg-slate-900 text-white text-center space-y-4">
+      {/* 9. CONTACT US */}
+      <ContactSectionRenderer
+        business={business}
+        footerData={footerData}
+        theme="minimal"
+      />
+
+      {/* 10. FOOTER */}
+      <footer className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 bg-slate-900 text-white text-center space-y-4">
         <p className="font-bold text-xs tracking-wider uppercase">{bizName}</p>
         {footerData.description && <p className="text-slate-400 text-[11px] sm:text-xs max-w-md mx-auto">{footerData.description}</p>}
         <div className="text-[11px] sm:text-xs text-slate-300 space-y-1">

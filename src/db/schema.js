@@ -1,14 +1,14 @@
-import { 
-  pgTable, 
-  integer, 
-  varchar, 
-  text, 
-  timestamp, 
+import {
+  pgTable,
+  integer,
+  varchar,
+  text,
+  timestamp,
   uuid,
   unique,
   uniqueIndex,
-  primaryKey, 
-  boolean, 
+  primaryKey,
+  boolean,
   jsonb,
   date,
   real,
@@ -24,7 +24,7 @@ export const users = pgTable("user", {
   emailVerified: timestamp("emailVerified", { mode: "date" }),
   image: text("image"),
   onboarded: boolean("onboarded").default(false),
-  passwordHash: text("password_hash"), 
+  passwordHash: text("password_hash"),
   role: varchar("role", { length: 20 }).default("owner").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -82,31 +82,31 @@ export const businesses = pgTable("businesses", {
       onDelete: "set null",
     }),
 
-    couponId: integer("coupon_id")
-  .references(() => coupons.id, {
-    onDelete: "set null",
+  couponId: integer("coupon_id")
+    .references(() => coupons.id, {
+      onDelete: "set null",
+    }),
+
+  couponCode: varchar("coupon_code", {
+    length: 100,
   }),
 
-couponCode: varchar("coupon_code", {
-  length: 100,
-}),
+  originalAmount: numeric("original_amount", {
+    precision: 10,
+    scale: 2,
+  }),
 
-originalAmount: numeric("original_amount", {
-  precision: 10,
-  scale: 2,
-}),
+  discountAmount: numeric("discount_amount", {
+    precision: 10,
+    scale: 2,
+  })
+    .notNull()
+    .default("0"),
 
-discountAmount: numeric("discount_amount", {
-  precision: 10,
-  scale: 2,
-})
-  .notNull()
-  .default("0"),
-
-finalAmount: numeric("final_amount", {
-  precision: 10,
-  scale: 2,
-}),
+  finalAmount: numeric("final_amount", {
+    precision: 10,
+    scale: 2,
+  }),
 
   brandColor: varchar("brand_color", {
     length: 10,
@@ -237,17 +237,17 @@ export const subcategories = pgTable("subcategories", {
 export const reviewSignals = pgTable("review_signals", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id),
-  locationId: text("location_id"), 
-  googleReviewId: text("google_review_id").unique(), 
+  locationId: text("location_id"),
+  googleReviewId: text("google_review_id").unique(),
   customerName: text("customer_name"),
-  actionType: text("action_type"), 
+  actionType: text("action_type"),
   starRating: integer("star_rating"),
-  selectedChips: text("selected_chips"), 
-  reviewText: text("review_text"), 
+  selectedChips: text("selected_chips"),
+  reviewText: text("review_text"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   keywordUsed: text("keyword_used"),
   sourceTag: text("source_tag"),
-  status: text("status").default("pending"), 
+  status: text("status").default("pending"),
   replyText: text("reply_text"),
 });
 
@@ -257,8 +257,8 @@ export const reviewSignals = pgTable("review_signals", {
 export const subscriptions = pgTable("subscriptions", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   userId: text("user_id").unique().notNull().references(() => users.id), // Added foreign key to users
-  planType: varchar("plan_type", { length: 50 }).notNull(), 
-  billingCycle: varchar("billing_cycle", { length: 20 }).notNull(), 
+  planType: varchar("plan_type", { length: 50 }).notNull(),
+  billingCycle: varchar("billing_cycle", { length: 20 }).notNull(),
   paymentGateway: varchar("payment_gateway", { length: 50 }).notNull(),
   gatewaySubscriptionId: varchar("gateway_subscription_id", { length: 255 }).unique().notNull(),
   status: varchar("status", { length: 50 }).default("active").notNull(),
@@ -279,9 +279,9 @@ export const payments = pgTable("payments", {
   gatewayPaymentId: varchar("gateway_payment_id", { length: 255 }),
   gatewaySignature: text("gateway_signature"),
   gatewayResponse: jsonb("gateway_response"),
-  amount: integer("amount").notNull(), 
+  amount: integer("amount").notNull(),
   currency: varchar("currency", { length: 10 }).default("INR").notNull(),
-  status: varchar("status", { length: 50 }).default("pending").notNull(), 
+  status: varchar("status", { length: 50 }).default("pending").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -325,10 +325,10 @@ export const plans = pgTable("plans", {
 export const shieldedFeedback = pgTable("private_feedback", {
   id: uuid("id").primaryKey().defaultRandom(),
   businessId: integer("business_id")
-  .notNull()
-  .references(() => businesses.id, {
-    onDelete: "cascade",
-  }),
+    .notNull()
+    .references(() => businesses.id, {
+      onDelete: "cascade",
+    }),
   rating: integer("rating").notNull(),
   feedback: text("feedback"),
   customerPhone: text("customer_phone"),
@@ -342,6 +342,8 @@ export const customers = pgTable("customers", {
   businessId: integer("business_id").references(() => businesses.id).notNull(),
   name: text("name").notNull(),
   whatsappNumber: varchar("whatsapp_number", { length: 20 }).notNull(),
+  email: varchar("email", { length: 255 }),
+  message: text("message"),
   source: varchar("source", { length: 50 }).default("Digital Card"), // "Digital Card", "QR Scan", "Manual"
   tags: jsonb("tags").default([]),
   lastActive: timestamp("last_active").defaultNow(),
@@ -360,7 +362,7 @@ export const supportTickets = pgTable("support_tickets", {
   priority: varchar("priority", { length: 20 }).default("normal").notNull(),
   message: text("message").notNull(),
   assignedSupportId: text("assigned_support_id")
-    .references(() => support.id, { onDelete: "set null" }), 
+    .references(() => support.id, { onDelete: "set null" }),
   status: varchar("status", { length: 30 }).default("open").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -396,58 +398,58 @@ export const digitalCardSettings = pgTable("digital_card_settings", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull().unique(),
   theme: varchar("theme", { length: 30 }).default("modern").notNull(),
-  primaryColor:    varchar("primary_color",    { length: 10 }).default("#3956BC"),
-  secondaryColor:  varchar("secondary_color",  { length: 10 }).default("#0f172a"),
-  accentColor:     varchar("accent_color",     { length: 10 }).default("#f59e0b"),
-  textColor:       varchar("text_color",       { length: 10 }).default("#0f172a"),
-  bgColor:         varchar("bg_color",         { length: 10 }).default("#ffffff"),
-  headingFont:     varchar("heading_font",     { length: 50 }).default("Poppins"),
-  showReviews:     boolean("show_reviews").default(true),
-  showProducts:    boolean("show_products").default(true),
-  showServices:    boolean("show_services").default(true),
-  showGallery:     boolean("show_gallery").default(true),
-  showTeam:        boolean("show_team").default(true),
-  showOffers:      boolean("show_offers").default(true),
-  showFaqs:        boolean("show_faqs").default(true),
-  showContact:     boolean("show_contact").default(true),
-  showHours:       boolean("show_hours").default(true),
-  showMap:         boolean("show_map").default(true),
-  heroHeadline:    text("hero_headline"),
-  heroSubline:     text("hero_subline"),
-  heroBgUrl:       text("hero_bg_url"),
-  ctaLabel:        varchar("cta_label", { length: 80 }).default("Get in Touch"),
+  primaryColor: varchar("primary_color", { length: 10 }).default("#3956BC"),
+  secondaryColor: varchar("secondary_color", { length: 10 }).default("#0f172a"),
+  accentColor: varchar("accent_color", { length: 10 }).default("#f59e0b"),
+  textColor: varchar("text_color", { length: 10 }).default("#0f172a"),
+  bgColor: varchar("bg_color", { length: 10 }).default("#ffffff"),
+  headingFont: varchar("heading_font", { length: 50 }).default("Poppins"),
+  showReviews: boolean("show_reviews").default(true),
+  showProducts: boolean("show_products").default(true),
+  showServices: boolean("show_services").default(true),
+  showGallery: boolean("show_gallery").default(true),
+  showTeam: boolean("show_team").default(true),
+  showOffers: boolean("show_offers").default(true),
+  showFaqs: boolean("show_faqs").default(true),
+  showContact: boolean("show_contact").default(true),
+  showHours: boolean("show_hours").default(true),
+  showMap: boolean("show_map").default(true),
+  heroHeadline: text("hero_headline"),
+  heroSubline: text("hero_subline"),
+  heroBgUrl: text("hero_bg_url"),
+  ctaLabel: varchar("cta_label", { length: 80 }).default("Get in Touch"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const digitalCardProducts = pgTable("digital_card_products", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull(),
-  name:        text("name").notNull(),
+  name: text("name").notNull(),
   description: text("description"),
-  price:       integer("price").notNull().default(0),
-  currency:    varchar("currency", { length: 5 }).default("INR"),
-  imageUrl:    text("image_url"),
-  category:    varchar("category", { length: 100 }),
-  badge:       varchar("badge", { length: 40 }),
-  inStock:     boolean("in_stock").default(true).notNull(),
-  sortOrder:   integer("sort_order").default(0),
-  isActive:    boolean("is_active").default(true).notNull(),
-  createdAt:   timestamp("created_at").defaultNow().notNull(),
+  price: integer("price").notNull().default(0),
+  currency: varchar("currency", { length: 5 }).default("INR"),
+  imageUrl: text("image_url"),
+  category: varchar("category", { length: 100 }),
+  badge: varchar("badge", { length: 40 }),
+  inStock: boolean("in_stock").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const digitalCardServices = pgTable("digital_card_services", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   businessId: integer("business_id").references(() => businesses.id, { onDelete: "cascade" }).notNull(),
-  name:        text("name").notNull(),
+  name: text("name").notNull(),
   description: text("description"),
-  price:       integer("price"),
-  priceLabel:  varchar("price_label", { length: 60 }).default("Starting from"),
-  duration:    varchar("duration",    { length: 60 }),
-  imageUrl:    text("image_url"),
-  badge:       varchar("badge", { length: 40 }),
-  sortOrder:   integer("sort_order").default(0),
-  isActive:    boolean("is_active").default(true).notNull(),
-  createdAt:   timestamp("created_at").defaultNow().notNull(),
+  price: integer("price"),
+  priceLabel: varchar("price_label", { length: 60 }).default("Starting from"),
+  duration: varchar("duration", { length: 60 }),
+  imageUrl: text("image_url"),
+  badge: varchar("badge", { length: 40 }),
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const cardEnquiries = pgTable("card_enquiries", {
@@ -713,6 +715,72 @@ export const ecommerceOrderItems = pgTable(
       .notNull(),
   }
 );
+
+export const ecommerceCarts = pgTable(
+  "ecommerce_carts",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    businessId: integer("business_id")
+      .references(() => businesses.id, {
+        onDelete: "cascade",
+      })
+      .notNull(),
+
+    cartToken: varchar(
+      "cart_token",
+      {
+        length: 255,
+      }
+    ).notNull(),
+
+    customerName: varchar(
+      "customer_name",
+      {
+        length: 255,
+      }
+    ),
+
+    customerPhone: varchar(
+      "customer_phone",
+      {
+        length: 30,
+      }
+    ),
+
+    customerAddress: text(
+      "customer_address"
+    ),
+
+    items: jsonb("items")
+      .default([])
+      .notNull(),
+
+    status: varchar(
+      "status",
+      {
+        length: 30,
+      }
+    )
+      .default("active")
+      .notNull(),
+
+    createdAt: timestamp(
+      "created_at"
+    )
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp(
+      "updated_at"
+    )
+      .defaultNow()
+      .notNull(),
+  }
+);
+
 
 // New support table
 
@@ -1205,72 +1273,4 @@ export const websiteItems = pgTable("website_items", {
     .defaultNow()
     .notNull(),
 });
-
-/* ================= E-COMMERCE CARTS ================= */
-
-export const ecommerceCarts = pgTable(
-  "ecommerce_carts",
-  {
-    id: integer("id")
-      .primaryKey()
-      .generatedByDefaultAsIdentity(),
-
-    businessId: integer("business_id")
-      .references(() => businesses.id, {
-        onDelete: "cascade",
-      })
-      .notNull(),
-
-    cartToken: varchar(
-      "cart_token",
-      {
-        length: 255,
-      }
-    ).notNull(),
-
-    customerName: varchar(
-      "customer_name",
-      {
-        length: 255,
-      }
-    ),
-
-    customerPhone: varchar(
-      "customer_phone",
-      {
-        length: 30,
-      }
-    ),
-
-    customerAddress: text(
-      "customer_address"
-    ),
-
-    items: jsonb("items")
-      .default([])
-      .notNull(),
-
-    status: varchar(
-      "status",
-      {
-        length: 30,
-      }
-    )
-      .default("active")
-      .notNull(),
-
-    createdAt: timestamp(
-      "created_at"
-    )
-      .defaultNow()
-      .notNull(),
-
-    updatedAt: timestamp(
-      "updated_at"
-    )
-      .defaultNow()
-      .notNull(),
-  }
-);
-
 
