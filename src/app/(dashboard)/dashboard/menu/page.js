@@ -1492,7 +1492,7 @@ export default function MenuBuilder() {
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-[11px] uppercase tracking-wider font-bold text-slate-400">
-            Featured
+            Featured.
           </p>
 
           <p className="text-xl font-bold text-slate-900 mt-1">
