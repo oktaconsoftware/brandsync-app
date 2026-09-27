@@ -7,7 +7,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -21,9 +21,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Check Vercel Token
-        run: npx vercel whoami --token="${{ secrets.VERCEL_TOKEN }}"
 
       - name: Deploy to Vercel
         run: npx vercel deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}"
