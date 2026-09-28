@@ -1,5233 +1,3 @@
-// "use client";
-
-// import React, { useMemo, useState } from "react";
-// import {
-//   ArrowUpRight,
-//   BadgeCheck,
-//   Check,
-//   CircleCheck,
-//   Coffee,
-//   Crown,
-//   Flame,
-//   Heart,
-//   Leaf,
-//   Minus,
-//   Plus,
-//   ShoppingBag,
-//   Sparkles,
-//   Star,
-//   Utensils,
-//   Waves,
-//   X,
-//   Zap,
-// } from "lucide-react";
-
-// import {
-//   getTheme,
-//   getNormalizedThemeId,
-// } from "./themes/themeConfig";
-
-// /* ============================================================
-//    HELPERS
-// ============================================================ */
-
-// function toNumber(value) {
-//   const number = Number.parseFloat(value);
-
-//   return Number.isFinite(number) ? number : 0;
-// }
-
-// function formatPrice(value) {
-//   const number = toNumber(value);
-
-//   if (!number) {
-//     return "0";
-//   }
-
-//   return Number.isInteger(number)
-//     ? number.toLocaleString("en-IN")
-//     : number.toFixed(2);
-// }
-
-// function safeText(value, fallback = "") {
-//   if (value === null || value === undefined) {
-//     return fallback;
-//   }
-
-//   return String(value);
-// }
-
-// function normalizeCategories(categories) {
-//   if (!Array.isArray(categories)) {
-//     return [];
-//   }
-
-//   return categories.map(
-//     (category, categoryIndex) => ({
-//       ...category,
-
-//       menuId:
-//         category?.menuId ??
-//         categoryIndex + 1,
-
-//       menuName:
-//         category?.menuName ||
-//         "Category",
-
-//       items: Array.isArray(
-//         category?.items,
-//       )
-//         ? category.items.map(
-//             (item, itemIndex) => ({
-//               ...item,
-
-//               menuId:
-//                 item?.menuId ??
-//                 category?.menuId ??
-//                 categoryIndex + 1,
-
-//               submenuId:
-//                 item?.submenuId ??
-//                 itemIndex + 1,
-
-//               submenuName:
-//                 item?.submenuName ||
-//                 "Menu Item",
-
-//               price:
-//                 item?.price ?? "",
-
-//               description:
-//                 item?.description || "",
-
-//               imageUrl:
-//                 item?.imageUrl || "",
-
-//               isAvailable:
-//                 item?.isAvailable !== false,
-
-//               isActive:
-//                 item?.isActive !== false,
-
-//               addOns:
-//                 Array.isArray(
-//                   item?.addOns,
-//                 )
-//                   ? item.addOns
-//                   : [],
-//             }),
-//           )
-//         : [],
-//     }),
-//   );
-// }
-
-// /* ============================================================
-//    THEME VARIANT MAP
-
-//    This fallback map is important because older themeConfig
-//    versions may not contain styleVariant.
-
-//    Newer config:
-//      theme.styleVariant
-
-//    Older config:
-//      theme1 -> lookies-pop
-//      theme2 -> horangi-doodle
-//      etc.
-// ============================================================ */
-
-// const THEME_VARIANTS = {
-//   theme1: "lookies-pop",
-//   theme2: "horangi-doodle",
-//   theme3: "brewhaus-cobalt",
-//   theme4: "little-joy-artisan",
-//   theme5: "calmo-bistro",
-//   theme6: "glass-studio",
-//   theme7: "editorial",
-//   theme8: "obsidian-gold",
-//   theme9: "nordic-minimal",
-//   theme10: "modern-gradient",
-//   theme11: "executive",
-//   theme12: "neon-food",
-// };
-
-// function getThemeVariant(themeId, theme) {
-//   const configuredVariant =
-//     theme?.styleVariant;
-
-//   if (
-//     typeof configuredVariant ===
-//       "string" &&
-//     configuredVariant.trim()
-//   ) {
-//     return configuredVariant
-//       .trim()
-//       .toLowerCase();
-//   }
-
-//   return (
-//     THEME_VARIANTS[
-//       themeId
-//     ] ||
-//     "executive"
-//   );
-// }
-
-// /* ============================================================
-//    FALLBACK PALETTES
-
-//    Used when an older themeConfig does not contain preview
-//    colors or when extra visual differentiation is needed.
-// ============================================================ */
-
-// const FALLBACK_PALETTES = {
-//   theme1: {
-//     background: "#FFF9F1",
-//     surface: "#FFFFFF",
-//     primary: "#E56717",
-//     secondary: "#67BDB0",
-//     text: "#2F241D",
-//     muted: "#806F63",
-//     border: "#F4D3B8",
-//     dark: "#2F241D",
-//   },
-
-//   theme2: {
-//     background: "#F7FBFF",
-//     surface: "#FFFFFF",
-//     primary: "#1153C2",
-//     secondary: "#7AA7FF",
-//     text: "#15223A",
-//     muted: "#667085",
-//     border: "#D6E4FF",
-//     dark: "#103B91",
-//   },
-
-//   theme3: {
-//     background: "#EEF2FF",
-//     surface: "#FFFFFF",
-//     primary: "#1E3B8A",
-//     secondary: "#F9A8D4",
-//     text: "#111827",
-//     muted: "#6B7280",
-//     border: "#CBD5E1",
-//     dark: "#0B1635",
-//   },
-
-//   theme4: {
-//     background: "#F3F8FA",
-//     surface: "#FFFFFF",
-//     primary: "#0E4E73",
-//     secondary: "#76B4CE",
-//     text: "#173042",
-//     muted: "#6C7B86",
-//     border: "#D7E8EF",
-//     dark: "#0E4E73",
-//   },
-
-//   theme5: {
-//     background: "#EFF7F7",
-//     surface: "#FFFFFF",
-//     primary: "#165D72",
-//     secondary: "#41A7B9",
-//     text: "#123343",
-//     muted: "#657983",
-//     border: "#D2E8E9",
-//     dark: "#123D4C",
-//   },
-
-//   theme6: {
-//     background: "#F5F2FF",
-//     surface: "#FFFFFF",
-//     primary: "#7558D6",
-//     secondary: "#B7A3FF",
-//     text: "#261E3C",
-//     muted: "#756D86",
-//     border: "#E3DBFF",
-//     dark: "#201633",
-//   },
-
-//   theme7: {
-//     background: "#FCFAF7",
-//     surface: "#FFFFFF",
-//     primary: "#171717",
-//     secondary: "#8A8A8A",
-//     text: "#171717",
-//     muted: "#737373",
-//     border: "#E6E1DA",
-//     dark: "#111111",
-//   },
-
-//   theme8: {
-//     background: "#111111",
-//     surface: "#1B1B1B",
-//     primary: "#D7B56D",
-//     secondary: "#8F7A54",
-//     text: "#F7F1E5",
-//     muted: "#A8A19A",
-//     border: "#3A342B",
-//     dark: "#090909",
-//   },
-
-//   theme9: {
-//     background: "#F7F7F2",
-//     surface: "#FFFFFF",
-//     primary: "#536A59",
-//     secondary: "#A2B5A7",
-//     text: "#243128",
-//     muted: "#778178",
-//     border: "#DCE2DC",
-//     dark: "#243128",
-//   },
-
-//   theme10: {
-//     background: "#F4F4FF",
-//     surface: "#FFFFFF",
-//     primary: "#6158E8",
-//     secondary: "#D46EF2",
-//     text: "#1D2040",
-//     muted: "#72768E",
-//     border: "#DDD8FF",
-//     dark: "#201A53",
-//   },
-
-//   theme11: {
-//     background: "#F8F8F6",
-//     surface: "#FFFFFF",
-//     primary: "#111827",
-//     secondary: "#64748B",
-//     text: "#0F172A",
-//     muted: "#64748B",
-//     border: "#E2E8F0",
-//     dark: "#0F172A",
-//   },
-
-//   theme12: {
-//     background: "#080A0C",
-//     surface: "#111417",
-//     primary: "#E9FF3B",
-//     secondary: "#FF4DD2",
-//     text: "#F8FAFC",
-//     muted: "#94A3B8",
-//     border: "#252A30",
-//     dark: "#050608",
-//   },
-// };
-
-// function getPalette(themeId, theme) {
-//   const fallback =
-//     FALLBACK_PALETTES[
-//       themeId
-//     ] ||
-//     FALLBACK_PALETTES.theme11;
-
-//   const configured =
-//     theme?.preview || {};
-
-//   return {
-//     ...fallback,
-//     ...configured,
-//   };
-// }
-
-// /* ============================================================
-//    MAIN COMPONENT
-// ============================================================ */
-
-// export default function MenuPreview({
-//   themeId = "theme11",
-//   businessName = "",
-//   logoUrl = "",
-//   categories = [],
-// }) {
-//   const normalizedThemeId =
-//     getNormalizedThemeId(
-//       themeId,
-//     );
-
-//   const normalizedCategories =
-//     useMemo(
-//       () =>
-//         normalizeCategories(
-//           categories,
-//         ),
-//       [categories],
-//     );
-
-//   const theme = useMemo(
-//     () =>
-//       getTheme(
-//         normalizedThemeId,
-//       ),
-//     [normalizedThemeId],
-//   );
-
-//   const variant =
-//     getThemeVariant(
-//       normalizedThemeId,
-//       theme,
-//     );
-
-//   const palette = useMemo(
-//     () =>
-//       getPalette(
-//         normalizedThemeId,
-//         theme,
-//       ),
-//     [normalizedThemeId, theme],
-//   );
-
-//   const [
-//     selectedItem,
-//     setSelectedItem,
-//   ] = useState(null);
-
-//   const [
-//     cart,
-//     setCart,
-//   ] = useState([]);
-
-//   const [
-//     cartOpen,
-//     setCartOpen,
-//   ] = useState(false);
-
-//   /* ==========================================================
-//      CART
-//   ========================================================== */
-
-//   const addToCart = (
-//     item,
-//     selectedAddOns = [],
-//   ) => {
-//     if (
-//       item?.isAvailable === false ||
-//       item?.isActive === false
-//     ) {
-//       return;
-//     }
-
-//     const itemKey =
-//       createCartKey(
-//         item,
-//         selectedAddOns,
-//       );
-
-//     const existingIndex =
-//       cart.findIndex(
-//         (entry) =>
-//           entry.key ===
-//           itemKey,
-//       );
-
-//     if (
-//       existingIndex >= 0
-//     ) {
-//       setCart(
-//         (previous) =>
-//           previous.map(
-//             (
-//               entry,
-//               index,
-//             ) =>
-//               index ===
-//               existingIndex
-//                 ? {
-//                     ...entry,
-//                     quantity:
-//                       entry.quantity +
-//                       1,
-//                   }
-//                 : entry,
-//           ),
-//       );
-//     } else {
-//       setCart(
-//         (previous) => [
-//           ...previous,
-//           {
-//             key: itemKey,
-//             item,
-//             quantity: 1,
-//             selectedAddOns,
-//           },
-//         ],
-//       );
-//     }
-
-//     setSelectedItem(null);
-//   };
-
-//   const updateCartQuantity = (
-//     cartKey,
-//     quantity,
-//   ) => {
-//     if (quantity <= 0) {
-//       setCart(
-//         (previous) =>
-//           previous.filter(
-//             (entry) =>
-//               entry.key !==
-//               cartKey,
-//           ),
-//       );
-
-//       return;
-//     }
-
-//     setCart(
-//       (previous) =>
-//         previous.map(
-//           (entry) =>
-//             entry.key ===
-//             cartKey
-//               ? {
-//                   ...entry,
-//                   quantity,
-//                 }
-//               : entry,
-//         ),
-//     );
-//   };
-
-//   const removeFromCart = (
-//     cartKey,
-//   ) => {
-//     setCart(
-//       (previous) =>
-//         previous.filter(
-//           (entry) =>
-//             entry.key !==
-//             cartKey,
-//         ),
-//     );
-//   };
-
-//   const cartCount = useMemo(
-//     () =>
-//       cart.reduce(
-//         (
-//           total,
-//           entry,
-//         ) =>
-//           total +
-//           entry.quantity,
-//         0,
-//       ),
-//     [cart],
-//   );
-
-//   const cartTotal = useMemo(
-//     () =>
-//       cart.reduce(
-//         (
-//           total,
-//           entry,
-//         ) => {
-//           const itemPrice =
-//             toNumber(
-//               entry.item.price,
-//             );
-
-//           const addOnPrice =
-//             entry.selectedAddOns.reduce(
-//               (
-//                 addOnTotal,
-//                 addOn,
-//               ) =>
-//                 addOnTotal +
-//                 toNumber(
-//                   addOn.price,
-//                 ),
-//               0,
-//             );
-
-//           return (
-//             total +
-//             (
-//               itemPrice +
-//               addOnPrice
-//             ) *
-//               entry.quantity
-//           );
-//         },
-//         0,
-//       ),
-//     [cart],
-//   );
-
-//   /* ==========================================================
-//      CSS VARIABLES
-//   ========================================================== */
-
-//   const themeStyle = {
-//     "--menu-bg":
-//       palette.background,
-//     "--menu-surface":
-//       palette.surface,
-//     "--menu-primary":
-//       palette.primary,
-//     "--menu-secondary":
-//       palette.secondary,
-//     "--menu-text":
-//       palette.text,
-//     "--menu-muted":
-//       palette.muted,
-//     "--menu-border":
-//       palette.border,
-//     "--menu-dark":
-//       palette.dark,
-//   };
-
-//   /* ==========================================================
-//      EMPTY PREVIEW
-//   ========================================================== */
-
-//   if (
-//     normalizedCategories.length ===
-//     0
-//   ) {
-//     return (
-//       <div
-//         className="w-full"
-//         style={themeStyle}
-//       >
-//         <PreviewFrame>
-//           <EmptyMenuPreview
-//             variant={variant}
-//             palette={palette}
-//             businessName={
-//               businessName
-//             }
-//             logoUrl={logoUrl}
-//           />
-//         </PreviewFrame>
-//       </div>
-//     );
-//   }
-
-//   /* ==========================================================
-//      MAIN PREVIEW
-//   ========================================================== */
-
-//   return (
-//     <div
-//       className="w-full"
-//       style={themeStyle}
-//     >
-//       <PreviewFrame>
-//         <ThemeMenuPage
-//           variant={variant}
-//           theme={theme}
-//           palette={palette}
-//           businessName={
-//             businessName
-//           }
-//           logoUrl={logoUrl}
-//           categories={
-//             normalizedCategories
-//           }
-//           onSelectItem={
-//             setSelectedItem
-//           }
-//         />
-//       </PreviewFrame>
-
-//       {/* ======================================================
-//           CART BUTTON
-//       ====================================================== */}
-
-//       {cartCount > 0 && (
-//         <ThemeCartButton
-//           variant={variant}
-//           palette={palette}
-//           cartCount={cartCount}
-//           cartTotal={cartTotal}
-//           onClick={() =>
-//             setCartOpen(true)
-//           }
-//         />
-//       )}
-
-//       {/* ======================================================
-//           ITEM MODAL
-//       ====================================================== */}
-
-//       {selectedItem && (
-//         <ItemDetailModal
-//           item={selectedItem}
-//           variant={variant}
-//           palette={palette}
-//           onClose={() =>
-//             setSelectedItem(null)
-//           }
-//           onAddToCart={
-//             addToCart
-//           }
-//         />
-//       )}
-
-//       {/* ======================================================
-//           CART MODAL
-//       ====================================================== */}
-
-//       {cartOpen && (
-//         <CartModal
-//           cart={cart}
-//           total={cartTotal}
-//           variant={variant}
-//           palette={palette}
-//           onClose={() =>
-//             setCartOpen(false)
-//           }
-//           onUpdateQuantity={
-//             updateCartQuantity
-//           }
-//           onRemove={
-//             removeFromCart
-//           }
-//         />
-//       )}
-//     </div>
-//   );
-// }
-
-// /* ============================================================
-//    PREVIEW FRAME
-// ============================================================ */
-
-// function PreviewFrame({
-//   children,
-// }) {
-//   return (
-//     <div className="w-full">
-//       <div className="w-full rounded-2xl border border-slate-200 bg-slate-100 p-2 sm:p-4 shadow-sm">
-//         <div className="w-full overflow-visible rounded-xl bg-white shadow-sm">
-//           {children}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-// /* ============================================================
-//    THEME MENU PAGE
-// ============================================================ */
-
-// function ThemeMenuPage({
-//   variant,
-//   theme,
-//   palette,
-//   businessName,
-//   logoUrl,
-//   categories,
-//   onSelectItem,
-// }) {
-//   const pageClass =
-//     variant ===
-//     "obsidian-gold"
-//       ? "bg-[#111111] text-white"
-//       : variant ===
-//           "neon-food"
-//         ? "bg-[#080A0C] text-white"
-//         : "";
-
-//   return (
-//     <div
-//       className={`relative overflow-hidden ${pageClass}`}
-//       style={{
-//         background:
-//           variant ===
-//             "obsidian-gold" ||
-//           variant ===
-//             "neon-food"
-//             ? palette.background
-//             : undefined,
-//         color:
-//           variant ===
-//             "obsidian-gold" ||
-//           variant ===
-//             "neon-food"
-//             ? palette.text
-//             : undefined,
-//       }}
-//     >
-//       <ThemeTopArtwork
-//         variant={variant}
-//         palette={palette}
-//       />
-
-//       <ThemeHeader
-//         variant={variant}
-//         theme={theme}
-//         palette={palette}
-//         businessName={
-//           businessName
-//         }
-//         logoUrl={logoUrl}
-//       />
-
-//       <main
-//         className={
-//           variant ===
-//             "lookies-pop"
-//             ? "px-4 sm:px-7 lg:px-9 py-8"
-//             : variant ===
-//                 "horangi-doodle"
-//               ? "px-4 sm:px-7 lg:px-9 py-8"
-//               : variant ===
-//                   "brewhaus-cobalt"
-//                 ? "px-5 sm:px-8 lg:px-10 py-9"
-//                 : variant ===
-//                     "little-joy-artisan"
-//                   ? "px-4 sm:px-7 lg:px-9 py-8"
-//                   : variant ===
-//                       "calmo-bistro"
-//                     ? "px-5 sm:px-8 lg:px-10 py-9"
-//                     : variant ===
-//                         "glass-studio"
-//                       ? "px-4 sm:px-7 lg:px-9 py-8"
-//                       : variant ===
-//                           "editorial"
-//                         ? "px-6 sm:px-10 lg:px-14 py-10"
-//                         : variant ===
-//                             "obsidian-gold"
-//                           ? "px-4 sm:px-7 lg:px-9 py-9"
-//                           : variant ===
-//                               "nordic-minimal"
-//                             ? "px-5 sm:px-8 lg:px-12 py-10"
-//                             : variant ===
-//                                 "modern-gradient"
-//                               ? "px-4 sm:px-7 lg:px-9 py-8"
-//                               : variant ===
-//                                   "neon-food"
-//                                 ? "px-4 sm:px-7 lg:px-9 py-9"
-//                                 : "px-5 sm:px-8 lg:px-10 py-9"
-//         }
-//       >
-//         {categories.map(
-//           (
-//             category,
-//             index,
-//           ) => (
-//             <ThemeCategory
-//               key={
-//                 category.menuId ??
-//                 index
-//               }
-//               variant={variant}
-//               palette={
-//                 palette
-//               }
-//               category={
-//                 category
-//               }
-//               categoryIndex={
-//                 index
-//               }
-//               onSelectItem={
-//                 onSelectItem
-//               }
-//             />
-//           ),
-//         )}
-//       </main>
-
-//       <ThemeFooter
-//         variant={variant}
-//         palette={palette}
-//         businessName={
-//           businessName
-//         }
-//       />
-//     </div>
-//   );
-// }
-
-// /* ============================================================
-//    TOP ARTWORK
-// ============================================================ */
-
-// function ThemeTopArtwork({
-//   variant,
-//   palette,
-// }) {
-//   if (
-//     variant ===
-//     "lookies-pop"
-//   ) {
-//     return (
-//       <div
-//         className="h-7 sm:h-9 flex items-center justify-center overflow-hidden"
-//         style={{
-//           backgroundImage:
-//             `linear-gradient(45deg, ${palette.secondary} 25%, transparent 25%), linear-gradient(-45deg, ${palette.secondary} 25%, transparent 25%), linear-gradient(45deg, transparent 75%, ${palette.secondary} 75%), linear-gradient(-45deg, transparent 75%, ${palette.secondary} 75%)`,
-//           backgroundSize:
-//             "22px 22px",
-//           backgroundPosition:
-//             "0 0, 0 11px, 11px -11px, -11px 0px",
-//           backgroundColor:
-//             "#FFFFFF",
-//         }}
-//       >
-//         <span className="text-[8px] sm:text-[9px] font-black tracking-[0.26em] uppercase">
-//           fresh · baked · happy
-//         </span>
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "horangi-doodle"
-//   ) {
-//     return (
-//       <div className="h-10 flex items-center justify-between px-6 text-[11px] font-black">
-//         <span
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           ✦ ───── ✦
-//         </span>
-
-//         <span
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           DAILY BAKED
-//         </span>
-
-//         <span
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           ✦ ───── ✦
-//         </span>
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "brewhaus-cobalt"
-//   ) {
-//     return (
-//       <div
-//         className="h-3"
-//         style={{
-//           background:
-//             palette.secondary,
-//         }}
-//       />
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "calmo-bistro"
-//   ) {
-//     return (
-//       <div className="h-4 flex">
-//         <div
-//           className="w-1/2"
-//           style={{
-//             background:
-//               palette.primary,
-//           }}
-//         />
-//         <div
-//           className="w-1/2"
-//           style={{
-//             background:
-//               palette.secondary,
-//           }}
-//         />
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "modern-gradient"
-//   ) {
-//     return (
-//       <div
-//         className="h-2"
-//         style={{
-//           background:
-//             `linear-gradient(90deg, ${palette.primary}, ${palette.secondary})`,
-//         }}
-//       />
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "neon-food"
-//   ) {
-//     return (
-//       <div
-//         className="h-2"
-//         style={{
-//           background:
-//             `linear-gradient(90deg, ${palette.primary}, ${palette.secondary}, ${palette.primary})`,
-//           boxShadow:
-//             `0 0 16px ${palette.primary}`,
-//         }}
-//       />
-//     );
-//   }
-
-//   return null;
-// }
-
-// /* ============================================================
-//    HEADER
-// ============================================================ */
-
-// function ThemeHeader({
-//   variant,
-//   theme,
-//   palette,
-//   businessName,
-//   logoUrl,
-// }) {
-//   const displayName =
-//     businessName ||
-//     "Your Business";
-
-//   if (
-//     variant ===
-//     "lookies-pop"
-//   ) {
-//     return (
-//       <header
-//         className="relative px-6 sm:px-10 py-9 sm:py-11 text-center overflow-hidden"
-//         style={{
-//           background:
-//             palette.background,
-//         }}
-//       >
-//         <div className="absolute left-5 top-5 text-xl rotate-[-10deg]">
-//           ★
-//         </div>
-
-//         <div className="absolute right-7 top-6 text-sm rotate-[12deg]">
-//           ✦
-//         </div>
-
-//         <LogoBubble
-//           logoUrl={logoUrl}
-//           businessName={
-//             displayName
-//           }
-//           palette={palette}
-//           rounded="rounded-[30px]"
-//         />
-
-//         <h1 className="mt-4 text-3xl sm:text-4xl font-black tracking-tight">
-//           {displayName}
-//         </h1>
-
-//         <div
-//           className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[9px] font-black uppercase tracking-[0.2em]"
-//           style={{
-//             background:
-//               palette.secondary,
-//             color:
-//               "#163B36",
-//           }}
-//         >
-//           <Coffee
-//             size={12}
-//           />
-//           Our Menu
-//         </div>
-
-//         <p
-//           className="mt-3 text-[10px] font-semibold"
-//           style={{
-//             color:
-//               palette.muted,
-//           }}
-//         >
-//           Made fresh with a little joy.
-//         </p>
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "horangi-doodle"
-//   ) {
-//     return (
-//       <header
-//         className="relative px-6 sm:px-10 py-8 text-center overflow-hidden"
-//         style={{
-//           background:
-//             "#FFFFFF",
-//         }}
-//       >
-//         <div
-//           className="absolute left-5 top-8 text-2xl"
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           〰
-//         </div>
-
-//         <div
-//           className="absolute right-5 top-8 text-2xl"
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           ✦
-//         </div>
-
-//         <LogoBubble
-//           logoUrl={logoUrl}
-//           businessName={
-//             displayName
-//           }
-//           palette={palette}
-//           rounded="rounded-full"
-//         />
-
-//         <p
-//           className="mt-3 text-[10px] font-extrabold tracking-[0.25em] uppercase"
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           CAFETERÍA
-//         </p>
-
-//         <h1
-//           className="mt-1 text-3xl sm:text-4xl font-black uppercase tracking-tight"
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           {displayName}
-//         </h1>
-
-//         <div
-//           className="mx-auto mt-4 w-fit rounded-full border px-4 py-1.5 text-[9px] font-black tracking-[0.16em] uppercase"
-//           style={{
-//             color:
-//               palette.primary,
-//             borderColor:
-//               palette.border,
-//           }}
-//         >
-//           HORANGI STYLE
-//         </div>
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "brewhaus-cobalt"
-//   ) {
-//     return (
-//       <header
-//         className="relative px-6 sm:px-10 py-10 text-center"
-//         style={{
-//           background:
-//             palette.dark,
-//           color:
-//             "#FFFFFF",
-//         }}
-//       >
-//         <div className="absolute left-7 top-6 opacity-80">
-//           <Coffee
-//             size={28}
-//             style={{
-//               color:
-//                 palette.secondary,
-//             }}
-//           />
-//         </div>
-
-//         <LogoBubble
-//           logoUrl={logoUrl}
-//           businessName={
-//             displayName
-//           }
-//           palette={{
-//             ...palette,
-//             background:
-//               "#FFFFFF",
-//           }}
-//           rounded="rounded-xl"
-//           darkMode
-//         />
-
-//         <h1 className="mt-4 text-3xl sm:text-4xl font-black tracking-[-0.03em]">
-//           {displayName}
-//         </h1>
-
-//         <p
-//           className="mt-2 text-[9px] uppercase tracking-[0.34em] font-bold"
-//           style={{
-//             color:
-//               palette.secondary,
-//           }}
-//         >
-//           COFFEE · BAKERY · GOOD TIMES
-//         </p>
-
-//         <div
-//           className="mx-auto mt-5 h-px w-32"
-//           style={{
-//             background:
-//               palette.secondary,
-//           }}
-//         />
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "little-joy-artisan"
-//   ) {
-//     return (
-//       <header
-//         className="relative px-6 sm:px-10 py-9 overflow-hidden"
-//         style={{
-//           background:
-//             "#EEF6F8",
-//         }}
-//       >
-//         <div className="absolute right-4 top-5 opacity-80">
-//           <CloudDoodle
-//             palette={
-//               palette
-//             }
-//           />
-//         </div>
-
-//         <div className="flex flex-col items-center text-center">
-//           <LogoBubble
-//             logoUrl={logoUrl}
-//             businessName={
-//               displayName
-//             }
-//             palette={
-//               palette
-//             }
-//             rounded="rounded-[22px]"
-//           />
-
-//           <p
-//             className="mt-3 text-[9px] uppercase tracking-[0.25em] font-black"
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           >
-//             LITTLE JOY
-//           </p>
-
-//           <h1 className="mt-1 text-3xl sm:text-4xl font-black tracking-tight text-[#173042]">
-//             {displayName}
-//           </h1>
-
-//           <p className="mt-2 max-w-md text-[10px] leading-relaxed text-[#6C7B86]">
-//             Simple food, sunny moods, and small moments worth enjoying.
-//           </p>
-//         </div>
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "calmo-bistro"
-//   ) {
-//     return (
-//       <header
-//         className="relative px-7 sm:px-10 py-9"
-//         style={{
-//           background:
-//             "#F8FBF8",
-//         }}
-//       >
-//         <div className="flex items-center gap-4">
-//           <LogoBubble
-//             logoUrl={logoUrl}
-//             businessName={
-//               displayName
-//             }
-//             palette={
-//               palette
-//             }
-//             rounded="rounded-xl"
-//           />
-
-//           <div className="min-w-0">
-//             <p
-//               className="text-[9px] uppercase tracking-[0.28em] font-black"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               BISTRO · CAFÉ
-//             </p>
-
-//             <h1
-//               className="mt-1 text-3xl font-black tracking-tight"
-//               style={{
-//                 color:
-//                   palette.text,
-//               }}
-//             >
-//               {displayName}
-//             </h1>
-
-//             <p
-//               className="mt-2 text-[9px] font-semibold"
-//               style={{
-//                 color:
-//                   palette.muted,
-//               }}
-//             >
-//               Thoughtfully prepared, simply served.
-//             </p>
-//           </div>
-//         </div>
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "glass-studio"
-//   ) {
-//     return (
-//       <header
-//         className="relative px-6 sm:px-10 py-10 overflow-hidden"
-//         style={{
-//           background:
-//             `linear-gradient(135deg, ${palette.background}, #FFFFFF)`,
-//         }}
-//       >
-//         <div
-//           className="absolute -right-20 -top-20 w-56 h-56 rounded-full blur-3xl opacity-40"
-//           style={{
-//             background:
-//               palette.secondary,
-//           }}
-//         />
-
-//         <div className="relative flex flex-col items-center text-center">
-//           <LogoBubble
-//             logoUrl={logoUrl}
-//             businessName={
-//               displayName
-//             }
-//             palette={
-//               palette
-//             }
-//             rounded="rounded-[26px]"
-//             glass
-//           />
-
-//           <p
-//             className="mt-3 text-[9px] font-black uppercase tracking-[0.25em]"
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           >
-//             MODERN FOOD STUDIO
-//           </p>
-
-//           <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">
-//             {displayName}
-//           </h1>
-//         </div>
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "editorial"
-//   ) {
-//     return (
-//       <header
-//         className="px-7 sm:px-12 py-12 border-b"
-//         style={{
-//           background:
-//             palette.background,
-//           borderColor:
-//             palette.border,
-//         }}
-//       >
-//         <div className="flex items-end justify-between gap-8">
-//           <div className="min-w-0">
-//             <p
-//               className="text-[9px] font-black uppercase tracking-[0.32em]"
-//               style={{
-//                 color:
-//                   palette.muted,
-//               }}
-//             >
-//               MENU · {new Date().getFullYear()}
-//             </p>
-
-//             <h1
-//               className="mt-3 text-4xl sm:text-5xl font-black tracking-[-0.04em] leading-none"
-//               style={{
-//                 color:
-//                   palette.text,
-//               }}
-//             >
-//               {displayName}
-//             </h1>
-
-//             <p
-//               className="mt-3 text-xs"
-//               style={{
-//                 color:
-//                   palette.muted,
-//               }}
-//             >
-//               A considered selection of our kitchen favourites.
-//             </p>
-//           </div>
-
-//           <div className="shrink-0">
-//             <LogoBubble
-//               logoUrl={logoUrl}
-//               businessName={
-//                 displayName
-//               }
-//               palette={
-//                 palette
-//               }
-//               rounded="rounded-full"
-//             />
-//           </div>
-//         </div>
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "obsidian-gold"
-//   ) {
-//     return (
-//       <header
-//         className="relative px-6 sm:px-10 py-10 text-center"
-//         style={{
-//           background:
-//             "#090909",
-//         }}
-//       >
-//         <div className="absolute left-6 top-6">
-//           <Crown
-//             size={24}
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           />
-//         </div>
-
-//         <div className="absolute right-6 top-6">
-//           <Crown
-//             size={24}
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           />
-//         </div>
-
-//         <LogoBubble
-//           logoUrl={logoUrl}
-//           businessName={
-//             displayName
-//           }
-//           palette={{
-//             ...palette,
-//             background:
-//               palette.surface,
-//           }}
-//           rounded="rounded-full"
-//           darkMode
-//         />
-
-//         <p
-//           className="mt-4 text-[9px] uppercase tracking-[0.38em] font-black"
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           SIGNATURE DINING
-//         </p>
-
-//         <h1 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight text-white">
-//           {displayName}
-//         </h1>
-
-//         <div
-//           className="mx-auto mt-5 h-px w-28"
-//           style={{
-//             background:
-//               palette.primary,
-//           }}
-//         />
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "nordic-minimal"
-//   ) {
-//     return (
-//       <header
-//         className="px-6 sm:px-10 py-10 text-center"
-//         style={{
-//           background:
-//             palette.background,
-//         }}
-//       >
-//         <LogoBubble
-//           logoUrl={logoUrl}
-//           businessName={
-//             displayName
-//           }
-//           palette={
-//             palette
-//           }
-//           rounded="rounded-2xl"
-//         />
-
-//         <h1
-//           className="mt-4 text-3xl font-extrabold tracking-[-0.03em]"
-//           style={{
-//             color:
-//               palette.text,
-//           }}
-//         >
-//           {displayName}
-//         </h1>
-
-//         <div className="mt-3 flex justify-center items-center gap-2">
-//           <span
-//             className="w-8 h-px"
-//             style={{
-//               background:
-//                 palette.border,
-//             }}
-//           />
-
-//           <span
-//             className="text-[8px] uppercase tracking-[0.28em] font-black"
-//             style={{
-//               color:
-//                 palette.muted,
-//             }}
-//           >
-//             MENU
-//           </span>
-
-//           <span
-//             className="w-8 h-px"
-//             style={{
-//               background:
-//                 palette.border,
-//             }}
-//           />
-//         </div>
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "modern-gradient"
-//   ) {
-//     return (
-//       <header
-//         className="relative px-6 sm:px-10 py-10 overflow-hidden"
-//         style={{
-//           background:
-//             `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-//           color:
-//             "#FFFFFF",
-//         }}
-//       >
-//         <div className="absolute -left-16 -top-20 w-52 h-52 rounded-full bg-white/15 blur-2xl" />
-//         <div className="absolute -right-16 bottom-[-80px] w-56 h-56 rounded-full bg-white/10 blur-2xl" />
-
-//         <div className="relative flex items-center justify-between gap-6">
-//           <div className="min-w-0">
-//             <p className="text-[9px] uppercase tracking-[0.25em] font-black text-white/70">
-//               SMART MENU
-//             </p>
-
-//             <h1 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight">
-//               {displayName}
-//             </h1>
-
-//             <p className="mt-2 text-[10px] text-white/75">
-//               Delicious choices, beautifully presented.
-//             </p>
-//           </div>
-
-//           <LogoBubble
-//             logoUrl={logoUrl}
-//             businessName={
-//               displayName
-//             }
-//             palette={{
-//               ...palette,
-//               background:
-//                 "#FFFFFF",
-//             }}
-//             rounded="rounded-3xl"
-//           />
-//         </div>
-//       </header>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "neon-food"
-//   ) {
-//     return (
-//       <header
-//         className="relative px-6 sm:px-10 py-10 overflow-hidden text-center"
-//         style={{
-//           background:
-//             palette.dark,
-//         }}
-//       >
-//         <div
-//           className="absolute inset-0 opacity-20"
-//           style={{
-//             backgroundImage:
-//               `radial-gradient(circle at 20% 20%, ${palette.secondary} 0, transparent 25%), radial-gradient(circle at 80% 20%, ${palette.primary} 0, transparent 25%)`,
-//           }}
-//         />
-
-//         <div className="relative">
-//           <LogoBubble
-//             logoUrl={logoUrl}
-//             businessName={
-//               displayName
-//             }
-//             palette={{
-//               ...palette,
-//               background:
-//                 "#FFFFFF",
-//             }}
-//             rounded="rounded-2xl"
-//           />
-
-//           <p
-//             className="mt-4 text-[9px] uppercase tracking-[0.35em] font-black"
-//             style={{
-//               color:
-//                 palette.secondary,
-//             }}
-//           >
-//             EAT · DRINK · REPEAT
-//           </p>
-
-//           <h1
-//             className="mt-2 text-3xl sm:text-4xl font-black tracking-tight"
-//             style={{
-//               color:
-//                 palette.primary,
-//               textShadow:
-//                 `0 0 18px ${palette.primary}`,
-//             }}
-//           >
-//             {displayName}
-//           </h1>
-//         </div>
-//       </header>
-//     );
-//   }
-
-//   /* EXECUTIVE DEFAULT */
-
-//   return (
-//     <header
-//       className="px-6 sm:px-10 py-10 border-b"
-//       style={{
-//         background:
-//           palette.background,
-//         borderColor:
-//           palette.border,
-//       }}
-//     >
-//       <div className="flex items-center justify-between gap-6">
-//         <div className="min-w-0">
-//           <p
-//             className="text-[9px] uppercase tracking-[0.3em] font-black"
-//             style={{
-//               color:
-//                 palette.muted,
-//             }}
-//           >
-//             DIGITAL MENU
-//           </p>
-
-//           <h1
-//             className="mt-2 text-3xl sm:text-4xl font-black tracking-tight"
-//             style={{
-//               color:
-//                 palette.text,
-//             }}
-//           >
-//             {displayName}
-//           </h1>
-
-//           <p
-//             className="mt-2 text-[10px]"
-//             style={{
-//               color:
-//                 palette.muted,
-//             }}
-//           >
-//             Explore our menu and order your favourites.
-//           </p>
-//         </div>
-
-//         <LogoBubble
-//           logoUrl={logoUrl}
-//           businessName={
-//             displayName
-//           }
-//           palette={
-//             palette
-//           }
-//           rounded="rounded-2xl"
-//         />
-//       </div>
-//     </header>
-//   );
-// }
-
-// /* ============================================================
-//    LOGO
-// ============================================================ */
-
-// function LogoBubble({
-//   logoUrl,
-//   businessName,
-//   palette,
-//   rounded = "rounded-2xl",
-//   darkMode = false,
-//   glass = false,
-// }) {
-//   if (logoUrl) {
-//     return (
-//       <div
-//         className={`w-16 h-16 sm:w-[76px] sm:h-[76px] ${rounded} overflow-hidden shrink-0 flex items-center justify-center border`}
-//         style={{
-//           background:
-//             glass
-//               ? "rgba(255,255,255,0.65)"
-//               : palette.surface ||
-//                 "#FFFFFF",
-//           borderColor:
-//             palette.border ||
-//             "#E2E8F0",
-//           backdropFilter:
-//             glass
-//               ? "blur(12px)"
-//               : undefined,
-//         }}
-//       >
-//         <img
-//           src={logoUrl}
-//           alt={
-//             businessName ||
-//             "Business logo"
-//           }
-//           className="w-full h-full object-contain"
-//           crossOrigin="anonymous"
-//           onError={(
-//             event,
-//           ) => {
-//             event.currentTarget.style.display =
-//               "none";
-//           }}
-//         />
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div
-//       className={`w-16 h-16 sm:w-[76px] sm:h-[76px] ${rounded} shrink-0 flex items-center justify-center border`}
-//       style={{
-//         background:
-//           darkMode
-//             ? "rgba(255,255,255,0.08)"
-//             : palette.surface ||
-//               "#FFFFFF",
-//         borderColor:
-//           darkMode
-//             ? "rgba(255,255,255,0.14)"
-//             : palette.border ||
-//               "#E2E8F0",
-//       }}
-//     >
-//       <Utensils
-//         size={25}
-//         style={{
-//           color:
-//             darkMode
-//               ? palette.primary
-//               : palette.muted,
-//         }}
-//       />
-//     </div>
-//   );
-// }
-
-// /* ============================================================
-//    CLOUD DOODLE
-// ============================================================ */
-
-// function CloudDoodle({
-//   palette,
-// }) {
-//   return (
-//     <div
-//       className="w-24 h-16 relative"
-//       aria-hidden="true"
-//     >
-//       <div
-//         className="absolute bottom-1 left-2 right-2 h-8 rounded-full"
-//         style={{
-//           background:
-//             "#E4F1F6",
-//           border:
-//             `2px solid ${palette.secondary}`,
-//         }}
-//       />
-
-//       <div
-//         className="absolute left-7 top-0 w-10 h-10 rounded-full"
-//         style={{
-//           background:
-//             "#FFFFFF",
-//           border:
-//             `2px solid ${palette.secondary}`,
-//         }}
-//       />
-
-//       <div
-//         className="absolute left-[41px] top-[14px] w-1.5 h-1.5 rounded-full"
-//         style={{
-//           background:
-//             palette.primary,
-//         }}
-//       />
-
-//       <div
-//         className="absolute left-[52px] top-[14px] w-1.5 h-1.5 rounded-full"
-//         style={{
-//           background:
-//             palette.primary,
-//         }}
-//       />
-//     </div>
-//   );
-// }
-
-// /* ============================================================
-//    CATEGORY
-// ============================================================ */
-
-// function ThemeCategory({
-//   variant,
-//   palette,
-//   category,
-//   categoryIndex,
-//   onSelectItem,
-// }) {
-//   const availableItems =
-//     Array.isArray(
-//       category.items,
-//     )
-//       ? category.items.filter(
-//           (menuItem) =>
-//             menuItem.isActive !==
-//             false,
-//         )
-//       : [];
-
-//   return (
-//     <section
-//       className={
-//         categoryIndex > 0
-//           ? "mt-10 sm:mt-14"
-//           : ""
-//       }
-//     >
-//       <ThemeCategoryHeader
-//         variant={variant}
-//         palette={palette}
-//         title={
-//           category.menuName ||
-//           "Menu"
-//         }
-//         categoryIndex={
-//           categoryIndex
-//         }
-//       />
-
-//       {availableItems.length ===
-//       0 ? (
-//         <div
-//           className="mt-6 rounded-2xl border border-dashed py-12 text-center"
-//           style={{
-//             borderColor:
-//               palette.border,
-//             color:
-//               palette.muted,
-//             background:
-//               palette.surface,
-//           }}
-//         >
-//           <p className="text-xs font-semibold">
-//             No items available in this category.
-//           </p>
-//         </div>
-//       ) : (
-//         <div
-//           className={
-//             variant ===
-//               "lookies-pop" ||
-//             variant ===
-//               "horangi-doodle" ||
-//             variant ===
-//               "little-joy-artisan" ||
-//             variant ===
-//               "glass-studio" ||
-//             variant ===
-//               "calmo-bistro" ||
-//             variant ===
-//               "nordic-minimal" ||
-//             variant ===
-//               "modern-gradient" ||
-//             variant ===
-//               "obsidian-gold" ||
-//             variant ===
-//               "neon-food"
-//               ? "grid grid-cols-1 md:grid-cols-2 gap-4"
-//               : "space-y-4"
-//           }
-//         >
-//           {availableItems.map(
-//             (menuItem) => (
-//               <ThemeItemCard
-//                 key={`${menuItem.menuId}-${menuItem.submenuId}`}
-//                 item={
-//                   menuItem
-//                 }
-//                 variant={
-//                   variant
-//                 }
-//                 palette={
-//                   palette
-//                 }
-//                 onClick={() =>
-//                   onSelectItem(
-//                     menuItem,
-//                   )
-//                 }
-//               />
-//             ),
-//           )}
-//         </div>
-//       )}
-//     </section>
-//   );
-// }
-
-// /* ============================================================
-//    CATEGORY HEADER
-// ============================================================ */
-
-// function ThemeCategoryHeader({
-//   variant,
-//   palette,
-//   title,
-//   categoryIndex,
-// }) {
-//   if (
-//     variant ===
-//     "lookies-pop"
-//   ) {
-//     return (
-//       <div className="relative mb-6 sm:mb-7 text-center">
-//         <div className="flex items-center gap-3">
-//           <div
-//             className="h-[2px] flex-1"
-//             style={{
-//               background:
-//                 palette.secondary,
-//             }}
-//           />
-
-//           <h2
-//             className="px-3 text-xl sm:text-2xl font-black"
-//             style={{
-//               color:
-//                 palette.text,
-//             }}
-//           >
-//             {title}
-//           </h2>
-
-//           <div
-//             className="h-[2px] flex-1"
-//             style={{
-//               background:
-//                 palette.secondary,
-//             }}
-//           />
-//         </div>
-
-//         <span
-//           className="inline-block mt-2 px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-[0.2em]"
-//           style={{
-//             background:
-//               palette.secondary,
-//             color:
-//               "#173F39",
-//           }}
-//         >
-//           fresh picks
-//         </span>
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "horangi-doodle"
-//   ) {
-//     return (
-//       <div className="mb-6 flex items-center justify-center gap-3">
-//         <span
-//           className="text-lg"
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           ✦
-//         </span>
-
-//         <div className="text-center">
-//           <p
-//             className="text-[8px] font-black uppercase tracking-[0.3em]"
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           >
-//             CATEGORY {categoryIndex + 1}
-//           </p>
-
-//           <h2
-//             className="text-2xl font-black mt-1"
-//             style={{
-//               color:
-//                 palette.text,
-//             }}
-//           >
-//             {title}
-//           </h2>
-//         </div>
-
-//         <span
-//           className="text-lg"
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           ✦
-//         </span>
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "brewhaus-cobalt"
-//   ) {
-//     return (
-//       <div className="mb-7">
-//         <div className="flex items-end justify-between gap-5">
-//           <div>
-//             <p
-//               className="text-[8px] font-black tracking-[0.34em] uppercase"
-//               style={{
-//                 color:
-//                   palette.secondary,
-//               }}
-//             >
-//               SELECTION
-//             </p>
-
-//             <h2
-//               className="mt-1 text-2xl sm:text-3xl font-black uppercase tracking-tight"
-//               style={{
-//                 color:
-//                   palette.text,
-//               }}
-//             >
-//               {title}
-//             </h2>
-//           </div>
-
-//           <Coffee
-//             size={27}
-//             style={{
-//               color:
-//                 palette.secondary,
-//             }}
-//           />
-//         </div>
-
-//         <div
-//           className="mt-3 h-[3px] w-full"
-//           style={{
-//             background:
-//               palette.primary,
-//           }}
-//         />
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "little-joy-artisan"
-//   ) {
-//     return (
-//       <div className="mb-6">
-//         <div
-//           className="inline-flex items-center gap-3 px-4 py-2 rounded-full border"
-//           style={{
-//             background:
-//               "#FFFFFF",
-//             borderColor:
-//               palette.border,
-//           }}
-//         >
-//           <span
-//             className="w-2.5 h-2.5 rounded-full"
-//             style={{
-//               background:
-//                 palette.secondary,
-//             }}
-//           />
-
-//           <h2
-//             className="text-lg sm:text-xl font-black"
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           >
-//             {title}
-//           </h2>
-
-//           <span
-//             className="text-[9px] opacity-60"
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           >
-//             ✦
-//           </span>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "calmo-bistro"
-//   ) {
-//     return (
-//       <div className="mb-6 flex items-end justify-between gap-4">
-//         <div>
-//           <p
-//             className="text-[8px] uppercase tracking-[0.27em] font-black"
-//             style={{
-//               color:
-//                 palette.muted,
-//             }}
-//           >
-//             HOUSE FAVOURITES
-//           </p>
-
-//           <h2
-//             className="mt-1 text-2xl sm:text-3xl font-black"
-//             style={{
-//               color:
-//                 palette.text,
-//             }}
-//           >
-//             {title}
-//           </h2>
-//         </div>
-
-//         <div
-//           className="hidden sm:block h-10 w-10 rounded-lg border"
-//           style={{
-//             borderColor:
-//               palette.border,
-//             background:
-//               palette.secondary +
-//               "22",
-//           }}
-//         />
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "glass-studio"
-//   ) {
-//     return (
-//       <div className="mb-6">
-//         <div className="flex items-center gap-3">
-//           <div
-//             className="w-9 h-9 rounded-xl flex items-center justify-center"
-//             style={{
-//               background:
-//                 palette.primary +
-//                 "14",
-//               color:
-//                 palette.primary,
-//             }}
-//           >
-//             <Sparkles
-//               size={15}
-//             />
-//           </div>
-
-//           <div>
-//             <p
-//               className="text-[8px] uppercase tracking-[0.27em] font-black"
-//               style={{
-//                 color:
-//                   palette.muted,
-//               }}
-//             >
-//               COLLECTION
-//             </p>
-
-//             <h2
-//               className="mt-1 text-xl sm:text-2xl font-black"
-//               style={{
-//                 color:
-//                   palette.text,
-//               }}
-//             >
-//               {title}
-//             </h2>
-//           </div>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "editorial"
-//   ) {
-//     return (
-//       <div className="mb-7 flex items-end gap-5">
-//         <div
-//           className="text-4xl font-black"
-//           style={{
-//             color:
-//               palette.border,
-//           }}
-//         >
-//           {String(
-//             categoryIndex +
-//               1,
-//           ).padStart(2, "0")}
-//         </div>
-
-//         <div className="flex-1">
-//           <p
-//             className="text-[8px] uppercase tracking-[0.25em] font-bold"
-//             style={{
-//               color:
-//                 palette.muted,
-//             }}
-//           >
-//             CATEGORY
-//           </p>
-
-//           <h2
-//             className="mt-1 text-2xl sm:text-3xl font-black tracking-tight"
-//             style={{
-//               color:
-//                 palette.text,
-//             }}
-//           >
-//             {title}
-//           </h2>
-//         </div>
-
-//         <div
-//           className="w-20 h-px"
-//           style={{
-//             background:
-//               palette.border,
-//           }}
-//         />
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "obsidian-gold"
-//   ) {
-//     return (
-//       <div className="mb-6">
-//         <div className="flex items-center gap-3">
-//           <span
-//             className="text-xl"
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           >
-//             ✦
-//           </span>
-
-//           <h2
-//             className="text-xl sm:text-2xl font-black uppercase tracking-[0.08em]"
-//             style={{
-//               color:
-//                 palette.text,
-//             }}
-//           >
-//             {title}
-//           </h2>
-
-//           <div
-//             className="h-px flex-1"
-//             style={{
-//               background:
-//                 palette.border,
-//             }}
-//           />
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "nordic-minimal"
-//   ) {
-//     return (
-//       <div className="mb-6">
-//         <h2
-//           className="text-2xl font-extrabold tracking-tight"
-//           style={{
-//             color:
-//               palette.text,
-//           }}
-//         >
-//           {title}
-//         </h2>
-
-//         <div
-//           className="mt-3 h-px"
-//           style={{
-//             background:
-//               palette.border,
-//           }}
-//         />
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "modern-gradient"
-//   ) {
-//     return (
-//       <div className="mb-6">
-//         <div className="flex items-center justify-between gap-4">
-//           <h2
-//             className="text-2xl font-black tracking-tight"
-//             style={{
-//               color:
-//                 palette.text,
-//             }}
-//           >
-//             {title}
-//           </h2>
-
-//           <span
-//             className="rounded-full px-3 py-1 text-[8px] font-black uppercase tracking-[0.17em] text-white"
-//             style={{
-//               background:
-//                 `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-//             }}
-//           >
-//             curated
-//           </span>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "neon-food"
-//   ) {
-//     return (
-//       <div className="mb-7">
-//         <div className="flex items-center gap-3">
-//           <Zap
-//             size={19}
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           />
-
-//           <h2
-//             className="text-2xl font-black uppercase tracking-[0.06em]"
-//             style={{
-//               color:
-//                 palette.primary,
-//               textShadow:
-//                 `0 0 12px ${palette.primary}`,
-//             }}
-//           >
-//             {title}
-//           </h2>
-
-//           <div
-//             className="h-px flex-1"
-//             style={{
-//               background:
-//                 palette.border,
-//             }}
-//           />
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   /* EXECUTIVE */
-
-//   return (
-//     <div className="mb-7">
-//       <div className="flex items-end justify-between gap-4">
-//         <div>
-//           <p
-//             className="text-[8px] uppercase tracking-[0.28em] font-black"
-//             style={{
-//               color:
-//                 palette.muted,
-//             }}
-//           >
-//             MENU
-//           </p>
-
-//           <h2
-//             className="mt-1 text-2xl sm:text-3xl font-black tracking-tight"
-//             style={{
-//               color:
-//                 palette.text,
-//             }}
-//           >
-//             {title}
-//           </h2>
-//         </div>
-
-//         <div
-//           className="h-px flex-1 mb-2"
-//           style={{
-//             background:
-//               palette.border,
-//           }}
-//         />
-//       </div>
-//     </div>
-//   );
-// }
-
-// /* ============================================================
-//    ITEM CARD
-// ============================================================ */
-
-// function ThemeItemCard({
-//   item,
-//   variant,
-//   palette,
-//   onClick,
-// }) {
-//   switch (variant) {
-//     case "lookies-pop":
-//       return (
-//         <LookiesItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "horangi-doodle":
-//       return (
-//         <HorangiItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "brewhaus-cobalt":
-//       return (
-//         <BrewhausItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "little-joy-artisan":
-//       return (
-//         <LittleJoyItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "calmo-bistro":
-//       return (
-//         <CalmoItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "glass-studio":
-//       return (
-//         <GlassItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "editorial":
-//       return (
-//         <EditorialItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "obsidian-gold":
-//       return (
-//         <ObsidianItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "nordic-minimal":
-//       return (
-//         <NordicItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "modern-gradient":
-//       return (
-//         <GradientItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     case "neon-food":
-//       return (
-//         <NeonItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-
-//     default:
-//       return (
-//         <ExecutiveItem
-//           item={item}
-//           palette={palette}
-//           onClick={onClick}
-//         />
-//       );
-//   }
-// }
-
-// /* ============================================================
-//    COMMON ITEM DATA
-// ============================================================ */
-
-// function ItemImage({
-//   item,
-//   palette,
-//   className,
-// }) {
-//   return (
-//     <div
-//       className={`overflow-hidden flex items-center justify-center shrink-0 ${className}`}
-//       style={{
-//         background:
-//           palette.background,
-//       }}
-//     >
-//       {item.imageUrl ? (
-//         <img
-//           src={item.imageUrl}
-//           alt={
-//             item.submenuName ||
-//             "Menu item"
-//           }
-//           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-//           crossOrigin="anonymous"
-//           onError={(
-//             event,
-//           ) => {
-//             event.currentTarget.style.display =
-//               "none";
-//           }}
-//         />
-//       ) : (
-//         <Utensils
-//           size={22}
-//           style={{
-//             color:
-//               palette.border,
-//           }}
-//         />
-//       )}
-//     </div>
-//   );
-// }
-
-// function ItemBadges({
-//   item,
-//   palette,
-//   dark = false,
-// }) {
-//   return (
-//     <div className="flex flex-wrap gap-1.5 mt-2">
-//       {item.isBestSeller && (
-//         <span
-//           className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[7px] font-black"
-//           style={{
-//             background:
-//               dark
-//                 ? "rgba(255,255,255,0.08)"
-//                 : "#FFF6DF",
-//             color:
-//               dark
-//                 ? palette.primary
-//                 : "#A16207",
-//           }}
-//         >
-//           <Flame
-//             size={9}
-//           />
-//           Best Seller
-//         </span>
-//       )}
-
-//       {item.isFeatured && (
-//         <span
-//           className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[7px] font-black"
-//           style={{
-//             background:
-//               dark
-//                 ? "rgba(255,255,255,0.08)"
-//                 : palette.background,
-//             color:
-//               dark
-//                 ? palette.secondary
-//                 : palette.primary,
-//           }}
-//         >
-//           <Star
-//             size={9}
-//           />
-//           Featured
-//         </span>
-//       )}
-
-//       {item.isRecommended && (
-//         <span
-//           className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[7px] font-black"
-//           style={{
-//             background:
-//               dark
-//                 ? "rgba(255,255,255,0.08)"
-//                 : palette.background,
-//             color:
-//               dark
-//                 ? palette.secondary
-//                 : palette.primary,
-//           }}
-//         >
-//           <BadgeCheck
-//             size={9}
-//           />
-//           Recommended
-//         </span>
-//       )}
-//     </div>
-//   );
-// }
-
-// function VegMark({
-//   item,
-// }) {
-//   if (
-//     item.isVeg !== true &&
-//     item.isVeg !== false
-//   ) {
-//     return null;
-//   }
-
-//   const isVeg =
-//     item.isVeg === true;
-
-//   return (
-//     <span
-//       className="w-4 h-4 rounded-sm border flex items-center justify-center shrink-0"
-//       style={{
-//         borderColor:
-//           isVeg
-//             ? "#10B981"
-//             : "#EF4444",
-//       }}
-//     >
-//       <span
-//         className="w-1.5 h-1.5 rounded-full"
-//         style={{
-//           background:
-//             isVeg
-//               ? "#10B981"
-//               : "#EF4444",
-//         }}
-//       />
-//     </span>
-//   );
-// }
-
-// function ItemDescription({
-//   item,
-//   palette,
-//   dark = false,
-// }) {
-//   if (!item.description) {
-//     return null;
-//   }
-
-//   return (
-//     <p
-//       className="mt-2 text-[9px] sm:text-[10px] leading-relaxed line-clamp-3"
-//       style={{
-//         color:
-//           dark
-//             ? palette.muted
-//             : palette.muted,
-//       }}
-//     >
-//       {item.description}
-//     </p>
-//   );
-// }
-
-// function AddOnHint({
-//   item,
-//   palette,
-//   dark = false,
-// }) {
-//   const count =
-//     Array.isArray(
-//       item.addOns,
-//     )
-//       ? item.addOns.length
-//       : 0;
-
-//   if (!count) {
-//     return null;
-//   }
-
-//   return (
-//     <p
-//       className="mt-2 text-[8px] font-black"
-//       style={{
-//         color:
-//           dark
-//             ? palette.secondary
-//             : palette.primary,
-//       }}
-//     >
-//       + {count}{" "}
-//       {count === 1
-//         ? "add-on"
-//         : "add-ons"}{" "}
-//       available
-//     </p>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 1 — LOOKIES POP
-// ============================================================ */
-
-// function LookiesItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left rounded-[26px] p-3.5 transition-all duration-200 hover:-translate-y-0.5"
-//       style={{
-//         background:
-//           "#FFFFFF",
-//         border:
-//           `2px solid ${palette.secondary}`,
-//         boxShadow:
-//           `0 8px 0 ${palette.secondary}22`,
-//       }}
-//     >
-//       <div className="flex gap-3.5">
-//         <ItemImage
-//           item={item}
-//           palette={
-//             palette
-//           }
-//           className="w-24 h-24 sm:w-[104px] sm:h-[104px] rounded-[22px]"
-//         />
-
-//         <div className="flex-1 min-w-0">
-//           <div className="flex items-start justify-between gap-3">
-//             <div className="min-w-0">
-//               <div className="flex items-center gap-2">
-//                 <h3
-//                   className="text-sm sm:text-base font-black break-words"
-//                   style={{
-//                     color:
-//                       palette.text,
-//                   }}
-//                 >
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h3>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               <ItemBadges
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//               />
-//             </div>
-
-//             <span
-//               className="shrink-0 text-base sm:text-lg font-black"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </span>
-//           </div>
-
-//           <ItemDescription
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-
-//           <AddOnHint
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 2 — HORANGI DOODLE
-// ============================================================ */
-
-// function HorangiItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="group w-full text-left rounded-[24px] p-4 transition-all duration-200"
-//       style={{
-//         background:
-//           "#FFFFFF",
-//         border:
-//           `2px dashed ${palette.secondary}`,
-//       }}
-//     >
-//       <div className="flex gap-4">
-//         <div
-//           className="relative"
-//         >
-//           <ItemImage
-//             item={item}
-//             palette={
-//               palette
-//             }
-//             className="w-24 h-24 rounded-full"
-//           />
-
-//           <span
-//             className="absolute -right-1 -top-1 text-xs"
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           >
-//             ✦
-//           </span>
-//         </div>
-
-//         <div className="flex-1 min-w-0">
-//           <div className="flex items-start justify-between gap-3">
-//             <div className="min-w-0">
-//               <div className="flex gap-2 items-center">
-//                 <h3
-//                   className="text-sm sm:text-base font-black"
-//                   style={{
-//                     color:
-//                       palette.text,
-//                   }}
-//                 >
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h3>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               <ItemBadges
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//               />
-//             </div>
-
-//             <span
-//               className="shrink-0 text-base font-black"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </span>
-//           </div>
-
-//           <ItemDescription
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-
-//           <div className="mt-3 flex items-center justify-between gap-3">
-//             <AddOnHint
-//               item={item}
-//               palette={
-//                 palette
-//               }
-//             />
-
-//             <span
-//               className="text-[8px] font-black"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               VIEW →
-//             </span>
-//           </div>
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 3 — BREWHAUS COBALT
-// ============================================================ */
-
-// function BrewhausItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left px-1 py-4"
-//       style={{
-//         borderBottom:
-//           `1px solid ${palette.border}`,
-//       }}
-//     >
-//       <div className="flex items-center gap-4">
-//         <ItemImage
-//           item={item}
-//           palette={
-//             palette
-//           }
-//           className="w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-lg"
-//         />
-
-//         <div className="flex-1 min-w-0">
-//           <div className="flex items-center justify-between gap-4">
-//             <div className="min-w-0">
-//               <div className="flex items-center gap-2">
-//                 <h3
-//                   className="text-sm sm:text-base font-black"
-//                   style={{
-//                     color:
-//                       palette.text,
-//                   }}
-//                 >
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h3>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               <ItemBadges
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//               />
-//             </div>
-
-//             <span
-//               className="text-lg font-black shrink-0"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </span>
-//           </div>
-
-//           <ItemDescription
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-
-//           <AddOnHint
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-//         </div>
-
-//         <ArrowUpRight
-//           size={17}
-//           style={{
-//             color:
-//               palette.secondary,
-//           }}
-//         />
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 4 — LITTLE JOY ARTISAN
-// ============================================================ */
-
-// function LittleJoyItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left rounded-[28px] overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
-//       style={{
-//         background:
-//           "#FFFFFF",
-//         border:
-//           `1px solid ${palette.border}`,
-//       }}
-//     >
-//       <div className="flex">
-//         <ItemImage
-//           item={item}
-//           palette={
-//             palette
-//           }
-//           className="w-[112px] h-[112px] sm:w-[132px] sm:h-[132px]"
-//         />
-
-//         <div className="flex-1 p-4 min-w-0">
-//           <div className="flex items-start justify-between gap-3">
-//             <div className="min-w-0">
-//               <div className="flex gap-2 items-center">
-//                 <h3
-//                   className="text-sm sm:text-base font-black"
-//                   style={{
-//                     color:
-//                       palette.primary,
-//                   }}
-//                 >
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h3>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               <ItemBadges
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//               />
-//             </div>
-
-//             <span
-//               className="text-base font-black shrink-0"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </span>
-//           </div>
-
-//           <ItemDescription
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-
-//           <div className="mt-3 flex items-center gap-2">
-//             <Heart
-//               size={12}
-//               style={{
-//                 color:
-//                   palette.secondary,
-//               }}
-//             />
-
-//             <AddOnHint
-//               item={item}
-//               palette={
-//                 palette
-//               }
-//             />
-//           </div>
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 5 — CALMO BISTRO
-// ============================================================ */
-
-// function CalmoItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="relative w-full text-left rounded-2xl p-4 overflow-hidden"
-//       style={{
-//         background:
-//           "#FFFFFF",
-//         border:
-//           `1px solid ${palette.border}`,
-//       }}
-//     >
-//       <div
-//         className="absolute left-0 top-0 bottom-0 w-1"
-//         style={{
-//           background:
-//             palette.primary,
-//         }}
-//       />
-
-//       <div className="flex gap-4">
-//         <ItemImage
-//           item={item}
-//           palette={
-//             palette
-//           }
-//           className="w-24 h-24 rounded-xl"
-//         />
-
-//         <div className="flex-1 min-w-0">
-//           <div className="flex items-start justify-between gap-4">
-//             <div>
-//               <div className="flex items-center gap-2">
-//                 <h3
-//                   className="text-sm sm:text-base font-black"
-//                   style={{
-//                     color:
-//                       palette.text,
-//                   }}
-//                 >
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h3>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               <ItemBadges
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//               />
-//             </div>
-
-//             <span
-//               className="text-base font-black"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </span>
-//           </div>
-
-//           <ItemDescription
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-
-//           <AddOnHint
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 6 — GLASS STUDIO
-// ============================================================ */
-
-// function GlassItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left rounded-[26px] p-3.5 transition-all duration-200 hover:-translate-y-1"
-//       style={{
-//         background:
-//           "rgba(255,255,255,0.68)",
-//         border:
-//           `1px solid ${palette.border}`,
-//         backdropFilter:
-//           "blur(18px)",
-//         boxShadow:
-//           "0 14px 36px rgba(20,20,40,0.08)",
-//       }}
-//     >
-//       <div className="flex gap-3.5">
-//         <ItemImage
-//           item={item}
-//           palette={
-//             palette
-//           }
-//           className="w-24 h-24 rounded-[20px]"
-//         />
-
-//         <div className="flex-1 min-w-0">
-//           <div className="flex items-start justify-between gap-3">
-//             <div>
-//               <div className="flex gap-2 items-center">
-//                 <h3 className="text-sm font-black text-slate-900">
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h3>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               <ItemBadges
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//               />
-//             </div>
-
-//             <span
-//               className="text-base font-black"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </span>
-//           </div>
-
-//           <ItemDescription
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-
-//           <AddOnHint
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 7 — EDITORIAL
-// ============================================================ */
-
-// function EditorialItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left py-5"
-//       style={{
-//         borderBottom:
-//           `1px solid ${palette.border}`,
-//       }}
-//     >
-//       <div className="flex gap-6 items-center">
-//         <div className="flex-1 min-w-0">
-//           <div className="flex items-center gap-2">
-//             <h3
-//               className="text-base sm:text-lg font-black tracking-tight"
-//               style={{
-//                 color:
-//                   palette.text,
-//               }}
-//             >
-//               {
-//                 item.submenuName
-//               }
-//             </h3>
-
-//             <VegMark
-//               item={item}
-//             />
-//           </div>
-
-//           <ItemBadges
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-
-//           <ItemDescription
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-
-//           <AddOnHint
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-//         </div>
-
-//         {item.imageUrl && (
-//           <ItemImage
-//             item={item}
-//             palette={
-//               palette
-//             }
-//             className="w-24 h-24 sm:w-[120px] sm:h-[120px] rounded-none"
-//           />
-//         )}
-
-//         <span
-//           className="text-lg font-black shrink-0 self-start"
-//           style={{
-//             color:
-//               palette.text,
-//           }}
-//         >
-//           ₹
-//           {formatPrice(
-//             item.price,
-//           )}
-//         </span>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 8 — OBSIDIAN GOLD
-// ============================================================ */
-
-// function ObsidianItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left rounded-[24px] p-4"
-//       style={{
-//         background:
-//           palette.surface,
-//         border:
-//           `1px solid ${palette.border}`,
-//         boxShadow:
-//           "0 14px 35px rgba(0,0,0,0.28)",
-//       }}
-//     >
-//       <div className="flex gap-4">
-//         <ItemImage
-//           item={item}
-//           palette={
-//             palette
-//           }
-//           className="w-24 h-24 rounded-xl"
-//         />
-
-//         <div className="flex-1 min-w-0">
-//           <div className="flex items-start justify-between gap-4">
-//             <div>
-//               <div className="flex items-center gap-2">
-//                 <h3
-//                   className="text-sm font-black"
-//                   style={{
-//                     color:
-//                       palette.text,
-//                   }}
-//                 >
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h3>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               <ItemBadges
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//                 dark
-//               />
-//             </div>
-
-//             <span
-//               className="text-base font-black"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </span>
-//           </div>
-
-//           <ItemDescription
-//             item={item}
-//             palette={
-//               palette
-//             }
-//             dark
-//           />
-
-//           <AddOnHint
-//             item={item}
-//             palette={
-//               palette
-//             }
-//             dark
-//           />
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 9 — NORDIC MINIMAL
-// ============================================================ */
-
-// function NordicItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left p-2"
-//     >
-//       <div className="flex gap-4 items-center">
-//         <ItemImage
-//           item={item}
-//           palette={
-//             palette
-//           }
-//           className="w-[90px] h-[90px] rounded-2xl"
-//         />
-
-//         <div className="flex-1 min-w-0">
-//           <div className="flex items-start justify-between gap-4">
-//             <div>
-//               <div className="flex gap-2 items-center">
-//                 <h3
-//                   className="text-sm sm:text-base font-extrabold"
-//                   style={{
-//                     color:
-//                       palette.text,
-//                   }}
-//                 >
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h3>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               <ItemDescription
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//               />
-
-//               <AddOnHint
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//               />
-//             </div>
-
-//             <span
-//               className="text-base font-extrabold shrink-0"
-//               style={{
-//                 color:
-//                   palette.text,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </span>
-//           </div>
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 10 — MODERN GRADIENT
-// ============================================================ */
-
-// function GradientItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left rounded-[24px] p-[1px] overflow-hidden"
-//       style={{
-//         background:
-//           `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-//       }}
-//     >
-//       <div className="rounded-[23px] p-3.5 bg-white">
-//         <div className="flex gap-3.5">
-//           <ItemImage
-//             item={item}
-//             palette={
-//               palette
-//             }
-//             className="w-24 h-24 rounded-[19px]"
-//           />
-
-//           <div className="flex-1 min-w-0">
-//             <div className="flex items-start justify-between gap-3">
-//               <div>
-//                 <div className="flex gap-2 items-center">
-//                   <h3 className="text-sm font-black text-slate-900">
-//                     {
-//                       item.submenuName
-//                     }
-//                   </h3>
-
-//                   <VegMark
-//                     item={item}
-//                   />
-//                 </div>
-
-//                 <ItemBadges
-//                   item={item}
-//                   palette={
-//                     palette
-//                   }
-//                 />
-//               </div>
-
-//               <span
-//                 className="text-base font-black"
-//                 style={{
-//                   color:
-//                     palette.primary,
-//                 }}
-//               >
-//                 ₹
-//                 {formatPrice(
-//                   item.price,
-//                 )}
-//               </span>
-//             </div>
-
-//             <ItemDescription
-//               item={item}
-//               palette={
-//                 palette
-//               }
-//             />
-
-//             <AddOnHint
-//               item={item}
-//               palette={
-//                 palette
-//               }
-//             />
-//           </div>
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 11 — EXECUTIVE
-// ============================================================ */
-
-// function ExecutiveItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left rounded-2xl p-4 sm:p-5"
-//       style={{
-//         background:
-//           palette.surface,
-//         border:
-//           `1px solid ${palette.border}`,
-//       }}
-//     >
-//       <div className="flex gap-5">
-//         <ItemImage
-//           item={item}
-//           palette={
-//             palette
-//           }
-//           className="w-[92px] h-[92px] sm:w-[104px] sm:h-[104px] rounded-xl"
-//         />
-
-//         <div className="flex-1 min-w-0">
-//           <div className="flex items-start justify-between gap-4">
-//             <div>
-//               <div className="flex items-center gap-2">
-//                 <h3
-//                   className="text-sm sm:text-base font-extrabold"
-//                   style={{
-//                     color:
-//                       palette.text,
-//                   }}
-//                 >
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h3>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               <ItemBadges
-//                 item={item}
-//                 palette={
-//                   palette
-//                 }
-//               />
-//             </div>
-
-//             <span
-//               className="shrink-0 text-base sm:text-lg font-extrabold"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </span>
-//           </div>
-
-//           <ItemDescription
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-
-//           <AddOnHint
-//             item={item}
-//             palette={
-//               palette
-//             }
-//           />
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    THEME 12 — NEON FOOD
-// ============================================================ */
-
-// function NeonItem({
-//   item,
-//   palette,
-//   onClick,
-// }) {
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="w-full text-left rounded-[22px] p-[1px]"
-//       style={{
-//         background:
-//           `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-//         boxShadow:
-//           `0 0 20px ${palette.primary}19`,
-//       }}
-//     >
-//       <div
-//         className="rounded-[21px] p-3.5"
-//         style={{
-//           background:
-//             palette.surface,
-//         }}
-//       >
-//         <div className="flex gap-3.5">
-//           <ItemImage
-//             item={item}
-//             palette={
-//               palette
-//             }
-//             className="w-24 h-24 rounded-[17px]"
-//           />
-
-//           <div className="flex-1 min-w-0">
-//             <div className="flex items-start justify-between gap-3">
-//               <div>
-//                 <div className="flex items-center gap-2">
-//                   <h3
-//                     className="text-sm font-black"
-//                     style={{
-//                       color:
-//                         palette.text,
-//                     }}
-//                   >
-//                     {
-//                       item.submenuName
-//                     }
-//                   </h3>
-
-//                   <VegMark
-//                     item={item}
-//                   />
-//                 </div>
-
-//                 <ItemBadges
-//                   item={item}
-//                   palette={
-//                     palette
-//                   }
-//                   dark
-//                 />
-//               </div>
-
-//               <span
-//                 className="text-base font-black"
-//                 style={{
-//                   color:
-//                     palette.primary,
-//                   textShadow:
-//                     `0 0 10px ${palette.primary}`,
-//                 }}
-//               >
-//                 ₹
-//                 {formatPrice(
-//                   item.price,
-//                 )}
-//               </span>
-//             </div>
-
-//             <ItemDescription
-//               item={item}
-//               palette={
-//                 palette
-//               }
-//               dark
-//             />
-
-//             <AddOnHint
-//               item={item}
-//               palette={
-//                 palette
-//               }
-//               dark
-//             />
-//           </div>
-//         </div>
-//       </div>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    FOOTER
-// ============================================================ */
-
-// function ThemeFooter({
-//   variant,
-//   palette,
-//   businessName,
-// }) {
-//   if (
-//     variant ===
-//     "brewhaus-cobalt"
-//   ) {
-//     return (
-//       <footer
-//         className="px-6 sm:px-10 py-8"
-//         style={{
-//           background:
-//             palette.dark,
-//           color:
-//             "#FFFFFF",
-//         }}
-//       >
-//         <div className="flex items-end justify-between gap-5">
-//           <div>
-//             <p
-//               className="text-xl font-black"
-//               style={{
-//                 color:
-//                   palette.secondary,
-//               }}
-//             >
-//               {businessName ||
-//                 "brewhaus"}
-//             </p>
-
-//             <p className="text-[8px] tracking-[0.28em] font-bold text-white/60">
-//               COFFEE · KITCHEN
-//             </p>
-//           </div>
-
-//           <Coffee
-//             size={28}
-//             style={{
-//               color:
-//                 palette.secondary,
-//             }}
-//           />
-//         </div>
-//       </footer>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "obsidian-gold"
-//   ) {
-//     return (
-//       <footer
-//         className="px-6 sm:px-10 py-8 text-center"
-//         style={{
-//           background:
-//             "#090909",
-//           borderTop:
-//             `1px solid ${palette.border}`,
-//         }}
-//       >
-//         <p
-//           className="text-[9px] uppercase tracking-[0.32em] font-black"
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           {businessName ||
-//             "Your Business"}
-//         </p>
-
-//         <p
-//           className="mt-2 text-[8px]"
-//           style={{
-//             color:
-//               palette.muted,
-//           }}
-//         >
-//           Scan to order · Digital Menu
-//         </p>
-//       </footer>
-//     );
-//   }
-
-//   if (
-//     variant ===
-//     "neon-food"
-//   ) {
-//     return (
-//       <footer
-//         className="px-6 sm:px-10 py-8 text-center"
-//         style={{
-//           background:
-//             palette.dark,
-//           borderTop:
-//             `1px solid ${palette.border}`,
-//         }}
-//       >
-//         <div className="flex justify-center items-center gap-3">
-//           <Zap
-//             size={15}
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           />
-
-//           <span
-//             className="text-[9px] font-black tracking-[0.2em] uppercase"
-//             style={{
-//               color:
-//                 palette.primary,
-//             }}
-//           >
-//             {businessName ||
-//               "Your Business"}
-//           </span>
-
-//           <Zap
-//             size={15}
-//             style={{
-//               color:
-//                 palette.secondary,
-//             }}
-//           />
-//         </div>
-
-//         <p className="mt-2 text-[8px] text-slate-500">
-//           Scan to order · Digital Menu
-//         </p>
-//       </footer>
-//     );
-//   }
-
-//   return (
-//     <footer
-//       className="px-5 sm:px-8 lg:px-10 pb-5 sm:pb-7 pt-7"
-//       style={{
-//         background:
-//           variant ===
-//           "little-joy-artisan"
-//             ? "#EEF6F8"
-//             : undefined,
-//       }}
-//     >
-//       <div
-//         className="border-t pt-4 flex items-center justify-between gap-3"
-//         style={{
-//           borderColor:
-//             palette.border,
-//         }}
-//       >
-//         <p
-//           className="text-[8px] sm:text-[9px]"
-//           style={{
-//             color:
-//               palette.muted,
-//           }}
-//         >
-//           Scan to order · Digital Menu
-//         </p>
-
-//         <p
-//           className="text-[8px] sm:text-[9px] font-black"
-//           style={{
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           {businessName ||
-//             "Your Business"}
-//         </p>
-//       </div>
-//     </footer>
-//   );
-// }
-
-// /* ============================================================
-//    CART BUTTON
-// ============================================================ */
-
-// function ThemeCartButton({
-//   variant,
-//   palette,
-//   cartCount,
-//   cartTotal,
-//   onClick,
-// }) {
-//   const isDark =
-//     variant ===
-//       "obsidian-gold" ||
-//     variant ===
-//       "neon-food";
-
-//   return (
-//     <button
-//       type="button"
-//       onClick={onClick}
-//       className="no-print fixed bottom-6 right-6 z-40 rounded-full px-5 py-3 flex items-center gap-3 shadow-2xl"
-//       style={{
-//         background:
-//           palette.primary,
-//         color:
-//           isDark
-//             ? "#000000"
-//             : "#FFFFFF",
-//         boxShadow:
-//           variant ===
-//             "neon-food"
-//             ? `0 0 24px ${palette.primary}66`
-//             : undefined,
-//       }}
-//     >
-//       <ShoppingBag
-//         size={17}
-//       />
-
-//       <span className="text-xs font-black">
-//         {cartCount}{" "}
-//         {cartCount === 1
-//           ? "item"
-//           : "items"}
-//       </span>
-
-//       <span
-//         className="h-4 w-px"
-//         style={{
-//           background:
-//             isDark
-//               ? "#00000033"
-//               : "#FFFFFF66",
-//         }}
-//       />
-
-//       <span className="text-xs font-black">
-//         ₹
-//         {Math.round(
-//           cartTotal,
-//         ).toLocaleString(
-//           "en-IN",
-//         )}
-//       </span>
-//     </button>
-//   );
-// }
-
-// /* ============================================================
-//    ITEM DETAIL MODAL
-// ============================================================ */
-
-// function ItemDetailModal({
-//   item,
-//   variant,
-//   palette,
-//   onClose,
-//   onAddToCart,
-// }) {
-//   const availableAddOns =
-//     Array.isArray(
-//       item.addOns,
-//     )
-//       ? item.addOns.filter(
-//           (addOn) =>
-//             addOn?.isAvailable !==
-//             false,
-//         )
-//       : [];
-
-//   const [
-//     selectedAddOns,
-//     setSelectedAddOns,
-//   ] = useState([]);
-
-//   const [
-//     quantity,
-//     setQuantity,
-//   ] = useState(1);
-
-//   const itemPrice =
-//     toNumber(
-//       item.price,
-//     );
-
-//   const addOnTotal =
-//     selectedAddOns.reduce(
-//       (
-//         total,
-//         addOn,
-//       ) =>
-//         total +
-//         toNumber(
-//           addOn.price,
-//         ),
-//       0,
-//     );
-
-//   const total =
-//     (
-//       itemPrice +
-//       addOnTotal
-//     ) *
-//     quantity;
-
-//   const isDark =
-//     variant ===
-//       "obsidian-gold" ||
-//     variant ===
-//       "neon-food";
-
-//   const toggleAddOn = (
-//     addOn,
-//   ) => {
-//     setSelectedAddOns(
-//       (previous) => {
-//         const exists =
-//           previous.some(
-//             (entry) =>
-//               entry.id ===
-//               addOn.id,
-//           );
-
-//         if (exists) {
-//           return previous.filter(
-//             (entry) =>
-//               entry.id !==
-//               addOn.id,
-//           );
-//         }
-
-//         return [
-//           ...previous,
-//           addOn,
-//         ];
-//       },
-//     );
-//   };
-
-//   return (
-//     <div
-//       className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4"
-//       style={{
-//         background:
-//           "rgba(0,0,0,0.58)",
-//       }}
-//     >
-//       <div
-//         className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl shadow-2xl"
-//         style={{
-//           background:
-//             isDark
-//               ? palette.surface
-//               : "#FFFFFF",
-//           color:
-//             isDark
-//               ? palette.text
-//               : "#0F172A",
-//         }}
-//       >
-//         {/* IMAGE */}
-
-//         {item.imageUrl ? (
-//           <div className="relative h-52 sm:h-60 overflow-hidden rounded-t-3xl sm:rounded-t-2xl">
-//             <img
-//               src={item.imageUrl}
-//               alt={
-//                 item.submenuName ||
-//                 "Menu item"
-//               }
-//               className="w-full h-full object-cover"
-//               crossOrigin="anonymous"
-//             />
-
-//             <button
-//               type="button"
-//               onClick={onClose}
-//               className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center"
-//               style={{
-//                 background:
-//                   "rgba(0,0,0,0.52)",
-//                 color:
-//                   "#FFFFFF",
-//               }}
-//             >
-//               <X
-//                 size={17}
-//               />
-//             </button>
-//           </div>
-//         ) : (
-//           <div className="flex justify-end p-3">
-//             <button
-//               type="button"
-//               onClick={onClose}
-//               className="w-9 h-9 rounded-full flex items-center justify-center"
-//               style={{
-//                 background:
-//                   isDark
-//                     ? "rgba(255,255,255,0.08)"
-//                     : "#F1F5F9",
-//                 color:
-//                   isDark
-//                     ? palette.muted
-//                     : "#64748B",
-//               }}
-//             >
-//               <X
-//                 size={17}
-//               />
-//             </button>
-//           </div>
-//         )}
-
-//         <div className="p-5">
-//           {/* TITLE */}
-
-//           <div className="flex items-start justify-between gap-4">
-//             <div>
-//               <div className="flex items-center gap-2">
-//                 <h2
-//                   className="text-lg font-black"
-//                   style={{
-//                     color:
-//                       isDark
-//                         ? palette.text
-//                         : "#0F172A",
-//                   }}
-//                 >
-//                   {
-//                     item.submenuName
-//                   }
-//                 </h2>
-
-//                 <VegMark
-//                   item={item}
-//                 />
-//               </div>
-
-//               {item.description && (
-//                 <p
-//                   className="text-xs leading-relaxed mt-1.5"
-//                   style={{
-//                     color:
-//                       palette.muted,
-//                   }}
-//                 >
-//                   {
-//                     item.description
-//                   }
-//                 </p>
-//               )}
-//             </div>
-
-//             <p
-//               className="text-lg font-black"
-//               style={{
-//                 color:
-//                   palette.primary,
-//               }}
-//             >
-//               ₹
-//               {formatPrice(
-//                 item.price,
-//               )}
-//             </p>
-//           </div>
-
-//           {/* BADGES */}
-
-//           <ItemBadges
-//             item={item}
-//             palette={
-//               palette
-//             }
-//             dark={isDark}
-//           />
-
-//           {/* ADDONS */}
-
-//           {availableAddOns.length >
-//             0 && (
-//             <div className="mt-5">
-//               <div>
-//                 <h3
-//                   className="text-xs font-black"
-//                   style={{
-//                     color:
-//                       isDark
-//                         ? palette.text
-//                         : "#0F172A",
-//                   }}
-//                 >
-//                   Make it better
-//                 </h3>
-
-//                 <p
-//                   className="text-[9px] mt-0.5"
-//                   style={{
-//                     color:
-//                       palette.muted,
-//                   }}
-//                 >
-//                   Add something to your order
-//                 </p>
-//               </div>
-
-//               <div className="mt-2 space-y-2">
-//                 {availableAddOns.map(
-//                   (
-//                     addOn,
-//                   ) => {
-//                     const selected =
-//                       selectedAddOns.some(
-//                         (
-//                           entry,
-//                         ) =>
-//                           entry.id ===
-//                           addOn.id,
-//                       );
-
-//                     return (
-//                       <button
-//                         type="button"
-//                         key={
-//                           addOn.id ??
-//                           addOn.name
-//                         }
-//                         onClick={() =>
-//                           toggleAddOn(
-//                             addOn,
-//                           )
-//                         }
-//                         className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left"
-//                         style={{
-//                           background:
-//                             selected
-//                               ? palette.primary +
-//                                 "12"
-//                               : isDark
-//                                 ? "rgba(255,255,255,0.035)"
-//                                 : "#FFFFFF",
-//                           borderColor:
-//                             selected
-//                               ? palette.primary
-//                               : palette.border,
-//                         }}
-//                       >
-//                         <div className="flex items-center gap-2.5">
-//                           <span
-//                             className="w-5 h-5 rounded-md border flex items-center justify-center"
-//                             style={{
-//                               borderColor:
-//                                 selected
-//                                   ? palette.primary
-//                                   : palette.border,
-//                               background:
-//                                 selected
-//                                   ? palette.primary
-//                                   : "transparent",
-//                               color:
-//                                 "#FFFFFF",
-//                             }}
-//                           >
-//                             {selected && (
-//                               <Check
-//                                 size={
-//                                   12
-//                                 }
-//                               />
-//                             )}
-//                           </span>
-
-//                           <span
-//                             className="text-[10px] font-bold"
-//                             style={{
-//                               color:
-//                                 isDark
-//                                   ? palette.text
-//                                   : "#334155",
-//                             }}
-//                           >
-//                             {
-//                               addOn.name
-//                             }
-//                           </span>
-//                         </div>
-
-//                         <span
-//                           className="text-[10px] font-black"
-//                           style={{
-//                             color:
-//                               isDark
-//                                 ? palette.primary
-//                                 : "#0F172A",
-//                           }}
-//                         >
-//                           +₹
-//                           {formatPrice(
-//                             addOn.price,
-//                           )}
-//                         </span>
-//                       </button>
-//                     );
-//                   },
-//                 )}
-//               </div>
-//             </div>
-//           )}
-
-//           {/* QUANTITY */}
-
-//           <div className="mt-5 flex items-center justify-between">
-//             <span
-//               className="text-xs font-bold"
-//               style={{
-//                 color:
-//                   isDark
-//                     ? palette.text
-//                     : "#334155",
-//               }}
-//             >
-//               Quantity
-//             </span>
-
-//             <div className="flex items-center gap-3">
-//               <button
-//                 type="button"
-//                 onClick={() =>
-//                   setQuantity(
-//                     (
-//                       previous,
-//                     ) =>
-//                       Math.max(
-//                         1,
-//                         previous -
-//                           1,
-//                       ),
-//                   )
-//                 }
-//                 className="w-8 h-8 rounded-lg flex items-center justify-center"
-//                 style={{
-//                   background:
-//                     isDark
-//                       ? "rgba(255,255,255,0.08)"
-//                       : "#F1F5F9",
-//                   color:
-//                     isDark
-//                       ? palette.text
-//                       : "#475569",
-//                 }}
-//               >
-//                 <Minus
-//                   size={13}
-//                 />
-//               </button>
-
-//               <span
-//                 className="w-5 text-center text-sm font-black"
-//                 style={{
-//                   color:
-//                     isDark
-//                       ? palette.text
-//                       : "#0F172A",
-//                 }}
-//               >
-//                 {quantity}
-//               </span>
-
-//               <button
-//                 type="button"
-//                 onClick={() =>
-//                   setQuantity(
-//                     (
-//                       previous,
-//                     ) =>
-//                       previous +
-//                       1,
-//                   )
-//                 }
-//                 className="w-8 h-8 rounded-lg flex items-center justify-center text-white"
-//                 style={{
-//                   background:
-//                     palette.primary,
-//                 }}
-//               >
-//                 <Plus
-//                   size={13}
-//                 />
-//               </button>
-//             </div>
-//           </div>
-
-//           {/* ADD TO CART */}
-
-//           <button
-//             type="button"
-//             onClick={() => {
-//               for (
-//                 let index = 0;
-//                 index <
-//                 quantity;
-//                 index += 1
-//               ) {
-//                 onAddToCart(
-//                   item,
-//                   selectedAddOns,
-//                 );
-//               }
-//             }}
-//             className="w-full mt-5 py-3 rounded-xl text-xs font-black flex items-center justify-center gap-2"
-//             style={{
-//               background:
-//                 palette.primary,
-//               color:
-//                 isDark
-//                   ? "#000000"
-//                   : "#FFFFFF",
-//               boxShadow:
-//                 variant ===
-//                 "neon-food"
-//                   ? `0 0 18px ${palette.primary}55`
-//                   : undefined,
-//             }}
-//           >
-//             <ShoppingBag
-//               size={15}
-//             />
-
-//             Add to Cart · ₹
-//             {Math.round(
-//               total,
-//             ).toLocaleString(
-//               "en-IN",
-//             )}
-//           </button>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-// /* ============================================================
-//    CART MODAL
-// ============================================================ */
-
-// function CartModal({
-//   cart,
-//   total,
-//   variant,
-//   palette,
-//   onClose,
-//   onUpdateQuantity,
-//   onRemove,
-// }) {
-//   const isDark =
-//     variant ===
-//       "obsidian-gold" ||
-//     variant ===
-//       "neon-food";
-
-//   return (
-//     <div
-//       className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4"
-//       style={{
-//         background:
-//           "rgba(0,0,0,0.58)",
-//       }}
-//     >
-//       <div
-//         className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl shadow-2xl"
-//         style={{
-//           background:
-//             isDark
-//               ? palette.surface
-//               : "#FFFFFF",
-//         }}
-//       >
-//         {/* HEADER */}
-
-//         <div
-//           className="sticky top-0 z-10 p-4 flex items-center justify-between border-b"
-//           style={{
-//             background:
-//               isDark
-//                 ? palette.surface
-//                 : "#FFFFFF",
-//             borderColor:
-//               palette.border,
-//           }}
-//         >
-//           <div>
-//             <h2
-//               className="text-sm font-black"
-//               style={{
-//                 color:
-//                   isDark
-//                     ? palette.text
-//                     : "#0F172A",
-//               }}
-//             >
-//               Your Order
-//             </h2>
-
-//             <p
-//               className="text-[9px] mt-0.5"
-//               style={{
-//                 color:
-//                   palette.muted,
-//               }}
-//             >
-//               {cart.length}{" "}
-//               line
-//               {cart.length ===
-//               1
-//                 ? ""
-//                 : "s"}
-//             </p>
-//           </div>
-
-//           <button
-//             type="button"
-//             onClick={onClose}
-//             className="w-8 h-8 rounded-lg flex items-center justify-center"
-//             style={{
-//               background:
-//                 isDark
-//                   ? "rgba(255,255,255,0.08)"
-//                   : "#F1F5F9",
-//               color:
-//                 palette.muted,
-//             }}
-//           >
-//             <X
-//               size={15}
-//             />
-//           </button>
-//         </div>
-
-//         {/* ITEMS */}
-
-//         <div className="p-4 space-y-2.5">
-//           {cart.length ===
-//           0 ? (
-//             <div className="py-10 text-center">
-//               <ShoppingBag
-//                 size={26}
-//                 className="mx-auto"
-//                 style={{
-//                   color:
-//                     palette.border,
-//                 }}
-//               />
-
-//               <p
-//                 className="text-xs mt-3"
-//                 style={{
-//                   color:
-//                     palette.muted,
-//                 }}
-//               >
-//                 Your cart is empty.
-//               </p>
-//             </div>
-//           ) : (
-//             cart.map(
-//               (
-//                 entry,
-//               ) => {
-//                 const addOnTotal =
-//                   entry.selectedAddOns.reduce(
-//                     (
-//                       sum,
-//                       addOn,
-//                     ) =>
-//                       sum +
-//                       toNumber(
-//                         addOn.price,
-//                       ),
-//                     0,
-//                   );
-
-//                 const unitPrice =
-//                   toNumber(
-//                     entry.item.price,
-//                   ) +
-//                   addOnTotal;
-
-//                 return (
-//                   <div
-//                     key={
-//                       entry.key
-//                     }
-//                     className="rounded-xl border p-3"
-//                     style={{
-//                       background:
-//                         isDark
-//                           ? "rgba(255,255,255,0.03)"
-//                           : "#FFFFFF",
-//                       borderColor:
-//                         palette.border,
-//                     }}
-//                   >
-//                     <div className="flex items-start justify-between gap-3">
-//                       <div className="flex-1 min-w-0">
-//                         <p
-//                           className="text-[11px] font-black"
-//                           style={{
-//                             color:
-//                               isDark
-//                                 ? palette.text
-//                                 : "#0F172A",
-//                           }}
-//                         >
-//                           {
-//                             entry
-//                               .item
-//                               .submenuName
-//                           }
-//                         </p>
-
-//                         {entry
-//                           .selectedAddOns
-//                           .length >
-//                           0 && (
-//                           <p
-//                             className="text-[8px] mt-1 leading-relaxed"
-//                             style={{
-//                               color:
-//                                 palette.muted,
-//                             }}
-//                           >
-//                             +
-//                             {entry.selectedAddOns
-//                               .map(
-//                                 (
-//                                   addOn,
-//                                 ) =>
-//                                   addOn.name,
-//                               )
-//                               .join(
-//                                 ", ",
-//                               )}
-//                           </p>
-//                         )}
-//                       </div>
-
-//                       <p
-//                         className="text-[11px] font-black"
-//                         style={{
-//                           color:
-//                             isDark
-//                               ? palette.primary
-//                               : "#0F172A",
-//                         }}
-//                       >
-//                         ₹
-//                         {Math.round(
-//                           unitPrice *
-//                             entry.quantity,
-//                         ).toLocaleString(
-//                           "en-IN",
-//                         )}
-//                       </p>
-//                     </div>
-
-//                     <div className="mt-3 flex items-center justify-between">
-//                       <button
-//                         type="button"
-//                         onClick={() =>
-//                           onRemove(
-//                             entry.key,
-//                           )
-//                         }
-//                         className="text-[9px] font-bold text-red-500"
-//                       >
-//                         Remove
-//                       </button>
-
-//                       <div className="flex items-center gap-2">
-//                         <button
-//                           type="button"
-//                           onClick={() =>
-//                             onUpdateQuantity(
-//                               entry.key,
-//                               entry.quantity -
-//                                 1,
-//                             )
-//                           }
-//                           className="w-7 h-7 rounded-lg flex items-center justify-center"
-//                           style={{
-//                             background:
-//                               isDark
-//                                 ? "rgba(255,255,255,0.08)"
-//                                 : "#F1F5F9",
-//                             color:
-//                               isDark
-//                                 ? palette.text
-//                                 : "#475569",
-//                           }}
-//                         >
-//                           <Minus
-//                             size={
-//                               11
-//                             }
-//                           />
-//                         </button>
-
-//                         <span
-//                           className="w-5 text-center text-[10px] font-bold"
-//                           style={{
-//                             color:
-//                               isDark
-//                                 ? palette.text
-//                                 : "#0F172A",
-//                           }}
-//                         >
-//                           {
-//                             entry.quantity
-//                           }
-//                         </span>
-
-//                         <button
-//                           type="button"
-//                           onClick={() =>
-//                             onUpdateQuantity(
-//                               entry.key,
-//                               entry.quantity +
-//                                 1,
-//                             )
-//                           }
-//                           className="w-7 h-7 rounded-lg flex items-center justify-center"
-//                           style={{
-//                             background:
-//                               palette.primary,
-//                             color:
-//                               isDark
-//                                 ? "#000000"
-//                                 : "#FFFFFF",
-//                           }}
-//                         >
-//                           <Plus
-//                             size={
-//                               11
-//                             }
-//                           />
-//                         </button>
-//                       </div>
-//                     </div>
-//                   </div>
-//                 );
-//               },
-//             )
-//           )}
-//         </div>
-
-//         {/* TOTAL */}
-
-//         {cart.length >
-//           0 && (
-//           <div
-//             className="sticky bottom-0 p-4 border-t"
-//             style={{
-//               background:
-//                 isDark
-//                   ? palette.surface
-//                   : "#FFFFFF",
-//               borderColor:
-//                 palette.border,
-//             }}
-//           >
-//             <div className="flex items-center justify-between">
-//               <span
-//                 className="text-xs font-bold"
-//                 style={{
-//                   color:
-//                     palette.muted,
-//                 }}
-//               >
-//                 Total
-//               </span>
-
-//               <span
-//                 className="text-lg font-black"
-//                 style={{
-//                   color:
-//                     isDark
-//                       ? palette.primary
-//                       : "#0F172A",
-//                 }}
-//               >
-//                 ₹
-//                 {Math.round(
-//                   total,
-//                 ).toLocaleString(
-//                   "en-IN",
-//                 )}
-//               </span>
-//             </div>
-
-//             <button
-//               type="button"
-//               className="w-full mt-3 py-3 rounded-xl text-xs font-black"
-//               style={{
-//                 background:
-//                   palette.primary,
-//                 color:
-//                   isDark
-//                     ? "#000000"
-//                     : "#FFFFFF",
-//                 boxShadow:
-//                   variant ===
-//                   "neon-food"
-//                     ? `0 0 18px ${palette.primary}55`
-//                     : undefined,
-//               }}
-//               onClick={() => {
-//                 alert(
-//                   "Connect this button to your order API.",
-//                 );
-//               }}
-//             >
-//               Proceed to Order
-//             </button>
-//           </div>
-//         )}
-//       </div>
-//     </div>
-//   );
-// }
-
-// /* ============================================================
-//    EMPTY MENU
-// ============================================================ */
-
-// function EmptyMenuPreview({
-//   variant,
-//   palette,
-//   businessName,
-//   logoUrl,
-// }) {
-//   const isDark =
-//     variant ===
-//       "obsidian-gold" ||
-//     variant ===
-//       "neon-food";
-
-//   return (
-//     <div
-//       className="min-h-[760px] flex flex-col items-center justify-center text-center px-8 py-14"
-//       style={{
-//         background:
-//           isDark
-//             ? palette.background
-//             : palette.background,
-//       }}
-//     >
-//       <LogoBubble
-//         logoUrl={logoUrl}
-//         businessName={
-//           businessName ||
-//           "Your Business"
-//         }
-//         palette={{
-//           ...palette,
-//           background:
-//             isDark
-//               ? palette.surface
-//               : "#FFFFFF",
-//         }}
-//         rounded="rounded-[24px]"
-//         darkMode={isDark}
-//       />
-
-//       <div className="mt-6">
-//         <span
-//           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[8px] font-black uppercase tracking-[0.18em]"
-//           style={{
-//             background:
-//               palette.primary +
-//               "14",
-//             color:
-//               palette.primary,
-//           }}
-//         >
-//           <Sparkles
-//             size={10}
-//           />
-//           Digital Menu
-//         </span>
-//       </div>
-
-//       <h2
-//         className="mt-5 text-2xl font-black"
-//         style={{
-//           color:
-//             isDark
-//               ? palette.text
-//               : palette.text,
-//         }}
-//       >
-//         {businessName ||
-//           "Your Business"}
-//       </h2>
-
-//       <p
-//         className="mt-2 text-xs max-w-sm leading-relaxed"
-//         style={{
-//           color:
-//             palette.muted,
-//         }}
-//       >
-//         Add menu categories and items to see your selected theme here.
-//       </p>
-//     </div>
-//   );
-// }
-
-// /* ============================================================
-//    CART KEY
-// ============================================================ */
-
-// function createCartKey(
-//   item,
-//   addOns = [],
-// ) {
-//   const addOnIds =
-//     addOns
-//       .map(
-//         (addOn) =>
-//           addOn?.id ??
-//           addOn?.name,
-//       )
-//       .sort()
-//       .join("-");
-
-//   return `${item?.menuId}-${item?.submenuId}-${addOnIds}`;
-// }
-
 
 "use client";
 
@@ -5324,105 +94,169 @@ function safeText(
    NORMALIZE CATEGORIES
 ============================================================ */
 
-function normalizeCategories(
-  categories,
-) {
-  if (
-    !Array.isArray(categories)
-  ) {
+function normalizeCategories(categories) {
+  if (!Array.isArray(categories)) {
     return [];
   }
 
   return categories.map(
-    (
-      category,
-      categoryIndex,
-    ) => ({
-      ...category,
-
-      menuId:
-        category?.menuId ??
-        categoryIndex + 1,
-
-      menuName:
-        category?.menuName ||
-        "Category",
-
-      items:
-        Array.isArray(
-          category?.items,
+    (category, categoryIndex) => {
+      const categoryMenuId =
+        Number.isFinite(
+          Number(
+            category?.menuId,
+          ),
         )
-          ? category.items.map(
-              (
-                item,
-                itemIndex,
-              ) => ({
-                ...item,
-
-                menuId:
-                  item?.menuId ??
-                  category?.menuId ??
-                  categoryIndex + 1,
-
-                submenuId:
-                  item?.submenuId ??
-                  itemIndex + 1,
-
-                submenuName:
-                  item?.submenuName ||
-                  "Menu Item",
-
-                price:
-                  item?.price ??
-                  "",
-
-                description:
-                  item?.description ||
-                  "",
-
-                imageUrl:
-                  item?.imageUrl ||
-                  "",
-
-                isAvailable:
-                  item?.isAvailable !==
-                  false,
-
-                isActive:
-                  item?.isActive !==
-                  false,
-
-                isVeg:
-                  item?.isVeg,
-
-                isBestSeller:
-                  Boolean(
-                    item?.isBestSeller,
-                  ),
-
-                isFeatured:
-                  Boolean(
-                    item?.isFeatured,
-                  ),
-
-                isRecommended:
-                  Boolean(
-                    item?.isRecommended,
-                  ),
-
-                addOns:
-                  Array.isArray(
-                    item?.addOns,
-                  )
-                    ? item.addOns
-                    : [],
-              }),
+          ? Number(
+              category.menuId,
             )
-          : [],
-    }),
+          : categoryIndex + 1;
+
+      return {
+        ...category,
+
+        menuId:
+          categoryMenuId,
+
+        menuName:
+          category?.menuName ||
+          "Category",
+
+        items:
+          Array.isArray(
+            category?.items,
+          )
+            ? category.items.map(
+                (
+                  item,
+                  itemIndex,
+                ) => {
+                  const rawDatabaseId =
+                    item?.menuItemId ??
+                    item?.id ??
+                    null;
+
+                  const databaseId =
+                    rawDatabaseId !==
+                      null &&
+                    rawDatabaseId !==
+                      undefined &&
+                    rawDatabaseId !==
+                      "" &&
+                    Number.isFinite(
+                      Number(
+                        rawDatabaseId,
+                      ),
+                    )
+                      ? Number(
+                          rawDatabaseId,
+                        )
+                      : null;
+
+                  const normalizedMenuId =
+                    Number.isFinite(
+                      Number(
+                        item?.menuId,
+                      ),
+                    )
+                      ? Number(
+                          item.menuId,
+                        )
+                      : categoryMenuId;
+
+                  const normalizedSubmenuId =
+                    Number.isFinite(
+                      Number(
+                        item?.submenuId,
+                      ),
+                    )
+                      ? Number(
+                          item.submenuId,
+                        )
+                      : itemIndex + 1;
+
+                  return {
+                    ...item,
+
+                    /*
+                     * REAL PostgreSQL menus.id
+                     */
+                    id:
+                      databaseId,
+
+                    menuItemId:
+                      databaseId,
+
+                    /*
+                     * LOGICAL MENU IDS
+                     */
+                    menuId:
+                      normalizedMenuId,
+
+                    submenuId:
+                      normalizedSubmenuId,
+
+                    menuName:
+                      item?.menuName ||
+                      category?.menuName ||
+                      "Category",
+
+                    submenuName:
+                      item?.submenuName ||
+                      "Menu Item",
+
+                    price:
+                      item?.price ??
+                      "",
+
+                    description:
+                      item?.description ||
+                      "",
+
+                    imageUrl:
+                      item?.imageUrl ||
+                      "",
+
+                    isAvailable:
+                      item?.isAvailable !==
+                      false,
+
+                    isActive:
+                      item?.isActive !==
+                      false,
+
+                    isVeg:
+                      item?.isVeg,
+
+                    isBestSeller:
+                      Boolean(
+                        item?.isBestSeller,
+                      ),
+
+                    isFeatured:
+                      Boolean(
+                        item?.isFeatured,
+                      ),
+
+                    isRecommended:
+                      Boolean(
+                        item?.isRecommended,
+                      ),
+
+                    addOns:
+                      Array.isArray(
+                        item?.addOns,
+                      )
+                        ? item.addOns
+                        : [],
+                  };
+                },
+              )
+            : [],
+      };
+    },
   );
 }
-
 /* ============================================================
    THEME VARIANT
 ============================================================ */
@@ -5723,9 +557,32 @@ function createCartKey(
       .sort()
       .join("-");
 
-  return `${item?.menuId ?? "menu"}-${item?.submenuId ?? "item"}-${addOnIds}`;
-}
+  /*
+   * Prefer the REAL database menu item ID.
+   */
+  const menuItemId =
+    item?.menuItemId ??
+    item?.id ??
+    null;
 
+  /*
+   * New Digital Menu cart identity.
+   */
+  if (
+    menuItemId !== null &&
+    menuItemId !== undefined &&
+    String(menuItemId).trim()
+  ) {
+    return `${menuItemId}-${addOnIds}`;
+  }
+
+  /*
+   * Backward compatibility for old preview data.
+   */
+  return `${item?.menuId ?? "menu"}-${
+    item?.submenuId ?? "item"
+  }-${addOnIds}`;
+}
 /* ============================================================
    MAIN COMPONENT
 ============================================================ */
@@ -5735,6 +592,7 @@ export default function MenuPreview({
   businessName = "",
   logoUrl = "",
   categories = [],
+  slug = "",
 }) {
   const normalizedThemeId =
     getNormalizedThemeId(
@@ -6145,30 +1003,20 @@ export default function MenuPreview({
       {/* CART MODAL */}
       {cartOpen && (
         <CartModal
-          cart={
-            cart
-          }
-          total={
-            cartTotal
-          }
-          classes={
-            classes
-          }
-          palette={
-            palette
-          }
-          onClose={() =>
-            setCartOpen(
-              false,
-            )
-          }
-          onUpdateQuantity={
-            updateCartQuantity
-          }
-          onRemove={
-            removeFromCart
-          }
-        />
+  cart={cart}
+  total={cartTotal}
+  variant={variant}
+  palette={palette}
+  onClose={() =>
+    setCartOpen(false)
+  }
+  onUpdateQuantity={
+    updateCartQuantity
+  }
+  onRemove={
+    removeFromCart
+  }
+/>
       )}
     </div>
   );
@@ -8548,127 +3396,1008 @@ function ItemDetailModal({
 /* ============================================================
    CART MODAL
 ============================================================ */
-
 function CartModal({
   cart,
   total,
-  classes,
+  variant,
+  palette,
   onClose,
   onUpdateQuantity,
   onRemove,
 }) {
+  const isDark =
+    variant === "obsidian-gold" ||
+    variant === "neon-food";
+
+  /* ==========================================================
+     CHECKOUT STATE
+  ========================================================== */
+
+  const [customerName, setCustomerName] =
+    useState("");
+
+  const [customerPhone, setCustomerPhone] =
+    useState("");
+
+  const [customerAddress, setCustomerAddress] =
+    useState("");
+
+  const [paymentMethod, setPaymentMethod] =
+    useState("cod");
+
+  const [placingOrder, setPlacingOrder] =
+    useState(false);
+
+  const [orderError, setOrderError] =
+    useState("");
+
+  const [orderSuccess, setOrderSuccess] =
+    useState(null);
+
+  /* ==========================================================
+     HELPERS
+  ========================================================== */
+
+  const getTableNumber = () => {
+    if (
+      typeof window === "undefined"
+    ) {
+      return "";
+    }
+
+    try {
+      const params =
+        new URLSearchParams(
+          window.location.search,
+        );
+
+      return String(
+        params.get("table") || "",
+      ).trim();
+    } catch {
+      return "";
+    }
+  };
+
+  const getBusinessSlug = () => {
+    if (
+      typeof window === "undefined"
+    ) {
+      return "";
+    }
+
+    const pathname =
+      window.location.pathname || "";
+
+    const parts = pathname
+      .split("/")
+      .filter(Boolean);
+
+    if (
+      parts[0] !== "menu" ||
+      !parts[1]
+    ) {
+      return "";
+    }
+
+    try {
+      return decodeURIComponent(
+        parts[1],
+      ).trim();
+    } catch {
+      return "";
+    }
+  };
+
+  /* ==========================================================
+     PLACE ORDER
+  ========================================================== */
+
+const handlePlaceOrder = async () => {
+  if (placingOrder) {
+    return;
+  }
+
+  try {
+    setOrderError("");
+
+    /* ========================================================
+       CUSTOMER NAME
+    ======================================================== */
+
+    const cleanName =
+      String(
+        customerName || "",
+      ).trim();
+
+    if (!cleanName) {
+      setOrderError(
+        "Please enter your name.",
+      );
+      return;
+    }
+
+    if (
+      cleanName.length >
+      255
+    ) {
+      setOrderError(
+        "Name is too long.",
+      );
+      return;
+    }
+
+    /* ========================================================
+       CUSTOMER PHONE
+    ======================================================== */
+
+    const cleanPhone =
+      String(
+        customerPhone || "",
+      )
+        .trim()
+        .replace(/\s+/g, "");
+
+    if (!cleanPhone) {
+      setOrderError(
+        "Please enter your mobile number.",
+      );
+      return;
+    }
+
+    const normalizedPhone =
+      cleanPhone
+        .replace(
+          /^\+91/,
+          "",
+        )
+        .replace(
+          /^91(?=\d{10}$)/,
+          "",
+        );
+
+    if (
+      !/^\d{10}$/.test(
+        normalizedPhone,
+      )
+    ) {
+      setOrderError(
+        "Please enter a valid 10-digit mobile number.",
+      );
+      return;
+    }
+
+    /* ========================================================
+       CART
+    ======================================================== */
+
+    if (
+      !Array.isArray(cart) ||
+      cart.length === 0
+    ) {
+      setOrderError(
+        "Your cart is empty.",
+      );
+      return;
+    }
+
+    /* ========================================================
+       BUSINESS SLUG
+    ======================================================== */
+
+    const slug =
+      getBusinessSlug();
+
+    if (!slug) {
+      setOrderError(
+        "Unable to determine the business menu.",
+      );
+      return;
+    }
+
+    /* ========================================================
+       TABLE
+    ======================================================== */
+
+    const tableNumber =
+      getTableNumber();
+
+    /* ========================================================
+       BUILD ORDER ITEMS
+    ======================================================== */
+
+    const items =
+      cart.map(
+        (entry) => {
+          const sourceItem =
+            entry?.item || {};
+
+          const rawDatabaseId =
+            sourceItem?.menuItemId ??
+            sourceItem?.id ??
+            null;
+
+          const databaseId =
+            rawDatabaseId !==
+              null &&
+            rawDatabaseId !==
+              undefined &&
+            rawDatabaseId !==
+              "" &&
+            Number.isFinite(
+              Number(
+                rawDatabaseId,
+              ),
+            )
+              ? Number(
+                  rawDatabaseId,
+                )
+              : null;
+
+          const rawMenuId =
+            sourceItem?.menuId;
+
+          const menuId =
+            rawMenuId !==
+              null &&
+            rawMenuId !==
+              undefined &&
+            rawMenuId !==
+              "" &&
+            Number.isFinite(
+              Number(
+                rawMenuId,
+              ),
+            )
+              ? Number(
+                  rawMenuId,
+                )
+              : null;
+
+          const rawSubmenuId =
+            sourceItem?.submenuId;
+
+          const submenuId =
+            rawSubmenuId !==
+              null &&
+            rawSubmenuId !==
+              undefined &&
+            rawSubmenuId !==
+              "" &&
+            Number.isFinite(
+              Number(
+                rawSubmenuId,
+              ),
+            )
+              ? Number(
+                  rawSubmenuId,
+                )
+              : null;
+
+          const quantity =
+            Number(
+              entry?.quantity,
+            );
+
+          return {
+            /*
+             * REAL DB ID
+             */
+            menuItemId:
+              databaseId,
+
+            /*
+             * LOGICAL IDS
+             */
+            menuId,
+
+            submenuId,
+
+            /*
+             * NAME FALLBACK
+             */
+            productName:
+              String(
+                sourceItem?.submenuName ||
+                  sourceItem?.menuName ||
+                  "",
+              ).trim(),
+
+            quantity,
+
+            selectedAddOns:
+              Array.isArray(
+                entry?.selectedAddOns,
+              )
+                ? entry.selectedAddOns.map(
+                    (
+                      addOn,
+                    ) => ({
+                      id:
+                        addOn?.id ??
+                        null,
+
+                      name:
+                        String(
+                          addOn?.name ||
+                            "",
+                        ).trim(),
+
+                      price:
+                        Number(
+                          addOn?.price ??
+                            0,
+                        ),
+                    }),
+                  )
+                : [],
+          };
+        },
+      );
+
+    /* ========================================================
+       VALIDATE ITEMS
+
+       Valid item can be identified by:
+
+       1. menus.id
+       OR
+       2. menuId + submenuId
+       OR
+       3. unique productName
+    ======================================================== */
+
+    const hasInvalidItem =
+      items.some(
+        (
+          item,
+        ) => {
+          const validDatabaseId =
+            Number.isSafeInteger(
+              item.menuItemId,
+            ) &&
+            item.menuItemId >
+              0;
+
+          const validLogicalId =
+            Number.isSafeInteger(
+              item.menuId,
+            ) &&
+            item.menuId > 0 &&
+            Number.isSafeInteger(
+              item.submenuId,
+            ) &&
+            item.submenuId >
+              0;
+
+          const validName =
+            item.productName.length >
+            0;
+
+          const validQuantity =
+            Number.isSafeInteger(
+              item.quantity,
+            ) &&
+            item.quantity > 0;
+
+          return (
+            (!validDatabaseId &&
+              !validLogicalId &&
+              !validName) ||
+            !validQuantity
+          );
+        },
+      );
+
+    if (hasInvalidItem) {
+      console.error(
+        "INVALID DIGITAL MENU CART:",
+        items,
+      );
+
+      setOrderError(
+        "One or more menu items are invalid. Please refresh the menu and try again.",
+      );
+
+      return;
+    }
+
+    /* ========================================================
+       PAYMENT
+    ======================================================== */
+
+    const allowedPaymentMethods = [
+      "cod",
+      "upi",
+      "online",
+    ];
+
+    const cleanPaymentMethod =
+      allowedPaymentMethods.includes(
+        paymentMethod,
+      )
+        ? paymentMethod
+        : "cod";
+
+    /* ========================================================
+       START
+    ======================================================== */
+
+    setPlacingOrder(true);
+
+    /* ========================================================
+       API REQUEST
+    ======================================================== */
+
+    const response =
+      await fetch(
+        "/api/orders",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+
+          credentials:
+            "same-origin",
+
+          body: JSON.stringify({
+            slug,
+
+            tableNumber,
+
+            customerName:
+              cleanName,
+
+            customerPhone:
+              normalizedPhone,
+
+            customerAddress:
+              String(
+                customerAddress ||
+                  "",
+              ).trim(),
+
+            paymentMethod:
+              cleanPaymentMethod,
+
+            orderType:
+              tableNumber
+                ? "dine_in"
+                : "takeaway",
+
+            items,
+          }),
+        },
+      );
+
+    const data =
+      await response
+        .json()
+        .catch(
+          () => null,
+        );
+
+    if (!response.ok) {
+      throw new Error(
+        data?.error ||
+          "Failed to place order.",
+      );
+    }
+
+    if (
+      !data?.success ||
+      !data?.order
+    ) {
+      throw new Error(
+        "Order could not be confirmed.",
+      );
+    }
+
+    /* ========================================================
+       SUCCESS
+    ======================================================== */
+
+    setOrderSuccess({
+      orderNumber:
+        data.order.orderNumber,
+
+      total:
+        Number(
+          data.order.total ??
+            cartTotal ??
+            0,
+        ),
+
+      status:
+        data.order.status ||
+        "pending",
+
+      tableNumber:
+        data.order.tableNumber ??
+        tableNumber ??
+        "",
+    });
+
+    /* ========================================================
+       RESET
+    ======================================================== */
+
+    setCustomerName("");
+    setCustomerPhone("");
+    setCustomerAddress("");
+    setPaymentMethod("cod");
+  } catch (error) {
+    console.error(
+      "PLACE_ORDER_ERROR:",
+      error,
+    );
+
+    setOrderError(
+      error?.message ||
+        "Unable to place your order. Please try again.",
+    );
+  } finally {
+    setPlacingOrder(false);
+  }
+};
+
+  /* ==========================================================
+     SUCCESS SCREEN
+  ========================================================== */
+
+  if (orderSuccess) {
+    return (
+      <div
+        className="fixed inset-0 z-[110] flex items-end justify-center p-0 sm:items-center sm:p-4"
+        style={{
+          background:
+            "rgba(0,0,0,0.58)",
+        }}
+      >
+        <div
+          className="w-full max-h-[90vh] overflow-y-auto rounded-t-3xl p-6 shadow-2xl sm:max-w-lg sm:rounded-2xl"
+          style={{
+            background:
+              isDark
+                ? palette.surface
+                : "#FFFFFF",
+          }}
+        >
+          <div className="py-8 text-center">
+            <div
+              className="mx-auto flex h-16 w-16 items-center justify-center rounded-full"
+              style={{
+                background:
+                  `${palette.primary}18`,
+                color:
+                  palette.primary,
+              }}
+            >
+              <Check
+                size={30}
+                strokeWidth={3}
+              />
+            </div>
+
+            <h2
+              className="mt-5 text-xl font-black"
+              style={{
+                color:
+                  isDark
+                    ? palette.text
+                    : "#0F172A",
+              }}
+            >
+              Order Placed!
+            </h2>
+
+            <p
+              className="mt-2 text-sm"
+              style={{
+                color:
+                  palette.muted,
+              }}
+            >
+              Your order has been sent to{" "}
+              <strong
+                style={{
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#0F172A",
+                }}
+              >
+                the business.
+              </strong>
+            </p>
+
+            <div
+              className="mx-auto mt-6 max-w-sm rounded-2xl border p-4 text-left"
+              style={{
+                background:
+                  isDark
+                    ? "rgba(255,255,255,0.04)"
+                    : "#F8FAFC",
+
+                borderColor:
+                  palette.border,
+              }}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <span
+                  className="text-[10px] font-bold uppercase tracking-wider"
+                  style={{
+                    color:
+                      palette.muted,
+                  }}
+                >
+                  Order Number
+                </span>
+
+                <span
+                  className="text-sm font-black"
+                  style={{
+                    color:
+                      isDark
+                        ? palette.text
+                        : "#0F172A",
+                  }}
+                >
+                  {
+                    orderSuccess.orderNumber
+                  }
+                </span>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between gap-4">
+                <span
+                  className="text-[10px] font-bold uppercase tracking-wider"
+                  style={{
+                    color:
+                      palette.muted,
+                  }}
+                >
+                  Total
+                </span>
+
+                <span
+                  className="text-lg font-black"
+                  style={{
+                    color:
+                      palette.primary,
+                  }}
+                >
+                  ₹
+                  {Math.round(
+                    orderSuccess.total,
+                  ).toLocaleString(
+                    "en-IN",
+                  )}
+                </span>
+              </div>
+
+              {orderSuccess.tableNumber && (
+                <div className="mt-3 flex items-center justify-between gap-4">
+                  <span
+                    className="text-[10px] font-bold uppercase tracking-wider"
+                    style={{
+                      color:
+                        palette.muted,
+                    }}
+                  >
+                    Table
+                  </span>
+
+                  <span
+                    className="text-sm font-black"
+                    style={{
+                      color:
+                        isDark
+                          ? palette.text
+                          : "#0F172A",
+                    }}
+                  >
+                    {
+                      orderSuccess.tableNumber
+                    }
+                  </span>
+                </div>
+              )}
+
+              <div className="mt-3 flex items-center justify-between gap-4">
+                <span
+                  className="text-[10px] font-bold uppercase tracking-wider"
+                  style={{
+                    color:
+                      palette.muted,
+                  }}
+                >
+                  Status
+                </span>
+
+                <span
+                  className="rounded-full px-2.5 py-1 text-[9px] font-black uppercase"
+                  style={{
+                    background:
+                      `${palette.primary}18`,
+                    color:
+                      palette.primary,
+                  }}
+                >
+                  {
+                    orderSuccess.status
+                  }
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-6 w-full rounded-xl py-3 text-xs font-black"
+              style={{
+                background:
+                  palette.primary,
+
+                color:
+                  isDark
+                    ? "#000000"
+                    : "#FFFFFF",
+              }}
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ==========================================================
+     CART MODAL
+  ========================================================== */
+
+  const currentTable =
+    getTableNumber();
+
   return (
-    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
-      <div className="max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:max-w-lg sm:rounded-2xl">
-        {/* HEADER */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white p-4">
+    <div
+      className="fixed inset-0 z-[110] flex items-end justify-center p-0 sm:items-center sm:p-4"
+      style={{
+        background:
+          "rgba(0,0,0,0.58)",
+      }}
+    >
+      <div
+        className="w-full max-h-[92vh] overflow-y-auto rounded-t-3xl shadow-2xl sm:max-w-lg sm:rounded-2xl"
+        style={{
+          background:
+            isDark
+              ? palette.surface
+              : "#FFFFFF",
+        }}
+      >
+        {/* ====================================================
+            HEADER
+        ==================================================== */}
+
+        <div
+          className="sticky top-0 z-10 flex items-center justify-between border-b p-4"
+          style={{
+            background:
+              isDark
+                ? palette.surface
+                : "#FFFFFF",
+
+            borderColor:
+              palette.border,
+          }}
+        >
           <div>
-            <h2 className="text-sm font-extrabold text-slate-900">
+            <h2
+              className="text-sm font-black"
+              style={{
+                color:
+                  isDark
+                    ? palette.text
+                    : "#0F172A",
+              }}
+            >
               Your Order
             </h2>
 
-            <p className="mt-0.5 text-[9px] text-slate-400">
+            <p
+              className="mt-0.5 text-[9px]"
+              style={{
+                color:
+                  palette.muted,
+              }}
+            >
               {cart.length}{" "}
-              item
-              {cart.length ===
-              1
-                ? ""
-                : "s"}
+              {cart.length === 1
+                ? "item"
+                : "items"}
             </p>
           </div>
 
           <button
             type="button"
-            onClick={
-              onClose
-            }
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500"
+            onClick={onClose}
+            disabled={placingOrder}
+            className="flex h-8 w-8 items-center justify-center rounded-lg"
+            style={{
+              background:
+                isDark
+                  ? "rgba(255,255,255,0.08)"
+                  : "#F1F5F9",
+
+              color:
+                palette.muted,
+            }}
             aria-label="Close"
           >
-            <X
-              size={14}
-            />
+            <X size={15} />
           </button>
         </div>
 
-        {/* ITEMS */}
+        {/* ====================================================
+            ITEMS
+        ==================================================== */}
+
         <div className="space-y-2.5 p-4">
-          {cart.length ===
-          0 ? (
+          {cart.length === 0 ? (
             <div className="py-10 text-center">
               <ShoppingBag
-                size={24}
-                className="mx-auto text-slate-300"
+                size={26}
+                className="mx-auto"
+                style={{
+                  color:
+                    palette.border,
+                }}
               />
 
-              <p className="mt-3 text-xs text-slate-500">
+              <p
+                className="mt-3 text-xs"
+                style={{
+                  color:
+                    palette.muted,
+                }}
+              >
                 Your cart is empty.
               </p>
             </div>
           ) : (
             cart.map(
-              (
-                entry,
-              ) => {
+              (entry) => {
+                const selectedAddOns =
+                  Array.isArray(
+                    entry?.selectedAddOns,
+                  )
+                    ? entry.selectedAddOns
+                    : [];
+
                 const addOnTotal =
-                  entry.selectedAddOns.reduce(
+                  selectedAddOns.reduce(
                     (
                       sum,
                       addOn,
                     ) =>
                       sum +
-                      toNumber(
-                        addOn?.price,
+                      Number(
+                        addOn?.price ??
+                          0,
                       ),
                     0,
                   );
 
                 const unitPrice =
-                  toNumber(
-                    entry.item
-                      .price,
+                  Number(
+                    entry?.item?.price ??
+                      0,
                   ) +
                   addOnTotal;
+
+                const itemTotal =
+                  unitPrice *
+                  Number(
+                    entry?.quantity ||
+                      0,
+                  );
+
+                const itemName =
+                  entry?.item
+                    ?.submenuName ||
+                  entry?.item
+                    ?.name ||
+                  entry?.item
+                    ?.menuName ||
+                  "Menu Item";
 
                 return (
                   <div
                     key={
                       entry.key
                     }
-                    className="rounded-xl border border-slate-200 p-3"
+                    className="rounded-2xl border p-3"
+                    style={{
+                      borderColor:
+                        palette.border,
+
+                      background:
+                        isDark
+                          ? "rgba(255,255,255,0.03)"
+                          : "#FFFFFF",
+                    }}
                   >
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                       <div className="min-w-0">
-                        <p className="break-words text-[11px] font-extrabold text-slate-900">
-                          {
-                            entry.item
-                              .submenuName
-                          }
+                        <p
+                          className="break-words text-[11px] font-black"
+                          style={{
+                            color:
+                              isDark
+                                ? palette.text
+                                : "#0F172A",
+                          }}
+                        >
+                          {itemName}
                         </p>
 
-                        {entry.selectedAddOns.length >
+                        {selectedAddOns.length >
                           0 && (
-                          <p className="mt-1 text-[8px] leading-relaxed text-slate-400">
+                          <p
+                            className="mt-1 text-[8px] leading-relaxed"
+                            style={{
+                              color:
+                                palette.muted,
+                            }}
+                          >
                             +{" "}
-                            {entry.selectedAddOns
+                            {selectedAddOns
                               .map(
                                 (
                                   addOn,
                                 ) =>
                                   addOn?.name,
                               )
+                              .filter(
+                                Boolean,
+                              )
                               .join(
                                 ", ",
                               )}
                           </p>
                         )}
+
+                        <p
+                          className="mt-1 text-[8px]"
+                          style={{
+                            color:
+                              palette.muted,
+                          }}
+                        >
+                          Qty:{" "}
+                          {
+                            entry.quantity
+                          }
+                        </p>
                       </div>
 
-                      <p className="whitespace-nowrap text-[11px] font-extrabold text-slate-900">
+                      <p
+                        className="whitespace-nowrap text-[11px] font-black"
+                        style={{
+                          color:
+                            isDark
+                              ? palette.text
+                              : "#0F172A",
+                        }}
+                      >
                         ₹
                         {Math.round(
-                          unitPrice *
-                            entry.quantity,
+                          itemTotal,
                         ).toLocaleString(
                           "en-IN",
                         )}
@@ -8683,6 +4412,9 @@ function CartModal({
                             entry.key,
                           )
                         }
+                        disabled={
+                          placingOrder
+                        }
                         className="text-[9px] font-bold text-red-500"
                       >
                         Remove
@@ -8694,20 +4426,44 @@ function CartModal({
                           onClick={() =>
                             onUpdateQuantity(
                               entry.key,
-                              entry.quantity -
-                                1,
+                              Math.max(
+                                0,
+                                Number(
+                                  entry.quantity,
+                                ) - 1,
+                              ),
                             )
                           }
-                          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100"
+                          disabled={
+                            placingOrder
+                          }
+                          className="flex h-7 w-7 items-center justify-center rounded-lg"
+                          style={{
+                            background:
+                              isDark
+                                ? "rgba(255,255,255,0.08)"
+                                : "#F1F5F9",
+
+                            color:
+                              isDark
+                                ? palette.text
+                                : "#334155",
+                          }}
                         >
                           <Minus
-                            size={
-                              11
-                            }
+                            size={11}
                           />
                         </button>
 
-                        <span className="w-5 text-center text-[10px] font-bold">
+                        <span
+                          className="w-5 text-center text-[10px] font-black"
+                          style={{
+                            color:
+                              isDark
+                                ? palette.text
+                                : "#0F172A",
+                          }}
+                        >
                           {
                             entry.quantity
                           }
@@ -8718,16 +4474,27 @@ function CartModal({
                           onClick={() =>
                             onUpdateQuantity(
                               entry.key,
-                              entry.quantity +
-                                1,
+                              Number(
+                                entry.quantity,
+                              ) + 1,
                             )
                           }
-                          className={`flex h-7 w-7 items-center justify-center rounded-lg text-white ${classes.accentBg}`}
+                          disabled={
+                            placingOrder
+                          }
+                          className="flex h-7 w-7 items-center justify-center rounded-lg"
+                          style={{
+                            background:
+                              palette.primary,
+
+                            color:
+                              isDark
+                                ? "#000000"
+                                : "#FFFFFF",
+                          }}
                         >
                           <Plus
-                            size={
-                              11
-                            }
+                            size={11}
                           />
                         </button>
                       </div>
@@ -8739,51 +4506,386 @@ function CartModal({
           )}
         </div>
 
-        {/* TOTAL */}
-        {cart.length >
-          0 && (
-          <div className="sticky bottom-0 border-t border-slate-200 bg-white p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500">
+        {/* ====================================================
+            CHECKOUT FORM
+        ==================================================== */}
+
+        {cart.length > 0 && (
+          <div className="border-t p-4">
+            <div className="mb-4">
+              <p
+                className="text-[10px] font-black uppercase tracking-[0.12em]"
+                style={{
+                  color:
+                    palette.muted,
+                }}
+              >
+                Customer Details
+              </p>
+
+              <p
+                className="mt-1 text-[9px]"
+                style={{
+                  color:
+                    palette.muted,
+                }}
+              >
+                Enter your details to place the order.
+              </p>
+            </div>
+
+            {/* NAME */}
+
+            <div className="mb-3">
+              <label
+                htmlFor="order-customer-name"
+                className="mb-1.5 block text-[9px] font-bold"
+                style={{
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#334155",
+                }}
+              >
+                Name
+              </label>
+
+              <input
+                id="order-customer-name"
+                type="text"
+                value={customerName}
+                onChange={(event) =>
+                  setCustomerName(
+                    event.target.value,
+                  )
+                }
+                disabled={placingOrder}
+                placeholder="Enter your name"
+                autoComplete="name"
+                maxLength={255}
+                className="w-full rounded-xl border px-3 py-3 text-xs outline-none transition focus:ring-2"
+                style={{
+                  borderColor:
+                    palette.border,
+
+                  background:
+                    isDark
+                      ? "#181C20"
+                      : "#FFFFFF",
+
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#0F172A",
+                }}
+              />
+            </div>
+
+            {/* PHONE */}
+
+            <div className="mb-3">
+              <label
+                htmlFor="order-customer-phone"
+                className="mb-1.5 block text-[9px] font-bold"
+                style={{
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#334155",
+                }}
+              >
+                Mobile Number
+              </label>
+
+              <input
+                id="order-customer-phone"
+                type="tel"
+                inputMode="numeric"
+                value={customerPhone}
+                onChange={(event) =>
+                  setCustomerPhone(
+                    event.target.value,
+                  )
+                }
+                disabled={placingOrder}
+                placeholder="10-digit mobile number"
+                autoComplete="tel"
+                maxLength={14}
+                className="w-full rounded-xl border px-3 py-3 text-xs outline-none transition"
+                style={{
+                  borderColor:
+                    palette.border,
+
+                  background:
+                    isDark
+                      ? "#181C20"
+                      : "#FFFFFF",
+
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#0F172A",
+                }}
+              />
+            </div>
+
+            {/* ADDRESS */}
+
+            <div className="mb-3">
+              <label
+                htmlFor="order-customer-address"
+                className="mb-1.5 block text-[9px] font-bold"
+                style={{
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#334155",
+                }}
+              >
+                Address{" "}
+                <span
+                  className="font-normal"
+                  style={{
+                    color:
+                      palette.muted,
+                  }}
+                >
+                  (optional)
+                </span>
+              </label>
+
+              <textarea
+                id="order-customer-address"
+                value={customerAddress}
+                onChange={(event) =>
+                  setCustomerAddress(
+                    event.target.value,
+                  )
+                }
+                disabled={placingOrder}
+                placeholder="Enter address if required"
+                rows={2}
+                maxLength={1000}
+                className="w-full resize-none rounded-xl border px-3 py-3 text-xs outline-none transition"
+                style={{
+                  borderColor:
+                    palette.border,
+
+                  background:
+                    isDark
+                      ? "#181C20"
+                      : "#FFFFFF",
+
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#0F172A",
+                }}
+              />
+            </div>
+
+            {/* PAYMENT */}
+
+            <div className="mb-4">
+              <label
+                htmlFor="order-payment-method"
+                className="mb-1.5 block text-[9px] font-bold"
+                style={{
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#334155",
+                }}
+              >
+                Payment Method
+              </label>
+
+              <select
+                id="order-payment-method"
+                value={paymentMethod}
+                onChange={(event) =>
+                  setPaymentMethod(
+                    event.target.value,
+                  )
+                }
+                disabled={placingOrder}
+                className="w-full rounded-xl border px-3 py-3 text-xs outline-none"
+                style={{
+                  borderColor:
+                    palette.border,
+
+                  background:
+                    isDark
+                      ? "#181C20"
+                      : "#FFFFFF",
+
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#0F172A",
+                }}
+              >
+                <option value="cod">
+                  Cash / Pay at Counter
+                </option>
+
+                <option value="upi">
+                  UPI
+                </option>
+
+                <option value="online">
+                  Online Payment
+                </option>
+              </select>
+            </div>
+
+            {/* TABLE INFO */}
+
+            {currentTable && (
+              <div
+                className="mb-4 rounded-xl border px-3 py-2.5"
+                style={{
+                  background:
+                    `${palette.primary}0D`,
+
+                  borderColor:
+                    `${palette.primary}30`,
+                }}
+              >
+                <p
+                  className="text-[9px] font-black"
+                  style={{
+                    color:
+                      palette.primary,
+                  }}
+                >
+                  Table
+                </p>
+
+                <p
+                  className="mt-0.5 text-xs font-black"
+                  style={{
+                    color:
+                      isDark
+                        ? palette.text
+                        : "#0F172A",
+                  }}
+                >
+                  {currentTable}
+                </p>
+              </div>
+            )}
+
+            {/* ERROR */}
+
+            {orderError && (
+              <div
+                className="mb-4 rounded-xl border px-3 py-2.5"
+                style={{
+                  background:
+                    "#FEF2F2",
+
+                  borderColor:
+                    "#FECACA",
+
+                  color:
+                    "#B91C1C",
+                }}
+              >
+                <p className="text-[10px] font-bold leading-relaxed">
+                  {orderError}
+                </p>
+              </div>
+            )}
+
+            {/* TOTAL */}
+
+            <div
+              className="mb-3 flex items-center justify-between rounded-xl px-3.5 py-3"
+              style={{
+                background:
+                  isDark
+                    ? "rgba(255,255,255,0.05)"
+                    : "#F8FAFC",
+              }}
+            >
+              <span
+                className="text-xs font-bold"
+                style={{
+                  color:
+                    palette.muted,
+                }}
+              >
                 Total
               </span>
 
-              <span className="text-lg font-extrabold text-slate-900">
+              <span
+                className="text-lg font-black"
+                style={{
+                  color:
+                    isDark
+                      ? palette.text
+                      : "#0F172A",
+                }}
+              >
                 ₹
                 {Math.round(
-                  total,
+                  Number(total || 0),
                 ).toLocaleString(
                   "en-IN",
                 )}
               </span>
             </div>
 
+            {/* PLACE ORDER */}
+
             <button
               type="button"
-              className={`
-                mt-3
-                flex
-                w-full
-                items-center
-                justify-center
-                gap-2
-                rounded-xl
-                py-3
-                text-xs
-                font-extrabold
-                ${classes.button}
-              `}
-              onClick={() => {
-                alert(
-                  "Connect this button to your order API.",
-                );
+              onClick={
+                handlePlaceOrder
+              }
+              disabled={
+                placingOrder ||
+                !Array.isArray(
+                  cart,
+                ) ||
+                cart.length === 0
+              }
+              className="flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-60"
+              style={{
+                background:
+                  palette.primary,
+
+                color:
+                  isDark
+                    ? "#000000"
+                    : "#FFFFFF",
               }}
             >
-              <ShoppingBag
-                size={14}
-              />
-              Proceed to Order
+              {placingOrder ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  Placing Order...
+                </>
+              ) : (
+                <>
+                  <ShoppingBag
+                    size={15}
+                  />
+                  Place Order
+                </>
+              )}
             </button>
+
+            <p
+              className="mt-2 text-center text-[8px] leading-relaxed"
+              style={{
+                color:
+                  palette.muted,
+              }}
+            >
+              Your order will be sent directly to the business.
+            </p>
           </div>
         )}
       </div>

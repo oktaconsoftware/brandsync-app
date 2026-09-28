@@ -1274,3 +1274,176 @@ export const websiteItems = pgTable("website_items", {
     .notNull(),
 });
 
+
+
+
+// digital Menu
+
+export const digitalMenuTables = pgTable(
+  "digital_menu_tables",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    businessId: integer("business_id")
+      .references(() => businesses.id, {
+        onDelete: "cascade",
+      })
+      .notNull(),
+
+    tableNumber: integer("table_number")
+      .notNull(),
+
+    tableName: varchar("table_name", {
+      length: 100,
+    }),
+
+    capacity: integer("capacity")
+      .default(4)
+      .notNull(),
+
+    status: varchar("status", {
+      length: 30,
+    })
+      .default("available")
+      .notNull(),
+
+    isActive: boolean("is_active")
+      .default(true)
+      .notNull(),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => ({
+    businessTableUnique: unique().on(
+      table.businessId,
+      table.tableNumber
+    ),
+  })
+);
+
+export const digitalMenuOrders = pgTable(
+  "digital_menu_orders",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    businessId: integer("business_id")
+      .references(() => businesses.id, {
+        onDelete: "cascade",
+      })
+      .notNull(),
+
+    tableId: integer("table_id")
+      .references(() => digitalMenuTables.id, {
+        onDelete: "set null",
+      }),
+
+    tableNumber: integer("table_number"),
+
+    orderNumber: varchar("order_number", {
+      length: 50,
+    })
+      .notNull()
+      .unique(),
+
+    orderType: varchar("order_type", {
+      length: 30,
+    })
+      .default("dine_in")
+      .notNull(),
+
+    customerName: varchar("customer_name", {
+      length: 255,
+    }),
+
+    customerPhone: varchar("customer_phone", {
+      length: 30,
+    }),
+
+    status: varchar("status", {
+      length: 30,
+    })
+      .default("pending")
+      .notNull(),
+
+    paymentStatus: varchar("payment_status", {
+      length: 30,
+    })
+      .default("pending")
+      .notNull(),
+
+    paymentMethod: varchar("payment_method", {
+      length: 30,
+    }),
+
+    subtotal: integer("subtotal")
+      .default(0)
+      .notNull(),
+
+    tax: integer("tax")
+      .default(0)
+      .notNull(),
+
+    discount: integer("discount")
+      .default(0)
+      .notNull(),
+
+    total: integer("total")
+      .default(0)
+      .notNull(),
+
+    notes: text("notes"),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .notNull(),
+  }
+);
+
+export const digitalMenuOrderItems = pgTable(
+  "digital_menu_order_items",
+  {
+    id: integer("id")
+      .primaryKey()
+      .generatedByDefaultAsIdentity(),
+
+    orderId: integer("order_id")
+      .references(() => digitalMenuOrders.id, {
+        onDelete: "cascade",
+      })
+      .notNull(),
+
+    menuItemId: integer("menu_item_id")
+      .references(() => menus.id, {
+        onDelete: "set null",
+      }),
+
+    itemName: varchar("item_name", {
+      length: 255,
+    }).notNull(),
+
+    quantity: integer("quantity")
+      .notNull(),
+
+    price: integer("price")
+      .notNull(),
+
+    total: integer("total")
+      .notNull(),
+
+    notes: text("notes"),
+  }
+);
