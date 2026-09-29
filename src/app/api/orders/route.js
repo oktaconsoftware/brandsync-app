@@ -1451,19 +1451,15 @@ export async function POST(
    UPDATE ORDER STATUS
 ============================================================ */
 
-export async function PATCH(
-  request,
-) {
+export async function PATCH(request) {
   try {
-    const session =
-      await auth();
+    const session = await auth();
 
     if (!session?.user?.id) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Unauthorized.",
+          error: "Unauthorized.",
         },
         {
           status: 401,
@@ -1471,19 +1467,15 @@ export async function PATCH(
       );
     }
 
-    const body =
-      await request.json();
+    const body = await request.json();
 
-    const orderId =
-      toSafeInteger(
-        body?.orderId ??
-          body?.id,
-      );
+    const orderId = toSafeInteger(
+      body?.orderId ?? body?.id,
+    );
 
-    const nextStatus =
-      normalizeStatus(
-        body?.status,
-      );
+    const nextStatus = normalizeStatus(
+      body?.status,
+    );
 
     if (
       orderId === null ||
@@ -1492,8 +1484,7 @@ export async function PATCH(
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Invalid order ID.",
+          error: "Invalid order ID.",
         },
         {
           status: 400,
@@ -1501,14 +1492,13 @@ export async function PATCH(
       );
     }
 
-    const allowedStatuses =
-      new Set([
-        "pending",
-        "accepted",
-        "preparing",
-        "ready",
-        "completed",
-      ]);
+    const allowedStatuses = new Set([
+      "pending",
+      "accepted",
+      "preparing",
+      "ready",
+      "completed",
+    ]);
 
     if (
       !allowedStatuses.has(
@@ -1518,14 +1508,17 @@ export async function PATCH(
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Invalid order status.",
+          error: "Invalid order status.",
         },
         {
           status: 400,
         },
       );
     }
+
+    /* ========================================================
+       FIND OWNER BUSINESS
+    ======================================================== */
 
     const [business] =
       await db
@@ -1545,14 +1538,125 @@ export async function PATCH(
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Business not found.",
+          error: "Business not found.",
         },
         {
           status: 404,
         },
       );
     }
+
+    /* ========================================================
+       COMPLETE ORDER
+       
+       When status becomes "completed":
+       DELETE ORDER ITEMS
+       DELETE ORDER
+    ======================================================== */
+
+    if (
+      nextStatus === "completed"
+    ) {
+      const deletedOrder =
+        await db.transaction(
+          async (tx) => {
+            /* ----------------------------------------------
+               FIRST DELETE ORDER ITEMS
+            ---------------------------------------------- */
+
+            await tx
+              .delete(
+                digitalMenuOrderItems,
+              )
+              .where(
+                eq(
+                  digitalMenuOrderItems.orderId,
+                  orderId,
+                ),
+              );
+
+            /* ----------------------------------------------
+               THEN DELETE ORDER
+            ---------------------------------------------- */
+
+            const deleted =
+              await tx
+                .delete(
+                  digitalMenuOrders,
+                )
+                .where(
+                  and(
+                    eq(
+                      digitalMenuOrders.id,
+                      orderId,
+                    ),
+                    eq(
+                      digitalMenuOrders.businessId,
+                      business.id,
+                    ),
+                  ),
+                )
+                .returning({
+                  id:
+                    digitalMenuOrders.id,
+
+                  orderNumber:
+                    digitalMenuOrders.orderNumber,
+                });
+
+            return (
+              deleted[0] || null
+            );
+          },
+        );
+
+      if (!deletedOrder) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Order not found.",
+          },
+          {
+            status: 404,
+          },
+        );
+      }
+
+      return NextResponse.json(
+        {
+          success: true,
+
+          completed: true,
+
+          deleted: true,
+
+          message:
+            "Order completed and permanently deleted.",
+
+          order: {
+            id:
+              deletedOrder.id,
+
+            orderNumber:
+              deletedOrder.orderNumber,
+
+            status:
+              "completed",
+          },
+        },
+        {
+          status: 200,
+        },
+      );
+    }
+
+    /* ========================================================
+       NORMAL STATUS UPDATE
+       
+       pending → accepted
+       accepted → preparing
+       preparing → ready
+    ======================================================== */
 
     const [
       updatedOrder,
@@ -1579,14 +1683,25 @@ export async function PATCH(
           ),
         ),
       )
-      .returning();
+      .returning({
+        id:
+          digitalMenuOrders.id,
+
+        orderNumber:
+          digitalMenuOrders.orderNumber,
+
+        status:
+          digitalMenuOrders.status,
+
+        updatedAt:
+          digitalMenuOrders.updatedAt,
+      });
 
     if (!updatedOrder) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Order not found.",
+          error: "Order not found.",
         },
         {
           status: 404,
@@ -1598,6 +1713,10 @@ export async function PATCH(
       {
         success: true,
 
+        completed: false,
+
+        deleted: false,
+
         message:
           "Order status updated.",
 
@@ -1606,16 +1725,13 @@ export async function PATCH(
             updatedOrder.id,
 
           orderNumber:
-            updatedOrder
-              .orderNumber,
+            updatedOrder.orderNumber,
 
           status:
-            updatedOrder
-              .status,
+            updatedOrder.status,
 
           updatedAt:
-            updatedOrder
-              .updatedAt
+            updatedOrder.updatedAt
               ?.toISOString?.() ||
             null,
         },
@@ -1634,6 +1750,7 @@ export async function PATCH(
       {
         success: false,
         error:
+          error?.message ||
           "Failed to update order.",
       },
       {
