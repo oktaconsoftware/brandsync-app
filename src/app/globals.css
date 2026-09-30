@@ -282,3 +282,82 @@ h3 {
   transform-style: preserve-3d;
   will-change: transform, opacity;
 }
+
+
+
+/* ============================================================
+   DIGITAL MENU BUSINESS MARQUEE
+============================================================ */
+
+.digital-menu-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.digital-menu-marquee-track {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: max-content;
+  min-width: max-content;
+  white-space: nowrap;
+  animation: digitalMenuBusinessMarquee 30s linear infinite;
+  will-change: transform;
+}
+
+.digital-menu-marquee-group {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding-right: 0.375rem;
+}
+
+/* ============================================================
+   RUNNING ANIMATION
+============================================================ */
+
+@keyframes digitalMenuBusinessMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ============================================================
+   HOVER PAUSE
+============================================================ */
+
+.digital-menu-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ============================================================
+   MOBILE SPEED
+============================================================ */
+
+@media (max-width: 640px) {
+  .digital-menu-marquee-track {
+    animation-duration: 24s;
+  }
+}
+
+/* ============================================================
+   ACCESSIBILITY
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .digital-menu-marquee-track {
+    animation: none;
+    transform: translate3d(0, 0, 0);
+  }
+}

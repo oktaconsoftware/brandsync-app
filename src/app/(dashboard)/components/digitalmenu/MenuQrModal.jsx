@@ -9,18 +9,29 @@ import React, {
 
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Download,
   ExternalLink,
+  Image as ImageIcon,
+  Layers3,
+  Link2,
   Loader2,
+  Palette,
+  Play,
   Plus,
   Printer,
   QrCode,
+  ScanLine,
   Share2,
+  Sparkles,
   Store,
   Table2,
   Trash2,
+  Wand2,
   X,
 } from "lucide-react";
 
@@ -33,12 +44,18 @@ function getMenuUrl(slug) {
     return "";
   }
 
-  const origin =
-    typeof window !== "undefined"
-      ? window.location.origin
-      : "";
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return `/menu/${encodeURIComponent(
+      slug,
+    )}`;
+  }
 
-  return `${origin}/menu/${encodeURIComponent(slug)}`;
+  return `${window.location.origin}/menu/${encodeURIComponent(
+    slug,
+  )}`;
 }
 
 function getTableMenuUrl(
@@ -129,7 +146,9 @@ function triggerDownload(
   anchor.remove();
 
   setTimeout(() => {
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(
+      url,
+    );
   }, 1000);
 }
 
@@ -169,31 +188,24 @@ export default function MenuQrModal({
   slug = "",
 }) {
   /* ==========================================================
-     ONE STANDEE CANVAS REF
+     REFS
   ========================================================== */
 
   const standeeRef =
     useRef(null);
 
   /* ==========================================================
-     TABS
+     UI STATE
   ========================================================== */
 
   const [activeTab, setActiveTab] =
     useState("setup");
 
-  /* ==========================================================
-     STANDEE TYPE
-     
-     table   = table-specific standee
-     counter = business without tables
-  ========================================================== */
-
   const [standeeMode, setStandeeMode] =
     useState("table");
 
   /* ==========================================================
-     TABLES
+     TABLE STATE
   ========================================================== */
 
   const [tables, setTables] =
@@ -209,10 +221,7 @@ export default function MenuQrModal({
     useState("");
 
   /* ==========================================================
-     INTERNAL QR
-     
-     This is NEVER displayed as a standalone QR.
-     It is only used inside the standee image.
+     QR STATE
   ========================================================== */
 
   const [qrSize, setQrSize] =
@@ -225,7 +234,7 @@ export default function MenuQrModal({
     useState(false);
 
   /* ==========================================================
-     STANDEE ACTIONS
+     STANDEE ACTION STATE
   ========================================================== */
 
   const [
@@ -268,47 +277,32 @@ export default function MenuQrModal({
   ] = useState("#2563eb");
 
   /* ==========================================================
-     GENERAL MENU URL
+     URLS
   ========================================================== */
 
-  const generalMenuUrl =
-    useMemo(
-      () =>
-        getMenuUrl(slug),
-      [slug],
-    );
+const generalMenuUrl = useMemo(() => {
+  return getMenuUrl(slug);
+}, [slug]);
 
-  /* ==========================================================
-     CURRENT STANDEE URL
-  ========================================================== */
+const standeeUrl = useMemo(() => {
+  if (standeeMode === "table") {
+    if (!selectedTable) {
+      return "";
+    }
 
-  const standeeUrl =
-    useMemo(() => {
-      if (
-        standeeMode ===
-        "table"
-      ) {
-        if (!selectedTable) {
-          return "";
-        }
-
-        return getTableMenuUrl(
-          slug,
-          selectedTable.number,
-        );
-      }
-
-      return generalMenuUrl;
-    }, [
-      standeeMode,
-      selectedTable,
+    return getTableMenuUrl(
       slug,
-      generalMenuUrl,
-    ]);
+      selectedTable.number
+    );
+  }
 
-  /* ==========================================================
-     FILE NAME
-  ========================================================== */
+  return generalMenuUrl;
+}, [
+  standeeMode,
+  selectedTable,
+  slug,
+  generalMenuUrl,
+]);
 
   const baseName =
     useMemo(
@@ -341,6 +335,9 @@ export default function MenuQrModal({
 
       if (!raw) {
         setTables([]);
+        setSelectedTable(
+          null,
+        );
         return;
       }
 
@@ -353,6 +350,9 @@ export default function MenuQrModal({
         )
       ) {
         setTables([]);
+        setSelectedTable(
+          null,
+        );
         return;
       }
 
@@ -420,7 +420,9 @@ export default function MenuQrModal({
       );
 
       setTables([]);
-      setSelectedTable(null);
+      setSelectedTable(
+        null,
+      );
     }
   }, [
     isOpen,
@@ -428,7 +430,7 @@ export default function MenuQrModal({
   ]);
 
   /* ==========================================================
-     BODY SCROLL
+     LOCK PAGE SCROLL
   ========================================================== */
 
   useEffect(() => {
@@ -520,9 +522,8 @@ export default function MenuQrModal({
 
       if (!number) {
         setTableError(
-          "Please enter a table number.",
+          "Enter a table number to continue.",
         );
-
         return;
       }
 
@@ -537,16 +538,12 @@ export default function MenuQrModal({
         setTableError(
           `Table ${number} already exists.`,
         );
-
         return;
       }
 
       const newTable = {
-        id:
-          `table-${number}-${Date.now()}`,
-
+        id: `table-${number}-${Date.now()}`,
         number,
-
         createdAt:
           new Date().toISOString(),
       };
@@ -643,8 +640,8 @@ export default function MenuQrModal({
           null,
         );
 
-        setActiveTab(
-          "setup",
+        setStandeeMode(
+          "table",
         );
       }
     };
@@ -667,7 +664,10 @@ export default function MenuQrModal({
         "table",
       );
 
-      setCustomize(false);
+      setCustomize(
+        false,
+      );
+
       setActiveTab(
         "standee",
       );
@@ -683,7 +683,6 @@ export default function MenuQrModal({
         window.alert(
           "Your public menu link is not ready yet.",
         );
-
         return;
       }
 
@@ -695,14 +694,17 @@ export default function MenuQrModal({
         "counter",
       );
 
-      setCustomize(false);
+      setCustomize(
+        false,
+      );
+
       setActiveTab(
         "standee",
       );
     };
 
   /* ==========================================================
-     LOAD IMAGE
+     IMAGE LOADER
   ========================================================== */
 
   const loadImage =
@@ -780,7 +782,7 @@ export default function MenuQrModal({
     };
 
   /* ==========================================================
-     AUTO GENERATE
+     AUTO GENERATE QR
   ========================================================== */
 
   useEffect(() => {
@@ -848,7 +850,15 @@ export default function MenuQrModal({
           textarea.remove();
         }
 
-        setCopied(true);
+        setCopied(
+          true,
+        );
+
+        setTimeout(() => {
+          setCopied(
+            false,
+          );
+        }, 2200);
       } catch (error) {
         console.error(
           "COPY_LINK_ERROR:",
@@ -872,7 +882,9 @@ export default function MenuQrModal({
       }
 
       try {
-        setSharing(true);
+        setSharing(
+          true,
+        );
 
         if (
           typeof navigator !==
@@ -916,7 +928,9 @@ export default function MenuQrModal({
           );
         }
       } finally {
-        setSharing(false);
+        setSharing(
+          false,
+        );
       }
     };
 
@@ -951,7 +965,7 @@ export default function MenuQrModal({
 
       if (!qrDataUrl) {
         throw new Error(
-          "Standee code is not ready.",
+          "Standee QR code is not ready.",
         );
       }
 
@@ -973,8 +987,11 @@ export default function MenuQrModal({
           "canvas",
         );
 
-      canvas.width = width;
-      canvas.height = height;
+      canvas.width =
+        width;
+
+      canvas.height =
+        height;
 
       const context =
         canvas.getContext(
@@ -987,7 +1004,9 @@ export default function MenuQrModal({
         );
       }
 
-      /* BACKGROUND */
+      /* ======================================================
+         BACKGROUND
+      ====================================================== */
 
       context.fillStyle =
         standeeBg;
@@ -999,7 +1018,9 @@ export default function MenuQrModal({
         height,
       );
 
-      /* TOP ACCENT */
+      /* ======================================================
+         TOP ACCENT
+      ====================================================== */
 
       context.fillStyle =
         standeeAccent;
@@ -1011,7 +1032,9 @@ export default function MenuQrModal({
         18,
       );
 
-      /* LOGO */
+      /* ======================================================
+         LOGO
+      ====================================================== */
 
       if (logoUrl) {
         try {
@@ -1050,7 +1073,8 @@ export default function MenuQrModal({
               logoWidth) /
             2;
 
-          const logoY = 75;
+          const logoY =
+            75;
 
           context.fillStyle =
             "#ffffff";
@@ -1073,7 +1097,9 @@ export default function MenuQrModal({
             logoWidth,
             logoHeight,
           );
-        } catch (error) {
+        } catch (
+          error
+        ) {
           console.warn(
             "LOGO_LOAD_ERROR:",
             error,
@@ -1081,7 +1107,9 @@ export default function MenuQrModal({
         }
       }
 
-      /* BUSINESS NAME */
+      /* ======================================================
+         BUSINESS NAME
+      ====================================================== */
 
       context.textAlign =
         "center";
@@ -1110,7 +1138,9 @@ export default function MenuQrModal({
         66,
       );
 
-      /* TYPE LABEL */
+      /* ======================================================
+         MODE LABEL
+      ====================================================== */
 
       context.fillStyle =
         standeeAccent;
@@ -1138,7 +1168,9 @@ export default function MenuQrModal({
         );
       }
 
-      /* MAIN TITLE */
+      /* ======================================================
+         MAIN TITLE
+      ====================================================== */
 
       context.fillStyle =
         "#ffffff";
@@ -1167,7 +1199,9 @@ export default function MenuQrModal({
         55,
       );
 
-      /* SUBTITLE */
+      /* ======================================================
+         SUBTITLE
+      ====================================================== */
 
       context.fillStyle =
         "rgba(255,255,255,.75)";
@@ -1189,7 +1223,9 @@ export default function MenuQrModal({
         35,
       );
 
-      /* CODE LABEL */
+      /* ======================================================
+         QR LABEL
+      ====================================================== */
 
       context.fillStyle =
         "rgba(255,255,255,.85)";
@@ -1209,7 +1245,9 @@ export default function MenuQrModal({
         650,
       );
 
-      /* CODE CARD */
+      /* ======================================================
+         QR CARD
+      ====================================================== */
 
       const codeCardSize =
         560;
@@ -1219,7 +1257,8 @@ export default function MenuQrModal({
           codeCardSize) /
         2;
 
-      const codeCardY = 680;
+      const codeCardY =
+        680;
 
       context.fillStyle =
         "#ffffff";
@@ -1235,14 +1274,17 @@ export default function MenuQrModal({
 
       context.fill();
 
-      /* INTERNAL QR */
+      /* ======================================================
+         QR IMAGE
+      ====================================================== */
 
       const qrImage =
         await loadImage(
           qrDataUrl,
         );
 
-      const qrPadding = 42;
+      const qrPadding =
+        42;
 
       context.drawImage(
         qrImage,
@@ -1256,17 +1298,23 @@ export default function MenuQrModal({
           qrPadding * 2,
       );
 
-      /* CTA */
+      /* ======================================================
+         CTA
+      ====================================================== */
 
-      const ctaWidth = 430;
-      const ctaHeight = 76;
+      const ctaWidth =
+        430;
+
+      const ctaHeight =
+        76;
 
       const ctaX =
         (width -
           ctaWidth) /
         2;
 
-      const ctaY = 1305;
+      const ctaY =
+        1305;
 
       context.fillStyle =
         standeeAccent;
@@ -1301,7 +1349,9 @@ export default function MenuQrModal({
           ctaHeight / 2,
       );
 
-      /* FOOTER */
+      /* ======================================================
+         FOOTER
+      ====================================================== */
 
       context.fillStyle =
         "rgba(255,255,255,.82)";
@@ -1502,7 +1552,7 @@ export default function MenuQrModal({
     };
 
   /* ==========================================================
-     LIVE PREVIEW
+     LIVE STANDEE PREVIEW
   ========================================================== */
 
   useEffect(() => {
@@ -1604,19 +1654,30 @@ export default function MenuQrModal({
         activeTab={activeTab}
         setActiveTab={setActiveTab}
       >
-        <div className="p-10 text-center">
-          <AlertCircle
-            size={40}
-            className="mx-auto text-amber-500"
-          />
+        <div className="flex min-h-[360px] items-center justify-center p-6">
+          <div className="w-full max-w-md rounded-3xl border border-amber-200 bg-amber-50 p-6 text-center sm:p-10">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-amber-500 shadow-sm">
+              <AlertCircle
+                size={26}
+              />
+            </div>
 
-          <h3 className="mt-4 text-sm font-extrabold text-slate-800">
-            Menu link is not ready
-          </h3>
+            <h3 className="mt-5 text-base font-black text-slate-900">
+              Menu link is not ready
+            </h3>
 
-          <p className="mx-auto mt-2 max-w-sm text-[10px] leading-relaxed text-slate-500">
-            Your business slug is required before creating a standee.
-          </p>
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-slate-600">
+              Your business slug is required before you can create a QR standee.
+            </p>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-6 min-h-11 rounded-xl bg-slate-900 px-5 text-xs font-black text-white transition hover:bg-slate-800"
+            >
+              Close
+            </button>
+          </div>
         </div>
       </ModalShell>
     );
@@ -1625,6 +1686,8 @@ export default function MenuQrModal({
   /* ==========================================================
      MAIN
   ========================================================== */
+
+  
 
   return (
     <ModalShell
@@ -1636,12 +1699,22 @@ export default function MenuQrModal({
       {activeTab ===
         "setup" && (
         <SetupTab
-          businessName={businessName}
+          businessName={
+            businessName
+          }
           tables={tables}
-          tableInput={tableInput}
-          setTableInput={setTableInput}
-          tableError={tableError}
-          selectedTable={selectedTable}
+          tableInput={
+            tableInput
+          }
+          setTableInput={
+            setTableInput
+          }
+          tableError={
+            tableError
+          }
+          selectedTable={
+            selectedTable
+          }
           onAddTable={
             handleAddTable
           }
@@ -1663,77 +1736,57 @@ export default function MenuQrModal({
       {activeTab ===
         "standee" && (
         <StandeeTab
-          canvasRef={standeeRef}
-          mode={standeeMode}
-          businessName={businessName}
-          selectedTable={selectedTable}
-          customize={customize}
-          setCustomize={setCustomize}
-          standeeTitle={standeeTitle}
-          setStandeeTitle={
-            setStandeeTitle
-          }
-          standeeSubtitle={
-            standeeSubtitle
-          }
-          setStandeeSubtitle={
-            setStandeeSubtitle
-          }
-          standeeCta={standeeCta}
-          setStandeeCta={
-            setStandeeCta
-          }
-          standeeBg={standeeBg}
-          setStandeeBg={
-            setStandeeBg
-          }
-          standeeAccent={
-            standeeAccent
-          }
-          setStandeeAccent={
-            setStandeeAccent
-          }
-          loadingQr={loadingQr}
-          downloadingStandee={
-            downloadingStandee
-          }
-          qrSize={qrSize}
-          setQrSize={setQrSize}
-          copied={copied}
-          sharing={sharing}
-          onDownload={
-            handleDownloadStandee
-          }
-          onPrint={
-            handlePrintStandee
-          }
-          onCopyLink={
-            handleCopyLink
-          }
-          onShare={
-            handleShare
-          }
-          onOpenLink={
-            handleOpenLink
-          }
-          onBack={() =>
-            setActiveTab(
-              "setup",
-            )
-          }
-        />
+  canvasRef={standeeRef}
+  mode={standeeMode}
+  standeeUrl={standeeUrl}
+  qrDataUrl={qrDataUrl}
+  businessName={businessName}
+  selectedTable={selectedTable}
+  customize={customize}
+  setCustomize={setCustomize}
+  standeeTitle={standeeTitle}
+  setStandeeTitle={setStandeeTitle}
+  standeeSubtitle={standeeSubtitle}
+  setStandeeSubtitle={setStandeeSubtitle}
+  standeeCta={standeeCta}
+  setStandeeCta={setStandeeCta}
+  standeeBg={standeeBg}
+  setStandeeBg={setStandeeBg}
+  standeeAccent={standeeAccent}
+  setStandeeAccent={setStandeeAccent}
+  loadingQr={loadingQr}
+  downloadingStandee={downloadingStandee}
+  qrSize={qrSize}
+  setQrSize={setQrSize}
+  copied={copied}
+  sharing={sharing}
+  onDownload={handleDownloadStandee}
+  onPrint={handlePrintStandee}
+  onCopyLink={handleCopyLink}
+  onShare={handleShare}
+  onOpenLink={handleOpenLink}
+  onBack={() => setActiveTab("setup")}
+/>
       )}
 
-      <div className="border-t border-slate-200 bg-slate-50 px-5 py-3 sm:px-6">
-        <div className="flex items-start gap-2">
+      {/* ======================================================
+          BOTTOM INFO
+      ====================================================== */}
+
+      <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-6">
+        <div className="flex items-start gap-2.5">
           <QrCode
-            size={13}
+            size={14}
             className="mt-0.5 shrink-0 text-slate-400"
           />
 
-          <p className="text-[9px] leading-relaxed text-slate-500">
-            Create table-specific standees for seating businesses, or one
-            counter standee for businesses without tables.
+          <p className="text-[10px] leading-5 text-slate-500">
+            Create table-specific
+            standees for businesses
+            with seating, or use a
+            general counter standee
+            for businesses without
+            tables.
           </p>
         </div>
       </div>
@@ -1754,8 +1807,13 @@ function ModalShell({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-      onMouseDown={(event) => {
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/65 p-0 backdrop-blur-md sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="QR Standee Manager"
+      onMouseDown={(
+        event,
+      ) => {
         if (
           event.target ===
           event.currentTarget
@@ -1764,72 +1822,119 @@ function ModalShell({
         }
       }}
     >
-      <div className="flex max-h-[95vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-w-5xl sm:rounded-2xl">
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
-              <QrCode
-                size={19}
+      <div className="flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-auto sm:max-h-[94dvh] sm:max-w-6xl sm:rounded-[28px]">
+
+        {/* ====================================================
+            TOP HEADER
+        ==================================================== */}
+
+        <div className="shrink-0 border-b border-slate-200 bg-white">
+
+          <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
+
+            <div className="flex min-w-0 items-center gap-3">
+
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white sm:h-11 sm:w-11">
+                <QrCode
+                  size={19}
+                  strokeWidth={2}
+                />
+
+                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
+              </div>
+
+              <div className="min-w-0">
+
+                <div className="flex items-center gap-2">
+
+                  <h2 className="truncate text-sm font-black tracking-tight text-slate-900 sm:text-base">
+                    QR Standee Manager
+                  </h2>
+
+                  <span className="hidden rounded-full bg-emerald-50 px-2 py-1 text-[8px] font-black text-emerald-700 sm:inline-flex">
+                    ACTIVE
+                  </span>
+
+                </div>
+
+                <p className="mt-0.5 truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">
+                  {businessName ||
+                    "Digital Menu"}
+                </p>
+
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 active:scale-95"
+              aria-label="Close QR manager"
+            >
+              <X
+                size={18}
               />
-            </div>
-
-            <div className="min-w-0">
-              <h2 className="text-sm font-extrabold text-slate-900 sm:text-base">
-                QR Standees
-              </h2>
-
-              <p className="mt-0.5 truncate text-[10px] text-slate-400">
-                {businessName ||
-                  "Digital Menu"}
-              </p>
-            </div>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-slate-200"
-            aria-label="Close"
-          >
-            <X size={17} />
-          </button>
-        </div>
+          {/* ==================================================
+              TAB BAR
+          ================================================== */}
 
-        <div className="shrink-0 border-b border-slate-100 px-4 pt-3 sm:px-6">
-          <div className="grid grid-cols-2 gap-1">
-            <TabButton
-              active={
-                activeTab ===
-                "setup"
-              }
-              onClick={() =>
-                setActiveTab(
-                  "setup",
-                )
-              }
-            >
-              Setup
-            </TabButton>
+          <div className="px-3 pb-3 sm:px-5">
 
-            <TabButton
-              active={
-                activeTab ===
-                "standee"
-              }
-              onClick={() =>
-                setActiveTab(
-                  "standee",
-                )
-              }
-            >
-              QR Standee
-            </TabButton>
+            <div className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
+
+              <TabButton
+                active={
+                  activeTab ===
+                  "setup"
+                }
+                onClick={() =>
+                  setActiveTab(
+                    "setup",
+                  )
+                }
+                icon={
+                  <Layers3
+                    size={14}
+                  />
+                }
+              >
+                Setup
+              </TabButton>
+
+              <TabButton
+                active={
+                  activeTab ===
+                  "standee"
+                }
+                onClick={() =>
+                  setActiveTab(
+                    "standee",
+                  )
+                }
+                icon={
+                  <QrCode
+                    size={14}
+                  />
+                }
+              >
+                QR Standee
+              </TabButton>
+
+            </div>
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        {/* ====================================================
+            CONTENT
+        ==================================================== */}
+
+        <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50">
           {children}
         </div>
+
       </div>
     </div>
   );
@@ -1842,18 +1947,23 @@ function ModalShell({
 function TabButton({
   active,
   onClick,
+  icon,
   children,
 }) {
+
+  
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-t-lg border-b-2 px-3 py-2.5 text-[10px] font-bold transition sm:px-4 sm:text-xs ${
+      className={`flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 text-[10px] font-black transition-all sm:text-xs ${
         active
-          ? "border-blue-600 text-blue-700"
-          : "border-transparent text-slate-500 hover:text-slate-700"
+          ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
+          : "text-slate-500 hover:text-slate-700"
       }`}
     >
+      {icon}
+
       {children}
     </button>
   );
@@ -1878,64 +1988,122 @@ function SetupTab({
 }) {
   return (
     <div className="p-4 sm:p-6">
-      <div className="space-y-5">
-        <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-600">
-            Standee Setup
-          </p>
 
-          <h3 className="mt-1 text-lg font-extrabold tracking-tight text-slate-900">
-            Create a standee for your business
-          </h3>
+      <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
 
-          <p className="mt-1 max-w-2xl text-[10px] leading-relaxed text-slate-500">
-            Businesses with tables can create one standee per table. Businesses
-            without tables can use one counter standee.
-          </p>
-        </div>
+        {/* ==================================================
+            HERO
+        ================================================== */}
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {/* TABLE BUSINESS */}
+        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <Table2
-                  size={20}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+            <div className="min-w-0">
+
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.14em] text-blue-700 sm:text-[9px]">
+                <Sparkles
+                  size={11}
                 />
+                QR Setup
               </div>
 
-              <div>
-                <p className="text-[9px] font-bold uppercase tracking-wider text-blue-600">
-                  Businesses with tables
-                </p>
+              <h3 className="mt-3 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+                Connect your physical space to your digital menu.
+              </h3>
 
-                <h4 className="mt-1 text-sm font-extrabold text-slate-900">
-                  Table Standees
-                </h4>
+              <p className="mt-2 max-w-2xl text-xs leading-5 text-slate-500 sm:text-sm">
+                Create table QR standees for seating businesses or one general QR standee for counters, reception areas, packaging, and other customer touchpoints.
+              </p>
 
-                <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
-                  Every table can have its own standee.
-                </p>
-              </div>
             </div>
 
+            <div className="hidden shrink-0 sm:flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 text-white">
+              <ScanLine
+                size={28}
+                strokeWidth={1.8}
+              />
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* ==================================================
+            TWO MODES
+        ================================================== */}
+
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+
+          {/* TABLE STANDEE */}
+
+          <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+
+            <div className="flex items-start justify-between gap-3">
+
+              <div className="flex min-w-0 items-start gap-3">
+
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                  <Table2
+                    size={20}
+                  />
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-[8px] font-black uppercase tracking-[0.14em] text-blue-600">
+                    For seating businesses
+                  </p>
+
+                  <h4 className="mt-1 text-sm font-black text-slate-900">
+                    Table QR Standees
+                  </h4>
+
+                  <p className="mt-1 text-[10px] leading-5 text-slate-500">
+                    Give every table its own QR code so the table number travels with the order.
+                  </p>
+                </div>
+
+              </div>
+
+              <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-2 py-1 text-[8px] font-black text-blue-700">
+                {tables.length}{" "}
+                {tables.length ===
+                1
+                  ? "TABLE"
+                  : "TABLES"}
+              </span>
+
+            </div>
+
+            {/* ADD TABLE */}
+
             <div className="mt-5">
+
               <label className="block">
-                <span className="mb-1.5 block text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                  Table Number
+
+                <span className="mb-1.5 block text-[9px] font-black uppercase tracking-[0.12em] text-slate-400">
+                  Add table
                 </span>
 
                 <div className="flex gap-2">
+
                   <input
                     type="text"
-                    value={tableInput}
-                    onChange={(event) =>
+                    inputMode="text"
+                    value={
+                      tableInput
+                    }
+                    onChange={(
+                      event,
+                    ) =>
                       setTableInput(
-                        event.target.value,
+                        event.target
+                          .value,
                       )
                     }
-                    onKeyDown={(event) => {
+                    onKeyDown={(
+                      event,
+                    ) => {
                       if (
                         event.key ===
                         "Enter"
@@ -1945,69 +2113,78 @@ function SetupTab({
                       }
                     }}
                     placeholder="Example: 1"
-                    className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-800 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                    className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50"
                   />
 
                   <button
                     type="button"
-                    onClick={onAddTable}
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-[10px] font-bold text-white transition hover:bg-blue-700"
+                    onClick={
+                      onAddTable
+                    }
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 text-[10px] font-black text-white transition hover:bg-blue-700 active:scale-[0.98]"
                   >
                     <Plus
                       size={14}
                     />
                     Add
                   </button>
+
                 </div>
+
               </label>
 
               {tableError && (
-                <div className="mt-2 flex items-start gap-1.5 text-[9px] font-semibold text-red-600">
+                <div className="mt-2 flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-[9px] font-semibold text-red-700">
                   <AlertCircle
                     size={12}
                     className="mt-0.5 shrink-0"
                   />
-
                   <span>
                     {tableError}
                   </span>
                 </div>
               )}
+
             </div>
 
+            {/* TABLE LIST */}
+
             <div className="mt-5">
+
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[10px] font-bold text-slate-800">
-                  Your Tables
+
+                <p className="text-[10px] font-black text-slate-800">
+                  Your tables
                 </p>
 
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[8px] font-bold text-slate-600">
-                  {tables.length}{" "}
-                  {tables.length ===
-                  1
-                    ? "table"
-                    : "tables"}
+                <span className="text-[9px] font-semibold text-slate-400">
+                  Select a table to manage its QR
                 </span>
+
               </div>
 
               {tables.length ===
               0 ? (
-                <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-                  <Table2
-                    size={26}
-                    className="mx-auto text-slate-300"
-                  />
+                <div className="mt-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center">
 
-                  <p className="mt-2 text-[10px] font-bold text-slate-700">
-                    No tables added
+                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-300 shadow-sm">
+                    <Table2
+                      size={20}
+                    />
+                  </div>
+
+                  <p className="mt-3 text-xs font-black text-slate-700">
+                    No tables yet
                   </p>
 
-                  <p className="mt-1 text-[9px] text-slate-400">
-                    Add a table number above.
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    Add your first table above.
                   </p>
+
                 </div>
               ) : (
-                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+
                   {tables.map(
                     (table) => {
                       const selected =
@@ -2019,12 +2196,13 @@ function SetupTab({
                           key={
                             table.id
                           }
-                          className={`rounded-xl border p-3 transition ${
+                          className={`group rounded-2xl border p-3 transition-all ${
                             selected
-                              ? "border-blue-500 bg-blue-50 ring-2 ring-blue-100"
-                              : "border-slate-200 bg-white"
+                              ? "border-blue-400 bg-blue-50 shadow-sm ring-2 ring-blue-100"
+                              : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm"
                           }`}
                         >
+
                           <button
                             type="button"
                             onClick={() =>
@@ -2034,125 +2212,165 @@ function SetupTab({
                             }
                             className="w-full text-left"
                           >
-                            <div className="flex items-center justify-between">
-                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                            <div className="flex items-center justify-between gap-2">
+
+                              <div
+                                className={`flex h-8 w-8 items-center justify-center rounded-xl ${
+                                  selected
+                                    ? "bg-white text-blue-600"
+                                    : "bg-slate-100 text-slate-600"
+                                }`}
+                              >
                                 <Table2
                                   size={14}
                                 />
                               </div>
 
                               {selected && (
-                                <span className="rounded-full bg-white px-1.5 py-0.5 text-[7px] font-bold text-blue-700">
-                                  Selected
-                                </span>
+                                <CheckCircle2
+                                  size={
+                                    15
+                                  }
+                                  className="text-blue-600"
+                                />
                               )}
+
                             </div>
 
-                            <p className="mt-2 text-sm font-extrabold text-slate-900">
+                            <p className="mt-2.5 text-sm font-black text-slate-900">
                               Table{" "}
-                              {table.number}
+                              {
+                                table.number
+                              }
                             </p>
 
-                            <div className="mt-1 flex items-center gap-1 text-[8px] font-semibold text-emerald-600">
-                              <CheckCircle2
-                                size={10}
+                            <p className="mt-1 text-[9px] font-semibold text-emerald-600">
+                              Ready for QR
+                            </p>
+                          </button>
+
+                          <div className="mt-3 flex gap-1.5">
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onCreateTableStandee(
+                                  table,
+                                )
+                              }
+                              className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-blue-600 text-[8px] font-black text-white transition hover:bg-blue-700"
+                            >
+                              <QrCode
+                                size={
+                                  11
+                                }
                               />
+                              Create
+                            </button>
 
-                              Ready
-                            </div>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onDeleteTable(
+                                  table,
+                                )
+                              }
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-slate-400 transition hover:border-red-100 hover:bg-red-50 hover:text-red-600"
+                              aria-label={`Delete table ${table.number}`}
+                            >
+                              <Trash2
+                                size={
+                                  12
+                                }
+                              />
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onCreateTableStandee(
-                                table,
-                              )
-                            }
-                            className="mt-3 flex h-8 w-full items-center justify-center gap-1 rounded-lg bg-blue-600 text-[8px] font-bold text-white hover:bg-blue-700"
-                          >
-                            <QrCode
-                              size={11}
-                            />
+                          </div>
 
-                            Create Standee
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onDeleteTable(
-                                table,
-                              )
-                            }
-                            className="mt-1.5 flex h-7 w-full items-center justify-center gap-1 rounded-lg text-[8px] font-bold text-red-500 hover:bg-red-50 hover:text-red-700"
-                          >
-                            <Trash2
-                              size={10}
-                            />
-
-                            Remove
-                          </button>
                         </div>
                       );
                     },
                   )}
+
                 </div>
               )}
+
             </div>
+
           </div>
 
-          {/* COUNTER / NO TABLE */}
+          {/* COUNTER STANDEE */}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                 <Store
                   size={20}
                 />
               </div>
 
-              <div>
-                <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-600">
-                  Businesses without tables
+              <div className="min-w-0">
+                <p className="text-[8px] font-black uppercase tracking-[0.14em] text-emerald-600">
+                  For any business
                 </p>
 
-                <h4 className="mt-1 text-sm font-extrabold text-slate-900">
-                  Counter Standee
+                <h4 className="mt-1 text-sm font-black text-slate-900">
+                  General QR Standee
                 </h4>
 
-                <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
-                  Use one standee at your counter, reception, entrance or
-                  takeaway area.
+                <p className="mt-1 text-[10px] leading-5 text-slate-500">
+                  Perfect for counters, entrances, reception desks, packaging, storefronts, and social campaigns.
                 </p>
               </div>
+
             </div>
 
             <div className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+
               <div className="flex items-start gap-3">
-                <CheckCircle2
-                  size={17}
-                  className="mt-0.5 shrink-0 text-emerald-600"
-                />
+
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm">
+                  <ScanLine
+                    size={16}
+                  />
+                </div>
 
                 <div>
-                  <p className="text-[10px] font-bold text-emerald-800">
-                    No table number needed
+                  <p className="text-[10px] font-black text-emerald-900">
+                    One QR. One public menu.
                   </p>
 
-                  <p className="mt-1 text-[9px] leading-relaxed text-emerald-700">
-                    Customers scan the standee and go directly to your digital
-                    menu.
+                  <p className="mt-1 text-[9px] leading-5 text-emerald-800">
+                    Customers scan the code and go directly to your live digital menu.
                   </p>
                 </div>
+
               </div>
+
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <PlacementBox text="Counter" />
-              <PlacementBox text="Reception" />
-              <PlacementBox text="Takeaway" />
-              <PlacementBox text="Entrance" />
+
+              {[
+                "Counter",
+                "Reception",
+                "Packaging",
+                "Entrance",
+              ].map(
+                (placement) => (
+                  <div
+                    key={
+                      placement
+                    }
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-center text-[9px] font-black text-slate-600"
+                  >
+                    {placement}
+                  </div>
+                ),
+              )}
+
             </div>
 
             <button
@@ -2160,43 +2378,59 @@ function SetupTab({
               onClick={
                 onCreateCounterStandee
               }
-              className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-[10px] font-bold text-white hover:bg-emerald-700"
+              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-xs font-black text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]"
             >
               <QrCode
-                size={14}
+                size={16}
               />
-
-              Create Counter Standee
+              Create General QR
             </button>
+
           </div>
         </div>
 
-        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 sm:p-5">
-          <p className="text-[10px] font-bold text-blue-950">
-            How it works
-          </p>
+        {/* ==================================================
+            HOW IT WORKS
+        ================================================== */}
 
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StepBox
-              number="1"
-              title="Create"
-              text="Choose a table standee or counter standee."
-            />
+      <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+  <div className="flex items-center gap-2">
+    <Sparkles size={15} className="text-blue-600" />
+    <p className="text-xs font-black text-slate-900">
+      How it works
+    </p>
+  </div>
 
-            <StepBox
-              number="2"
-              title="Print"
-              text="Download the branded standee or print it directly."
-            />
+  <div className="mt-4 flex snap-x snap-mandatory overflow-x-auto pb-4 gap-2.5 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
+    
+    <div className="w-[85%] shrink-0 snap-center sm:w-auto">
+      <StepBox
+        number="01"
+        title="Create"
+        text="Choose a table QR or general business QR."
+      />
+    </div>
 
-            <StepBox
-              number="3"
-              title="Order"
-              text="Customers scan, open the menu and place their order."
-            />
-          </div>
-        </div>
+    <div className="w-[85%] shrink-0 snap-center sm:w-auto">
+      <StepBox
+        number="02"
+        title="Print"
+        text="Download your branded standee or send it to print."
+      />
+    </div>
+
+    <div className="w-[85%] shrink-0 snap-center sm:w-auto">
+      <StepBox
+        number="03"
+        title="Customers scan"
+        text="The QR opens your live digital menu and ordering flow."
+      />
+    </div>
+
+  </div>
+</div>
       </div>
+
     </div>
   );
 }
@@ -2205,9 +2439,15 @@ function SetupTab({
    STANDEE TAB
 ============================================================ */
 
+/* ============================================================
+   STANDEE TAB
+============================================================ */
+
 function StandeeTab({
   canvasRef,
   mode,
+  standeeUrl = "",
+  qrDataUrl = "",
   businessName,
   selectedTable,
   customize,
@@ -2234,385 +2474,720 @@ function StandeeTab({
   onShare,
   onOpenLink,
   onBack,
-}) {
+})  {
   const isTable =
     mode === "table";
 
+  const statusText =
+    loadingQr
+      ? "Preparing QR"
+      : qrDataUrl
+        ? "QR ready"
+        : "Preparing preview";
+
   return (
-    <div className="p-4 sm:p-6">
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[390px_minmax(0,1fr)]">
-        {/* PREVIEW */}
+    <div className="p-4 pb-28 sm:p-6 sm:pb-8">
+      <div className="mx-auto max-w-5xl">
 
-        <div className="flex justify-center">
-          <div className="w-full max-w-[350px] rounded-2xl border border-slate-200 bg-slate-100 p-3">
-            <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-              {loadingQr ? (
-                <div className="flex aspect-[2/3] items-center justify-center">
-                  <div className="text-center">
-                    <Loader2
-                      size={28}
-                      className="mx-auto animate-spin text-blue-600"
-                    />
+        {/* ==================================================
+            TOP CONTEXT
+        ================================================== */}
 
-                    <p className="mt-2 text-[9px] font-semibold text-slate-500">
-                      Preparing standee...
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <canvas
-                  ref={canvasRef}
-                  className="block h-auto w-full"
-                />
-              )}
-            </div>
-          </div>
-        </div>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
-        {/* CONTROLS */}
+          <div className="min-w-0">
 
-        <div className="space-y-4">
-          <div
-            className={`rounded-2xl border p-4 ${
-              isTable
-                ? "border-blue-100 bg-blue-50"
-                : "border-emerald-100 bg-emerald-50"
-            }`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p
-                  className={`text-[9px] font-bold uppercase tracking-wider ${
-                    isTable
-                      ? "text-blue-600"
-                      : "text-emerald-600"
-                  }`}
-                >
-                  {isTable
-                    ? "Table Standee"
-                    : "Counter Standee"}
-                </p>
+            <button
+              type="button"
+              onClick={onBack}
+              className="mb-3 inline-flex items-center gap-1.5 text-[10px] font-black text-slate-500 transition hover:text-slate-900"
+            >
+              <ChevronLeft size={14} />
+              Back to setup
+            </button>
 
-                <h3 className="mt-1 text-base font-extrabold text-slate-900">
-                  {isTable
-                    ? `Table ${selectedTable?.number || ""}`
-                    : "Counter / General"}
-                </h3>
+            <div className="flex items-center gap-2">
 
-                <p className="mt-1 text-[9px] leading-relaxed text-slate-600">
-                  {isTable
-                    ? `This standee is linked to Table ${
-                        selectedTable?.number ||
-                        ""
-                      }.`
-                    : "This standee works without a table number."}
-                </p>
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  isTable
+                    ? "bg-blue-50 text-blue-600"
+                    : "bg-emerald-50 text-emerald-600"
+                }`}
+              >
+                {isTable ? (
+                  <Table2 size={16} />
+                ) : (
+                  <Store size={16} />
+                )}
               </div>
 
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[8px] font-bold text-emerald-700">
-                {loadingQr ? (
-                  <Loader2
-                    size={10}
-                    className="animate-spin"
-                  />
-                ) : (
-                  <CheckCircle2
-                    size={10}
-                  />
-                )}
+              <div className="min-w-0">
 
-                {loadingQr
-                  ? "Preparing"
-                  : "Ready"}
-              </span>
+                <p className="text-[8px] font-black uppercase tracking-[0.14em] text-slate-400">
+                  {isTable
+                    ? "Table QR"
+                    : "General QR"}
+                </p>
+
+                <h3 className="truncate text-base font-black tracking-tight text-slate-900 sm:text-lg">
+                  {isTable
+                    ? `Table ${
+                        selectedTable?.number || ""
+                      }`
+                    : "General Business QR"}
+                </h3>
+
+              </div>
+
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-[9px] font-bold text-slate-600 hover:bg-slate-50"
+          <div
+            className={`inline-flex self-start items-center gap-2 rounded-full border px-3 py-2 text-[9px] font-black ${
+              loadingQr
+                ? "border-blue-100 bg-blue-50 text-blue-700"
+                : "border-emerald-100 bg-emerald-50 text-emerald-700"
+            }`}
           >
-            ← Back to Setup
-          </button>
-
-          {/* CUSTOMIZE */}
-
-          <button
-            type="button"
-            onClick={() =>
-              setCustomize(
-                (value) =>
-                  !value,
-              )
-            }
-            className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3"
-          >
-            <div className="text-left">
-              <p className="text-[10px] font-bold text-slate-800">
-                Customize Standee
-              </p>
-
-              <p className="mt-0.5 text-[9px] text-slate-400">
-                Change text, colors and resolution
-              </p>
-            </div>
-
-            <span
-              className={`h-[18px] w-8 rounded-full p-0.5 ${
-                customize
-                  ? "bg-blue-600"
-                  : "bg-slate-300"
-              }`}
-            >
+            <span className="relative flex h-2 w-2">
               <span
-                className={`block h-[14px] w-[14px] rounded-full bg-white transition-transform ${
-                  customize
-                    ? "translate-x-[14px]"
-                    : ""
+                className={`absolute inline-flex h-full w-full rounded-full opacity-50 ${
+                  loadingQr
+                    ? "animate-ping bg-blue-400"
+                    : "bg-emerald-400"
+                }`}
+              />
+
+              <span
+                className={`relative inline-flex h-2 w-2 rounded-full ${
+                  loadingQr
+                    ? "bg-blue-500"
+                    : "bg-emerald-500"
                 }`}
               />
             </span>
-          </button>
 
-          {customize && (
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-              <TextField
-                label="Main Title"
-                value={
-                  standeeTitle
-                }
-                onChange={
-                  setStandeeTitle
-                }
-              />
-
-              <TextField
-                label="Supporting Text"
-                value={
-                  standeeSubtitle
-                }
-                onChange={
-                  setStandeeSubtitle
-                }
-              />
-
-              <TextField
-                label="Button Text"
-                value={
-                  standeeCta
-                }
-                onChange={
-                  setStandeeCta
-                }
-              />
-
-              <div className="grid grid-cols-2 gap-3">
-                <ColorField
-                  label="Background"
-                  value={
-                    standeeBg
-                  }
-                  onChange={
-                    setStandeeBg
-                  }
-                />
-
-                <ColorField
-                  label="Accent"
-                  value={
-                    standeeAccent
-                  }
-                  onChange={
-                    setStandeeAccent
-                  }
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                    Code Resolution
-                  </span>
-
-                  <span className="text-[10px] font-extrabold text-slate-800">
-                    {qrSize}px
-                  </span>
-                </div>
-
-                <input
-                  type="range"
-                  min="420"
-                  max="1200"
-                  step="60"
-                  value={qrSize}
-                  onChange={(event) =>
-                    setQrSize(
-                      Number(
-                        event.target
-                          .value,
-                      ),
-                    )
-                  }
-                  className="mt-3 w-full"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* PLACEMENT */}
-
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className="flex items-start gap-3">
-              {isTable ? (
-                <Table2
-                  size={16}
-                  className="mt-0.5 shrink-0 text-blue-600"
-                />
-              ) : (
-                <Store
-                  size={16}
-                  className="mt-0.5 shrink-0 text-emerald-600"
-                />
-              )}
-
-              <div>
-                <p className="text-[10px] font-bold text-slate-800">
-                  Where to place it
-                </p>
-
-                <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
-                  {isTable
-                    ? `Place this standee on Table ${
-                        selectedTable?.number ||
-                        ""
-                      }.`
-                    : "Place this standee on your counter, reception, entrance or takeaway area."}
-                </p>
-              </div>
-            </div>
+            {statusText}
           </div>
 
-          {/* DOWNLOAD / PRINT */}
+        </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {/* ==================================================
+            MAIN GRID
+        ================================================== */}
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+
+         {/* =================================================
+    PREVIEW
+================================================= */}
+
+<div className="lg:sticky lg:top-4 lg:self-start">
+
+  <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-2.5 shadow-sm sm:p-3">
+
+    {/* ==================================================
+        PREVIEW HEADER
+    ================================================== */}
+
+    <div className="mb-2.5 flex items-center justify-between px-1">
+
+      <div className="flex items-center gap-2">
+
+        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+          <Sparkles
+            size={12}
+            strokeWidth={2.2}
+          />
+        </div>
+
+        <div className="min-w-0">
+
+          <p className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-800">
+            Live Preview
+          </p>
+
+          <p className="text-[8px] font-medium text-slate-400">
+            Standee preview
+          </p>
+
+        </div>
+
+      </div>
+
+      <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-[8px] font-bold text-slate-400">
+        1000 × 1500
+      </span>
+
+    </div>
+
+
+    {/* ==================================================
+        PREVIEW FRAME
+    ================================================== */}
+
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
+
+      {/* ==================================================
+          CANVAS
+      ================================================== */}
+
+      <canvas
+        ref={canvasRef}
+        width={1000}
+        height={1500}
+        className="block h-auto w-full bg-white"
+      />
+
+
+      {/* ==================================================
+          LOADING OVERLAY
+      ================================================== */}
+
+      {loadingQr && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/95 px-6 backdrop-blur-sm">
+
+          <div className="text-center">
+
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm">
+
+              <Loader2
+                size={22}
+                strokeWidth={2}
+                className="animate-spin"
+              />
+
+            </div>
+
+            <p className="mt-4 text-xs font-black text-slate-800">
+              Preparing your standee
+            </p>
+
+            <p className="mx-auto mt-1 max-w-[220px] text-[9px] leading-5 text-slate-400">
+              Generating your QR code and live standee preview...
+            </p>
+
+          </div>
+
+        </div>
+      )}
+
+
+      {/* ==================================================
+          NO MENU URL
+      ================================================== */}
+
+      {!loadingQr && !standeeUrl && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-white px-6">
+
+          <div className="max-w-[250px] text-center">
+
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-100 bg-amber-50 text-amber-500 shadow-sm">
+
+              <AlertCircle
+                size={22}
+                strokeWidth={2}
+              />
+
+            </div>
+
+            <p className="mt-4 text-xs font-black text-slate-800">
+              Menu link not available
+            </p>
+
+            <p className="mt-1 text-[9px] leading-5 text-slate-400">
+              Your public menu URL is required before the standee can be generated.
+            </p>
+
+          </div>
+
+        </div>
+      )}
+
+
+      {/* ==================================================
+          QR WAITING / GENERATING
+      ================================================== */}
+
+      {!loadingQr &&
+        standeeUrl &&
+        !qrDataUrl && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white px-6">
+
+            <div className="max-w-[250px] text-center">
+
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-400 shadow-sm">
+
+                <QrCode
+                  size={22}
+                  strokeWidth={2}
+                />
+
+              </div>
+
+              <p className="mt-4 text-xs font-black text-slate-800">
+                Preparing QR preview
+              </p>
+
+              <p className="mt-1 text-[9px] leading-5 text-slate-400">
+                Your standee preview will appear automatically when the QR is ready.
+              </p>
+
+            </div>
+
+          </div>
+        )}
+
+    </div>
+
+
+    {/* ==================================================
+        PREVIEW STATUS
+    ================================================== */}
+
+    <div className="flex items-center justify-between gap-3 px-1 pt-2.5">
+
+      <div className="flex min-w-0 items-center gap-1.5">
+
+        <span
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+            loadingQr
+              ? "bg-blue-500"
+              : qrDataUrl
+                ? "bg-emerald-500"
+                : standeeUrl
+                  ? "bg-amber-400"
+                  : "bg-slate-300"
+          }`}
+        />
+
+        <span className="truncate text-[8px] font-semibold text-slate-400">
+
+          {loadingQr
+            ? "Generating QR..."
+            : qrDataUrl
+              ? "Preview ready"
+              : standeeUrl
+                ? "Waiting for QR"
+                : "Waiting for menu link"}
+
+        </span>
+
+      </div>
+
+
+      <span className="shrink-0 text-[8px] font-medium text-slate-300">
+        Print ready
+      </span>
+
+    </div>
+
+  </div>
+
+</div>
+
+          {/* =================================================
+              CONTROLS
+          ================================================= */}
+
+          <div className="space-y-3">
+
+            {/* DESTINATION */}
+
+            <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+
+              <div className="flex items-start justify-between gap-3">
+
+                <div className="min-w-0">
+
+                  <p className="text-[8px] font-black uppercase tracking-[0.14em] text-slate-400">
+                    Destination
+                  </p>
+
+                  <p className="mt-1 text-sm font-black text-slate-900">
+                    {isTable
+                      ? `Table ${
+                          selectedTable?.number || ""
+                        }`
+                      : "General menu"}
+                  </p>
+
+                  <p className="mt-1 text-[10px] leading-5 text-slate-500">
+                    {isTable
+                      ? "This QR is tied to this table number."
+                      : "This QR opens your general digital menu without a table number."}
+                  </p>
+
+                </div>
+
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                    isTable
+                      ? "bg-blue-50 text-blue-600"
+                      : "bg-emerald-50 text-emerald-600"
+                  }`}
+                >
+                  {isTable ? (
+                    <Table2 size={17} />
+                  ) : (
+                    <Store size={17} />
+                  )}
+                </div>
+
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+
+                <div className="flex items-center gap-2">
+
+                  <Link2
+                    size={13}
+                    className="shrink-0 text-slate-400"
+                  />
+
+                  <span className="text-[8px] font-black uppercase tracking-[0.12em] text-slate-400">
+                    QR Destination
+                  </span>
+
+                </div>
+
+                <p className="mt-1.5 break-all text-[9px] font-semibold leading-5 text-slate-600">
+                  {standeeUrl ||
+                    "No menu URL available"}
+                </p>
+
+              </div>
+
+            </div>
+
+            {/* CUSTOMIZATION */}
+
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+
+              <button
+                type="button"
+                onClick={() =>
+                  setCustomize(
+                    (value) => !value,
+                  )
+                }
+                className="flex min-h-16 w-full items-center justify-between gap-3 px-4 text-left transition hover:bg-slate-50 sm:px-5"
+              >
+
+                <div className="flex min-w-0 items-center gap-3">
+
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                    <Wand2 size={17} />
+                  </div>
+
+                  <div className="min-w-0">
+
+                    <p className="text-xs font-black text-slate-900">
+                      Customize standee
+                    </p>
+
+                    <p className="mt-0.5 truncate text-[9px] font-medium text-slate-400">
+                      Text, colors and QR quality
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <div
+                  className={`flex h-6 w-11 shrink-0 rounded-full p-1 transition ${
+                    customize
+                      ? "bg-blue-600"
+                      : "bg-slate-200"
+                  }`}
+                >
+                  <span
+                    className={`block h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                      customize
+                        ? "translate-x-5"
+                        : "translate-x-0"
+                    }`}
+                  />
+                </div>
+
+              </button>
+
+              {customize && (
+                <div className="border-t border-slate-100 p-4 sm:p-5">
+
+                  <div className="space-y-3">
+
+                    <TextField
+                      label="Main title"
+                      value={standeeTitle}
+                      onChange={setStandeeTitle}
+                    />
+
+                    <TextField
+                      label="Supporting text"
+                      value={standeeSubtitle}
+                      onChange={setStandeeSubtitle}
+                    />
+
+                    <TextField
+                      label="Button text"
+                      value={standeeCta}
+                      onChange={setStandeeCta}
+                    />
+
+                    <div className="grid grid-cols-2 gap-2.5">
+
+                      <ColorField
+                        label="Background"
+                        value={standeeBg}
+                        onChange={setStandeeBg}
+                      />
+
+                      <ColorField
+                        label="Accent"
+                        value={standeeAccent}
+                        onChange={setStandeeAccent}
+                      />
+
+                    </div>
+
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+
+                      <div className="flex items-center justify-between gap-3">
+
+                        <div className="flex items-center gap-2">
+
+                          <QrCode
+                            size={13}
+                            className="text-slate-500"
+                          />
+
+                          <span className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">
+                            QR quality
+                          </span>
+
+                        </div>
+
+                        <span className="rounded-full bg-white px-2 py-1 text-[9px] font-black text-slate-700 ring-1 ring-slate-200">
+                          {qrSize}px
+                        </span>
+
+                      </div>
+
+                      <input
+                        type="range"
+                        min="420"
+                        max="1200"
+                        step="60"
+                        value={qrSize}
+                        onChange={(event) =>
+                          setQrSize(
+                            Number(
+                              event.target.value,
+                            ),
+                          )
+                        }
+                        className="mt-4 w-full accent-blue-600"
+                      />
+
+                      <div className="mt-1 flex justify-between text-[8px] font-semibold text-slate-400">
+                        <span>Standard</span>
+                        <span>High</span>
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                </div>
+              )}
+
+            </div>
+
+            {/* PLACEMENT */}
+
+            <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+
+              <div className="flex items-start gap-3">
+
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                  {isTable ? (
+                    <Table2 size={17} />
+                  ) : (
+                    <Store size={17} />
+                  )}
+                </div>
+
+                <div className="min-w-0">
+
+                  <p className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-400">
+                    Recommended placement
+                  </p>
+
+                  <p className="mt-1 text-xs font-black text-slate-900">
+                    {isTable
+                      ? `Table ${
+                          selectedTable?.number || ""
+                        }`
+                      : "Counter / reception / entrance"}
+                  </p>
+
+                  <p className="mt-1 text-[9px] leading-5 text-slate-500">
+                    {isTable
+                      ? "Keep this QR visible and easy to scan from the table."
+                      : "Place this where customers naturally stop, wait or browse."}
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* LINK ACTIONS */}
+
+            <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+
+              <div className="flex items-center gap-2">
+
+                <Link2
+                  size={14}
+                  className="text-slate-500"
+                />
+
+                <p className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-400">
+                  Share destination
+                </p>
+
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+
+                <ActionButton
+                  icon={
+                    copied ? (
+                      <CheckCircle2 size={14} />
+                    ) : (
+                      <Copy size={14} />
+                    )
+                  }
+                  label={
+                    copied
+                      ? "Copied"
+                      : "Copy Link"
+                  }
+                  onClick={onCopyLink}
+                  variant="secondary"
+                />
+
+                <ActionButton
+                  icon={
+                    sharing ? (
+                      <Loader2
+                        size={14}
+                        className="animate-spin"
+                      />
+                    ) : (
+                      <Share2 size={14} />
+                    )
+                  }
+                  label={
+                    sharing
+                      ? "Sharing"
+                      : "Share"
+                  }
+                  onClick={onShare}
+                  disabled={sharing}
+                  variant="secondary"
+                />
+
+                <ActionButton
+                  icon={
+                    <ExternalLink size={14} />
+                  }
+                  label="Open Menu"
+                  onClick={onOpenLink}
+                  variant="dark"
+                  className="col-span-2 sm:col-span-1"
+                />
+
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        {/* ==================================================
+            BOTTOM ACTIONS
+        ================================================== */}
+
+        <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-slate-200 bg-white/95 p-3 backdrop-blur-xl sm:static sm:mt-4 sm:rounded-3xl sm:border sm:bg-white sm:p-4">
+
+          <div className="mx-auto flex max-w-5xl gap-2">
+
+
             <button
               type="button"
               onClick={onDownload}
               disabled={
                 downloadingStandee ||
-                loadingQr
+                loadingQr ||
+                !standeeUrl ||
+                !qrDataUrl
               }
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 text-[10px] font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 text-[10px] font-black text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:h-12"
             >
+
               {downloadingStandee ? (
                 <Loader2
-                  size={14}
+                  size={17}
                   className="animate-spin"
                 />
               ) : (
-                <Download
-                  size={14}
-                />
+                <Download size={17} />
               )}
 
-              {downloadingStandee
-                ? "Generating..."
-                : "Download Standee"}
+              <span>
+                {downloadingStandee
+                  ? "Generating..."
+                  : "Download Standee"}
+              </span>
+
+              {!downloadingStandee && (
+                <ChevronRight size={14} />
+              )}
+
             </button>
 
-            <button
-              type="button"
-              onClick={onPrint}
-              disabled={loadingQr}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-[10px] font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <Printer
+          </div>
+
+        </div>
+
+        {/* ==================================================
+            INFORMATION
+        ================================================== */}
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+          <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+
+            <div className="flex items-center gap-2">
+
+              <ImageIcon
                 size={14}
+                className="text-slate-500"
               />
 
-              Print Standee
-            </button>
-          </div>
+              <p className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-400">
+                Standee details
+              </p>
 
-          {/* LINK ACTIONS */}
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-              Menu Link
-            </p>
-
-            <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
-              Use the exact link connected to this standee.
-            </p>
-
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <button
-                type="button"
-                onClick={
-                  onCopyLink
-                }
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-[9px] font-bold text-slate-700 hover:bg-slate-100"
-              >
-                <Copy
-                  size={13}
-                />
-
-                {copied
-                  ? "Copied"
-                  : "Copy Link"}
-              </button>
-
-              <button
-                type="button"
-                onClick={
-                  onShare
-                }
-                disabled={
-                  sharing
-                }
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-[9px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
-              >
-                {sharing ? (
-                  <Loader2
-                    size={13}
-                    className="animate-spin"
-                  />
-                ) : (
-                  <Share2
-                    size={13}
-                  />
-                )}
-
-                {sharing
-                  ? "Sharing..."
-                  : "Share"}
-              </button>
-
-              <button
-                type="button"
-                onClick={
-                  onOpenLink
-                }
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 text-[9px] font-bold text-white hover:bg-slate-800"
-              >
-                <ExternalLink
-                  size={13}
-                />
-
-                Open Link
-              </button>
             </div>
-          </div>
 
-          {/* DETAILS */}
+            <div className="mt-4 space-y-3">
 
-          <div className="rounded-xl border border-slate-200 p-4">
-            <p className="text-[10px] font-bold text-slate-800">
-              Standee Details
-            </p>
-
-            <div className="mt-3 space-y-2">
               <InfoRow
                 label="Business"
                 value={
@@ -2626,95 +3201,142 @@ function StandeeTab({
                 value={
                   isTable
                     ? `Table ${
-                        selectedTable?.number ||
-                        ""
+                        selectedTable?.number || ""
                       }`
-                    : "Counter / General"
+                    : "General QR"
                 }
               />
 
               <InfoRow
-                label="Size"
+                label="Resolution"
                 value="1000 × 1500 PNG"
               />
 
               <InfoRow
-                label="Placement"
-                value={
-                  isTable
-                    ? `Table ${
-                        selectedTable?.number ||
-                        ""
-                      }`
-                    : "Counter / Reception"
-                }
+                label="QR quality"
+                value={`${qrSize}px`}
               />
+
             </div>
+
           </div>
 
-          {/* CUSTOMER FLOW */}
-
           <div
-            className={`rounded-xl p-4 ${
+            className={`rounded-3xl p-4 sm:p-5 ${
               isTable
                 ? "border border-blue-100 bg-blue-50"
                 : "border border-emerald-100 bg-emerald-50"
             }`}
           >
-            <p
-              className={`text-[10px] font-bold ${
-                isTable
-                  ? "text-blue-950"
-                  : "text-emerald-950"
-              }`}
-            >
-              Customer flow
-            </p>
+
+            <div className="flex items-center gap-2">
+
+              <Play
+                size={14}
+                className={
+                  isTable
+                    ? "text-blue-600"
+                    : "text-emerald-600"
+                }
+              />
+
+              <p
+                className={`text-[9px] font-black uppercase tracking-[0.12em] ${
+                  isTable
+                    ? "text-blue-700"
+                    : "text-emerald-700"
+                }`}
+              >
+                Customer flow
+              </p>
+
+            </div>
 
             <div
-              className={`mt-2 space-y-1 text-[9px] leading-relaxed ${
+              className={`mt-4 space-y-2 text-[10px] leading-5 ${
                 isTable
                   ? "text-blue-800"
                   : "text-emerald-800"
               }`}
             >
+
               {isTable ? (
                 <>
                   <p>
-                    Scan Table{" "}
-                    {
-                      selectedTable?.number
-                    } standee.
+                    <strong>1.</strong>{" "}
+                    Customer scans the QR on the table.
                   </p>
 
                   <p>
-                    Open menu → Add items → Place order.
+                    <strong>2.</strong>{" "}
+                    Menu opens with the table number.
                   </p>
 
                   <p>
-                    Table information can travel with the order.
+                    <strong>3.</strong>{" "}
+                    Customer selects items and places the order.
                   </p>
                 </>
               ) : (
                 <>
                   <p>
-                    Scan the counter standee.
+                    <strong>1.</strong>{" "}
+                    Customer scans the QR.
                   </p>
 
                   <p>
-                    Open menu → Add items → Place order.
+                    <strong>2.</strong>{" "}
+                    Your public menu opens.
                   </p>
 
                   <p>
-                    No table number is required.
+                    <strong>3.</strong>{" "}
+                    Customer browses and places the order.
                   </p>
                 </>
               )}
+
             </div>
+
           </div>
+
         </div>
+
       </div>
     </div>
+  );
+}
+
+/* ============================================================
+   ACTION BUTTON
+============================================================ */
+
+function ActionButton({
+  icon,
+  label,
+  onClick,
+  disabled = false,
+  variant = "secondary",
+  className = "",
+}) {
+  const variantClass =
+    variant === "dark"
+      ? "border-slate-900 bg-slate-900 text-white hover:bg-slate-800"
+      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50";
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 text-[9px] font-black transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${variantClass} ${className}`}
+    >
+      {icon}
+
+      <span>
+        {label}
+      </span>
+    </button>
   );
 }
 
@@ -2729,7 +3351,8 @@ function TextField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[9px] font-bold uppercase tracking-wider text-slate-400">
+
+      <span className="mb-1.5 block text-[8px] font-black uppercase tracking-[0.12em] text-slate-400">
         {label}
       </span>
 
@@ -2738,11 +3361,13 @@ function TextField({
         value={value}
         onChange={(event) =>
           onChange(
-            event.target.value,
+            event.target
+              .value,
           )
         }
-        className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-[10px] font-medium text-slate-800 outline-none focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-100"
+        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50"
       />
+
     </label>
   );
 }
@@ -2758,26 +3383,33 @@ function ColorField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[9px] font-bold uppercase tracking-wider text-slate-400">
+
+      <span className="mb-1.5 block text-[8px] font-black uppercase tracking-[0.12em] text-slate-400">
         {label}
       </span>
 
-      <div className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2">
+      <div className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2">
+
         <input
           type="color"
-          value={value}
+          value={
+            value
+          }
           onChange={(event) =>
             onChange(
-              event.target.value,
+              event.target
+                .value,
             )
           }
-          className="h-7 w-7 cursor-pointer rounded-md border-0 bg-transparent p-0"
+          className="h-8 w-8 cursor-pointer rounded-lg border-0 bg-transparent p-0"
         />
 
-        <span className="text-[10px] font-semibold text-slate-700">
+        <span className="truncate text-[10px] font-black uppercase text-slate-700">
           {value}
         </span>
+
       </div>
+
     </label>
   );
 }
@@ -2791,34 +3423,22 @@ function InfoRow({
   value,
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-[9px] text-slate-400">
+    <div className="flex items-start justify-between gap-4">
+
+      <span className="text-[9px] font-medium text-slate-400">
         {label}
       </span>
 
-      <span className="text-right text-[9px] font-bold text-slate-700">
+      <span className="max-w-[65%] break-words text-right text-[9px] font-black text-slate-700">
         {value}
       </span>
+
     </div>
   );
 }
 
 /* ============================================================
-   PLACEMENT
-============================================================ */
-
-function PlacementBox({
-  text,
-}) {
-  return (
-    <div className="rounded-lg border border-emerald-100 bg-white px-3 py-2 text-center text-[9px] font-bold text-emerald-700">
-      {text}
-    </div>
-  );
-}
-
-/* ============================================================
-   STEP
+   STEP BOX
 ============================================================ */
 
 function StepBox({
@@ -2827,20 +3447,24 @@ function StepBox({
   text,
 }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 bg-white p-3">
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[9px] font-extrabold text-white">
+    <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-[8px] font-black text-white">
         {number}
       </div>
 
-      <div>
-        <p className="text-[9px] font-extrabold text-slate-800">
+      <div className="min-w-0">
+
+        <p className="text-[10px] font-black text-slate-900">
           {title}
         </p>
 
-        <p className="mt-0.5 text-[8px] leading-relaxed text-slate-500">
+        <p className="mt-1 text-[9px] leading-5 text-slate-500">
           {text}
         </p>
+
       </div>
+
     </div>
   );
 }
@@ -2938,7 +3562,8 @@ function wrapCanvasText(
         ).width;
 
       if (
-        width > maxWidth &&
+        width >
+          maxWidth &&
         current
       ) {
         lines.push(
