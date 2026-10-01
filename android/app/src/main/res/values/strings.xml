@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BrandSync</string>
+    <string name="title_activity_main">BrandSync</string>
+    <string name="package_name">com.oktacon.brandsync</string>
+    <string name="custom_url_scheme">com.oktacon.brandsync</string>
+</resources>
