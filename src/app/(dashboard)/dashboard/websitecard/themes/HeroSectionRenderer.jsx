@@ -2,8 +2,10 @@ import React from "react";
 
 /**
  * HeroSectionRenderer
- * Renders 5 dynamic, responsive, and professionally designed Hero layout styles.
+ * Renders 5 dynamic, responsive, and professionally refined Hero layout styles.
  * Preserves theme-specific styling tokens while ensuring visually balanced layout hierarchy across all screen sizes.
+ *
+ * Typography Rule: Elegant medium/regular weights (400-600), NO bold/heavy weights, NO pure black.
  */
 export default function HeroSectionRenderer({
   style = "style1",
@@ -14,18 +16,18 @@ export default function HeroSectionRenderer({
   const activeStyle = style || "style1";
 
   const {
-    containerClass = "px-4 sm:px-6 py-10 sm:py-16 max-w-6xl mx-auto",
-    titleClass = "text-2xl sm:text-4xl font-black text-slate-900 leading-tight mb-3",
-    subtitleClass = "text-[#3956BC] font-bold text-xs sm:text-sm uppercase tracking-wider mb-3",
-    descClass = "text-slate-600 text-xs sm:text-sm leading-relaxed mb-6",
-    buttonClass = "inline-block px-6 sm:px-8 py-2.5 sm:py-3 bg-slate-900 text-white text-xs font-black rounded-xl shadow hover:bg-slate-800 transition",
-    imageContainerClass = "rounded-2xl overflow-hidden border border-slate-200 shadow-md max-h-80 sm:max-h-96 w-full",
-    cardClass = "bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl",
-    badgeClass = "bg-[#3956BC] text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full inline-block mb-3",
+    containerClass = "px-4 sm:px-6 py-12 sm:py-20 max-w-6xl mx-auto",
+    titleClass = "text-3xl sm:text-4xl lg:text-5xl font-medium text-slate-900 tracking-tight leading-[1.15] mb-4",
+    subtitleClass = "text-[#3956BC] font-medium text-xs sm:text-sm uppercase tracking-widest mb-3",
+    descClass = "text-slate-600 text-xs sm:text-sm leading-relaxed mb-6 font-normal",
+    buttonClass = "inline-flex items-center justify-center px-6 sm:px-8 py-3 bg-slate-900 text-white text-xs sm:text-sm font-medium rounded-xl shadow-2xs hover:bg-slate-800 transition",
+    imageContainerClass = "rounded-2xl overflow-hidden border border-slate-200/80 shadow-md max-h-80 sm:max-h-96 w-full",
+    cardClass = "bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-lg",
+    badgeClass = "bg-[#3956BC] text-white text-[10px] sm:text-[11px] font-medium uppercase tracking-widest px-3.5 py-1 rounded-full inline-block mb-3",
     overlayBg = "bg-slate-950/75",
-    overlayTitleClass = "text-2xl sm:text-4xl font-black text-white leading-tight mb-3 drop-shadow-sm",
-    overlaySubtitleClass = "text-amber-400 font-bold text-xs sm:text-sm uppercase tracking-wider mb-3",
-    overlayDescClass = "text-slate-200 text-xs sm:text-sm leading-relaxed mb-6 max-w-xl mx-auto",
+    overlayTitleClass = "text-3xl sm:text-5xl font-medium text-white tracking-tight leading-[1.15] mb-4 drop-shadow-sm",
+    overlaySubtitleClass = "text-amber-300 font-medium text-xs sm:text-sm uppercase tracking-widest mb-3",
+    overlayDescClass = "text-slate-200 text-xs sm:text-sm leading-relaxed mb-6 max-w-xl mx-auto font-normal",
   } = themeStyle;
 
   const title = heroData.title;
@@ -51,7 +53,7 @@ export default function HeroSectionRenderer({
             {title && <h1 className={titleClass}>{title}</h1>}
             {description && <p className={`${descClass} max-w-2xl`}>{description}</p>}
             {buttonText && (
-              <div className="pt-1">
+              <div className="pt-2">
                 <a href={buttonLink} className={buttonClass}>
                   {buttonText}
                 </a>
@@ -89,7 +91,7 @@ export default function HeroSectionRenderer({
             {title && <h1 className={titleClass}>{title}</h1>}
             {description && <p className={`${descClass} max-w-2xl`}>{description}</p>}
             {buttonText && (
-              <div className="pt-1">
+              <div className="pt-2">
                 <a href={buttonLink} className={buttonClass}>
                   {buttonText}
                 </a>
@@ -111,14 +113,14 @@ export default function HeroSectionRenderer({
         {title && <h1 className={`${titleClass} max-w-3xl mx-auto`}>{title}</h1>}
         {description && <p className={`${descClass} max-w-2xl mx-auto`}>{description}</p>}
         {buttonText && (
-          <div className="pt-1 pb-2">
+          <div className="pt-2 pb-2">
             <a href={buttonLink} className={buttonClass}>
               {buttonText}
             </a>
           </div>
         )}
         {hasImg && (
-          <div className="mt-6 w-full max-w-3xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-slate-200/70 max-h-[360px] sm:max-h-[420px]">
+          <div className="mt-6 w-full max-w-3xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg border border-slate-200/70 max-h-[360px] sm:max-h-[420px]">
             <img src={heroImg} alt={title || "Hero"} className="w-full h-full object-cover" />
           </div>
         )}
@@ -131,7 +133,7 @@ export default function HeroSectionRenderer({
   ========================================================= */
   if (activeStyle === "style4" || activeStyle === "full-bg") {
     return (
-      <section id="home" className="relative w-full overflow-hidden my-4 sm:my-6 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/40">
+      <section id="home" className="relative w-full overflow-hidden my-4 sm:my-6 rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/40">
         <div
           className={`relative min-h-[380px] sm:min-h-[460px] flex items-center justify-center p-6 sm:p-12 md:p-16 text-center ${
             hasImg ? "bg-cover bg-center" : "bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900"
@@ -164,7 +166,7 @@ export default function HeroSectionRenderer({
       {hasImg ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative">
           <div className="lg:col-span-7 relative w-full">
-            <div className="rounded-3xl overflow-hidden border border-slate-200/60 shadow-xl max-h-[360px] sm:max-h-[420px] w-full min-h-[240px]">
+            <div className="rounded-3xl overflow-hidden border border-slate-200/60 shadow-lg max-h-[360px] sm:max-h-[420px] w-full min-h-[240px]">
               <img src={heroImg} alt={title || "Hero"} className="w-full h-full object-cover" />
             </div>
           </div>
@@ -174,7 +176,7 @@ export default function HeroSectionRenderer({
               {title && <h1 className={titleClass}>{title}</h1>}
               {description && <p className={descClass}>{description}</p>}
               {buttonText && (
-                <div className="pt-1">
+                <div className="pt-2">
                   <a href={buttonLink} className={buttonClass}>
                     {buttonText}
                   </a>
@@ -190,7 +192,7 @@ export default function HeroSectionRenderer({
             {title && <h1 className={titleClass}>{title}</h1>}
             {description && <p className={descClass}>{description}</p>}
             {buttonText && (
-              <div className="pt-1">
+              <div className="pt-2">
                 <a href={buttonLink} className={buttonClass}>
                   {buttonText}
                 </a>
@@ -202,4 +204,3 @@ export default function HeroSectionRenderer({
     </section>
   );
 }
-

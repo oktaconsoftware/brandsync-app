@@ -3,13 +3,15 @@ import { Menu, X } from "lucide-react";
 
 /**
  * HeaderSectionRenderer
- * Renders 6 dynamic, responsive Header layout styles:
+ * Renders 6 dynamic, responsive, and refined Header layout styles:
  * 1. Style 1 - Classic (Logo Left, Nav Right)
  * 2. Style 2 - Centered / Stacked (Logo Center Top, Nav Below)
  * 3. Style 3 - Brand Left + Navigation + CTA
  * 4. Style 4 - Minimal (Spacious, clean branding & menu)
  * 5. Style 5 - Premium / Floating Pill Container
- * 6. Style 6 - Centered Split Navigation (Exact grid-cols-[1fr_auto_1fr] for mathematical centering)
+ * 6. Style 6 - Centered Split Navigation (Strict grid-cols-[1fr_auto_1fr] for mathematical centering)
+ *
+ * Typography Rule: Elegant medium/regular weights (400-600), NO bold/heavy weights, NO pure black.
  */
 export default function HeaderSectionRenderer({
   style = "style1",
@@ -19,21 +21,23 @@ export default function HeaderSectionRenderer({
   isMobileMenuOpen = false,
   setIsMobileMenuOpen = () => {},
   themeStyle = {},
+  showLogo = true,
 }) {
   const activeStyle = style || "style1";
 
   const {
-    logoClass = "w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-lg shadow-sm shrink-0",
-    bizNameClass = "font-black text-xs sm:text-sm tracking-tight text-slate-900 truncate",
-    navLinkClass = "hover:text-[#3956BC] transition text-[11px] font-bold text-slate-600",
-    ctaClass = "hidden sm:inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-[#3956BC] text-white text-[11px] sm:text-xs font-bold rounded-xl shadow-sm hover:bg-blue-700 transition shrink-0 ml-2",
+    logoClass = "w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-lg shadow-2xs shrink-0",
+    bizNameClass = "font-medium text-xs sm:text-sm tracking-tight text-slate-900 truncate",
+    navLinkClass = "hover:text-[#3956BC] transition-colors text-[11px] font-medium text-slate-600",
+    ctaClass = "hidden sm:inline-block px-3.5 sm:px-4 py-1.5 sm:py-2 bg-[#3956BC] text-white text-[11px] sm:text-xs font-medium rounded-xl shadow-2xs hover:bg-blue-700 transition shrink-0 ml-2",
     mobileButtonClass = "md:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition focus:outline-none",
     pillNavClass = "hidden md:flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/80 p-1.5 rounded-full shadow-2xs",
-    pillLinkClass = "px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold transition hover:bg-white text-slate-700 hover:text-slate-950",
+    pillLinkClass = "px-3.5 py-1 rounded-full text-[11px] font-medium transition hover:bg-white text-slate-700 hover:text-slate-900",
   } = themeStyle;
 
   const bizName = headerData.businessName || business?.businessName || "Business Name";
-  const logo = headerData.logo || headerData.logoUrl || business?.logoUrl || "";
+  const shouldShowLogo = showLogo !== false;
+  const logo = shouldShowLogo ? (headerData.logo || headerData.logoUrl || business?.logoUrl || "") : "";
   const showNav = headerData.showNavigation !== false;
   const ctaText = headerData.ctaText || "";
   const ctaLink = headerData.ctaLink || "#";
@@ -127,7 +131,7 @@ export default function HeaderSectionRenderer({
         </div>
 
         {showNav && (
-          <nav className="hidden md:flex items-center justify-center flex-wrap gap-5 pt-1.5 border-t border-slate-200/40 w-full">
+          <nav className="hidden md:flex items-center justify-center flex-wrap gap-6 pt-2 border-t border-slate-200/40 w-full">
             {navItems.map((item) => (
               <a key={item.key || item.href} href={item.href} className={navLinkClass}>
                 {item.label}
@@ -255,7 +259,7 @@ export default function HeaderSectionRenderer({
 
       {showNav && (
         <div className="flex items-center gap-5">
-          <nav className="hidden md:flex gap-5">
+          <nav className="hidden md:flex gap-6">
             {navItems.map((item) => (
               <a key={item.key || item.href} href={item.href} className={navLinkClass}>
                 {item.label}

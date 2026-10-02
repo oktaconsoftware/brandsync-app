@@ -17,6 +17,9 @@ import {
  * ContactSectionRenderer
  * A self-contained, responsive Contact Us section component.
  * Manages its own form state, validation, submission, loading, and theme-adaptive styling.
+ * Fully supports all 13 production themes.
+ *
+ * Typography Rule: NO bold/heavy weights anywhere, NO pure black text.
  */
 export default function ContactSectionRenderer({
   business = {},
@@ -151,121 +154,219 @@ export default function ContactSectionRenderer({
 
       const data = await res.json();
 
-      if (!res.ok || !data.success) {
-        setStatus({
-          loading: false,
-          success: false,
-          error: data.message || "Failed to submit enquiry. Please try again.",
-        });
-        return;
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to submit enquiry.");
       }
 
-      // Success: clear form and show success message
-      setFormData({
-        name: "",
-        whatsappNumber: "",
-        email: "",
-        message: "",
-      });
-
-      setStatus({
-        loading: false,
-        success: true,
-        error: null,
-      });
-
-      // Auto-dismiss success notification after 7 seconds
-      setTimeout(() => {
-        setStatus((prev) => ({ ...prev, success: false }));
-      }, 7000);
+      setStatus({ loading: false, success: true, error: null });
+      setFormData({ name: "", whatsappNumber: "", email: "", message: "" });
     } catch (err) {
-      console.error("[ContactSectionRenderer] Submit error:", err);
       setStatus({
         loading: false,
         success: false,
-        error: "A network error occurred. Please check your connection and try again.",
+        error: err.message || "Failed to submit enquiry. Please try again.",
       });
     }
   };
 
   /* =========================================================
-     THEME CONFIGURATIONS
+     THEME SPECIFIC STYLE DEFINITIONS (All 13 Themes)
   ========================================================= */
   const styles = {
     modern: {
-      section: "scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-t border-slate-200 bg-white",
-      badge: "bg-blue-50 text-[#3956BC] font-semibold text-xs uppercase tracking-wider px-3 py-1 rounded-full border border-blue-100/80 inline-block mb-2",
-      heading: "text-xl sm:text-3xl font-bold text-slate-800 tracking-tight mb-2",
-      subheading: "text-slate-500 text-xs sm:text-sm max-w-xl mx-auto",
-      infoCard: "bg-slate-50 border border-slate-200/90 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xs text-slate-700",
-      infoIconBg: "w-8 h-8 rounded-xl bg-blue-100 text-[#3956BC] flex items-center justify-center shrink-0 shadow-2xs",
-      formCard: "bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4 shadow-md",
-      input: "w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#3956BC] focus:ring-2 focus:ring-blue-100 text-slate-900 placeholder:text-slate-400 transition",
-      label: "block text-[11px] font-bold text-slate-700 mb-1",
-      button: "w-full py-3 bg-[#3956BC] hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
-      chatButton: "inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition mt-2",
-      infoText: "text-xs text-slate-600",
-      infoHeading: "text-xs font-bold text-slate-900",
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-slate-200/80 bg-white",
+      badge: "bg-blue-50 text-[#3956BC] font-medium text-[10px] sm:text-[11px] uppercase tracking-widest px-3.5 py-1 rounded-full border border-blue-100/80 inline-block mb-3",
+      heading: "text-2xl sm:text-3xl font-medium text-slate-900 tracking-tight mb-2",
+      subheading: "text-slate-500 text-xs sm:text-sm font-normal max-w-xl mx-auto",
+      infoCard: "bg-slate-50 border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xs text-slate-700",
+      infoIconBg: "w-8 h-8 rounded-xl bg-blue-100/80 text-[#3956BC] flex items-center justify-center shrink-0 shadow-2xs",
+      formCard: "bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm",
+      input: "w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#3956BC] focus:ring-2 focus:ring-blue-100 text-slate-900 placeholder:text-slate-400 transition font-normal",
+      label: "block text-[11px] font-medium text-slate-700 mb-1",
+      button: "w-full py-3 bg-[#3956BC] hover:bg-blue-700 text-white font-medium text-xs rounded-xl shadow-2xs transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs rounded-xl shadow-2xs transition mt-2",
+      infoText: "text-xs text-slate-600 font-normal",
+      infoHeading: "text-xs font-medium text-slate-900",
     },
     minimal: {
-      section: "scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-t border-slate-200 bg-slate-50/50",
-      badge: "text-slate-400 uppercase tracking-widest text-[10px] font-bold inline-block mb-2",
-      heading: "text-lg sm:text-2xl font-bold uppercase tracking-wider text-slate-900 mb-2",
-      subheading: "text-slate-500 text-xs max-w-xl mx-auto",
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-slate-200/80 bg-slate-50/40",
+      badge: "text-slate-500 uppercase tracking-widest text-[10px] font-medium inline-block mb-3",
+      heading: "text-xl sm:text-2xl font-medium uppercase tracking-wider text-slate-900 mb-2",
+      subheading: "text-slate-500 text-xs font-normal max-w-xl mx-auto",
       infoCard: "bg-white border border-slate-200 p-6 sm:p-8 space-y-5 text-slate-700",
       infoIconBg: "w-8 h-8 rounded-none bg-slate-100 text-slate-800 flex items-center justify-center shrink-0",
       formCard: "bg-white border border-slate-200 p-6 sm:p-8 space-y-4",
-      input: "w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-none focus:outline-none focus:border-slate-900 text-slate-900 placeholder:text-slate-400 transition",
-      label: "block text-[10px] uppercase font-bold tracking-wider text-slate-700 mb-1",
-      button: "w-full py-3 bg-slate-900 hover:bg-black text-white font-bold uppercase tracking-widest text-[11px] rounded-none transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
-      chatButton: "inline-flex items-center gap-2 px-4 py-2 border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-[11px] uppercase tracking-wider font-bold rounded-none transition mt-2",
-      infoText: "text-xs text-slate-600",
-      infoHeading: "text-xs uppercase font-bold tracking-wider text-slate-900",
+      input: "w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-none focus:outline-none focus:border-slate-900 text-slate-900 placeholder:text-slate-400 transition font-normal",
+      label: "block text-[10px] uppercase font-medium tracking-wider text-slate-700 mb-1",
+      button: "w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-medium uppercase tracking-widest text-[11px] rounded-none transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-[11px] uppercase tracking-wider font-medium rounded-none transition mt-2",
+      infoText: "text-xs text-slate-600 font-normal",
+      infoHeading: "text-xs uppercase font-medium tracking-wider text-slate-900",
     },
     bold: {
-      section: "scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-t border-slate-800 bg-slate-950 text-white",
-      badge: "bg-amber-400/10 text-amber-400 border border-amber-400/30 px-3 py-1 uppercase tracking-widest text-[10px] font-black inline-block rounded-full mb-2",
-      heading: "text-xl sm:text-3xl font-black uppercase text-white tracking-tight mb-2",
-      subheading: "text-slate-400 text-xs sm:text-sm max-w-xl mx-auto",
-      infoCard: "bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl text-slate-300",
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-slate-800 bg-slate-950 text-white",
+      badge: "bg-amber-400/10 text-amber-300 border border-amber-400/20 px-3.5 py-1 uppercase tracking-widest text-[10px] font-medium inline-block rounded-full mb-3",
+      heading: "text-2xl sm:text-3xl font-medium uppercase text-white tracking-tight mb-2",
+      subheading: "text-slate-400 text-xs sm:text-sm font-normal max-w-xl mx-auto",
+      infoCard: "bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl text-slate-300",
       infoIconBg: "w-8 h-8 rounded-xl bg-amber-400/10 text-amber-400 flex items-center justify-center shrink-0 border border-amber-400/20",
-      formCard: "bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-2xl",
-      input: "w-full px-3.5 py-2.5 text-xs bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:border-amber-400 text-white placeholder:text-slate-500 transition",
-      label: "block text-[11px] font-bold uppercase text-slate-300 mb-1",
-      button: "w-full py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black uppercase tracking-wider text-xs rounded-xl shadow transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
-      chatButton: "inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow transition mt-2",
-      infoText: "text-xs text-slate-300",
-      infoHeading: "text-xs font-black uppercase text-amber-400",
+      formCard: "bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl",
+      input: "w-full px-3.5 py-2.5 text-xs bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:border-amber-400 text-white placeholder:text-slate-500 transition font-normal",
+      label: "block text-[11px] font-medium uppercase text-slate-300 mb-1",
+      button: "w-full py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-medium uppercase tracking-wider text-xs rounded-xl shadow-2xs transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-medium text-xs uppercase tracking-wider rounded-xl shadow-2xs transition mt-2",
+      infoText: "text-xs text-slate-300 font-normal",
+      infoHeading: "text-xs font-medium uppercase text-amber-300",
     },
     luxury: {
-      section: "scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-t border-emerald-900/30 bg-[#06080e] text-slate-200 font-sans",
-      badge: "text-emerald-400 uppercase tracking-[0.3em] text-[10px] font-medium border-b border-emerald-500/30 pb-1 inline-block mb-3",
-      heading: "font-serif text-xl sm:text-3xl text-emerald-400 tracking-wide mb-2",
-      subheading: "text-slate-400 text-xs sm:text-sm font-light max-w-xl mx-auto",
-      infoCard: "bg-[#0d121c] border border-emerald-900/40 rounded-xl p-6 sm:p-8 space-y-5 shadow-2xl text-slate-300",
-      infoIconBg: "w-8 h-8 rounded-lg bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0",
-      formCard: "bg-[#0d121c] border border-emerald-900/40 rounded-xl p-6 sm:p-8 space-y-4 shadow-2xl",
-      input: "w-full px-3.5 py-2.5 text-xs bg-[#06080e] border border-emerald-900/50 rounded-lg focus:outline-none focus:border-emerald-400 text-slate-100 placeholder:text-slate-600 transition font-sans",
-      label: "block text-[10px] uppercase tracking-widest text-emerald-300/90 mb-1 font-sans",
-      button: "w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium uppercase tracking-[0.2em] text-[11px] rounded shadow transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
-      chatButton: "inline-flex items-center gap-2 px-4 py-2 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-950/50 text-[10px] uppercase tracking-[0.2em] rounded transition mt-2",
-      infoText: "text-xs text-slate-300 font-light",
-      infoHeading: "text-xs font-serif uppercase tracking-widest text-emerald-400",
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-amber-500/20 bg-[#070a12] text-slate-200 font-serif",
+      badge: "text-amber-300 uppercase tracking-[0.3em] text-[10px] font-medium border-b border-amber-400/30 pb-1 inline-block mb-3 font-sans",
+      heading: "font-serif text-2xl sm:text-3xl text-amber-300 tracking-wide mb-2 font-normal",
+      subheading: "text-slate-400 text-xs sm:text-sm font-light font-sans max-w-xl mx-auto",
+      infoCard: "bg-[#0c101c] border border-amber-500/20 rounded-xl p-6 sm:p-8 space-y-5 shadow-xl text-slate-300",
+      infoIconBg: "w-8 h-8 rounded-lg bg-amber-950/70 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0",
+      formCard: "bg-[#0c101c] border border-amber-500/20 rounded-xl p-6 sm:p-8 space-y-4 shadow-xl",
+      input: "w-full px-3.5 py-2.5 text-xs bg-[#070a12] border border-amber-500/20 rounded-lg focus:outline-none focus:border-amber-400 text-slate-100 placeholder:text-slate-600 transition font-sans font-normal",
+      label: "block text-[10px] uppercase tracking-widest text-amber-200/90 mb-1 font-sans font-medium",
+      button: "w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-sans font-medium uppercase tracking-[0.15em] text-[11px] rounded-lg shadow-2xs transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 border border-amber-400/30 text-amber-300 hover:bg-amber-950/40 text-[10px] uppercase tracking-[0.15em] font-sans rounded-lg transition mt-2 font-medium",
+      infoText: "text-xs text-slate-300 font-sans font-light",
+      infoHeading: "text-xs font-serif uppercase tracking-widest text-amber-300 font-medium",
     },
     fashion: {
-      section: "scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-t border-stone-200 bg-stone-50 text-stone-900",
-      badge: "text-stone-500 uppercase tracking-widest text-[10px] font-medium inline-block mb-2",
-      heading: "font-serif italic text-2xl sm:text-4xl text-stone-900 mb-2",
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-stone-200/80 bg-stone-50 text-stone-900",
+      badge: "text-stone-500 uppercase tracking-widest text-[10px] font-medium inline-block mb-3",
+      heading: "font-serif italic text-2xl sm:text-4xl text-stone-900 mb-2 font-normal",
       subheading: "text-stone-600 text-xs sm:text-sm font-light max-w-xl mx-auto",
-      infoCard: "bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xs text-stone-700",
+      infoCard: "bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xs text-stone-700",
       infoIconBg: "w-8 h-8 rounded-full bg-stone-100 text-stone-800 flex items-center justify-center shrink-0",
-      formCard: "bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xs",
-      input: "w-full px-4 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-2xl focus:outline-none focus:border-stone-800 text-stone-900 placeholder:text-stone-400 transition",
+      formCard: "bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 space-y-4 shadow-2xs",
+      input: "w-full px-4 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-2xl focus:outline-none focus:border-stone-800 text-stone-900 placeholder:text-stone-400 transition font-normal",
       label: "block text-[11px] font-medium text-stone-700 mb-1",
-      button: "w-full py-3 bg-stone-900 hover:bg-black text-white font-medium text-xs rounded-full tracking-wider shadow transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      button: "w-full py-3 bg-stone-900 hover:bg-stone-800 text-white font-medium text-xs rounded-full tracking-wider shadow-2xs transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
       chatButton: "inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-stone-300 text-stone-800 hover:bg-stone-100 text-xs font-medium transition mt-2",
-      infoText: "text-xs text-stone-600",
-      infoHeading: "text-xs font-serif italic text-stone-900 font-semibold",
+      infoText: "text-xs text-stone-600 font-normal",
+      infoHeading: "text-xs font-serif italic text-stone-900 font-medium",
+    },
+    aurora: {
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-indigo-100 bg-gradient-to-b from-indigo-50/40 via-white to-purple-50/30 text-slate-800",
+      badge: "bg-indigo-50 text-indigo-600 font-medium text-[10px] sm:text-xs uppercase tracking-wider px-3.5 py-1 rounded-full border border-indigo-100 inline-block mb-3 shadow-2xs",
+      heading: "text-2xl sm:text-3xl font-medium text-slate-900 tracking-tight mb-2",
+      subheading: "text-slate-500 text-xs sm:text-sm font-normal max-w-xl mx-auto",
+      infoCard: "bg-white/80 backdrop-blur border border-indigo-100/80 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xs text-slate-700",
+      infoIconBg: "w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100/60 shadow-2xs",
+      formCard: "bg-white border border-indigo-100 rounded-3xl p-6 sm:p-8 space-y-4 shadow-md shadow-indigo-100/30",
+      input: "w-full px-4 py-2.5 text-xs bg-indigo-50/30 border border-indigo-100/80 rounded-2xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-slate-900 placeholder:text-slate-400 transition font-normal",
+      label: "block text-[11px] font-medium text-slate-700 mb-1",
+      button: "w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium text-xs rounded-2xl shadow-2xs hover:shadow-indigo-200 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs rounded-2xl shadow-2xs transition mt-2",
+      infoText: "text-xs text-slate-600 font-normal",
+      infoHeading: "text-xs font-medium text-slate-900",
+    },
+    editorial: {
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-zinc-900 bg-[#faf9f5] text-zinc-900",
+      badge: "border border-zinc-900 text-zinc-900 font-mono text-[10px] uppercase font-medium tracking-widest px-3 py-1 rounded-none inline-block mb-3 bg-white",
+      heading: "font-serif text-2xl sm:text-4xl font-normal text-zinc-900 mb-2 tracking-tight",
+      subheading: "text-zinc-600 text-xs sm:text-sm font-sans max-w-xl mx-auto font-normal",
+      infoCard: "bg-white border border-zinc-900 p-6 sm:p-8 space-y-5 shadow-[3px_3px_0px_0px_rgba(24,24,27,0.9)] text-zinc-800",
+      infoIconBg: "w-8 h-8 rounded-none bg-zinc-100 text-zinc-900 border border-zinc-900 flex items-center justify-center shrink-0",
+      formCard: "bg-white border border-zinc-900 p-6 sm:p-8 space-y-4 shadow-[3px_3px_0px_0px_rgba(24,24,27,0.9)]",
+      input: "w-full px-3.5 py-2.5 text-xs bg-zinc-50 border border-zinc-900 rounded-none focus:outline-none focus:ring-1 focus:ring-zinc-900 text-zinc-900 placeholder:text-zinc-400 transition font-normal",
+      label: "block font-mono text-[10px] uppercase font-medium tracking-wider text-zinc-800 mb-1",
+      button: "w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-medium uppercase tracking-widest text-xs rounded-none transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 border border-zinc-900 bg-emerald-50 text-emerald-900 font-medium text-xs uppercase tracking-wider rounded-none transition mt-2 hover:bg-emerald-100",
+      infoText: "text-xs text-zinc-700 font-normal",
+      infoHeading: "text-xs font-serif font-medium text-zinc-900 uppercase tracking-wide",
+    },
+    nova: {
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-cyan-500/20 bg-[#090d16] text-slate-200 font-sans",
+      badge: "text-cyan-400 border border-cyan-500/30 px-3.5 py-1 font-mono text-[10px] uppercase tracking-widest inline-block rounded-md mb-3 bg-cyan-950/40 font-medium",
+      heading: "text-2xl sm:text-3xl font-medium text-white tracking-tight uppercase mb-2",
+      subheading: "text-slate-400 text-xs sm:text-sm max-w-xl mx-auto font-light",
+      infoCard: "bg-[#0d1424] border border-cyan-500/20 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl text-slate-300",
+      infoIconBg: "w-8 h-8 rounded-xl bg-cyan-950/80 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0",
+      formCard: "bg-[#0d1424] border border-cyan-500/20 rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl",
+      input: "w-full px-3.5 py-2.5 text-xs bg-[#090d16] border border-slate-700 rounded-xl focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder:text-slate-500 transition font-mono font-normal",
+      label: "block font-mono text-[10px] uppercase tracking-wider text-cyan-400/90 mb-1 font-medium",
+      button: "w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-medium uppercase tracking-wider text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 font-mono text-xs uppercase tracking-wider rounded-xl transition mt-2 hover:bg-cyan-900/40 font-medium",
+      infoText: "text-xs text-slate-300 font-light",
+      infoHeading: "text-xs font-medium uppercase tracking-wider text-cyan-400",
+    },
+    heritage: {
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-amber-900/20 bg-[#fdfbf7] text-amber-950",
+      badge: "bg-amber-100/80 text-amber-900 font-serif font-medium text-xs uppercase tracking-widest px-3.5 py-1 rounded border border-amber-300/60 inline-block mb-3",
+      heading: "font-serif text-2xl sm:text-4xl font-normal text-amber-950 tracking-tight mb-2",
+      subheading: "text-amber-900/70 text-xs sm:text-sm font-sans max-w-xl mx-auto font-normal",
+      infoCard: "bg-[#f7f3eb] border border-amber-900/15 rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xs text-amber-900",
+      infoIconBg: "w-8 h-8 rounded-lg bg-amber-200/60 text-amber-900 flex items-center justify-center shrink-0 border border-amber-300/60",
+      formCard: "bg-[#f7f3eb] border border-amber-900/15 rounded-2xl p-6 sm:p-8 space-y-4 shadow-2xs",
+      input: "w-full px-3.5 py-2.5 text-xs bg-white border border-amber-900/20 rounded-xl focus:outline-none focus:border-amber-700 focus:ring-1 focus:ring-amber-700 text-amber-950 placeholder:text-amber-900/40 transition font-normal",
+      label: "block font-serif text-[11px] font-medium text-amber-950 mb-1",
+      button: "w-full py-3 bg-amber-800 hover:bg-amber-900 text-amber-50 font-serif font-medium text-xs uppercase tracking-wider rounded-xl shadow-2xs transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 border border-amber-800 text-amber-900 hover:bg-amber-100 font-serif text-xs font-medium rounded-xl transition mt-2",
+      infoText: "text-xs text-amber-900/80 font-normal",
+      infoHeading: "text-xs font-serif font-medium text-amber-950",
+    },
+    zen: {
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-teal-100 bg-[#f4f7f4] text-slate-800",
+      badge: "text-teal-700 uppercase tracking-widest text-[10px] font-medium border-b border-teal-600/30 pb-0.5 inline-block mb-3 font-sans",
+      heading: "text-xl sm:text-3xl font-light text-slate-800 tracking-wide mb-2",
+      subheading: "text-slate-500 text-xs sm:text-sm font-light max-w-xl mx-auto",
+      infoCard: "bg-white/80 border border-teal-100 rounded-3xl p-6 sm:p-8 space-y-5 text-slate-700 shadow-2xs",
+      infoIconBg: "w-8 h-8 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 border border-teal-100",
+      formCard: "bg-white border border-teal-100 rounded-3xl p-6 sm:p-8 space-y-4 shadow-2xs",
+      input: "w-full px-4 py-2.5 text-xs bg-[#f8faf8] border border-teal-100 rounded-2xl focus:outline-none focus:border-teal-600 text-slate-800 placeholder:text-slate-400 transition font-light",
+      label: "block text-[11px] font-medium text-slate-700 mb-1",
+      button: "w-full py-3 bg-teal-700 hover:bg-teal-800 text-white font-medium text-xs rounded-full tracking-wider shadow-2xs transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 rounded-full border border-teal-300 text-teal-800 hover:bg-teal-50 text-xs font-medium transition mt-2",
+      infoText: "text-xs text-slate-600 font-light",
+      infoHeading: "text-xs font-medium text-slate-900",
+    },
+    craft: {
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-orange-200/80 bg-[#fff8f5] text-stone-900",
+      badge: "bg-orange-100 text-orange-800 font-medium text-xs uppercase tracking-wider px-3.5 py-1 rounded-full border border-orange-200 inline-block mb-3",
+      heading: "text-2xl sm:text-3xl font-medium text-stone-900 tracking-tight mb-2",
+      subheading: "text-stone-600 text-xs sm:text-sm font-normal max-w-xl mx-auto",
+      infoCard: "bg-white border border-orange-200/90 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xs text-stone-700",
+      infoIconBg: "w-8 h-8 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0 border border-orange-200",
+      formCard: "bg-white border border-orange-200/90 rounded-3xl p-6 sm:p-8 space-y-4 shadow-2xs",
+      input: "w-full px-4 py-2.5 text-xs bg-orange-50/30 border border-orange-200 rounded-2xl focus:outline-none focus:border-orange-600 text-stone-900 placeholder:text-stone-400 transition font-normal",
+      label: "block text-[11px] font-medium text-stone-800 mb-1",
+      button: "w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-medium text-xs rounded-2xl shadow-2xs transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white font-medium text-xs rounded-2xl transition mt-2",
+      infoText: "text-xs text-stone-600 font-normal",
+      infoHeading: "text-xs font-medium text-stone-900",
+    },
+    urban: {
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-slate-800 bg-[#090a0f] text-white",
+      badge: "bg-blue-600 text-white font-medium text-[10px] uppercase tracking-widest px-3.5 py-1 rounded-md inline-block mb-3 shadow-2xs",
+      heading: "text-2xl sm:text-3xl font-medium uppercase text-white tracking-tight mb-2",
+      subheading: "text-slate-400 text-xs sm:text-sm font-normal max-w-xl mx-auto",
+      infoCard: "bg-[#11131a] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl text-slate-300",
+      infoIconBg: "w-8 h-8 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center shrink-0 border border-blue-500/30",
+      formCard: "bg-[#11131a] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl",
+      input: "w-full px-4 py-2.5 text-xs bg-[#090a0f] border border-slate-700 rounded-xl focus:outline-none focus:border-blue-500 text-white placeholder:text-slate-500 transition font-normal",
+      label: "block text-[11px] font-medium uppercase text-slate-300 mb-1",
+      button: "w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-medium uppercase tracking-wider text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-medium text-xs uppercase tracking-wider rounded-xl shadow-2xs transition mt-2",
+      infoText: "text-xs text-slate-300 font-normal",
+      infoHeading: "text-xs font-medium uppercase text-blue-400",
+    },
+    prestige: {
+      section: "scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-t border-amber-400/20 bg-[#060a14] text-slate-200 font-serif",
+      badge: "text-amber-300 uppercase tracking-[0.3em] text-[10px] font-medium border-b border-amber-400/30 pb-1 inline-block mb-3 font-sans",
+      heading: "font-serif text-2xl sm:text-4xl text-amber-300 tracking-wide mb-2 font-normal",
+      subheading: "text-slate-400 text-xs sm:text-sm font-light font-sans max-w-xl mx-auto",
+      infoCard: "bg-[#0a1124] border border-amber-400/25 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl text-slate-300",
+      infoIconBg: "w-8 h-8 rounded-lg bg-amber-950/70 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0",
+      formCard: "bg-[#0a1124] border border-amber-400/25 rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl",
+      input: "w-full px-3.5 py-2.5 text-xs bg-[#060a14] border border-amber-400/20 rounded-xl focus:outline-none focus:border-amber-400 text-slate-100 placeholder:text-slate-600 transition font-sans font-normal",
+      label: "block text-[10px] uppercase tracking-widest text-amber-200/90 mb-1 font-sans font-medium",
+      button: "w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-sans font-medium uppercase tracking-[0.15em] text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed",
+      chatButton: "inline-flex items-center gap-2 px-4 py-2 border border-amber-400/40 text-amber-300 hover:bg-amber-950/50 text-[10px] uppercase tracking-[0.15em] font-sans rounded-xl transition mt-2 font-medium",
+      infoText: "text-xs text-slate-300 font-sans font-light",
+      infoHeading: "text-xs font-serif uppercase tracking-widest text-amber-300 font-medium",
     },
   };
 
@@ -289,11 +390,11 @@ export default function ContactSectionRenderer({
           {/* LEFT COLUMN: BUSINESS INFO */}
           <div className={`lg:col-span-5 ${currentTheme.infoCard}`}>
             <div>
-              <h3 className={`text-base sm:text-lg font-bold ${currentTheme.infoHeading}`}>
+              <h3 className={`text-base sm:text-lg font-medium ${currentTheme.infoHeading}`}>
                 {bizName}
               </h3>
               {bizDescription && (
-                <p className="text-xs opacity-80 mt-1 leading-relaxed">
+                <p className="text-xs opacity-80 mt-1 leading-relaxed font-normal">
                   {bizDescription}
                 </p>
               )}
@@ -364,7 +465,7 @@ export default function ContactSectionRenderer({
             {/* Direct WhatsApp Chat CTA Button */}
             {whatsappChatUrl && (
               <div className="pt-2 border-t border-current/10">
-                <p className="text-[11px] opacity-75 mb-1.5">
+                <p className="text-[11px] opacity-75 mb-1.5 font-normal">
                   Need an instant response?
                 </p>
                 <a
@@ -382,10 +483,10 @@ export default function ContactSectionRenderer({
           {/* RIGHT COLUMN: CONTACT FORM */}
           <div className={`lg:col-span-7 ${currentTheme.formCard}`}>
             <div>
-              <h3 className={`text-sm sm:text-base font-bold ${currentTheme.infoHeading}`}>
+              <h3 className={`text-sm sm:text-base font-medium ${currentTheme.infoHeading}`}>
                 Send an Enquiry
               </h3>
-              <p className="text-[11px] opacity-75 mt-0.5">
+              <p className="text-[11px] opacity-75 mt-0.5 font-normal">
                 Fill in the details below and we will respond as soon as possible.
               </p>
             </div>
@@ -398,10 +499,10 @@ export default function ContactSectionRenderer({
               >
                 <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-emerald-800">
+                  <p className="font-medium text-emerald-800">
                     Thank you! Your enquiry has been submitted successfully.
                   </p>
-                  <p className="text-[11px] text-emerald-700 mt-0.5">
+                  <p className="text-[11px] text-emerald-700 mt-0.5 font-normal">
                     Our team will contact you shortly on your WhatsApp number.
                   </p>
                 </div>

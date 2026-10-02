@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { Eye, Loader2 } from "lucide-react";
+import { Eye, Globe, Loader2, Save } from "lucide-react";
 
 import PublishSection from "./components/PublishSection";
 import WebsiteEditor, { ItemModal } from "./components/WebsiteEditor";
@@ -25,6 +25,7 @@ export default function WebsiteCardDashboardPage() {
   // SECTION STATES FOR REAL TIME PREVIEW
   const [theme, setTheme] = useState("modern");
   const [status, setStatus] = useState("draft");
+  const [showLogo, setShowLogo] = useState(true);
 
   const [headerData, setHeaderData] = useState({
     style: "style1",
@@ -119,6 +120,7 @@ export default function WebsiteCardDashboardPage() {
         const c = data.websiteCard;
         setTheme(c.theme || "modern");
         setStatus(c.status || "draft");
+        setShowLogo(c.showLogo !== undefined && c.showLogo !== null ? Boolean(c.showLogo) : true);
         setHeaderData({
           style: c.headerData?.style || "style1",
           logo: c.headerData?.logo !== undefined ? (c.headerData?.logo || c.headerData?.logoUrl || "") : (b.logoUrl || ""),
@@ -170,6 +172,7 @@ export default function WebsiteCardDashboardPage() {
         });
       } else {
         // Initial Website Builder Creation with Business Table Defaults
+        setShowLogo(true);
         setHeaderData({
           style: "style1",
           logo: b.logoUrl || "",
@@ -243,6 +246,7 @@ export default function WebsiteCardDashboardPage() {
       try {
         const payload = {
           theme,
+          showLogo,
           headerData,
           heroData,
           aboutData,
@@ -278,6 +282,7 @@ export default function WebsiteCardDashboardPage() {
   }, [
     isInitialLoaded,
     theme,
+    showLogo,
     headerData,
     heroData,
     aboutData,
@@ -296,6 +301,7 @@ export default function WebsiteCardDashboardPage() {
     try {
       const payload = {
         theme,
+        showLogo,
         headerData,
         heroData,
         aboutData,
@@ -335,6 +341,7 @@ export default function WebsiteCardDashboardPage() {
     try {
       const payload = {
         theme,
+        showLogo,
         headerData,
         heroData,
         aboutData,
@@ -530,14 +537,17 @@ export default function WebsiteCardDashboardPage() {
         onCopyUrl={handleCopyUrl}
       />
 
-      {/* MAIN TWO COLUMN LAYOUT: EDITOR (LEFT) + LIVE PREVIEW (RIGHT) */}
-        {/* LEFT COLUMN: CONSOLIDATED SINGLE WEBSITE EDITOR */}
-        <div className="lg:col-span-6">
+      {/* GLOBAL VERTICAL WEBSITE BUILDER LAYOUT FOR ALL TABS */}
+      <div className="w-full space-y-8">
+        {/* CURRENT TAB EDITING CONTAINER */}
+        <div className="w-full">
           <WebsiteEditor
             activeSection={activeSection}
             setActiveSection={setActiveSection}
             theme={theme}
             setTheme={setTheme}
+            showLogo={showLogo}
+            setShowLogo={setShowLogo}
             headerData={headerData}
             setHeaderData={setHeaderData}
             heroData={heroData}
@@ -566,22 +576,33 @@ export default function WebsiteCardDashboardPage() {
             setReviewsData={setReviewsData}
             footerData={footerData}
             setFooterData={setFooterData}
+            business={business}
           />
         </div>
-      <div className="lg:col-span-6 sticky top-6">
-          <div className="bg-slate-900 rounded-2xl p-3 mb-3 flex items-center justify-between text-white text-xs font-bold">
-            <div className="flex items-center gap-2">
-              <Eye size={15} className="text-emerald-400" />
-              <span>Live Website Preview</span>
+
+        {/* UNIFIED LIVE WEBSITE PREVIEW (ALWAYS BELOW THE ACTIVE TAB EDITOR FOR ALL TABS) */}
+        <div className="w-full pt-4 border-t border-slate-200/90 space-y-3">
+          {/* Live Preview Header Banner */}
+          <div className="bg-slate-900 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3 text-white shadow-md">
+            <div className="flex items-center gap-2.5">
+              <Eye size={16} className="text-emerald-400" />
+              <span className="text-xs sm:text-sm font-black tracking-tight uppercase">
+                LIVE WEBSITE PREVIEW
+              </span>
+              <span className="uppercase tracking-widest text-[9px] text-amber-400 font-black px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700">
+                {theme}
+              </span>
             </div>
-            <span className="uppercase tracking-widest text-[10px] text-amber-400 font-black">
-              Theme: {theme}
-            </span>
+            <div className="text-[11px] text-slate-400 font-medium hidden sm:block">
+              Real-time preview with your active business details &amp; catalog
+            </div>
           </div>
 
-          <div className="max-h-[82vh] overflow-y-auto rounded-2xl shadow-xl border border-slate-200">
+          {/* Live Preview Full-Width Canvas */}
+          <div className="w-full rounded-2xl shadow-xl border border-slate-200 overflow-hidden bg-white relative">
             <WebsitePreview
               theme={theme}
+              showLogo={showLogo}
               headerData={headerData}
               heroData={heroData}
               aboutData={aboutData}
@@ -596,6 +617,46 @@ export default function WebsiteCardDashboardPage() {
             />
           </div>
         </div>
+      </div>
+
+      {/* MOBILE STICKY BOTTOM ACTION BAR */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-4 py-3 z-40 flex items-center justify-between gap-2 shadow-2xl safe-area-inset-bottom">
+        <div className="flex items-center gap-2">
+          <span
+            className={`w-2 h-2 rounded-full ${status === "published" ? "bg-emerald-400" : "bg-amber-400"}`}
+          />
+          <span className="text-[11px] font-bold text-slate-300">
+            {status === "published" ? "Live Published" : "Draft Mode"}
+          </span>
+          {autoSaveStatus === "saving" && (
+            <span className="text-[10px] text-blue-400 flex items-center gap-1 animate-pulse">
+              <Loader2 size={10} className="animate-spin" /> Saving
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleSave(status)}
+            disabled={saving}
+            className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1 shadow-xs disabled:opacity-50"
+          >
+            <Save size={12} /> Save
+          </button>
+          <button
+            type="button"
+            onClick={handlePublishToggle}
+            disabled={publishing}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 ${
+              status === "published"
+                ? "bg-amber-500 text-slate-950"
+                : "bg-emerald-600 text-white"
+            }`}
+          >
+            <Globe size={12} /> {status === "published" ? "Unpublish" : "Publish"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

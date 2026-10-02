@@ -7,6 +7,13 @@ import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
 
+/**
+ * BoldTheme
+ * High-impact contrast layout with deep dark slate canvas and vibrant electric amber accents.
+ * Impact achieved through color contrast and geometry, NOT through heavy/bold fonts.
+ *
+ * Typography Rule: NO bold/heavy weights, NO pure black.
+ */
 export default function BoldTheme({
   headerData = {},
   heroData = {},
@@ -19,6 +26,7 @@ export default function BoldTheme({
   reviewsData = {},
   footerData = {},
   business = {},
+  showLogo = true,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -28,40 +36,40 @@ export default function BoldTheme({
   const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
 
   const boldHeaderTheme = {
-    logoClass: "w-8 h-8 object-contain rounded-lg bg-amber-400 p-0.5 shrink-0",
-    bizNameClass: "font-black text-xs sm:text-sm uppercase tracking-widest text-amber-400 truncate",
-    navLinkClass: "hover:text-amber-400 transition text-[11px] font-black uppercase tracking-wider text-slate-300",
-    ctaClass: "hidden sm:inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-amber-400 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-wider rounded-lg hover:bg-amber-300 transition shrink-0 ml-2",
-    mobileButtonClass: "md:hidden p-2 rounded-lg bg-slate-800 text-amber-400 border border-slate-700 hover:bg-slate-700 transition focus:outline-none",
+    logoClass: "w-8 h-8 object-contain rounded-lg bg-amber-400/20 border border-amber-400/40 p-0.5 shrink-0",
+    bizNameClass: "font-medium text-xs sm:text-sm uppercase tracking-widest text-amber-300 truncate",
+    navLinkClass: "hover:text-amber-300 transition text-[11px] font-medium uppercase tracking-wider text-slate-300",
+    ctaClass: "hidden sm:inline-block px-3.5 sm:px-4 py-1.5 sm:py-2 bg-amber-400 text-slate-950 font-medium text-[11px] sm:text-xs uppercase tracking-wider rounded-lg hover:bg-amber-300 transition shrink-0 ml-2 shadow-2xs",
+    mobileButtonClass: "md:hidden p-2 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 hover:bg-slate-700 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-1.5 bg-slate-800/90 border border-slate-700/80 p-1.5 rounded-xl shadow-lg",
-    pillLinkClass: "px-3.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider text-slate-300 hover:text-amber-400 hover:bg-slate-700 transition",
+    pillLinkClass: "px-3.5 py-1 rounded-lg text-[11px] font-medium uppercase tracking-wider text-slate-300 hover:text-amber-300 hover:bg-slate-700 transition",
   };
 
   const boldHeroTheme = {
     containerClass: "px-4 sm:px-6 py-12 sm:py-20 text-slate-100 max-w-6xl mx-auto border-b border-slate-800",
-    titleClass: "text-2xl sm:text-4xl font-black text-white uppercase tracking-tight leading-tight mb-3",
-    subtitleClass: "text-amber-400 font-bold uppercase tracking-wider text-xs mb-4",
-    descClass: "text-slate-300 mb-6 text-xs sm:text-sm leading-relaxed",
-    buttonClass: "inline-block px-7 sm:px-8 py-3 bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-widest rounded-xl shadow-lg hover:scale-105 transition",
-    imageContainerClass: "rounded-2xl overflow-hidden border-2 border-amber-400/30 shadow-2xl max-h-80 sm:max-h-96 w-full",
-    cardClass: "bg-slate-900 border-2 border-amber-400/30 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-3",
-    badgeClass: "bg-amber-400 text-slate-950 font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-md inline-block",
-    overlayBg: "bg-black/80",
-    overlayTitleClass: "text-2xl sm:text-4xl font-black text-white uppercase tracking-tight leading-tight mb-3",
-    overlaySubtitleClass: "text-amber-400 font-bold uppercase tracking-wider text-xs mb-4",
-    overlayDescClass: "text-slate-300 text-xs sm:text-sm leading-relaxed mb-6 max-w-xl mx-auto",
+    titleClass: "text-3xl sm:text-5xl font-medium text-white uppercase tracking-tight leading-[1.15] mb-4",
+    subtitleClass: "text-amber-300 font-medium uppercase tracking-widest text-xs mb-3",
+    descClass: "text-slate-300 mb-6 text-xs sm:text-sm leading-relaxed font-normal",
+    buttonClass: "inline-flex items-center justify-center px-7 sm:px-8 py-3 bg-amber-400 text-slate-950 font-medium text-xs uppercase tracking-widest rounded-xl shadow-md hover:bg-amber-300 transition",
+    imageContainerClass: "rounded-2xl overflow-hidden border border-amber-400/30 shadow-xl max-h-80 sm:max-h-96 w-full",
+    cardClass: "bg-slate-900 border border-amber-400/25 rounded-2xl p-6 sm:p-8 shadow-xl space-y-3",
+    badgeClass: "bg-amber-400/15 text-amber-300 border border-amber-400/30 font-medium text-[10px] uppercase tracking-widest px-3.5 py-1 rounded-full inline-block mb-3",
+    overlayBg: "bg-slate-950/85",
+    overlayTitleClass: "text-3xl sm:text-5xl font-medium text-white uppercase tracking-tight leading-[1.15] mb-4",
+    overlaySubtitleClass: "text-amber-300 font-medium uppercase tracking-widest text-xs mb-3",
+    overlayDescClass: "text-slate-300 text-xs sm:text-sm leading-relaxed mb-6 max-w-xl mx-auto font-normal",
   };
 
   const boldAboutTheme = {
-    containerClass: "px-4 sm:px-8 py-12 sm:py-20 border-b border-slate-800 bg-slate-900/60 max-w-6xl mx-auto",
-    titleClass: "text-xl sm:text-3xl font-black text-white uppercase tracking-tight leading-tight mb-3",
-    descClass: "text-slate-300 text-xs sm:text-sm leading-relaxed whitespace-pre-line",
-    badgeClass: "px-3 py-1 bg-amber-400 text-slate-950 font-black text-[10px] uppercase tracking-widest rounded-md inline-block mb-2",
-    imageContainerClass: "rounded-xl overflow-hidden border-2 border-amber-400 shadow-xl max-h-80 w-full",
-    cardClass: "bg-slate-900 border-2 border-amber-400/30 rounded-2xl p-6 sm:p-10 shadow-2xl space-y-4",
-    bannerOverlayBg: "bg-black/85",
-    bannerTitleClass: "text-2xl sm:text-4xl font-black text-white uppercase tracking-tight leading-tight mb-3",
-    bannerDescClass: "text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl mx-auto whitespace-pre-line",
+    containerClass: "px-4 sm:px-8 py-12 sm:py-20 border-b border-slate-800 bg-slate-900/40 max-w-6xl mx-auto",
+    titleClass: "text-2xl sm:text-4xl font-medium text-white uppercase tracking-tight leading-snug mb-3",
+    descClass: "text-slate-300 text-xs sm:text-sm leading-relaxed whitespace-pre-line font-normal",
+    badgeClass: "px-3.5 py-1 bg-amber-400/15 text-amber-300 border border-amber-400/30 font-medium text-[10px] uppercase tracking-widest rounded-full inline-block mb-3",
+    imageContainerClass: "rounded-xl overflow-hidden border border-amber-400/30 shadow-lg max-h-80 w-full",
+    cardClass: "bg-slate-900 border border-amber-400/25 rounded-2xl p-6 sm:p-10 shadow-xl space-y-4",
+    bannerOverlayBg: "bg-slate-950/85",
+    bannerTitleClass: "text-2xl sm:text-4xl font-medium text-white uppercase tracking-tight leading-tight mb-3",
+    bannerDescClass: "text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl mx-auto font-normal whitespace-pre-line",
   };
 
   const activeServices = (services || []).filter((s) => s && s.isActive !== false);
@@ -84,7 +92,7 @@ export default function BoldTheme({
   return (
     <div className="bg-slate-950 text-white font-sans text-xs min-h-screen w-full overflow-x-hidden border border-slate-800 sm:rounded-xl shadow-2xl relative">
       {/* 1. HEADER */}
-      <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
+      <header className="border-b border-slate-800 bg-slate-950/90 backdrop-blur sticky top-0 z-30 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4">
           <HeaderSectionRenderer
             style={headerData.style}
@@ -94,33 +102,34 @@ export default function BoldTheme({
             isMobileMenuOpen={isMobileMenuOpen}
             setIsMobileMenuOpen={setIsMobileMenuOpen}
             themeStyle={boldHeaderTheme}
+            showLogo={showLogo}
           />
         </div>
-      </header>
 
-      {/* MOBILE HAMBURGER NAV OVERLAY (BOLD THEME) */}
-      {headerData.showNavigation !== false && isMobileMenuOpen && (
-        <div className="md:hidden fixed inset-x-0 top-[65px] bg-slate-900/95 backdrop-blur-md border-b-2 border-amber-400 z-40 p-6 shadow-2xl space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">Navigation Menu</span>
-            <button onClick={() => setIsMobileMenuOpen(false)} className="text-slate-400 hover:text-white">
-              <X size={18} />
-            </button>
+        {/* MOBILE HAMBURGER NAV OVERLAY (CONTAINED INSIDE PREVIEW) */}
+        {headerData.showNavigation !== false && isMobileMenuOpen && (
+          <div className="md:hidden absolute top-full inset-x-0 bg-slate-900/95 backdrop-blur-md border-b border-amber-400/40 z-40 p-6 shadow-2xl space-y-4 animate-in slide-in-from-top-2 duration-150">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+              <span className="text-[10px] font-medium uppercase tracking-widest text-amber-300">Navigation Menu</span>
+              <button onClick={() => setIsMobileMenuOpen(false)} className="text-slate-400 hover:text-white">
+                <X size={18} />
+              </button>
+            </div>
+            <nav className="flex flex-col space-y-2.5">
+              {navItems.map((item) => (
+                <a
+                  key={item.key || item.href}
+                  href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-xs font-medium uppercase tracking-widest text-white hover:text-amber-300 py-1 transition"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
           </div>
-          <nav className="flex flex-col space-y-2.5">
-            {navItems.map((item) => (
-              <a
-                key={item.key || item.href}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="text-xs font-black uppercase tracking-widest text-white hover:text-amber-400 py-1 transition"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      )}
+        )}
+      </header>
 
       {/* 2. HERO */}
       <HeroSectionRenderer
@@ -139,19 +148,19 @@ export default function BoldTheme({
         themeStyle={boldAboutTheme}
       />
 
-      {/* 4. PRODUCTS SECTION (Independent Section) */}
+      {/* 4. PRODUCTS SECTION */}
       {activeProducts.length > 0 && (
-        <section id="products" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-800 bg-slate-950/40">
+        <section id="products" className="scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-b border-slate-800 bg-slate-950/40">
           <div className="max-w-6xl mx-auto space-y-8">
             <div className="text-center space-y-1">
-              <span className="text-amber-400 font-bold text-xs uppercase tracking-widest bg-amber-400/10 px-3.5 py-1 rounded-full border border-amber-400/20 inline-block">
+              <span className="text-amber-300 font-medium text-xs uppercase tracking-widest bg-amber-400/10 px-3.5 py-1 rounded-full border border-amber-400/20 inline-block">
                 Featured Products
               </span>
-              <h2 className="text-xl sm:text-3xl font-bold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-medium text-white tracking-tight">
                 Our Products
               </h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {activeProducts.map((item) => (
                 <OfferingCardRenderer
                   key={item.id || item.title}
@@ -165,19 +174,19 @@ export default function BoldTheme({
         </section>
       )}
 
-      {/* 5. SERVICES SECTION (Independent Section) */}
+      {/* 5. SERVICES SECTION */}
       {activeServices.length > 0 && (
-        <section id="services" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-800 bg-slate-900/40">
+        <section id="services" className="scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-b border-slate-800 bg-slate-900/40">
           <div className="max-w-6xl mx-auto space-y-8">
             <div className="text-center space-y-1">
-              <span className="text-amber-400 font-bold text-xs uppercase tracking-widest bg-amber-400/10 px-3.5 py-1 rounded-full border border-amber-400/20 inline-block">
+              <span className="text-amber-300 font-medium text-xs uppercase tracking-widest bg-amber-400/10 px-3.5 py-1 rounded-full border border-amber-400/20 inline-block">
                 Professional Services
               </span>
-              <h2 className="text-xl sm:text-3xl font-bold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-medium text-white tracking-tight">
                 Services Offered
               </h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {activeServices.map((item) => (
                 <OfferingCardRenderer
                   key={item.id || item.title}
@@ -191,17 +200,17 @@ export default function BoldTheme({
         </section>
       )}
 
-      {/* 5. INSTAGRAM */}
+      {/* 6. INSTAGRAM */}
       {instagramData.enabled !== false && instagramData.username && (
-        <section id="instagram" className="scroll-mt-20 px-4 sm:px-6 py-8 sm:py-12 border-b border-slate-800 text-center bg-gradient-to-r from-purple-900/30 to-pink-900/30 max-w-4xl mx-auto">
-          <p className="text-amber-400 font-black text-xs uppercase mb-1">Instagram Feed</p>
-          <p className="text-base sm:text-lg font-black text-white mb-3">@{instagramData.username}</p>
+        <section id="instagram" className="scroll-mt-20 px-4 sm:px-6 py-10 sm:py-14 border-b border-slate-800 text-center bg-gradient-to-r from-purple-900/20 to-pink-900/20 max-w-4xl mx-auto">
+          <p className="text-amber-300 font-medium text-xs uppercase tracking-widest mb-1">Instagram Feed</p>
+          <p className="text-base sm:text-lg font-medium text-white mb-3">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
               href={instagramData.profileUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pink-600 text-white font-bold text-xs"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pink-600 text-white font-medium text-xs shadow-2xs hover:bg-pink-500 transition"
             >
               <Instagram size={14} /> Visit Instagram Profile
             </a>
@@ -209,35 +218,35 @@ export default function BoldTheme({
         </section>
       )}
 
-      {/* 6. PHOTOS */}
+      {/* 7. PHOTOS */}
       {activePhotos.length > 0 && (
-        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-800 max-w-6xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-black text-amber-400 text-center mb-6 sm:mb-10">
+        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-b border-slate-800 max-w-6xl mx-auto">
+          <h2 className="text-xs uppercase tracking-widest font-medium text-amber-300 text-center mb-6 sm:mb-10">
             Visual Showcase
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
             {activePhotos.map((photo, i) => (
-              <div key={photo.id || i} className="aspect-square rounded-xl overflow-hidden border border-slate-800">
-                <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-110 transition duration-300" />
+              <div key={photo.id || i} className="aspect-square rounded-xl overflow-hidden border border-slate-800 shadow-2xs">
+                <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-300" />
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {/* 7. YOUTUBE VIDEOS */}
+      {/* 8. YOUTUBE VIDEOS */}
       {activeVideos.length > 0 && (
-        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 border-b border-slate-800 max-w-6xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-black text-amber-400 text-center mb-6 sm:mb-10">
+        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-12 sm:py-20 border-b border-slate-800 max-w-6xl mx-auto">
+          <h2 className="text-xs uppercase tracking-widest font-medium text-amber-300 text-center mb-6 sm:mb-10">
             Featured Videos
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {activeVideos.map((video, idx) => {
               const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
               return (
-                <div key={video.id || idx} className="space-y-1">
+                <div key={video.id || idx} className="space-y-1.5">
                   {vidId ? (
-                    <div className="aspect-video rounded-xl overflow-hidden border border-slate-800 bg-black w-full">
+                    <div className="aspect-video rounded-xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xs w-full">
                       <iframe
                         src={`https://www.youtube.com/embed/${vidId}`}
                         title={video.title || "YouTube video"}
@@ -246,7 +255,7 @@ export default function BoldTheme({
                       />
                     </div>
                   ) : null}
-                  {video.title && <p className="text-[10px] sm:text-xs font-bold text-slate-300">{video.title}</p>}
+                  {video.title && <p className="text-[10px] sm:text-xs font-medium text-slate-300 truncate">{video.title}</p>}
                 </div>
               );
             })}
@@ -254,38 +263,39 @@ export default function BoldTheme({
         </section>
       )}
 
-      {/* 8. GOOGLE REVIEWS */}
+      {/* 9. GOOGLE REVIEWS */}
       {reviewsData.enabled !== false && (reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) && (
-        <section id="reviews" className="scroll-mt-20 px-4 sm:px-6 py-8 sm:py-12 border-b border-slate-800 text-center max-w-4xl mx-auto">
-          <h2 className="text-xs uppercase font-black text-amber-400 mb-2">Verified Reviews</h2>
+        <section id="reviews" className="scroll-mt-20 px-4 sm:px-6 py-10 sm:py-14 border-b border-slate-800 text-center max-w-4xl mx-auto">
+          <h2 className="text-xs uppercase font-medium tracking-widest text-amber-300 mb-2">Verified Reviews</h2>
+          <p className="text-slate-400 text-xs mb-4 font-normal">Check our authentic customer ratings</p>
           <a
             href={reviewsData.googleReviewUrl || reviewsData.googleMapsUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 text-slate-950 font-black text-xs uppercase"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 text-slate-950 font-medium text-xs uppercase tracking-wider shadow-2xs hover:bg-amber-300 transition"
           >
             <Star size={14} className="fill-slate-950" /> Read Google Reviews
           </a>
         </section>
       )}
 
-      {/* 9. CONTACT US */}
+      {/* 10. CONTACT US */}
       <ContactSectionRenderer
         business={business}
         footerData={footerData}
         theme="bold"
       />
 
-      {/* 10. FOOTER */}
-      <footer className="scroll-mt-20 px-4 sm:px-8 py-10 sm:py-16 bg-slate-900 text-center space-y-3">
-        <p className="font-black text-amber-400 text-sm">{bizName}</p>
-        {footerData.description && <p className="text-slate-400 text-xs max-w-md mx-auto">{footerData.description}</p>}
-        <div className="text-xs text-slate-300 space-y-1">
+      {/* 11. FOOTER */}
+      <footer className="scroll-mt-20 px-4 sm:px-8 py-12 sm:py-16 bg-slate-900 text-center space-y-3">
+        <p className="font-medium text-amber-300 text-sm">{bizName}</p>
+        {footerData.description && <p className="text-slate-400 text-xs max-w-md mx-auto font-normal">{footerData.description}</p>}
+        <div className="text-xs text-slate-300 space-y-1 font-normal">
           {footerData.phone && <p>Phone: {footerData.phone}</p>}
           {footerData.email && <p>Email: {footerData.email}</p>}
           {footerData.address && <p>Address: {footerData.address}</p>}
         </div>
-        <p className="text-[10px] text-slate-600 pt-4 border-t border-slate-800 max-w-xl mx-auto">
+        <p className="text-[10px] text-slate-500 pt-4 border-t border-slate-800 max-w-xl mx-auto font-normal">
           © {new Date().getFullYear()} {bizName}. All Rights Reserved.
         </p>
       </footer>

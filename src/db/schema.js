@@ -1193,6 +1193,8 @@ export const websiteCards = pgTable(
       .notNull()
       .default("modern"),
 
+    showLogo: boolean("show_logo").default(true).notNull(),
+
     headerData: jsonb("header_data").default({}),
 
     heroData: jsonb("hero_data").default({}),

@@ -24,6 +24,7 @@ import {
 
 import { deleteWebsiteImage, uploadWebsiteImage } from "../utils/imageCompressor";
 import { formatPrice } from "../themes/helpers";
+import ThemeGallery from "./ThemeGallery";
 
 /* =========================================================
    THEMES DEFINITION
@@ -490,6 +491,8 @@ export default function WebsiteEditor({
   setActiveSection,
   theme,
   setTheme,
+  showLogo = true,
+  setShowLogo = () => {},
   headerData,
   setHeaderData,
   heroData,
@@ -498,8 +501,8 @@ export default function WebsiteEditor({
   setAboutData,
   businessType = "Service Based",
   limits = { products: 0, services: 20 },
-  servicesList,
-  productsList,
+  servicesList = [],
+  productsList = [],
   setItemModal,
   handleDeleteItem,
   instagramData,
@@ -518,6 +521,7 @@ export default function WebsiteEditor({
   setReviewsData,
   footerData,
   setFooterData,
+  business = {},
 }) {
   const serviceLimit = limits?.services ?? 20;
   const productLimit = limits?.products ?? 0;
@@ -555,75 +559,64 @@ export default function WebsiteEditor({
         ? "Services"
         : "Services & Products";
 
+  const previewData = {
+    showLogo,
+    headerData,
+    heroData,
+    aboutData,
+    services: servicesList,
+    products: productsList,
+    instagramData,
+    photosData,
+    videosData,
+    reviewsData,
+    footerData,
+    business,
+  };
+
   return (
     <div className="space-y-6">
-      {/* SECTION SELECTION TABS */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-2 shadow-sm flex flex-wrap gap-1.5">
-        {[
-          { id: "theme", label: "Theme", icon: Palette },
-          { id: "header", label: "Header", icon: Globe },
-          { id: "hero", label: "Hero", icon: Zap },
-          { id: "about", label: "About Us", icon: Info },
-          { id: "offerings", label: offeringsTabLabel, icon: ShoppingBag },
-          { id: "instagram", label: "Instagram", icon: Instagram },
-          { id: "photos", label: "Photos", icon: ImagePlus },
-          { id: "videos", label: "YouTube", icon: Youtube },
-          { id: "reviews", label: "Reviews", icon: Star },
-          { id: "footer", label: "Footer", icon: MessageCircle },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeSection === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveSection(tab.id)}
-              className={`px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition ${isActive
-                ? "bg-[#3956BC] text-white shadow-sm"
-                : "text-slate-600 hover:bg-slate-100"
-                }`}
-            >
-              <Icon size={14} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+      {/* SECTION SELECTION TABS - HORIZONTALLY SCROLLABLE ON MOBILE */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-xs overflow-x-auto">
+        <div className="flex items-center gap-1.5 min-w-max">
+          {[
+            { id: "theme", label: "Theme", icon: Palette },
+            { id: "header", label: "Header", icon: Globe },
+            { id: "hero", label: "Hero", icon: Zap },
+            { id: "about", label: "About Us", icon: Info },
+            { id: "offerings", label: offeringsTabLabel, icon: ShoppingBag },
+            { id: "instagram", label: "Instagram", icon: Instagram },
+            { id: "photos", label: "Photos", icon: ImagePlus },
+            { id: "videos", label: "YouTube", icon: Youtube },
+            { id: "reviews", label: "Reviews", icon: Star },
+            { id: "footer", label: "Footer", icon: MessageCircle },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveSection(tab.id)}
+                className={`px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition ${isActive
+                  ? "bg-[#3956BC] text-white shadow-xs"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+              >
+                <Icon size={14} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* 1. THEME SELECTOR SECTION */}
+      {/* 1. PREMIUM THEME GALLERY SECTION */}
       {activeSection === "theme" && (
-        <SectionCard
-          title="Select Fixed Premium Theme"
-          description="Choose one of the 5 fixed premium themes to style your website"
-        >
-          <div className="grid grid-cols-1 gap-3">
-            {THEMES.map((t) => {
-              const isSelected = theme === t.id;
-              return (
-                <div
-                  key={t.id}
-                  onClick={() => setTheme(t.id)}
-                  className={`p-4 rounded-xl border cursor-pointer transition flex items-center justify-between ${isSelected
-                    ? "border-[#3956BC] bg-blue-50/50 shadow-sm"
-                    : "border-slate-200 bg-white hover:border-slate-300"
-                    }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-xl">{t.emoji}</span>
-                    <div>
-                      <p className="text-xs font-black text-slate-900">{t.name} Theme</p>
-                      <p className="text-[11px] text-slate-500">{t.description}</p>
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <span className="w-6 h-6 rounded-full bg-[#3956BC] text-white flex items-center justify-center">
-                      <Check size={14} />
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </SectionCard>
+        <ThemeGallery
+          selectedTheme={theme}
+          onSelectTheme={setTheme}
+          previewData={previewData}
+        />
       )}
 
       {/* 2. HEADER SECTION */}
@@ -640,6 +633,11 @@ export default function WebsiteEditor({
             value={headerData.logo}
             onChange={(url) => setHeaderData((c) => ({ ...c, logo: url }))}
             folder="logo"
+          />
+          <Toggle
+            label="Show Logo"
+            value={showLogo}
+            onChange={setShowLogo}
           />
           <Input
             label="Business Name in Header"
