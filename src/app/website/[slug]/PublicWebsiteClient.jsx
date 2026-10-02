@@ -10,6 +10,7 @@ import OrderSuccessModal from "@/components/cart/OrderSuccessModal";
 
 export default function PublicWebsiteClient({ business, websiteCard, items = [] }) {
   const theme = websiteCard?.theme || "modern";
+  const showLogo = websiteCard?.showLogo !== undefined && websiteCard?.showLogo !== null ? Boolean(websiteCard.showLogo) : true;
   const headerData = websiteCard?.headerData || {};
   const heroData = websiteCard?.heroData || {};
   const aboutData = websiteCard?.aboutData || {};
@@ -27,6 +28,7 @@ export default function PublicWebsiteClient({ business, websiteCard, items = [] 
       <div className="min-h-screen bg-slate-100 text-slate-900 relative">
         <WebsitePreview
           theme={theme}
+          showLogo={showLogo}
           headerData={headerData}
           heroData={heroData}
           aboutData={aboutData}

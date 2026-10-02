@@ -6,7 +6,21 @@ import { eq, sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
-const ALLOWED_THEMES = ["modern", "minimal", "bold", "luxury", "fashion"];
+export const ALLOWED_THEMES = [
+  "modern",
+  "minimal",
+  "bold",
+  "luxury",
+  "fashion",
+  "aurora",
+  "editorial",
+  "nova",
+  "heritage",
+  "zen",
+  "craft",
+  "urban",
+  "prestige",
+];
 
 export function getLimitsForBusinessType(rawType) {
   const bt = String(rawType || "").toLowerCase().trim();
@@ -121,6 +135,7 @@ export async function POST(req) {
       );
     }
     const theme = ALLOWED_THEMES.includes(rawTheme) ? rawTheme : "modern";
+    const rawShowLogo = body.showLogo !== undefined ? body.showLogo : body.show_logo;
 
     const payload = {
       theme,
@@ -135,6 +150,11 @@ export async function POST(req) {
       status: body.status === "published" ? "published" : "draft",
       updatedAt: new Date(),
     };
+
+    if (rawShowLogo !== undefined && rawShowLogo !== null) {
+      const isFalse = rawShowLogo === false || rawShowLogo === "false" || rawShowLogo === 0 || rawShowLogo === "0";
+      payload.showLogo = !isFalse;
+    }
 
     const [existingCard] = await db
       .select({ id: websiteCards.id })
@@ -151,6 +171,9 @@ export async function POST(req) {
         .returning();
       resultCard = updated;
     } else {
+      if (payload.showLogo === undefined) {
+        payload.showLogo = true;
+      }
       const [inserted] = await db
         .insert(websiteCards)
         .values({

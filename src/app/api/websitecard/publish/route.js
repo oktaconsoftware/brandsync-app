@@ -45,6 +45,11 @@ export async function POST(req) {
     };
 
     if (body.theme) updatePayload.theme = body.theme;
+    const rawShowLogo = body.showLogo !== undefined ? body.showLogo : body.show_logo;
+    if (rawShowLogo !== undefined && rawShowLogo !== null) {
+      const isFalse = rawShowLogo === false || rawShowLogo === "false" || rawShowLogo === 0 || rawShowLogo === "0";
+      updatePayload.showLogo = !isFalse;
+    }
     if (body.headerData) updatePayload.headerData = body.headerData;
     if (body.heroData) updatePayload.heroData = body.heroData;
     if (body.aboutData) updatePayload.aboutData = body.aboutData;
@@ -63,11 +68,14 @@ export async function POST(req) {
         .returning();
       updatedCard = u;
     } else {
+      const isFalse = rawShowLogo === false || rawShowLogo === "false" || rawShowLogo === 0 || rawShowLogo === "0";
+      const showLogoVal = (rawShowLogo !== undefined && rawShowLogo !== null) ? !isFalse : true;
       const [inserted] = await db
         .insert(websiteCards)
         .values({
           businessId: biz.id,
           theme: body.theme || "modern",
+          showLogo: showLogoVal,
           headerData: body.headerData || {},
           heroData: body.heroData || {},
           aboutData: body.aboutData || {},
