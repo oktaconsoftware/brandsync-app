@@ -930,8 +930,7 @@ export default function HeroSection({ user, marketer, business }) {
         />
 
         {/* ================= NAVBAR ================= */}
-        {/* Added to fix the issue of status bar of android app BY Aditya Salokhe */}
-        <nav className="absolute inset-x-0 top-0 z-50" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+        <nav className="absolute inset-x-0 top-0 z-50">
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-8">
             <div className="flex min-h-[76px] items-center justify-between gap-3 sm:min-h-[82px]">
 
