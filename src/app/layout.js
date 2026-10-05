@@ -143,8 +143,9 @@ export default function RootLayout({ children }) {
       </head>
 
       <body className="font-sans antialiased">
-        {children}
-
+       <div className="min-h-screen safe-area-top">
+  {children}
+</div>
         <Script
           id="brandsync-structured-data"
           type="application/ld+json"
