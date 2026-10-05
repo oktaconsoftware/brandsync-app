@@ -916,7 +916,7 @@ export default function HeroSection({ user, marketer, business }) {
   return (
     <>
       <InjectStyles />
-      <section className="relative flex min-h-screen flex-col overflow-hidden bg-[#020617] selection:bg-[#50A2FF]/30 selection:text-white">
+      <section className="safe-area-inset-top relative flex min-h-screen flex-col overflow-hidden bg-[#020617] selection:bg-[#50A2FF]/30 selection:text-white">
 
         {/* layered ambience */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px]" aria-hidden />
