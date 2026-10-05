@@ -32,9 +32,7 @@ body {
   width: 100%;
   min-height: 100%;
   margin: 0;
-  
   padding: 0;
-  min-height: 100%;
 
   overflow-x: hidden;
   overflow-y: auto;
@@ -44,26 +42,10 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /*
-   * Let mobile browsers handle vertical scrolling normally.
-   */
   touch-action: pan-y;
 }
 
-body {
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-}
 
-.safe-area-top {
-  padding-top: env(safe-area-inset-top);
-}
-
-.safe-area-bottom {
-  padding-bottom: env(safe-area-inset-bottom);
-}
 
 /* =========================================================
    BOX SIZING
