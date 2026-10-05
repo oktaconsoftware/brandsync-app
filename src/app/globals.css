@@ -45,7 +45,9 @@ body {
   touch-action: pan-y;
 }
 
-
+.brand-header {
+  padding-top: max(env(safe-area-inset-top, 0px), 24px);
+}
 
 /* =========================================================
    BOX SIZING
