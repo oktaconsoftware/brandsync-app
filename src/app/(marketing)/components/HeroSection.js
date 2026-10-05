@@ -57,7 +57,7 @@
 
 //         {/* Dashboard Body */}
 //         <div className="p-3 md:p-6 flex flex-col gap-3 md:gap-4">
-          
+
 //           {/* Features Summary Row */}
 //           <div className="grid grid-cols-3 gap-2 md:gap-4">
 //             {/* Reviews Card */}
@@ -70,7 +70,7 @@
 //                 <div className="text-[7px] md:text-[10px] text-slate-400">Google Reviews</div>
 //               </div>
 //             </div>
-            
+
 //             {/* Content Card */}
 //             <div className="bg-white/5 border border-white/10 rounded-xl p-2 md:p-4 flex flex-col items-center text-center gap-1 md:gap-2">
 //               <div className="p-1.5 md:p-2 rounded-lg" style={{ backgroundColor: "rgba(4, 98, 121, 0.1)" }}>
@@ -81,7 +81,7 @@
 //                 <div className="text-[7px] md:text-[10px] text-slate-400">Content Made</div>
 //               </div>
 //             </div>
-            
+
 //             {/* Leads Card */}
 //             <div className="bg-white/5 border border-white/10 rounded-xl p-2 md:p-4 flex flex-col items-center text-center gap-1 md:gap-2">
 //               <div className="p-1.5 md:p-2 rounded-lg" style={{ backgroundColor: "rgba(14, 204, 215, 0.1)" }}>
@@ -105,7 +105,7 @@
 //                 Syncing
 //               </span>
 //             </div>
-            
+
 //             <div className="space-y-1.5 md:space-y-2">
 //               <div className="flex items-center gap-2 md:gap-3 bg-black/20 p-2 md:p-2.5 rounded-lg border border-white/5">
 //                 <CheckCircle size={12} className="shrink-0" style={{ color: "#0ECCD7" }} />
@@ -127,7 +127,7 @@
 
 //         </div>
 //       </motion.div>
-      
+
 //       {/* Ambient glow behind the UI block */}
 //       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] h-[90%] rounded-full blur-[70px] -z-10" style={{ backgroundColor: "rgba(14, 204, 215, 0.08)" }} />
 //     </div>
@@ -136,17 +136,17 @@
 
 // // Hero Section
 // export default function HeroSection({ user }) {
-  //   const industries = [
-  //   { name: "Restaurants", emoji: "🍽️" },
-  //   { name: "Retail Stores", emoji: "🛍️" },
-  //   { name: "Healthcare & Clinics", emoji: "⚕️" },
-  //   { name: "Local Services", emoji: "🔧" },
-  //   { name: "Cafes & Bakeries", emoji: "☕" },
-  //   { name: "Salons & Spas", emoji: "💇" },
-  //   { name: "Gyms & Fitness", emoji: "🏋️" },
-  //   { name: "Hotels & Stays", emoji: "🏨" },
-  //   { name: "Real Estate", emoji: "🏡" },
-  // ];
+//   const industries = [
+//   { name: "Restaurants", emoji: "🍽️" },
+//   { name: "Retail Stores", emoji: "🛍️" },
+//   { name: "Healthcare & Clinics", emoji: "⚕️" },
+//   { name: "Local Services", emoji: "🔧" },
+//   { name: "Cafes & Bakeries", emoji: "☕" },
+//   { name: "Salons & Spas", emoji: "💇" },
+//   { name: "Gyms & Fitness", emoji: "🏋️" },
+//   { name: "Hotels & Stays", emoji: "🏨" },
+//   { name: "Real Estate", emoji: "🏡" },
+// ];
 //   return (
 //     <section className="relative overflow-hidden bg-gradient-to-br from-slate-950
 //      via-blue-950 to-slate-950 font-['Inter',sans-serif]">
@@ -203,11 +203,11 @@
 //                   >
 //                     Dashboard
 //                   </Link>
-                  // <div className="h-5 w-px bg-white/20 hidden sm:block" />
-                  // <UserMenu
-                  //   email={user.email}
-                  //   avatar={user.image || `https://api.dicebear.com/7.x/initials/svg?seed=${user.email}`}
-                  // />
+// <div className="h-5 w-px bg-white/20 hidden sm:block" />
+// <UserMenu
+//   email={user.email}
+//   avatar={user.image || `https://api.dicebear.com/7.x/initials/svg?seed=${user.email}`}
+// />
 //                 </>
 //               )}
 //             </div>
@@ -282,7 +282,7 @@
 //             {/* Social Proof */}
 //             <div className="flex flex-col sm:flex-row items-center gap-4 md:gap-6 text-xs md:text-sm text-slate-400">
 //               <div className="flex items-center gap-2">
-               
+
 //                 <span>
 //                   <span className="font-semibold text-white">500+</span> reviews this month
 //                 </span>
@@ -303,11 +303,11 @@
 
 //     {/* ================= BOTTOM GLOWING TECH TICKER ================= */}
 //         <div className="mt-24 md:mt-32 relative w-full">
-        
+
 //           <div className="text-[10px] md:text-xs font-semibold text-slate-600 mb-8 text-center uppercase tracking-[0.3em]">
 //             Integrates natively with your stack
 //           </div>
-          
+
 //           <div className="flex w-full overflow-hidden">
 //             <motion.div
 //               animate={{ x: ["0%", "-50%"] }}
@@ -345,7 +345,7 @@
 //   <div className="text-[10px] md:text-xs font-semibold text-slate-400 mb-4 text-center lg:text-left uppercase tracking-widest">
 //     Trusted by businesses across industries
 //   </div>
-  
+
 
 //   <div className="flex w-full ">
 //     <motion.div
@@ -365,7 +365,7 @@
 //     </motion.div>
 //   </div>
 // </div>
-  
+
 //       </div>
 //     </section>
 //   );
@@ -383,8 +383,8 @@ import {
   Image as ImageIcon,
   Megaphone,
   TrendingUp,
-  MessageCircle, 
-  Chrome, 
+  MessageCircle,
+  Chrome,
   Star,
   Play,
   ArrowRight,
@@ -485,7 +485,7 @@ function Scramble({
             return GLYPHS[
               Math.floor(
                 Math.random() *
-                  GLYPHS.length
+                GLYPHS.length
               )
             ];
           })
@@ -700,7 +700,7 @@ function AgentConsole() {
   return (
     <div className="relative mx-auto w-full max-w-full sm:max-w-[540px] z-20">
       {/* ambient glow */}
-      
+
       <div
         aria-hidden
         className="absolute -inset-4 sm:-inset-8 -z-10 rounded-[30px] sm:rounded-[40px] opacity-70 sm:opacity-80 blur-[60px] sm:blur-[80px]"
@@ -744,9 +744,8 @@ function AgentConsole() {
             <div key={s.label} className="rounded-lg border border-white/5 bg-[#f1f5f9]/[0.03] px-2 sm:px-3 py-2 sm:py-2.5 flex flex-col items-center sm:items-start text-center sm:text-left">
               <p className="font-mono text-[7.5px] sm:text-[8.5px] tracking-[0.16em] text-[#94a3b8]">{s.label}</p>
               <p
-                className={`mt-0.5 sm:mt-1 font-display text-lg sm:text-xl font-bold tracking-tight md:text-[22px] ${
-                  s.accent ? "text-[#50A2FF]" : "text-[#f1f5f9]"
-                }`}
+                className={`mt-0.5 sm:mt-1 font-display text-lg sm:text-xl font-bold tracking-tight md:text-[22px] ${s.accent ? "text-[#50A2FF]" : "text-[#f1f5f9]"
+                  }`}
               >
                 <motion.span
                   key={s.value}
@@ -777,8 +776,8 @@ function AgentConsole() {
               {feed.map((item) => (
                 <motion.div
                   key={item.id}
-              
-                  transition={{ duration: 0.35}}
+
+                  transition={{ duration: 0.35 }}
                   className="flex items-center gap-2 sm:gap-2.5 rounded-lg border border-white/5 bg-[#f1f5f9]/[0.025] px-2 sm:px-2.5 py-1.5 sm:py-2 transition-colors hover:bg-[#f1f5f9]/[0.05]"
                 >
                   <span className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md border border-white/10 bg-[#040e21]">
@@ -918,7 +917,7 @@ export default function HeroSection({ user, marketer, business }) {
     <>
       <InjectStyles />
       <section className="relative flex min-h-screen flex-col overflow-hidden bg-[#020617] selection:bg-[#50A2FF]/30 selection:text-white">
-        
+
         {/* layered ambience */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px]" aria-hidden />
         <div
@@ -930,429 +929,430 @@ export default function HeroSection({ user, marketer, business }) {
           }}
         />
 
-{/* ================= NAVBAR ================= */}
-<nav className="absolute inset-x-0 top-0 z-50">
-  <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-8">
-    <div className="flex min-h-[76px] items-center justify-between gap-3 sm:min-h-[82px]">
+        {/* ================= NAVBAR ================= */}
+        {/* Added to fix the issue of status bar of android app BY Aditya Salokhe */}
+        <nav className="absolute inset-x-0 top-0 z-50" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-8">
+            <div className="flex min-h-[76px] items-center justify-between gap-3 sm:min-h-[82px]">
 
-      {/* =====================================================
+              {/* =====================================================
           LOGO
       ====================================================== */}
-      <Link
-        href="/"
-        aria-label="BrandSync home"
-        className="group flex shrink-0 items-center transition-all active:scale-[0.98]"
-      >
-        <Image
-          src="/blackbglog.png"
-          alt="BrandSync"
-          width={240}
-          height={60}
-          priority
-          className="h-auto w-[170px] object-contain transition-opacity group-hover:opacity-90 sm:w-[190px] md:w-[210px] lg:w-[220px]"
-        />
-      </Link>
+              <Link
+                href="/"
+                aria-label="BrandSync home"
+                className="group flex shrink-0 items-center transition-all active:scale-[0.98]"
+              >
+                <Image
+                  src="/blackbglog.png"
+                  alt="BrandSync"
+                  width={240}
+                  height={60}
+                  priority
+                  className="h-auto w-[170px] object-contain transition-opacity group-hover:opacity-90 sm:w-[190px] md:w-[210px] lg:w-[220px]"
+                />
+              </Link>
 
-  {/* =====================================================
+              {/* =====================================================
     ACTIONS
 ====================================================== */}
-<div className="flex shrink-0 items-center gap-2 sm:gap-3 md:gap-4">
-  {!user ? (
-    <>
-      {/* Login */}
-      <Link
-        href="/auth"
-        className="hidden items-center rounded-xl px-3 py-2.5 text-xs font-medium text-slate-400 transition-all hover:bg-white/[0.05] hover:text-white active:scale-[0.98] sm:inline-flex sm:text-sm"
-      >
-        Log in
-      </Link>
+              <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:gap-4">
+                {!user ? (
+                  <>
+                    {/* Login */}
+                    <Link
+                      href="/auth"
+                      className="hidden items-center rounded-xl px-3 py-2.5 text-xs font-medium text-slate-400 transition-all hover:bg-white/[0.05] hover:text-white active:scale-[0.98] sm:inline-flex sm:text-sm"
+                    >
+                      Log in
+                    </Link>
 
-      {/* Get Started */}
-      <Link
-        href="/auth"
-        className="group inline-flex min-h-[32px] items-center justify-center gap-1.5 
+                    {/* Get Started */}
+                    <Link
+                      href="/auth"
+                      className="group inline-flex min-h-[32px] items-center justify-center gap-1.5 
         rounded-3xl bg-[#50A2FF] px-4 py-1 text-[11px] 
         font-semibold text-[#02152a] transition-all duration-200 hover:bg-[#3b82f6] hover:shadow-[#50A2FF]/25 active:scale-[0.98] sm:min-h-[46px] sm:gap-2 sm:px-5 sm:py-3 sm:text-xs md:px-6 md:py-3.5 md:text-sm"
-      >
-        <span className="whitespace-nowrap">
-          Get started
-        </span>
+                    >
+                      <span className="whitespace-nowrap">
+                        Get started
+                      </span>
 
-        <ArrowRight
-          size={14}
-          className="shrink-0 transition-transform duration-200 group-hover:translate-x-1"
-        />
-      </Link>
-    </>
-  ) : (
-   <UserMenu
-  email={user?.email}
-  avatar={user?.image}
-  businessLogo={business?.logoUrl}
-  role={user?.role}
-/>
-  )}
-</div>
+                      <ArrowRight
+                        size={14}
+                        className="shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+                      />
+                    </Link>
+                  </>
+                ) : (
+                  <UserMenu
+                    email={user?.email}
+                    avatar={user?.image}
+                    businessLogo={business?.logoUrl}
+                    role={user?.role}
+                  />
+                )}
+              </div>
 
-    </div>
+            </div>
 
-    {/* Divider */}
-    <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-  </div>
-</nav>
+            {/* Divider */}
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          </div>
+        </nav>
 
-{/* ================= HERO CONTENT ================= */}
-<div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28 md:px-8 lg:pb-20 lg:pt-32">
-  <div className="grid w-full items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 xl:gap-16">
+        {/* ================= HERO CONTENT ================= */}
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28 md:px-8 lg:pb-20 lg:pt-32">
+          <div className="grid w-full items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 xl:gap-16">
 
-{/* =====================================================
+            {/* =====================================================
     LEFT — HERO COPY
 ====================================================== */}
-<motion.div
-  variants={container}
-  initial="hidden"
-  animate="show"
-  className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left"
->
+            <motion.div
+              variants={container}
+              initial="hidden"
+              animate="show"
+              className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left"
+            >
 
-{/* Eyebrow */}
-<motion.div variants={item}>
-  <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#50A2FF]/25 bg-[#50A2FF]/10 px-3 py-1.5 font-mono text-[9px] font-semibold tracking-[0.12em] text-[#50A2FF] sm:text-[10px]">
-    <span className="relative flex h-1.5 w-1.5 shrink-0">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#50A2FF] opacity-60" />
-      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#50A2FF]" />
-    </span>
+              {/* Eyebrow */}
+              <motion.div variants={item}>
+                <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#50A2FF]/25 bg-[#50A2FF]/10 px-3 py-1.5 font-mono text-[9px] font-semibold tracking-[0.12em] text-[#50A2FF] sm:text-[10px]">
+                  <span className="relative flex h-1.5 w-1.5 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#50A2FF] opacity-60" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#50A2FF]" />
+                  </span>
 
-    <Scramble
-      text="AI-POWERED BUSINESS GROWTH · LIVE"
-      speed={26}
-      className="truncate"
-    />
-  </span>
-</motion.div>
+                  <Scramble
+                    text="AI-POWERED BUSINESS GROWTH · LIVE"
+                    speed={26}
+                    className="truncate"
+                  />
+                </span>
+              </motion.div>
 
-  {/* Main heading */}
-  <motion.h1
-    variants={item}
-    className="mt-6 max-w-3xl font-display text-[2.7rem] font-bold leading-[1.03] tracking-[-0.045em] text-[#f1f5f9] sm:mt-7 sm:text-5xl md:text-6xl xl:text-[72px]"
-  >
-    Your business.
-    <br />
+              {/* Main heading */}
+              <motion.h1
+                variants={item}
+                className="mt-6 max-w-3xl font-display text-[2.7rem] font-bold leading-[1.03] tracking-[-0.045em] text-[#f1f5f9] sm:mt-7 sm:text-5xl md:text-6xl xl:text-[72px]"
+              >
+                Your business.
+                <br />
 
-    <span className="font-serif font-normal italic text-[#50A2FF]">
-      Always growing.
-    </span>
+                <span className="font-serif font-normal italic text-[#50A2FF]">
+                  Always growing.
+                </span>
 
-    <svg
-      aria-hidden
-      className="mx-auto mt-2 block h-2.5 w-36 sm:w-48 md:w-60 lg:mx-0"
-      viewBox="0 0 240 12"
-      fill="none"
-    >
-      <path
-        d="M4 8.5C56 3.5 150 2.5 236 5.5"
-        stroke="#facc15"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-    </svg>
-  </motion.h1>
+                <svg
+                  aria-hidden
+                  className="mx-auto mt-2 block h-2.5 w-36 sm:w-48 md:w-60 lg:mx-0"
+                  viewBox="0 0 240 12"
+                  fill="none"
+                >
+                  <path
+                    d="M4 8.5C56 3.5 150 2.5 236 5.5"
+                    stroke="#facc15"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    opacity="0.55"
+                  />
+                </svg>
+              </motion.h1>
 
-  {/* Description */}
-  <motion.p
-    variants={item}
-    className="mt-5 max-w-xl text-[14px] leading-7 text-[#94a3b8] sm:mt-6 sm:text-[15px] md:text-[16px]"
-  >
-    BrandSync automates your Google reviews, customer follow-ups,
-    WhatsApp engagement and marketing content — so your business
-    keeps moving while you focus on running it.
-  </motion.p>
+              {/* Description */}
+              <motion.p
+                variants={item}
+                className="mt-5 max-w-xl text-[14px] leading-7 text-[#94a3b8] sm:mt-6 sm:text-[15px] md:text-[16px]"
+              >
+                BrandSync automates your Google reviews, customer follow-ups,
+                WhatsApp engagement and marketing content — so your business
+                keeps moving while you focus on running it.
+              </motion.p>
 
- {/* CTA */}
-<motion.div
-  variants={item}
-  className="mt-7 w-full sm:mt-8 sm:w-auto"
->
-  {/* Buttons */}
-  <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-row sm:gap-3">
-    {/* Get started */}
-    <Link
-      href="/auth"
-      className="group inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[#50A2FF] px-4 py-3 text-[11px] font-semibold text-[#02152a] shadow-lg shadow-[#50A2FF]/10 transition-all hover:bg-[#3b82f6] hover:shadow-xl active:scale-[0.98] sm:min-h-[48px] sm:px-6 sm:text-sm"
-    >
-      <span className="whitespace-nowrap">
-        Get started
-      </span>
+              {/* CTA */}
+              <motion.div
+                variants={item}
+                className="mt-7 w-full sm:mt-8 sm:w-auto"
+              >
+                {/* Buttons */}
+                <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-row sm:gap-3">
+                  {/* Get started */}
+                  <Link
+                    href="/auth"
+                    className="group inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[#50A2FF] px-4 py-3 text-[11px] font-semibold text-[#02152a] shadow-lg shadow-[#50A2FF]/10 transition-all hover:bg-[#3b82f6] hover:shadow-xl active:scale-[0.98] sm:min-h-[48px] sm:px-6 sm:text-sm"
+                  >
+                    <span className="whitespace-nowrap">
+                      Get started
+                    </span>
 
-      <ArrowRight
-        size={14}
-        className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 sm:h-4 sm:w-4"
-      />
-    </Link>
+                    <ArrowRight
+                      size={14}
+                      className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 sm:h-4 sm:w-4"
+                    />
+                  </Link>
 
-    {/* View pricing */}
-    <Link
-      href="/pricing"
-      className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[11px] font-semibold text-white transition-all hover:border-white/20 hover:bg-white/[0.08] active:scale-[0.98] sm:min-h-[48px] sm:px-6 sm:text-sm"
-    >
-      <span className="whitespace-nowrap">
-        View pricing
-      </span>
-    </Link>
-  </div>
+                  {/* View pricing */}
+                  <Link
+                    href="/pricing"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[11px] font-semibold text-white transition-all hover:border-white/20 hover:bg-white/[0.08] active:scale-[0.98] sm:min-h-[48px] sm:px-6 sm:text-sm"
+                  >
+                    <span className="whitespace-nowrap">
+                      View pricing
+                    </span>
+                  </Link>
+                </div>
 
-  {/* Supporting content */}
-  <div className="mt-3 flex items-center justify-center gap-2 text-center sm:justify-start">
-    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#916522]" />
+                {/* Supporting content */}
+                <div className="mt-3 flex items-center justify-center gap-2 text-center sm:justify-start">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#916522]" />
 
-    <p className="text-[9px] font-medium leading-5 text-[#FACC15] sm:text-[10px]">
-      Start your BrandSync workspace and choose the plan that fits your business.
-    </p>
-  </div>
-</motion.div>
+                  <p className="text-[9px] font-medium leading-5 text-[#FACC15] sm:text-[10px]">
+                    Start your BrandSync workspace and choose the plan that fits your business.
+                  </p>
+                </div>
+              </motion.div>
 
-  {/* Trust points */}
-  <motion.div
-    variants={item}
-    className="mt-5 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-medium text-[#94a3b8] sm:mt-6 sm:gap-x-5 sm:text-[11px] lg:justify-start"
-  >
-    <span className="inline-flex items-center gap-1.5">
-      <Check className="h-3 w-3 text-[#50A2FF]" />
-      No trial required
-    </span>
+              {/* Trust points */}
+              <motion.div
+                variants={item}
+                className="mt-5 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-medium text-[#94a3b8] sm:mt-6 sm:gap-x-5 sm:text-[11px] lg:justify-start"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3 w-3 text-[#50A2FF]" />
+                  No trial required
+                </span>
 
-    <span className="hidden h-4 w-px bg-white/10 sm:block" />
+                <span className="hidden h-4 w-px bg-white/10 sm:block" />
 
-    <span className="inline-flex items-center gap-1.5">
-      <Check className="h-3 w-3 text-[#50A2FF]" />
-      Simple plans
-    </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3 w-3 text-[#50A2FF]" />
+                  Simple plans
+                </span>
 
-    <span className="hidden h-4 w-px bg-white/10 sm:block" />
+                <span className="hidden h-4 w-px bg-white/10 sm:block" />
 
-    <span className="inline-flex items-center gap-1.5">
-      <Check className="h-3 w-3 text-[#50A2FF]" />
-      Cancel anytime
-    </span>
-  </motion.div>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3 w-3 text-[#50A2FF]" />
+                  Cancel anytime
+                </span>
+              </motion.div>
 
-{/* =====================================================
+              {/* =====================================================
     USED PLATFORMS — LOGOS ONLY
 ====================================================== */}
-<motion.div
-  variants={item}
-  className="mt-7 w-full sm:mt-8"
->
-  <div className="mb-4 flex items-center justify-center gap-3 lg:justify-start">
-    <span className="h-px w-6 bg-white/10" />
+              <motion.div
+                variants={item}
+                className="mt-7 w-full sm:mt-8"
+              >
+                <div className="mb-4 flex items-center justify-center gap-3 lg:justify-start">
+                  <span className="h-px w-6 bg-white/10" />
 
-    <p className="text-[9px] font-semibold text-slate-500 sm:text-[10px]">
-      Works with your favorite tools
-    </p>
+                  <p className="text-[9px] font-semibold text-slate-500 sm:text-[10px]">
+                    Works with your favorite tools
+                  </p>
 
-    <span className="h-px w-6 bg-white/10" />
-  </div>
+                  <span className="h-px w-6 bg-white/10" />
+                </div>
 
-  <div className="flex w-full items-center justify-center gap-3 sm:gap-4 lg:justify-start">
-    {[
-      {
-        name: "Google Reviews",
-        image: "/integrations/2.png",
-      },
-      {
-        name: "Meta",
-        image: "/integrations/1.png",
-      },
-      {
-        name: "Gemini",
-        image: "/integrations/3.png",
-      },
-      {
-        name: "ChatGPT",
-        image: "/integrations/5.png",
-      },
-       {
-        name: "deepsea",
-        image: "/integrations/6.png",
-      },
-       {
-        name: "map",
-        image: "/integrations/4.png",
-      },
-    ].map((platform) => (
-      <div
-        key={platform.name}
-        className="group flex h-10 w-10 shrink-0 items-center justify-center
+                <div className="flex w-full items-center justify-center gap-3 sm:gap-4 lg:justify-start">
+                  {[
+                    {
+                      name: "Google Reviews",
+                      image: "/integrations/2.png",
+                    },
+                    {
+                      name: "Meta",
+                      image: "/integrations/1.png",
+                    },
+                    {
+                      name: "Gemini",
+                      image: "/integrations/3.png",
+                    },
+                    {
+                      name: "ChatGPT",
+                      image: "/integrations/5.png",
+                    },
+                    {
+                      name: "deepsea",
+                      image: "/integrations/6.png",
+                    },
+                    {
+                      name: "map",
+                      image: "/integrations/4.png",
+                    },
+                  ].map((platform) => (
+                    <div
+                      key={platform.name}
+                      className="group flex h-10 w-10 shrink-0 items-center justify-center
           backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-white/[0.09] hover:-translate-y-0.5 active:scale-95 sm:h-12 sm:w-12"
-      >
-        <img
-          src={platform.image}
-          alt={platform.name}
-          className="h-8 w-8 md:w-9 md:h-9 object-contain transition-transform duration-300 group-hover:scale-110 sm:h-6 sm:w-6"
-        />
-      </div>
-    ))}
-  </div>
-</motion.div>
+                    >
+                      <img
+                        src={platform.image}
+                        alt={platform.name}
+                        className="h-8 w-8 md:w-9 md:h-9 object-contain transition-transform duration-300 group-hover:scale-110 sm:h-6 sm:w-6"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
 
-  {/* =====================================================
+              {/* =====================================================
       RUNNING FEATURES
   ====================================================== */}
-  <motion.div
-    variants={item}
-    className="mt-6 w-full sm:mt-7"
-  >
-    <div className="relative w-full overflow-hidden border-y border-white/10 py-3">
-      {/* Left fade */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#020617] to-transparent sm:w-14" />
+              <motion.div
+                variants={item}
+                className="mt-6 w-full sm:mt-7"
+              >
+                <div className="relative w-full overflow-hidden border-y border-white/10 py-3">
+                  {/* Left fade */}
+                  <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#020617] to-transparent sm:w-14" />
 
-      {/* Right fade */}
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#020617] to-transparent sm:w-14" />
+                  {/* Right fade */}
+                  <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#020617] to-transparent sm:w-14" />
 
-      <motion.div
-        animate={{
-          x: ["0%", "-50%"],
-        }}
-        transition={{
-          duration: 28,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-        className="flex w-max items-center gap-7 whitespace-nowrap sm:gap-10"
-      >
-        {[
-          "AI Google Reviews",
-          "AI Review Replies",
-          "Reputation Shield",
-          "WhatsApp CRM",
-          "Lead Follow-ups",
-          "AI Marketing",
-          "AI Brand Studio",
-          "Digital Business Card",
-          "Campaign Generator",
-          "Multi-location Analytics",
+                  <motion.div
+                    animate={{
+                      x: ["0%", "-50%"],
+                    }}
+                    transition={{
+                      duration: 28,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="flex w-max items-center gap-7 whitespace-nowrap sm:gap-10"
+                  >
+                    {[
+                      "AI Google Reviews",
+                      "AI Review Replies",
+                      "Reputation Shield",
+                      "WhatsApp CRM",
+                      "Lead Follow-ups",
+                      "AI Marketing",
+                      "AI Brand Studio",
+                      "Digital Business Card",
+                      "Campaign Generator",
+                      "Multi-location Analytics",
 
-          "AI Google Reviews",
-          "AI Review Replies",
-          "Reputation Shield",
-          "WhatsApp CRM",
-          "Lead Follow-ups",
-          "AI Marketing",
-          "AI Brand Studio",
-          "Digital Business Card",
-          "Campaign Generator",
-          "Multi-location Analytics",
-        ].map((feature, index) => (
-          <div
-            key={`${feature}-${index}`}
-            className="flex shrink-0 items-center gap-2.5 text-[9px] font-semibold text-slate-400 sm:text-[10px]"
-          >
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#50A2FF] shadow-[0_0_8px_rgba(80,162,255,0.7)]" />
+                      "AI Google Reviews",
+                      "AI Review Replies",
+                      "Reputation Shield",
+                      "WhatsApp CRM",
+                      "Lead Follow-ups",
+                      "AI Marketing",
+                      "AI Brand Studio",
+                      "Digital Business Card",
+                      "Campaign Generator",
+                      "Multi-location Analytics",
+                    ].map((feature, index) => (
+                      <div
+                        key={`${feature}-${index}`}
+                        className="flex shrink-0 items-center gap-2.5 text-[9px] font-semibold text-slate-400 sm:text-[10px]"
+                      >
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#50A2FF] shadow-[0_0_8px_rgba(80,162,255,0.7)]" />
 
-            {feature}
-          </div>
-        ))}
-      </motion.div>
-    </div>
-  </motion.div>
+                        {feature}
+                      </div>
+                    ))}
+                  </motion.div>
+                </div>
+              </motion.div>
 
-{/* Honest Social Proof */}
-  <motion.div
-    variants={item}
-    className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:mt-9 sm:gap-x-6 lg:justify-start"
-  >
-    <div className="flex -space-x-2">
-      {[
-        {
-          i: "AG",
-          c: "bg-[#2563EB] text-white",
-          title: "Ambatgod",
-        },
-        {
-          i: "ST",
-          c: "bg-[#facc15] text-[#020617]",
-          title: "Saksham Tea",
-        },
-        {
-          i: "AT",
-          c: "bg-[#50A2FF] text-[#020617]",
-          title: "Anand Tailor",
-        },
-        {
-          i: "AN",
-          c: "bg-[#f87171] text-[#020617]",
-          title: "Adivasi Neelambari",
-        },
-        {
-          i: "+",
-          c: "bg-[#1e3a8a] text-[#94a3b8]",
-          title: "And more",
-        },
-      ].map((avatar, index) => (
-        <span
-          key={index}
-          title={avatar.title}
-          className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#020617] font-display text-[9px] font-bold sm:h-9 sm:w-9 sm:text-[10px] ${avatar.c} transition-transform hover:scale-110 cursor-default`}
-        >
-          {avatar.i}
-        </span>
-      ))}
-    </div>
+              {/* Honest Social Proof */}
+              <motion.div
+                variants={item}
+                className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:mt-9 sm:gap-x-6 lg:justify-start"
+              >
+                <div className="flex -space-x-2">
+                  {[
+                    {
+                      i: "AG",
+                      c: "bg-[#2563EB] text-white",
+                      title: "Ambatgod",
+                    },
+                    {
+                      i: "ST",
+                      c: "bg-[#facc15] text-[#020617]",
+                      title: "Saksham Tea",
+                    },
+                    {
+                      i: "AT",
+                      c: "bg-[#50A2FF] text-[#020617]",
+                      title: "Anand Tailor",
+                    },
+                    {
+                      i: "AN",
+                      c: "bg-[#f87171] text-[#020617]",
+                      title: "Adivasi Neelambari",
+                    },
+                    {
+                      i: "+",
+                      c: "bg-[#1e3a8a] text-[#94a3b8]",
+                      title: "And more",
+                    },
+                  ].map((avatar, index) => (
+                    <span
+                      key={index}
+                      title={avatar.title}
+                      className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#020617] font-display text-[9px] font-bold sm:h-9 sm:w-9 sm:text-[10px] ${avatar.c} transition-transform hover:scale-110 cursor-default`}
+                    >
+                      {avatar.i}
+                    </span>
+                  ))}
+                </div>
 
-    <div className="text-left">
-      {/* Kept your custom Stars component */}
-      <Stars
-        n={5}
-        className="h-3 w-3 text-[#facc15] sm:h-3.5 sm:w-3.5"
-      />
+                <div className="text-left">
+                  {/* Kept your custom Stars component */}
+                  <Stars
+                    n={5}
+                    className="h-3 w-3 text-[#facc15] sm:h-3.5 sm:w-3.5"
+                  />
 
-      <p className="mt-1 text-[10px] font-medium text-[#94a3b8] sm:text-[11px]">
-        <span className="font-semibold text-[#f1f5f9]">
-          Trusted 
-        </span>{" "}
-        by real businesses
-      </p>
-    </div>
-  </motion.div>
-</motion.div>
+                  <p className="mt-1 text-[10px] font-medium text-[#94a3b8] sm:text-[11px]">
+                    <span className="font-semibold text-[#f1f5f9]">
+                      Trusted
+                    </span>{" "}
+                    by real businesses
+                  </p>
+                </div>
+              </motion.div>
+            </motion.div>
 
-    {/* =====================================================
+            {/* =====================================================
         RIGHT — AGENT CONSOLE
     ====================================================== */}
-    <div className="relative mt-2 w-full lg:mt-0">
-      <AgentConsole />
+            <div className="relative mt-2 w-full lg:mt-0">
+              <AgentConsole />
 
-      {/* Desktop floating badge */}
-      <div className="pointer-events-none absolute -left-5 top-8 z-30 hidden lg:block">
-        <div className="animate-floaty flex items-center gap-2 rounded-xl border border-white/10 bg-[#06152a]/95 px-3.5 py-2.5 shadow-[0_18px_44px_-12px_rgba(0,0,0,0.65)] backdrop-blur">
-          <Star className="h-3.5 w-3.5 fill-current text-[#facc15]" />
+              {/* Desktop floating badge */}
+              <div className="pointer-events-none absolute -left-5 top-8 z-30 hidden lg:block">
+                <div className="animate-floaty flex items-center gap-2 rounded-xl border border-white/10 bg-[#06152a]/95 px-3.5 py-2.5 shadow-[0_18px_44px_-12px_rgba(0,0,0,0.65)] backdrop-blur">
+                  <Star className="h-3.5 w-3.5 fill-current text-[#facc15]" />
 
-          <span className="font-mono text-[9px] tracking-[0.12em] text-[#f1f5f9]/90">
-            Review replied · Google
-          </span>
+                  <span className="font-mono text-[9px] tracking-[0.12em] text-[#f1f5f9]/90">
+                    Review replied · Google
+                  </span>
+                </div>
+              </div>
+
+              {/* Desktop floating badge */}
+              <div className="pointer-events-none absolute -right-4 bottom-12 z-30 hidden lg:block">
+                <div className="animate-floaty-slow flex items-center gap-2 rounded-xl border border-white/10 bg-[#06152a]/95 px-3.5 py-2.5 shadow-[0_18px_44px_-12px_rgba(0,0,0,0.65)] backdrop-blur">
+                  <MessageCircle className="h-3.5 w-3.5 text-[#50A2FF]" />
+
+                  <span className="font-mono text-[9px] tracking-[0.12em] text-[#f1f5f9]/90">
+                    Lead captured · WhatsApp
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* Subtle lower pulse */}
+          <PulseLine />
+
+
         </div>
-      </div>
-
-      {/* Desktop floating badge */}
-      <div className="pointer-events-none absolute -right-4 bottom-12 z-30 hidden lg:block">
-        <div className="animate-floaty-slow flex items-center gap-2 rounded-xl border border-white/10 bg-[#06152a]/95 px-3.5 py-2.5 shadow-[0_18px_44px_-12px_rgba(0,0,0,0.65)] backdrop-blur">
-          <MessageCircle className="h-3.5 w-3.5 text-[#50A2FF]" />
-
-          <span className="font-mono text-[9px] tracking-[0.12em] text-[#f1f5f9]/90">
-            Lead captured · WhatsApp
-          </span>
-        </div>
-      </div>
-    </div>
-    
-  </div>
-
-  {/* Subtle lower pulse */}
-  <PulseLine />
-
-  
-</div>
 
       </section>
     </>
