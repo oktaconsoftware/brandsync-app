@@ -142,8 +142,9 @@ export default function RootLayout({ children }) {
         />
       </head>
 
-<body className="font-sans antialiased">
-  {children}
+      <body className="font-sans antialiased">
+        {children}
+
         <Script
           id="brandsync-structured-data"
           type="application/ld+json"

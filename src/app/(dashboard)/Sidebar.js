@@ -840,7 +840,7 @@ export default function Sidebar({
           MOBILE HEADER
       ====================================================== */}
 
-      <header className="brand-header sticky top-0 z-40 flex h-20 w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 shadow-sm backdrop-blur-xl md:hidden">
+      <header className="sticky top-0 z-40 flex h-20 w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 shadow-sm backdrop-blur-xl md:hidden">
         <Link
           href="/dashboard"
           className="flex min-w-0 items-center gap-3"

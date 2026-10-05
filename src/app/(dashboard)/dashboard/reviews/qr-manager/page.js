@@ -2065,7 +2065,7 @@ export default function StandeeStudioPage() {
 
   return (
     <main className="mx-auto w-full max-w-[1380px] overflow-x-hidden px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
-      <header className="brand-header mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <Link
             href="/dashboard/reviews"
