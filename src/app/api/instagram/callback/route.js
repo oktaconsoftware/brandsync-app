@@ -5,7 +5,7 @@ import { db } from "../../../../db";
 import {
   instagramAccounts,
   instagramPosts,
-} from "../../../../db/schema/instagram";
+} from "../../../../db/schema";
 
 import { eq } from "drizzle-orm";
 
