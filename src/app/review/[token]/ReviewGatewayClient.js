@@ -1326,7 +1326,7 @@ export default function ReviewGatewayClient({
             </h1>
 
             <p className="mt-1.5 text-xs font-normal text-slate-500 sm:text-sm">
-              How was your experience with us?
+              How was your experience with us ?
             </p>
           </div>
 
