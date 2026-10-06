@@ -1449,3 +1449,51 @@ export const digitalMenuOrderItems = pgTable(
     notes: text("notes"),
   }
 );
+
+
+export const instagramAccounts = pgTable("instagram_accounts", {
+  id: serial("id").primaryKey(),
+
+  // Connect this to your existing businesses table later
+  businessId: integer("business_id").notNull().unique(),
+
+  instagramUserId: varchar("instagram_user_id", { length: 100 }).notNull(),
+  username: varchar("username", { length: 255 }).notNull(),
+
+  name: varchar("name", { length: 255 }),
+  biography: text("biography"),
+  profilePictureUrl: text("profile_picture_url"),
+
+  followersCount: integer("followers_count"),
+  followingCount: integer("following_count"),
+  mediaCount: integer("media_count"),
+
+  accessToken: text("access_token").notNull(),
+  tokenExpiresAt: timestamp("token_expires_at"),
+
+  lastSyncedAt: timestamp("last_synced_at"),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const instagramPosts = pgTable("instagram_posts", {
+  id: serial("id").primaryKey(),
+
+  businessId: integer("business_id").notNull(),
+
+  instagramMediaId: varchar("instagram_media_id", {
+    length: 100,
+  }).notNull().unique(),
+
+  mediaType: varchar("media_type", { length: 50 }),
+  mediaUrl: text("media_url"),
+  thumbnailUrl: text("thumbnail_url"),
+
+  caption: text("caption"),
+  permalink: text("permalink"),
+
+  publishedAt: timestamp("published_at"),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
