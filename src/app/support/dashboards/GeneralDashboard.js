@@ -106,7 +106,7 @@ export default function GeneralDashboard({
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-16 md:pb-0">
-        <header className="bg-white border-b border-gray-200 px-6 md:px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm">
+        <header className="bg-white border-b border-gray-200 px-6 md:px-8 pt-[calc(1rem+var(--safe-area-top))] pb-4 flex items-center justify-between sticky top-0 z-10 shadow-sm">
           <div>
             <h2 className="text-lg md:text-xl font-bold text-gray-800 capitalize text-left">
               {activeTab === "overview" && "General Support Dashboard"}
@@ -238,7 +238,7 @@ export default function GeneralDashboard({
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 z-50 p-2 flex justify-around gap-1">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 z-50 p-2 pb-[calc(0.5rem+var(--safe-area-bottom))] flex justify-around gap-1">
         <button
           onClick={() => setActiveTab("overview")}
           className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[10px] font-semibold transition-colors ${

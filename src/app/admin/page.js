@@ -89,7 +89,7 @@ export default async function AdminDashboard({ searchParams }) {
 
       {/* ── LEFT SIDE PANEL NAVIGATION ── */}
       <aside className="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 h-screen transition-transform -translate-x-full peer-checked:translate-x-0 md:translate-x-0 md:sticky md:top-0 md:flex">
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between md:hidden">
+        <div className="pt-[calc(1rem+var(--safe-area-top))] px-4 pb-4 border-b border-slate-100 flex items-center justify-between md:hidden">
           <span className="font-bold text-slate-900 text-sm">Admin Navigation</span>
           <label htmlFor="mobile-menu-toggle" className="p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer">
             <X size={18} />
@@ -166,7 +166,9 @@ export default async function AdminDashboard({ searchParams }) {
                 icon={<Image size={18} />}
               />
         </nav>
-        <SignOutButton/>
+        <div className="pb-[var(--safe-area-bottom)]">
+            <SignOutButton />
+        </div>
       </aside>
 
       {/* ── MAIN CONTENT AREA ── */}

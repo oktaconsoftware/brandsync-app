@@ -770,7 +770,7 @@ useEffect(() => {
           LEFT: AUTH FORM
       ===================================================== */}
 
-      <div className="relative z-20 flex h-full w-full flex-col overflow-x-hidden overflow-y-auto border-r border-slate-200/60 bg-white shadow-[20px_0_60px_rgba(0,0,0,0.03)] lg:w-5/12">
+      <div className="relative z-20 flex h-full w-full flex-col overflow-x-hidden overflow-y-auto border-r border-slate-200/60 bg-white shadow-[20px_0_60px_rgba(0,0,0,0.03)] pt-[var(--safe-area-top)] lg:w-5/12">
 
         {/* ===================================================
             BACK BUTTON

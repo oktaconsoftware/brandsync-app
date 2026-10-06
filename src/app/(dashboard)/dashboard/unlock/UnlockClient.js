@@ -559,7 +559,7 @@ export default function UnlockClient({
   };
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] font-['Poppins',sans-serif] text-slate-700">
+    <main className="min-h-screen bg-[#f8fafc] pt-[calc(1rem+var(--safe-area-top))] font-['Poppins',sans-serif] text-slate-700">
       <div className="mx-auto w-full max-w-7xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
 
         {/* =====================================================

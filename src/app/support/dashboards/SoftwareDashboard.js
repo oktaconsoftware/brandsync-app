@@ -127,7 +127,7 @@ export default function SoftwareDashboard({
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-16 md:pb-0">
-        <header className="bg-white border-b border-indigo-50 px-6 md:px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm shadow-indigo-100/10">
+        <header className="bg-white border-b border-indigo-50 px-6 md:px-8 pt-[calc(1rem+var(--safe-area-top))] pb-4 flex items-center justify-between sticky top-0 z-10 shadow-sm shadow-indigo-100/10">
           <div>
             <h2 className="text-lg md:text-xl font-bold text-indigo-950 text-left">
               {activeTab === "overview" && "SaaS Issue Control Center"}
@@ -336,7 +336,7 @@ export default function SoftwareDashboard({
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-indigo-950/85 z-50 p-2 flex justify-around gap-1">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-indigo-950/85 z-50 p-2 pb-[calc(0.5rem+var(--safe-area-bottom))] flex justify-around gap-1">
         <button
           onClick={() => setActiveTab("overview")}
           className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition-all ${

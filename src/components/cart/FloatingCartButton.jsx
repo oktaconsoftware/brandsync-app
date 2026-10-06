@@ -14,7 +14,7 @@ export default function FloatingCartButton() {
     <button
       type="button"
       onClick={openCart}
-      className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 bg-[#3956BC] text-white rounded-full shadow-xl hover:shadow-2xl hover:bg-blue-700 hover:scale-105 active:scale-95 transition-all duration-300 group border-2 border-white/20"
+      className="fixed bottom-[calc(1.5rem+var(--safe-area-bottom))] right-6 z-40 flex items-center gap-2.5 px-4 py-3 bg-[#3956BC] text-white rounded-full shadow-xl hover:shadow-2xl hover:bg-blue-700 hover:scale-105 active:scale-95 transition-all duration-300 group border-2 border-white/20"
       aria-label="Open Cart"
     >
       <div className="relative">

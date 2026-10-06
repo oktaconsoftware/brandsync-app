@@ -61,7 +61,7 @@ export default function MarketingMobileNav({
       className="
         md:hidden
         fixed
-        bottom-3
+        bottom-[var(--safe-area-bottom)]
         left-3
         right-3
         z-50

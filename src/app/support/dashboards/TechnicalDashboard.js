@@ -110,7 +110,7 @@ export default function TechnicalDashboard({
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-20 md:pb-6">
-        <header className="bg-slate-900 border-b border-slate-800 px-6 md:px-8 py-4 flex items-center justify-between sticky top-0 z-10">
+        <header className="bg-slate-900 border-b border-slate-800 px-6 md:px-8 pt-[calc(1rem+var(--safe-area-top))] pb-4 flex items-center justify-between sticky top-0 z-10">
           <div>
             <h2 className="text-sm font-bold text-emerald-400 flex items-center gap-2 text-left">
               <span className="text-emerald-600">admin@root:~$</span>
@@ -217,7 +217,7 @@ export default function TechnicalDashboard({
                     </div>
                   </div>
                   <div className="bg-emerald-950/20 border border-emerald-900/30 p-2.5 rounded-lg text-[10px] text-emerald-400 mt-4 leading-normal">
-                    // All modifications to DB records are strictly controlled via transaction routes.
+                    {"// All modifications to DB records are strictly controlled via transaction routes."}
                   </div>
                 </div>
               </div>
@@ -279,7 +279,7 @@ export default function TechnicalDashboard({
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 z-50 p-2 flex justify-around gap-1 font-mono">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 z-50 p-2 pb-[calc(0.5rem+var(--safe-area-bottom))] flex justify-around gap-1 font-mono">
         <button
           onClick={() => setActiveTab("overview")}
           className={`flex-1 flex flex-col items-center justify-center py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider transition-all ${
