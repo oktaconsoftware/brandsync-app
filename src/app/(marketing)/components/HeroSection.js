@@ -1001,7 +1001,7 @@ export default function HeroSection({ user, marketer, business }) {
         </nav>
 
         {/* ================= HERO CONTENT ================= */}
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28 md:px-8 lg:pb-20 lg:pt-32">
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-12 pt-[calc(6rem+var(--safe-area-top))] sm:px-6 sm:pb-16 sm:pt-28 md:px-8 lg:pb-20 lg:pt-32">
           <div className="grid w-full items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 xl:gap-16">
 
             {/* =====================================================
