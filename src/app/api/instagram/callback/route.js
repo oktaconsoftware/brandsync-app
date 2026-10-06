@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 
-import { db } from "@/db";
+import { db } from "../../../../db";
 import {
   instagramAccounts,
   instagramPosts,
-} from "@/db/schema/instagram";
+} from "../../../../db/schema/instagram";
 
 import { eq } from "drizzle-orm";
 
