@@ -12,6 +12,8 @@
     "@auth/drizzle-adapter": "^1.11.1",
     "@aws-sdk/client-s3": "^3.1123.0",
     "@aws-sdk/s3-request-presigner": "^3.1112.0",
+    "@capacitor/cli": "^7.6.9",
+    "@capacitor/status-bar": "^7.0.6",
     "@google/genai": "^2.18.0",
     "@google/generative-ai": "^0.24.1",
     "bcryptjs": "^3.0.3",

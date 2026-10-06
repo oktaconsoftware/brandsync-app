@@ -840,7 +840,7 @@ export default function Sidebar({
           MOBILE HEADER
       ====================================================== */}
 
-      <header className="sticky top-0 z-40 flex h-20 w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 shadow-sm backdrop-blur-xl md:hidden">
+      <header className="sticky top-0 z-40 flex min-h-[calc(5rem+var(--safe-area-top))] w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 pt-[var(--safe-area-top)] shadow-sm backdrop-blur-xl md:hidden">
         <Link
           href="/dashboard"
           className="flex min-w-0 items-center gap-3"
@@ -1010,7 +1010,7 @@ export default function Sidebar({
             BRANDING
         ================================================== */}
 
-        <div className="relative flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div className="relative flex shrink-0 items-center justify-between border-b border-slate-100 px-5 pt-[calc(1rem+var(--safe-area-top))] pb-4 md:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-full w-46 shrink-0 items-center justify-center overflow-hidden">
               <img
@@ -1040,7 +1040,7 @@ export default function Sidebar({
             NAVIGATION
         ================================================== */}
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4 pt-5">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-[var(--safe-area-bottom)] pt-5">
           {/* ------------------------------------------------
               CORE
           ------------------------------------------------ */}
@@ -1267,7 +1267,7 @@ export default function Sidebar({
             FOOTER
         ==================================================== */}
 
-        <div className="shrink-0 border-t border-slate-100 bg-white p-3 pb-5">
+        <div className="shrink-0 border-t border-slate-100 bg-white p-3 pb-[calc(1.25rem+var(--safe-area-bottom))] md:pb-5">
           <SidebarLink
             href="/dashboard/settings"
             icon={
