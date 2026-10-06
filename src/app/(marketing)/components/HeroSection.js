@@ -916,7 +916,7 @@ export default function HeroSection({ user, marketer, business }) {
   return (
     <>
       <InjectStyles />
-      <section className="safe-area-inset-top relative flex min-h-screen flex-col overflow-hidden bg-[#020617] selection:bg-[#50A2FF]/30 selection:text-white">
+      <section className="relative flex min-h-screen flex-col overflow-hidden bg-[#020617] selection:bg-[#50A2FF]/30 selection:text-white">
 
         {/* layered ambience */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px]" aria-hidden />
@@ -931,7 +931,7 @@ export default function HeroSection({ user, marketer, business }) {
 
         {/* ================= NAVBAR ================= */}
         <nav className="absolute inset-x-0 top-0 z-50">
-          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-8">
+          <div className="mx-auto w-full max-w-7xl px-4 pt-[var(--safe-area-top)] sm:px-6 md:px-8">
             <div className="flex min-h-[76px] items-center justify-between gap-3 sm:min-h-[82px]">
 
               {/* =====================================================
