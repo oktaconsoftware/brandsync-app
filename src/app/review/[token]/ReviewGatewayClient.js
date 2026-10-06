@@ -1270,10 +1270,9 @@ export default function ReviewGatewayClient({
 
   return (
     <div
-      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-slate-50 px-3 py-4 font-sans sm:px-4 sm:py-6"
+      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-slate-50 px-3 pt-[calc(1rem+var(--safe-area-top))] pb-[calc(1rem+var(--safe-area-bottom)] font-sans sm:px-4 sm:py-6"
       style={{
-        WebkitTapHighlightColor:
-          "transparent",
+        WebkitTapHighlightColor: "transparent",
       }}
     >
       {/* ===================================================
@@ -1281,8 +1280,6 @@ export default function ReviewGatewayClient({
       =================================================== */}
 
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-100/40 via-transparent to-transparent" />
-
-     
 
       <div className="pointer-events-none absolute -bottom-28 -left-28 h-72 w-72 rounded-full bg-blue-300/20 blur-[90px] sm:-bottom-32 sm:-left-32 sm:h-96 sm:w-96" />
 
@@ -1292,41 +1289,36 @@ export default function ReviewGatewayClient({
 
       <div className="relative z-10 flex w-full max-w-[520px] flex-col items-center">
         <div className="flex w-full flex-col overflow-hidden">
-
           {/* =================================================
               HEADER
           ================================================= */}
 
           <div
             className={`px-2 text-center transition-all duration-500 sm:px-5 ${
-              rating === 0
-                ? "pt-1 pb-2"
-                : "pt-2 pb-1"
+              rating === 0 ? "pt-1 pb-2" : "pt-2 pb-1"
             }`}
           >
             <div
               className={`flex justify-center transition-all duration-500 ${
-                rating === 0
-                  ? "mb-4 sm:mb-6"
-                  : "mb-2 sm:mb-3"
+                rating === 0 ? "mb-4 sm:mb-6" : "mb-2 sm:mb-3"
               }`}
             >
-     {businessLogoUrl ? (
-  <img
-    src={businessLogoUrl}
-    alt={shopName || "Business"}
-    className="mx-auto h-14 w-auto max-w-[180px] object-contain sm:h-14"
-    onError={(e) => {
-      e.currentTarget.style.display = "none";
-    }}
-  />
-) : (
-  <img
-    src="/whitebglogo.png"
-    alt="BrandSync"
-    className="mx-auto h-8 w-auto object-contain"
-  />
-)}
+              {businessLogoUrl ? (
+                <img
+                  src={businessLogoUrl}
+                  alt={shopName || "Business"}
+                  className="mx-auto h-14 w-auto max-w-[180px] object-contain sm:h-14"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              ) : (
+                <img
+                  src="/whitebglogo.png"
+                  alt="BrandSync"
+                  className="mx-auto h-8 w-auto object-contain"
+                />
+              )}
             </div>
 
             <h1 className="mx-auto max-w-[90%] pt-3 break-words text-xl font-semibold leading-tight text-slate-900 sm:text-2xl">
@@ -1344,67 +1336,38 @@ export default function ReviewGatewayClient({
 
           <div
             className={`px-1 transition-all duration-500 sm:px-5 ${
-              rating === 0
-                ? "pt-5 sm:pt-6"
-                : "pt-3"
+              rating === 0 ? "pt-5 sm:pt-6" : "pt-3"
             }`}
           >
             <div className="flex items-center justify-center gap-1 sm:gap-2">
-              {[1, 2, 3, 4, 5].map(
-                (star) => {
-                  const isActive =
-                    star <=
-                    (hoveredStar ||
-                      rating);
+              {[1, 2, 3, 4, 5].map((star) => {
+                const isActive = star <= (hoveredStar || rating);
 
-                  return (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() =>
-                        handleRating(
-                          star
-                        )
-                      }
-                      onMouseEnter={() =>
-                        setHoveredStar(
-                          star
-                        )
-                      }
-                      onMouseLeave={() =>
-                        setHoveredStar(
-                          0
-                        )
-                      }
-                      className="group relative flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full transition-all duration-200 active:scale-90 sm:min-h-[54px] sm:min-w-[54px]"
-                      aria-label={`${star} star rating`}
+                return (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => handleRating(star)}
+                    onMouseEnter={() => setHoveredStar(star)}
+                    onMouseLeave={() => setHoveredStar(0)}
+                    className="group relative flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full transition-all duration-200 active:scale-90 sm:min-h-[54px] sm:min-w-[54px]"
+                    aria-label={`${star} star rating`}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className={`h-10 w-10 transition-transform duration-200 sm:h-12 sm:w-12 ${
+                        isActive ? "scale-110" : ""
+                      }`}
+                      fill={isActive ? "#FBBF24" : "transparent"}
+                      stroke={isActive ? "#F59E0B" : "#94A3B8"}
+                      strokeWidth="1.5"
+                      strokeLinejoin="round"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        className={`h-10 w-10 transition-transform duration-200 sm:h-12 sm:w-12 ${
-                          isActive
-                            ? "scale-110"
-                            : ""
-                        }`}
-                        fill={
-                          isActive
-                            ? "#FBBF24"
-                            : "transparent"
-                        }
-                        stroke={
-                          isActive
-                            ? "#F59E0B"
-                            : "#94A3B8"
-                        }
-                        strokeWidth="1.5"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M12 2.8l2.76 5.59 6.17.9-4.46 4.35 1.05 6.14L12 16.88 6.48 19.78l1.05-6.14L3.07 9.29l6.17-.9L12 2.8z" />
-                      </svg>
-                    </button>
-                  );
-                }
-              )}
+                      <path d="M12 2.8l2.76 5.59 6.17.9-4.46 4.35 1.05 6.14L12 16.88 6.48 19.78l1.05-6.14L3.07 9.29l6.17-.9L12 2.8z" />
+                    </svg>
+                  </button>
+                );
+              })}
             </div>
 
             <div
@@ -1434,7 +1397,6 @@ export default function ReviewGatewayClient({
 
           {rating >= 3 && (
             <div className="flex max-h-[58dvh] flex-col gap-3 overflow-y-auto px-1 py-3 [scrollbar-width:none] sm:max-h-none sm:gap-4 sm:px-5 sm:py-4">
-              
               {/* =================================================
                   AI REVIEW
               ================================================= */}
@@ -1454,13 +1416,12 @@ export default function ReviewGatewayClient({
                     </p>
                   </div>
 
-                  {generatedOnce &&
-                    !isGeneratingReview && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-blue-200 bg-blue-100/50 px-2 py-1 text-[9px] font-medium text-blue-700 sm:text-[10px]">
-                        <Sparkles size={9} />
-                        AI Generated
-                      </span>
-                    )}
+                  {generatedOnce && !isGeneratingReview && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-blue-200 bg-blue-100/50 px-2 py-1 text-[9px] font-medium text-blue-700 sm:text-[10px]">
+                      <Sparkles size={9} />
+                      AI Generated
+                    </span>
+                  )}
                 </div>
 
                 {isGeneratingReview ? (
@@ -1485,8 +1446,7 @@ export default function ReviewGatewayClient({
                         <div
                           className="mx-auto h-2 w-5/6 animate-pulse rounded-full bg-slate-200/60"
                           style={{
-                            animationDelay:
-                              "150ms",
+                            animationDelay: "150ms",
                           }}
                         />
                       </div>
@@ -1495,28 +1455,23 @@ export default function ReviewGatewayClient({
                 ) : (
                   <textarea
                     value={reviewText}
-                    onChange={(e) =>
-                      setReviewText(
-                        e.target.value
-                      )
-                    }
+                    onChange={(e) => setReviewText(e.target.value)}
                     placeholder="Your beautifully written review will appear here..."
                     className="h-[145px] w-full resize-none rounded-2xl border border-slate-200 bg-white/70 px-3.5 py-3 text-sm leading-relaxed text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-100/50 sm:h-[140px] sm:px-4"
                   />
                 )}
 
-                {!isGeneratingReview &&
-                  reviewText && (
-                    <div className="mt-1.5 flex items-center justify-between gap-2 px-1">
-                      <p className="text-[9px] font-normal text-slate-500 sm:text-[11px]">
-                        Feel free to edit before continuing.
-                      </p>
+                {!isGeneratingReview && reviewText && (
+                  <div className="mt-1.5 flex items-center justify-between gap-2 px-1">
+                    <p className="text-[9px] font-normal text-slate-500 sm:text-[11px]">
+                      Feel free to edit before continuing.
+                    </p>
 
-                      <span className="shrink-0 rounded-full bg-slate-200/50 px-2 py-0.5 text-[9px] font-medium text-slate-500 sm:text-[10px]">
-                        {reviewText.length} chars
-                      </span>
-                    </div>
-                  )}
+                    <span className="shrink-0 rounded-full bg-slate-200/50 px-2 py-0.5 text-[9px] font-medium text-slate-500 sm:text-[10px]">
+                      {reviewText.length} chars
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* =================================================
@@ -1525,62 +1480,40 @@ export default function ReviewGatewayClient({
 
               <button
                 type="button"
-                onClick={
-                  copyAndGoToGoogle
-                }
+                onClick={copyAndGoToGoogle}
                 disabled={
-                  publicSubmitting ||
-                  isGeneratingReview ||
-                  !reviewText.trim()
+                  publicSubmitting || isGeneratingReview || !reviewText.trim()
                 }
                 style={
-                  !copied &&
-                  !isGeneratingReview &&
-                  reviewText.trim()
+                  !copied && !isGeneratingReview && reviewText.trim()
                     ? {
-                        backgroundColor:
-                          accent,
+                        backgroundColor: accent,
                       }
                     : undefined
                 }
                 className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-semibold text-white transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed sm:min-h-[54px] ${
-                  isGeneratingReview ||
-                  !reviewText.trim()
+                  isGeneratingReview || !reviewText.trim()
                     ? "bg-slate-200 text-slate-500"
                     : copied
                       ? "bg-emerald-500"
                       : "hover:-translate-y-0.5"
                 }`}
               >
-                {publicSubmitting &&
-                !copied ? (
+                {publicSubmitting && !copied ? (
                   <>
-                    <RefreshCw
-                      size={16}
-                      className="animate-spin"
-                    />
+                    <RefreshCw size={16} className="animate-spin" />
                     Preparing Google...
                   </>
                 ) : copied ? (
                   <>
-                    <CheckCircle2
-                      size={16}
-                    />
-                    <span>
-                      Copied! Opening Google...
-                    </span>
-                    <ArrowRight
-                      size={16}
-                    />
+                    <CheckCircle2 size={16} />
+                    <span>Copied! Opening Google...</span>
+                    <ArrowRight size={16} />
                   </>
                 ) : (
                   <>
-                    <span>
-                      Post to Google
-                    </span>
-                    <ArrowRight
-                      size={16}
-                    />
+                    <span>Post to Google</span>
+                    <ArrowRight size={16} />
                   </>
                 )}
               </button>
@@ -1596,7 +1529,9 @@ export default function ReviewGatewayClient({
                 />
 
                 <p className="text-[9px] leading-relaxed text-slate-600 sm:text-[10px]">
-                  Your text has been securely saved. We will copy it to your clipboard and seamlessly redirect you to the Google Review page.
+                  Your text has been securely saved. We will copy it to your
+                  clipboard and seamlessly redirect you to the Google Review
+                  page.
                 </p>
               </div>
             </div>
@@ -1606,160 +1541,122 @@ export default function ReviewGatewayClient({
               1-2 STARS
           ================================================= */}
 
-          {rating > 0 &&
-            rating <= 2 && (
-              <div className="flex max-h-[58dvh] flex-col gap-3 overflow-y-auto px-1 py-3 [scrollbar-width:none] sm:max-h-none sm:gap-4 sm:px-5 sm:py-4">
+          {rating > 0 && rating <= 2 && (
+            <div className="flex max-h-[58dvh] flex-col gap-3 overflow-y-auto px-1 py-3 [scrollbar-width:none] sm:max-h-none sm:gap-4 sm:px-5 sm:py-4">
+              {submittedPrivate ? (
+                <div className="py-3 text-center sm:py-4">
+                  <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full border border-emerald-200 bg-emerald-100/50 text-emerald-600">
+                    <CheckCircle2 size={24} />
+                  </div>
 
-                {submittedPrivate ? (
-                  <div className="py-3 text-center sm:py-4">
-                    <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full border border-emerald-200 bg-emerald-100/50 text-emerald-600">
-                      <CheckCircle2
-                        size={24}
-                      />
+                  <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
+                    Thank You
+                  </h2>
+
+                  <p className="mx-auto mt-1 max-w-[360px] text-xs leading-relaxed text-slate-500 sm:text-sm">
+                    Your feedback has been sent directly to our management team.
+                    We appreciate you helping us improve.
+                  </p>
+
+                  {customerPhone.trim() && (
+                    <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] text-emerald-700 sm:text-xs">
+                      <MessageSquare size={12} />
+                      Expect a WhatsApp reply within 24h
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {/* INTRO */}
+
+                  <div className="mb-1 text-center">
+                    <div className="mx-auto mb-2.5 grid h-11 w-11 place-items-center rounded-full border border-rose-200 bg-rose-100/50 text-rose-500">
+                      <AlertCircle size={21} />
                     </div>
 
-                    <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
-                      Thank You
+                    <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
+                      We're sorry to hear that.
                     </h2>
 
-                    <p className="mx-auto mt-1 max-w-[360px] text-xs leading-relaxed text-slate-500 sm:text-sm">
-                      Your feedback has been sent directly to our management team. We appreciate you helping us improve.
+                    <p className="mx-auto mt-1 max-w-[350px] text-[11px] leading-relaxed text-slate-500 sm:text-xs">
+                      Please let management know what went wrong so we can fix
+                      it.
                     </p>
-
-                    {customerPhone.trim() && (
-                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] text-emerald-700 sm:text-xs">
-                        <MessageSquare
-                          size={12}
-                        />
-                        Expect a WhatsApp reply within 24h
-                      </div>
-                    )}
                   </div>
-                ) : (
-                  <>
-                    {/* INTRO */}
 
-                    <div className="mb-1 text-center">
-                      <div className="mx-auto mb-2.5 grid h-11 w-11 place-items-center rounded-full border border-rose-200 bg-rose-100/50 text-rose-500">
-                        <AlertCircle
-                          size={21}
-                        />
-                      </div>
+                  {/* PRIVATE TAGS */}
 
-                      <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
-                        We're sorry to hear that.
-                      </h2>
+                  <div className="flex flex-wrap justify-center gap-1.5">
+                    {negativeTags.map((tag) => {
+                      const isSelected = privateTags.includes(tag);
 
-                      <p className="mx-auto mt-1 max-w-[350px] text-[11px] leading-relaxed text-slate-500 sm:text-xs">
-                        Please let management know what went wrong so we can fix it.
-                      </p>
-                    </div>
+                      return (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => togglePrivateTag(tag)}
+                          className={`min-h-[36px] rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all duration-200 active:scale-[0.97] sm:text-xs ${
+                            isSelected
+                              ? "border-rose-500 bg-rose-500 text-white"
+                              : "border-slate-200 bg-white/70 text-slate-600 hover:bg-slate-100/50"
+                          }`}
+                        >
+                          {isSelected && (
+                            <span className="mr-1 inline-block">✓</span>
+                          )}
+                          {tag}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                    {/* PRIVATE TAGS */}
+                  {/* PRIVATE MESSAGE */}
 
-                    <div className="flex flex-wrap justify-center gap-1.5">
-                      {negativeTags.map(
-                        (tag) => {
-                          const isSelected =
-                            privateTags.includes(
-                              tag
-                            );
+                  <textarea
+                    value={privateFeedback}
+                    onChange={(e) => setPrivateFeedback(e.target.value)}
+                    placeholder="Please tell us exactly what happened..."
+                    className="h-[105px] w-full resize-none rounded-2xl border border-slate-200 bg-white/70 px-3.5 py-3 text-sm leading-relaxed outline-none transition-all placeholder:text-slate-400 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-100/50 sm:h-[100px] sm:px-4"
+                  />
 
-                          return (
-                            <button
-                              key={tag}
-                              type="button"
-                              onClick={() =>
-                                togglePrivateTag(
-                                  tag
-                                )
-                              }
-                              className={`min-h-[36px] rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all duration-200 active:scale-[0.97] sm:text-xs ${
-                                isSelected
-                                  ? "border-rose-500 bg-rose-500 text-white"
-                                  : "border-slate-200 bg-white/70 text-slate-600 hover:bg-slate-100/50"
-                              }`}
-                            >
-                              {isSelected && (
-                                <span className="mr-1 inline-block">
-                                  ✓
-                                </span>
-                              )}
-                              {tag}
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
+                  {/* PHONE */}
 
-                    {/* PRIVATE MESSAGE */}
+                  <input
+                    type="tel"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    inputMode="tel"
+                    placeholder="Your WhatsApp number (optional)"
+                    className="min-h-[48px] w-full rounded-2xl border border-slate-200 bg-white/70 px-3.5 text-sm outline-none transition-all placeholder:text-slate-400 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-100/50 sm:px-4"
+                  />
 
-                    <textarea
-                      value={
-                        privateFeedback
-                      }
-                      onChange={(e) =>
-                        setPrivateFeedback(
-                          e.target.value
-                        )
-                      }
-                      placeholder="Please tell us exactly what happened..."
-                      className="h-[105px] w-full resize-none rounded-2xl border border-slate-200 bg-white/70 px-3.5 py-3 text-sm leading-relaxed outline-none transition-all placeholder:text-slate-400 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-100/50 sm:h-[100px] sm:px-4"
-                    />
+                  {/* SEND */}
 
-                    {/* PHONE */}
-
-                    <input
-                      type="tel"
-                      value={
-                        customerPhone
-                      }
-                      onChange={(e) =>
-                        setCustomerPhone(
-                          e.target.value
-                        )
-                      }
-                      inputMode="tel"
-                      placeholder="Your WhatsApp number (optional)"
-                      className="min-h-[48px] w-full rounded-2xl border border-slate-200 bg-white/70 px-3.5 text-sm outline-none transition-all placeholder:text-slate-400 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-100/50 sm:px-4"
-                    />
-
-                    {/* SEND */}
-
-                    <button
-                      type="button"
-                      onClick={
-                        submitPrivateFeedback
-                      }
-                      disabled={
-                        isProcessing ||
-                        (!privateFeedback.trim() &&
-                          privateTags.length ===
-                            0)
-                      }
-                      className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3.5 text-sm font-semibold text-white transition-all hover:bg-slate-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isProcessing ? (
-                        <>
-                          <RefreshCw
-                            size={16}
-                            className="animate-spin"
-                          />
-                          Sending securely...
-                        </>
-                      ) : (
-                        <>
-                          Send Feedback to Management
-                          <Send
-                            size={16}
-                          />
-                        </>
-                      )}
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
+                  <button
+                    type="button"
+                    onClick={submitPrivateFeedback}
+                    disabled={
+                      isProcessing ||
+                      (!privateFeedback.trim() && privateTags.length === 0)
+                    }
+                    className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3.5 text-sm font-semibold text-white transition-all hover:bg-slate-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isProcessing ? (
+                      <>
+                        <RefreshCw size={16} className="animate-spin" />
+                        Sending securely...
+                      </>
+                    ) : (
+                      <>
+                        Send Feedback to Management
+                        <Send size={16} />
+                      </>
+                    )}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         {/* ===================================================
@@ -1768,28 +1665,25 @@ export default function ReviewGatewayClient({
 
         <div
           className={`w-full px-2 text-center transition-all duration-500 sm:px-0 ${
-            rating === 0
-              ? "mt-5 sm:mt-8"
-              : "mt-2"
+            rating === 0 ? "mt-5 sm:mt-8" : "mt-2"
           }`}
         >
-         
-<a
-  href="https://brandsync.oktacon.com/?utm_source=review_gateway"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="inline-flex items-center justify-center gap-1.5"
->
-  <span className="text-[10px] font-normal text-slate-400">
-    Powered by
-  </span>
+          <a
+            href="https://brandsync.oktacon.com/?utm_source=review_gateway"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5"
+          >
+            <span className="text-[10px] font-normal text-slate-400">
+              Powered by
+            </span>
 
-  <img
-    src="/whitebglogo.png"
-    alt="BrandSync"
-    className="h-4 w-auto object-contain"
-  />
-</a>
+            <img
+              src="/whitebglogo.png"
+              alt="BrandSync"
+              className="h-4 w-auto object-contain"
+            />
+          </a>
           {sourceTag && (
             <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-slate-200/50 px-2 py-0.5 text-[9px] text-slate-400">
               <MapPin size={9} />

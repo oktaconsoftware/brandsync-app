@@ -74,7 +74,7 @@ export default function CartDrawer() {
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
         <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300">
           {/* Header */}
-          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+          <div className="px-6 pt-[calc(1rem+var(--safe-area-top))] pb-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#3956BC] flex items-center justify-center font-bold">
                 <ShoppingBag className="w-4 h-4" />
@@ -307,7 +307,7 @@ export default function CartDrawer() {
 
           {/* Footer / Order Checkout Button */}
           {items.length > 0 && (
-            <div className="p-6 border-t border-slate-100 bg-slate-50/80 space-y-3.5">
+            <div className="p-6 pb-[calc(1.5rem+var(--safe-area-bottom))] border-t border-slate-100 bg-slate-50/80 space-y-3.5">
               <div className="space-y-1.5 text-xs text-slate-600">
                 <div className="flex justify-between items-center">
                   <span>Subtotal</span>

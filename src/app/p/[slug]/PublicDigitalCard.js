@@ -147,7 +147,7 @@ export default function PublicDigitalCard(props) {
     <div className="min-h-screen" style={{ background: bg, color: text, fontFamily: font }}>
 
       {/* ── TOP NAVBAR (desktop + tablet) ─────────────────────────────── */}
-      <nav className="sticky top-0 z-50 backdrop-blur-2xl border-b shadow-sm" style={{ backgroundColor: T.navBg + "f0", borderColor: p + "12" }}>
+      <nav className="sticky top-0 z-50 backdrop-blur-2xl border-b shadow-sm pt-[var(--safe-area-top)]" style={{ backgroundColor: T.navBg + "f0", borderColor: p + "12" }}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
           {/* Brand */}
           <div className="flex items-center shrink-0" onClick={() => setActiveTab("home")} style={{ cursor: "pointer" }}>
@@ -538,7 +538,7 @@ export default function PublicDigitalCard(props) {
       </div>
 
       {/* ── BOTTOM NAV (mobile) ──────────────────────────────────────── */}
-      <nav className="fixed bottom-0 inset-x-0 z-50 sm:hidden backdrop-blur-xl border-t" style={{ backgroundColor: T.navBg + "f7", borderColor: p + "30" }}>
+      <nav className="fixed bottom-0 inset-x-0 z-50 sm:hidden backdrop-blur-xl border-t pb-[var(--safe-area-bottom)]" style={{ backgroundColor: T.navBg + "f7", borderColor: p + "30" }}>
         <div className="grid grid-cols-5 h-14">
           {navItems.map((n) => {
             const Icon = n.icon;

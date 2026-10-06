@@ -600,7 +600,7 @@ export default function PublicMenuClient({
           TOP BAR
       ====================================================== */}
 
-      <header className="sticky top-0 z-30 w-full border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 w-full border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl pt-[var(--safe-area-top)]">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-3 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             {logoUrl ? (

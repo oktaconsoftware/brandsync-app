@@ -109,7 +109,7 @@ export default function UpgradePage() {
   const cycles = ["Monthly", "Quarterly", "Half-Yearly", "Yearly"];
 
   return (
-    <div className="h-[100dvh] w-full bg-[#F8FAFC] flex flex-col justify-center items-center px-4 font-['Poppins'] selection:bg-[#3956BC] selection:text-white relative overflow-hidden">
+    <div className="min-h-[100dvh] w-full bg-[#F8FAFC] flex flex-col justify-center items-center px-4 pt-[calc(1.5rem+var(--safe-area-top))] pb-[calc(1.5rem+var(--safe-area-bottom))] font-['Poppins'] selection:bg-[#3956BC] selection:text-white relative overflow-y-auto">
       <Toaster />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-48 bg-[#3956BC]/5 blur-3xl rounded-full pointer-events-none" />
 

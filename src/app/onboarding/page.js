@@ -283,7 +283,7 @@ function OnboardingContent() {
         text-[#0f172a]
       "
     >
-      <main className="w-full">
+      <main className="w-full pt-[var(--safe-area-top)]">
         <div
           className="
             mx-auto
