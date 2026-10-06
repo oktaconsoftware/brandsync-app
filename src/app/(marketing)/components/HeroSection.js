@@ -1106,7 +1106,7 @@ export default function HeroSection({ user, marketer, business }) {
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#916522]" />
 
                   <p className="text-[9px] font-medium leading-5 text-[#FACC15] sm:text-[10px]">
-                    Start your BrandSync workspace and choose the plan that fits your business.
+                    Start your BrandSync workspace and choose the plan that fits your business
                   </p>
                 </div>
               </motion.div>
