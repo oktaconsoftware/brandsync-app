@@ -1234,7 +1234,7 @@ const handleProfilePictureChange = async (event) => {
     );
 
   return (
-    <div className="h-screen bg-gray-100 flex flex-col md:flex-row relative text-gray-700 antialiased font-normal overflow-hidden">
+   <div className="h-screen bg-gray-100 flex flex-col md:flex-row relative text-gray-700 antialiased font-normal overflow-hidden">
       <Toaster position="top-center" />
 
       <MarketingSidebar
@@ -1251,7 +1251,7 @@ const handleProfilePictureChange = async (event) => {
       />
 
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-24 md:pb-0">
-        <header className="bg-white border-b border-gray-200 px-4 md:px-8 py-3.5 md:py-4 flex items-center justify-between sticky top-0 z-30 shadow-xs shrink-0">
+        <header className="bg-white border-b border-gray-200 px-4 md:px-8 pt-[calc(0.875rem+var(--safe-area-top))] pb-3.5 md:py-4 flex items-center justify-between sticky top-0 z-30 shadow-xs shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="/apple-touch-icon.png"

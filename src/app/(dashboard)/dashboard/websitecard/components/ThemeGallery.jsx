@@ -10,7 +10,7 @@ import ThemeCard from "./ThemeCard";
  * ThemeGallery
  * Clean theme selection gallery:
  * 1. Category filter tabs + Search bar
- * 2. Exactly 6 theme cards per row on desktop (responsive: 2 on mobile, 3 on sm tablet, 4 on md tablet, 6 on desktop)
+ * 2. Responsive layout: Compact single horizontal row (swipeable) on mobile; grid on tablet/desktop (3 on sm, 4 on md, 6 on lg/xl)
  *
  * The Live Website Preview is rendered universally below the active editor by the parent WebsiteBuilder layout.
  */
@@ -71,7 +71,7 @@ export default function ThemeGallery({
         </div>
       </div>
 
-      {/* 2. THEME CARDS GRID: EXACTLY 6 COLUMNS ON DESKTOP */}
+      {/* 2. THEME CARDS: COMPACT HORIZONTAL ROW ON MOBILE, 6 COLUMNS ON DESKTOP */}
       {filteredThemes.length === 0 ? (
         <div className="p-10 text-center bg-white rounded-3xl border border-slate-200 space-y-2">
           <Palette size={32} className="text-slate-300 mx-auto" />
@@ -89,7 +89,7 @@ export default function ThemeGallery({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6 gap-3 sm:gap-4">
+        <div className="flex sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6 gap-2.5 sm:gap-4 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 pt-0.5 sm:pt-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {filteredThemes.map((themeItem) => (
             <ThemeCard
               key={themeItem.id}
