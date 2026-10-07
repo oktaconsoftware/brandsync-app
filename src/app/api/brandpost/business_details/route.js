@@ -7,7 +7,7 @@ import { auth } from "../../../../auth";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request) {
   try {
     /* ============================================================
        1. GET CURRENT BRANDSYNC USER
@@ -40,20 +40,10 @@ export async function GET() {
         websiteUrl: businesses.websiteUrl,
         brandColor: businesses.brandColor,
         emailAddress: businesses.emailAddress,
-
-        /*
-         * BUSINESS ADDRESS
-         * Source: businesses.shippingAddress
-         */
-        shippingAddress:
-          businesses.shippingAddress,
-
+        shippingAddress: businesses.shippingAddress,
         city: businesses.city,
-
         state: businesses.state,
-
-        shippingPincode:
-          businesses.shippingPincode,
+        shippingPincode: businesses.shippingPincode,
       })
       .from(businesses)
       .where(
@@ -72,8 +62,7 @@ export async function GET() {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Business profile not found.",
+          error: "Business profile not found.",
         },
         {
           status: 404,
@@ -82,7 +71,7 @@ export async function GET() {
     }
 
     /* ============================================================
-       4. BUILD COMPLETE BUSINESS ADDRESS
+       4. BUILD BUSINESS ADDRESS
        ============================================================ */
 
     const addressParts = [
@@ -102,7 +91,42 @@ export async function GET() {
       addressParts.join(", ");
 
     /* ============================================================
-       5. RETURN BRANDPOST BUSINESS DATA
+       5. RAW BUSINESS LOGO
+       ============================================================ */
+
+    const rawLogoUrl =
+      business.logoUrl
+        ? String(business.logoUrl).trim()
+        : "";
+
+    /* ============================================================
+       6. SAME-ORIGIN LOGO URL
+       
+       Instead of exposing the R2 URL directly to the browser,
+       route the logo through our Next.js API.
+
+       Browser:
+       /api/brandpost/business_logo?url=...
+
+       This avoids the R2 CORS problem during html-to-image export.
+       ============================================================ */
+
+    let logoUrl = rawLogoUrl;
+
+    if (
+      rawLogoUrl.startsWith("http://") ||
+      rawLogoUrl.startsWith("https://")
+    ) {
+      const origin =
+        new URL(request.url).origin;
+
+      logoUrl =
+        `${origin}/api/brandpost/business_logo?url=` +
+        encodeURIComponent(rawLogoUrl);
+    }
+
+    /* ============================================================
+       7. RETURN BRANDPOST BUSINESS DATA
        ============================================================ */
 
     return NextResponse.json(
@@ -113,15 +137,23 @@ export async function GET() {
           id: business.id,
 
           businessName:
-            business.businessName ||
-            "",
+            business.businessName || "",
 
-          logoUrl:
-            business.logoUrl || "",
+          /*
+           * IMPORTANT:
+           * This now returns the SAME-ORIGIN proxy URL
+           * instead of directly returning the R2 URL.
+           */
+          logoUrl,
+
+          /*
+           * Optional:
+           * Keep the original URL available if needed later.
+           */
+          originalLogoUrl: rawLogoUrl,
 
           businessPhone:
-            business.businessPhone ||
-            "",
+            business.businessPhone || "",
 
           websiteUrl:
             business.websiteUrl || "",
@@ -131,19 +163,11 @@ export async function GET() {
             "#3182ce",
 
           emailAddress:
-            business.emailAddress ||
-            "",
+            business.emailAddress || "",
 
-          /*
-           * ORIGINAL ADDRESS FIELD
-           */
           shippingAddress:
-            business.shippingAddress ||
-            "",
+            business.shippingAddress || "",
 
-          /*
-           * SEPARATE LOCATION FIELDS
-           */
           city:
             business.city || "",
 
@@ -151,12 +175,8 @@ export async function GET() {
             business.state || "",
 
           shippingPincode:
-            business.shippingPincode ||
-            "",
+            business.shippingPincode || "",
 
-          /*
-           * FINAL READY-TO-DISPLAY ADDRESS
-           */
           address:
             businessAddress,
         },

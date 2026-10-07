@@ -18,14 +18,7 @@ const bucket = requiredEnv("R2_BUCKET_NAME");
 
 let endpoint = requiredEnv("R2_ENDPOINT").trim().replace(/\/+$/, "");
 
-/*
-  Cloudflare's normal S3 endpoint is:
 
-  https://ACCOUNT_ID.r2.cloudflarestorage.com
-
-  You currently have the bucket name at the end of R2_ENDPOINT.
-  This removes it automatically so both formats work.
-*/
 const bucketSuffix = `/${bucket}`;
 
 if (endpoint.endsWith(bucketSuffix)) {
