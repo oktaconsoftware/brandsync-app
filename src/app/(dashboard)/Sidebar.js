@@ -1221,7 +1221,7 @@ export default function Sidebar({
               ENTERPRISE
           ================================================= */}
 
-          <div className="mx-3 my-4 border-t border-slate-100" />
+          {/* <div className="mx-3 my-4 border-t border-slate-100" />
 
           <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
             Enterprise
@@ -1261,7 +1261,7 @@ export default function Sidebar({
               closeSidebar
             }
           />
-        </nav>
+        </nav> */}
 
         {/* ====================================================
             FOOTER
