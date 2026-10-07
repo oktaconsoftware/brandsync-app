@@ -20,7 +20,7 @@ export default function DashboardLoading() {
         </p>
 
         <p className="mt-1 text-xs font-medium text-slate-400">
-          Preparing your BrandSync tools.
+          Preparing your BrandSync tools..
         </p>
       </div>
     </div>
