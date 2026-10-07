@@ -1156,13 +1156,6 @@ function Toast({
   );
 }
 
-/* ==========================================================================
-   TEMPLATE LIBRARY
-   ========================================================================== */
-
-/* ==========================================================================
-   TEMPLATE LIBRARY
-   ========================================================================== */
 
 function TemplateLibrary({
   templates,
@@ -1312,16 +1305,7 @@ function TemplateLibrary({
                 </div>
               </div>
 
-              {/* Count */}
-              <div className="hidden shrink-0 text-right sm:block">
-                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                  Library
-                </p>
-
-                <p className="mt-1 text-sm font-bold text-slate-900">
-                  {totalTemplates} designs
-                </p>
-              </div>
+           
             </div>
           </div>
         </div>
