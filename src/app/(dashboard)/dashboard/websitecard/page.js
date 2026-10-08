@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { Eye, Globe, Loader2, Save } from "lucide-react";
+import { Eye, Globe, Loader2, Save, Trash2 } from "lucide-react";
 
 import PublishSection from "./components/PublishSection";
 import WebsiteEditor, { ItemModal } from "./components/WebsiteEditor";
 import WebsitePreview from "./components/WebsitePreview";
+import DeleteWebsiteModal from "./components/DeleteWebsiteModal";
 import { deleteWebsiteImage, uploadWebsiteImage } from "./utils/imageCompressor";
 import { DEFAULT_MENU_ITEMS, getYouTubeVideoId } from "./themes/helpers";
 
@@ -14,6 +15,8 @@ export default function WebsiteCardDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [business, setBusiness] = useState(null);
   const [businessType, setBusinessType] = useState("Service Based");
   const [limits, setLimits] = useState({ products: 0, services: 20 });
@@ -21,6 +24,7 @@ export default function WebsiteCardDashboardPage() {
   // INITIAL LOAD PROTECTION FLAG FOR AUTO-SAVE
   const [isInitialLoaded, setIsInitialLoaded] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("idle"); // "idle" | "saving" | "saved" | "error"
+  const isDeletingRef = useRef(false);
 
   // SECTION STATES FOR REAL TIME PREVIEW
   const [theme, setTheme] = useState("modern");
@@ -30,6 +34,10 @@ export default function WebsiteCardDashboardPage() {
   const [headerData, setHeaderData] = useState({
     style: "style1",
     logo: "",
+    logoDisplayMode: "auto",
+    logoAspectRatio: null,
+    logoWidth: null,
+    logoHeight: null,
     businessName: "",
     showNavigation: true,
     ctaText: "Contact Us",
@@ -124,6 +132,10 @@ export default function WebsiteCardDashboardPage() {
         setHeaderData({
           style: c.headerData?.style || "style1",
           logo: c.headerData?.logo !== undefined ? (c.headerData?.logo || c.headerData?.logoUrl || "") : (b.logoUrl || ""),
+          logoDisplayMode: c.headerData?.logoDisplayMode || "auto",
+          logoAspectRatio: c.headerData?.logoAspectRatio || null,
+          logoWidth: c.headerData?.logoWidth || null,
+          logoHeight: c.headerData?.logoHeight || null,
           businessName: c.headerData?.businessName || b.businessName || "",
           showNavigation: c.headerData?.showNavigation !== false,
           ctaText: c.headerData?.ctaText || "Contact Us",
@@ -176,6 +188,10 @@ export default function WebsiteCardDashboardPage() {
         setHeaderData({
           style: "style1",
           logo: b.logoUrl || "",
+          logoDisplayMode: "auto",
+          logoAspectRatio: null,
+          logoWidth: null,
+          logoHeight: null,
           businessName: b.businessName || "",
           showNavigation: true,
           ctaText: "Contact Us",
@@ -233,14 +249,76 @@ export default function WebsiteCardDashboardPage() {
     loadData();
   }, [loadData]);
 
-  // DEBOUNCED AUTO-SAVE EFFECT (800ms DEBOUNCE WITH OVERLAP PREVENTION)
+  // RESET WEBSITE STATE TO PRISTINE BUSINESS DEFAULTS
+  const resetWebsiteState = useCallback((bizData = business) => {
+    const b = bizData || {};
+    const defaultAddress = [b.shippingAddress, b.city, b.state, b.shippingPincode].filter(Boolean).join(", ");
+
+    setStatus("draft");
+    setTheme("modern");
+    setShowLogo(true);
+    setHeaderData({
+      style: "style1",
+      logo: b.logoUrl || "",
+      logoDisplayMode: "auto",
+      logoAspectRatio: null,
+      logoWidth: null,
+      logoHeight: null,
+      businessName: b.businessName || "",
+      showNavigation: true,
+      ctaText: "Contact Us",
+      ctaLink: "",
+      menuItems: DEFAULT_MENU_ITEMS,
+    });
+    setHeroData({
+      style: "style1",
+      title: b.businessName || "Welcome to Our Business",
+      subtitle: "Quality Products & Services",
+      description: b.description || "",
+      image: b.logoUrl || "",
+      buttonText: "Get in Touch",
+      buttonLink: "",
+    });
+    setAboutData({
+      style: "style1",
+      title: b.businessName ? `About ${b.businessName}` : "About Us",
+      description: b.description || "",
+      imageUrl: b.logoUrl || "",
+    });
+    setInstagramData({
+      enabled: true,
+      username: "",
+      profileUrl: b.instagramUrl || "",
+    });
+    setPhotosData(b.logoUrl ? [{ id: "default-logo-1", url: b.logoUrl, alt: b.businessName || "Business Logo", sortOrder: 1 }] : []);
+    setVideosData([]);
+    setReviewsData({
+      enabled: true,
+      googleReviewUrl: b.googleReviewUrl || "",
+      googleMapsUrl: b.googleMapsUrl || "",
+    });
+    setFooterData({
+      description: b.description || "",
+      phone: b.businessPhone || "",
+      email: b.emailAddress || "",
+      address: defaultAddress || "",
+      instagram: b.instagramUrl || "",
+      facebook: b.facebookUrl || "",
+      linkedin: "",
+      youtube: "",
+    });
+    setItems([]);
+    setActiveSection("theme");
+  }, [business]);
+
+  // DEBOUNCED AUTO-SAVE EFFECT (800ms DEBOUNCE WITH OVERLAP & DELETE PREVENTION)
   useEffect(() => {
-    if (!isInitialLoaded) return;
+    if (!isInitialLoaded || isDeletingRef.current) return;
 
     setAutoSaveStatus("saving");
 
     const timer = setTimeout(async () => {
-      if (isSavingRef.current) return;
+      if (isSavingRef.current || isDeletingRef.current) return;
       isSavingRef.current = true;
 
       try {
@@ -296,6 +374,7 @@ export default function WebsiteCardDashboardPage() {
 
   // MANUAL SAVE DRAFT BUTTON HANDLER
   const handleSave = async (explicitStatus = status) => {
+    if (isDeletingRef.current) return;
     setSaving(true);
     setAutoSaveStatus("saving");
     try {
@@ -333,9 +412,9 @@ export default function WebsiteCardDashboardPage() {
     }
   };
 
-  // PUBLISH / UNPUBLISH TOGGLE HANDLER (SAVING LATEST PENDING CHANGES FIRST)
-  const handlePublishToggle = async () => {
-    const nextStatus = status === "published" ? "draft" : "published";
+  // PUBLISH HANDLER (SAVING LATEST PENDING CHANGES FIRST)
+  const handlePublish = async () => {
+    if (isDeletingRef.current) return;
     setPublishing(true);
     setAutoSaveStatus("saving");
     try {
@@ -350,7 +429,7 @@ export default function WebsiteCardDashboardPage() {
         videosData,
         reviewsData,
         footerData,
-        status: nextStatus,
+        status: "published",
       };
 
       const res = await fetch("/api/websitecard/publish", {
@@ -359,20 +438,49 @@ export default function WebsiteCardDashboardPage() {
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to update publish status");
+      if (!res.ok) throw new Error(data.error || "Failed to publish website");
 
-      setStatus(data.status);
+      setStatus(data.status || "published");
       setAutoSaveStatus("saved");
-      if (nextStatus === "published") {
-        toast.success("Website Published Successfully! 🚀");
-      } else {
-        toast.success("Website unpublished back to draft.");
-      }
+      toast.success("Website Published Successfully! 🚀");
     } catch (err) {
       setAutoSaveStatus("error");
-      toast.error(err.message || "Action failed");
+      toast.error(err.message || "Publish failed");
     } finally {
       setPublishing(false);
+    }
+  };
+
+  // PERMANENT DELETE WEBSITE HANDLER
+  const handleDeleteWebsite = async () => {
+    setDeleting(true);
+    isDeletingRef.current = true;
+    setIsInitialLoaded(false);
+    setAutoSaveStatus("idle");
+
+    try {
+      const res = await fetch("/api/websitecard", {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to delete website");
+      }
+
+      // Reset all editor section states back to pristine business defaults
+      resetWebsiteState();
+      setIsDeleteModalOpen(false);
+      toast.success("Website and all uploaded assets deleted permanently! 🗑️");
+    } catch (err) {
+      isDeletingRef.current = false;
+      throw err;
+    } finally {
+      setDeleting(false);
+      setTimeout(() => {
+        isDeletingRef.current = false;
+        setIsInitialLoaded(true);
+      }, 600);
     }
   };
 
@@ -513,7 +621,7 @@ export default function WebsiteCardDashboardPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-20 space-y-6">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 pb-20 space-y-4 sm:space-y-6">
       {/* MODAL FOR ITEM CREATION/EDITING */}
       {itemModal && (
         <ItemModal
@@ -524,21 +632,32 @@ export default function WebsiteCardDashboardPage() {
         />
       )}
 
-      {/* TOP DASHBOARD BANNER & PUBLISH CONTROL */}
+      {/* MODAL FOR PERMANENT WEBSITE DELETION */}
+      <DeleteWebsiteModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirmDelete={handleDeleteWebsite}
+        isDeleting={deleting}
+        businessName={business?.businessName}
+      />
+
+      {/* TOP DASHBOARD BANNER & PUBLISH / DELETE CONTROL */}
       <PublishSection
         business={business}
         status={status}
         publicUrl={publicUrl}
         saving={saving}
         publishing={publishing}
+        deleting={deleting}
         autoSaveStatus={autoSaveStatus}
         onSave={handleSave}
-        onPublishToggle={handlePublishToggle}
+        onPublish={handlePublish}
+        onDeleteClick={() => setIsDeleteModalOpen(true)}
         onCopyUrl={handleCopyUrl}
       />
 
       {/* GLOBAL VERTICAL WEBSITE BUILDER LAYOUT FOR ALL TABS */}
-      <div className="w-full space-y-8">
+      <div className="w-full space-y-6 sm:space-y-8">
         {/* CURRENT TAB EDITING CONTAINER */}
         <div className="w-full">
           <WebsiteEditor
@@ -634,26 +753,32 @@ export default function WebsiteCardDashboardPage() {
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => handleSave(status)}
-            disabled={saving}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1 shadow-xs disabled:opacity-50"
+            disabled={saving || publishing || deleting}
+            className="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1 shadow-xs disabled:opacity-50"
           >
             <Save size={12} /> Save
           </button>
+          {status !== "published" && (
+            <button
+              type="button"
+              onClick={handlePublish}
+              disabled={publishing || saving || deleting}
+              className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 bg-emerald-600 text-white"
+            >
+              <Globe size={12} /> Publish
+            </button>
+          )}
           <button
             type="button"
-            onClick={handlePublishToggle}
-            disabled={publishing}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 ${
-              status === "published"
-                ? "bg-amber-500 text-slate-950"
-                : "bg-emerald-600 text-white"
-            }`}
+            onClick={() => setIsDeleteModalOpen(true)}
+            disabled={deleting || saving || publishing}
+            className="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30"
           >
-            <Globe size={12} /> {status === "published" ? "Unpublish" : "Publish"}
+            <Trash2 size={12} /> Delete
           </button>
         </div>
       </div>

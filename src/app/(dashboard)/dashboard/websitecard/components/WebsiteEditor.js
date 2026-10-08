@@ -238,6 +238,42 @@ export function Toggle({ label, value, onChange }) {
   );
 }
 
+export function LogoDisplayModeSelector({ value = "auto", onChange }) {
+  const options = [
+    { id: "auto", label: "Auto" },
+    { id: "logo_only", label: "Logo Only" },
+    { id: "logo_and_name", label: "Logo + Business Name" },
+  ];
+
+  return (
+    <div>
+      <label className="block text-[10px] uppercase tracking-wider font-black text-slate-400 mb-1.5">
+        Logo Display Mode
+      </label>
+      <div className="grid grid-cols-3 gap-2">
+        {options.map((opt) => {
+          const isSelected = (value || "auto") === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => onChange(opt.id)}
+              className={`p-2 sm:py-2.5 sm:px-3 rounded-xl border text-center transition flex items-center justify-center min-h-[42px] ${
+                isSelected
+                  ? "border-[#3956BC] bg-blue-50/80 ring-2 ring-[#3956BC]/20 text-[#3956BC] font-bold shadow-2xs"
+                  : "border-slate-200 bg-white hover:border-slate-300 text-slate-600 font-medium"
+              }`}
+            >
+              <span className="text-[11px] sm:text-xs leading-tight">{opt.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+
 export function SingleImageUploader({ label, value, onChange, folder = "general" }) {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -252,8 +288,12 @@ export function SingleImageUploader({ label, value, onChange, folder = "general"
     setUploading(true);
     const toastId = toast.loading("Compressing & uploading image...");
     try {
-      const { url } = await uploadWebsiteImage(file, folder);
-      onChange(url);
+      const uploadRes = await uploadWebsiteImage(file, folder);
+      onChange(uploadRes.url, {
+        width: uploadRes.width,
+        height: uploadRes.height,
+        aspectRatio: uploadRes.aspectRatio,
+      });
       toast.success("Image uploaded (~50 KB WebP)! ✨", { id: toastId });
 
       if (oldUrl) {
@@ -276,7 +316,7 @@ export function SingleImageUploader({ label, value, onChange, folder = "general"
     const toastId = toast.loading("Deleting image from Cloudflare R2...");
     try {
       await deleteWebsiteImage(value);
-      onChange("");
+      onChange("", { width: null, height: null, aspectRatio: null });
       toast.success("Image permanently deleted from R2! 🗑️", { id: toastId });
     } catch (err) {
       toast.error(err.message || "Failed to delete image from R2", { id: toastId });
@@ -631,13 +671,25 @@ export default function WebsiteEditor({
           <SingleImageUploader
             label="Business Logo"
             value={headerData.logo}
-            onChange={(url) => setHeaderData((c) => ({ ...c, logo: url }))}
+            onChange={(url, meta) =>
+              setHeaderData((c) => ({
+                ...c,
+                logo: url,
+                logoAspectRatio: meta?.aspectRatio ?? c.logoAspectRatio,
+                logoWidth: meta?.width ?? c.logoWidth,
+                logoHeight: meta?.height ?? c.logoHeight,
+              }))
+            }
             folder="logo"
           />
           <Toggle
             label="Show Logo"
             value={showLogo}
             onChange={setShowLogo}
+          />
+          <LogoDisplayModeSelector
+            value={headerData.logoDisplayMode || "auto"}
+            onChange={(mode) => setHeaderData((c) => ({ ...c, logoDisplayMode: mode }))}
           />
           <Input
             label="Business Name in Header"
