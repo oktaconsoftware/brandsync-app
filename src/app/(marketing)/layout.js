@@ -1,14 +1,12 @@
-
-
 import Footer from "../components/common/Footer";
 import { Toaster } from "react-hot-toast";
-import { SessionProvider } from "next-auth/react"; // 1. Import this
-
+import { SessionProvider } from "next-auth/react";
 
 export default function MarketingLayout({ children }) {
   return (
-    <SessionProvider> {/* 2. Wrap everything in SessionProvider */}
+    <SessionProvider>
       {children}
+
       <Toaster
         position="top-right"
         toastOptions={{
@@ -21,14 +19,24 @@ export default function MarketingLayout({ children }) {
             boxShadow: "0 10px 30px rgba(15,23,42,.35)",
           },
           success: {
-            iconTheme: { primary: "#3957BB", secondary: "#ffffff" },
+            iconTheme: {
+              primary: "#3957BB",
+              secondary: "#ffffff",
+            },
           },
           error: {
-            iconTheme: { primary: "#ef4444", secondary: "#ffffff" },
+            iconTheme: {
+              primary: "#ef4444",
+              secondary: "#ffffff",
+            },
           },
         }}
       />
-      <Footer />
+
+      {/* Footer ONLY on desktop */}
+      <div className="hidden md:block">
+        <Footer />
+      </div>
     </SessionProvider>
   );
 }

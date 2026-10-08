@@ -776,12 +776,12 @@ useEffect(() => {
             BACK BUTTON
         =================================================== */}
 
-        <div className="absolute left-4 top-4 z-50 shrink-0 md:static md:px-10 md:pt-6 xl:px-14">
+        <div className="absolute pt-4 pl-2 left-4 top-4 z-50 shrink-0 md:static md:px-10 md:pt-6 xl:px-14">
           <Link
             href="/"
             className="group inline-flex items-center gap-2 text-[#64748b] transition-colors hover:text-[#3b82f6]"
           >
-            <div className="rounded-full border border-slate-200 bg-white p-2 shadow-sm transition-colors group-hover:border-[#3b82f6]/50 group-hover:bg-[#3b82f6]/5 md:rounded-2xl md:p-1.5 md:shadow-none">
+            <div className="rounded-full border border-blue-300 bg-white p-2 shadow-sm transition-colors group-hover:border-[#3b82f6]/50 group-hover:bg-[#3b82f6]/5 md:rounded-2xl md:p-1.5 md:shadow-none">
               <ArrowLeft
                 size={16}
                 className="transition-transform group-hover:-translate-x-0.5"

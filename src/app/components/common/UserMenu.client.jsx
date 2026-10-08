@@ -81,51 +81,66 @@ export default function UserMenu({
   // Logout
   // =========================================================
 
+  // const handleLogout = async () => {
+  //   if (loggingOut) return;
+
+  //   setLoggingOut(true);
+
+  //   try {
+  //     if (typeof window !== "undefined") {
+  //       localStorage.clear();
+  //       sessionStorage.clear();
+
+  //       document.cookie
+  //         .split(";")
+  //         .forEach((cookie) => {
+  //           const eqPos =
+  //             cookie.indexOf("=");
+
+  //           const name =
+  //             eqPos > -1
+  //               ? cookie
+  //                   .substring(
+  //                     0,
+  //                     eqPos
+  //                   )
+  //                   .trim()
+  //               : cookie.trim();
+
+  //           if (name) {
+  //             document.cookie =
+  //               `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;`;
+  //           }
+  //         });
+  //     }
+
+  //     await signOut({
+  //       callbackUrl: "/",
+  //     });
+  //   } catch (error) {
+  //     console.error(
+  //       "LOGOUT_ERROR:",
+  //       error
+  //     );
+
+  //     setLoggingOut(false);
+  //   }
+  // };
+
   const handleLogout = async () => {
-    if (loggingOut) return;
+  if (loggingOut) return;
 
-    setLoggingOut(true);
+  setLoggingOut(true);
 
-    try {
-      if (typeof window !== "undefined") {
-        localStorage.clear();
-        sessionStorage.clear();
-
-        document.cookie
-          .split(";")
-          .forEach((cookie) => {
-            const eqPos =
-              cookie.indexOf("=");
-
-            const name =
-              eqPos > -1
-                ? cookie
-                    .substring(
-                      0,
-                      eqPos
-                    )
-                    .trim()
-                : cookie.trim();
-
-            if (name) {
-              document.cookie =
-                `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;`;
-            }
-          });
-      }
-
-      await signOut({
-        callbackUrl: "/",
-      });
-    } catch (error) {
-      console.error(
-        "LOGOUT_ERROR:",
-        error
-      );
-
-      setLoggingOut(false);
-    }
-  };
+  try {
+    await signOut({
+      callbackUrl: "/auth",
+    });
+  } catch (error) {
+    console.error("LOGOUT_ERROR:", error);
+    setLoggingOut(false);
+  }
+};
 
   // =========================================================
   // Normalize role

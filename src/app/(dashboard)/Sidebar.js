@@ -772,63 +772,89 @@ export default function Sidebar({
      SIGN OUT
   ========================================================== */
 
-  const handleCompleteSignOut =
-    async () => {
-      /* -------------------------------------------------------
-         1. Clear local/session storage
-      ------------------------------------------------------- */
+  // const handleCompleteSignOut =
+  //   async () => {
+  //     /* -------------------------------------------------------
+  //        1. Clear local/session storage
+  //     ------------------------------------------------------- */
 
-      try {
-        localStorage.clear();
-        sessionStorage.clear();
-      } catch (error) {
-        console.error(
-          "Storage clear error:",
-          error,
-        );
-      }
+  //     try {
+  //       localStorage.clear();
+  //       sessionStorage.clear();
+  //     } catch (error) {
+  //       console.error(
+  //         "Storage clear error:",
+  //         error,
+  //       );
+  //     }
 
-      /* -------------------------------------------------------
-         2. Clear browser cookies
-      ------------------------------------------------------- */
+  //     /* -------------------------------------------------------
+  //        2. Clear browser cookies
+  //     ------------------------------------------------------- */
 
-      try {
-        document.cookie
-          .split(";")
-          .forEach(
-            (cookie) => {
-              document.cookie =
-                cookie
-                  .replace(
-                    /^ +/,
-                    "",
-                  )
-                  .replace(
-                    /=.*/,
-                    "=;expires=" +
-                      new Date(
-                        0,
-                      ).toUTCString() +
-                      ";path=/",
-                  );
-            },
-          );
-      } catch (error) {
-        console.error(
-          "Cookie clear error:",
-          error,
-        );
-      }
+  //     try {
+  //       document.cookie
+  //         .split(";")
+  //         .forEach(
+  //           (cookie) => {
+  //             document.cookie =
+  //               cookie
+  //                 .replace(
+  //                   /^ +/,
+  //                   "",
+  //                 )
+  //                 .replace(
+  //                   /=.*/,
+  //                   "=;expires=" +
+  //                     new Date(
+  //                       0,
+  //                     ).toUTCString() +
+  //                     ";path=/",
+  //                 );
+  //           },
+  //         );
+  //     } catch (error) {
+  //       console.error(
+  //         "Cookie clear error:",
+  //         error,
+  //       );
+  //     }
 
-      /* -------------------------------------------------------
-         3. NextAuth sign out
-      ------------------------------------------------------- */
+  //     /* -------------------------------------------------------
+  //        3. NextAuth sign out
+  //     ------------------------------------------------------- */
 
-      await signOut({
-        callbackUrl:
-          "/auth",
-      });
-    };
+  //     await signOut({
+  //       callbackUrl:
+  //         "/auth",
+  //     });
+  //   };
+const [loggingOut, setLoggingOut] = useState(false);
+  const handleCompleteSignOut = async () => {
+  if (loggingOut) return;
+
+  setLoggingOut(true);
+
+  try {
+    // 1. Clear application storage
+    if (typeof window !== "undefined") {
+      localStorage.clear();
+      sessionStorage.clear();
+    }
+
+    // 2. Let Auth.js properly remove the authentication session
+    await signOut({
+      callbackUrl: "/auth",
+    });
+  } catch (error) {
+    console.error(
+      "SIGN_OUT_ERROR:",
+      error
+    );
+
+    setLoggingOut(false);
+  }
+};
 
   /* ==========================================================
      RENDER

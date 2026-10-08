@@ -539,24 +539,20 @@ export default function UnlockClient({
      LOGOUT
   ======================================================= */
 
-  const handleLogout = async () => {
-    if (loggingOut) return;
+const handleLogout = async () => {
+  if (loggingOut) return;
 
-    try {
-      setLoggingOut(true);
+  setLoggingOut(true);
 
-      await signOut({
-        callbackUrl: "/auth",
-      });
-    } catch (error) {
-      console.error(
-        "LOGOUT_ERROR:",
-        error
-      );
-
-      setLoggingOut(false);
-    }
-  };
+  try {
+    await signOut({
+      callbackUrl: "/auth",
+    });
+  } catch (error) {
+    console.error("LOGOUT_ERROR:", error);
+    setLoggingOut(false);
+  }
+};
 
   return (
     <main className="min-h-screen bg-[#f8fafc] pt-[calc(1rem+var(--safe-area-top))] font-['Poppins',sans-serif] text-slate-700">
