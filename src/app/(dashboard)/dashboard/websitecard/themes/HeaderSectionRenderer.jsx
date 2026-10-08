@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Menu, X } from "lucide-react";
 
 /**
@@ -36,8 +36,73 @@ export default function HeaderSectionRenderer({
   } = themeStyle;
 
   const bizName = headerData.businessName || business?.businessName || "Business Name";
-  const shouldShowLogo = showLogo !== false;
-  const logo = shouldShowLogo ? (headerData.logo || headerData.logoUrl || business?.logoUrl || "") : "";
+  const rawLogo = headerData.logo || headerData.logoUrl || business?.logoUrl || "";
+  const shouldShowLogo = showLogo !== false && Boolean(rawLogo);
+  const logoDisplayMode = headerData.logoDisplayMode || "auto";
+
+  // Dynamic aspect ratio detection for Auto mode fallback
+  const [detectedRatio, setDetectedRatio] = useState(null);
+
+  useEffect(() => {
+    if (!rawLogo || headerData.logoAspectRatio) return;
+    if (typeof window !== "undefined") {
+      const img = new window.Image();
+      img.onload = () => {
+        if (img.naturalWidth && img.naturalHeight) {
+          setDetectedRatio(img.naturalWidth / img.naturalHeight);
+        }
+      };
+      img.src = rawLogo;
+    }
+  }, [rawLogo, headerData.logoAspectRatio]);
+
+  const handleImageLoad = (e) => {
+    const { naturalWidth, naturalHeight } = e.currentTarget;
+    if (naturalWidth && naturalHeight && !headerData.logoAspectRatio) {
+      setDetectedRatio(naturalWidth / naturalHeight);
+    }
+  };
+
+  // Determine aspect ratio and orientation
+  const effectiveAspectRatio = useMemo(() => {
+    if (headerData.logoAspectRatio) {
+      const num = Number(headerData.logoAspectRatio);
+      if (!isNaN(num) && num > 0) return num;
+    }
+    return detectedRatio || 1;
+  }, [headerData.logoAspectRatio, detectedRatio]);
+
+  // Horizontal logos have width noticeably greater than height (> 1.15)
+  // Vertical (height > width) or square/near-square have ratio <= 1.15
+  const isHorizontalLogo = effectiveAspectRatio > 1.15;
+
+  // Determine whether to show the business name
+  const shouldShowBizName = useMemo(() => {
+    if (!shouldShowLogo) {
+      // If logo is hidden via showLogo=false or missing, always show business name so header is never empty
+      return Boolean(bizName);
+    }
+    if (logoDisplayMode === "logo_only") {
+      return false;
+    }
+    if (logoDisplayMode === "logo_and_name") {
+      return Boolean(bizName);
+    }
+    // "auto" mode (default):
+    // Horizontal logo -> Logo Only (hide business name)
+    // Vertical or square logo -> Logo + Business Name
+    return !isHorizontalLogo && Boolean(bizName);
+  }, [shouldShowLogo, logoDisplayMode, isHorizontalLogo, bizName]);
+
+  // Compute logo styling: allow horizontal logos natural width without breaking fixed height
+  const finalLogoClass = useMemo(() => {
+    if (isHorizontalLogo && !shouldShowBizName) {
+      const cleaned = logoClass.replace(/\b(w-\d+|sm:w-\d+)\b/g, "").replace(/\s+/g, " ").trim();
+      return `${cleaned} w-auto max-w-[130px] sm:max-w-[180px]`;
+    }
+    return logoClass;
+  }, [isHorizontalLogo, shouldShowBizName, logoClass]);
+
   const showNav = headerData.showNavigation !== false;
   const ctaText = headerData.ctaText || "";
   const ctaLink = headerData.ctaLink || "#";
@@ -51,6 +116,22 @@ export default function HeaderSectionRenderer({
     >
       {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
     </button>
+  );
+
+  const renderBrand = (containerClass = "") => (
+    <div className={containerClass}>
+      {shouldShowLogo && (
+        <img
+          src={rawLogo}
+          alt={bizName || "Logo"}
+          onLoad={handleImageLoad}
+          className={finalLogoClass}
+        />
+      )}
+      {shouldShowBizName && (
+        <span className={bizNameClass}>{bizName}</span>
+      )}
+    </div>
   );
 
   /* =========================================================
@@ -76,10 +157,7 @@ export default function HeaderSectionRenderer({
           </div>
 
           {/* CENTER LOGO & BRAND NAME */}
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3 px-4 shrink-0">
-            {logo && <img src={logo} alt="" className={logoClass} />}
-            {bizName && <span className={bizNameClass}>{bizName}</span>}
-          </div>
+          {renderBrand("flex items-center justify-center gap-2.5 sm:gap-3 px-4 shrink-0")}
 
           {/* RIGHT MENU ITEMS & CTA */}
           <div className="flex items-center justify-start gap-4 sm:gap-6 min-w-0">
@@ -99,10 +177,7 @@ export default function HeaderSectionRenderer({
 
         {/* MOBILE FALLBACK HEADER */}
         <div className="md:hidden flex items-center justify-between w-full">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            {logo && <img src={logo} alt="" className={logoClass} />}
-            {bizName && <span className={bizNameClass}>{bizName}</span>}
-          </div>
+          {renderBrand("flex items-center gap-2.5 sm:gap-3 min-w-0")}
           <div className="flex items-center gap-2">
             {ctaText && (
               <a href={ctaLink} className={ctaClass}>
@@ -123,10 +198,7 @@ export default function HeaderSectionRenderer({
     return (
       <div className="flex flex-col items-center justify-center gap-2.5 w-full py-1">
         <div className="flex items-center justify-between w-full md:justify-center relative">
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3 min-w-0 mx-auto md:mx-0">
-            {logo && <img src={logo} alt="" className={logoClass} />}
-            {bizName && <span className={bizNameClass}>{bizName}</span>}
-          </div>
+          {renderBrand("flex items-center justify-center gap-2.5 sm:gap-3 min-w-0 mx-auto md:mx-0")}
           {showNav && <div className="md:hidden absolute right-0">{mobileMenuButton}</div>}
         </div>
 
@@ -154,10 +226,7 @@ export default function HeaderSectionRenderer({
   if (activeStyle === "style3" || activeStyle === "brand-cta") {
     return (
       <div className="flex items-center justify-between gap-4 sm:gap-6 w-full">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
-          {logo && <img src={logo} alt="" className={logoClass} />}
-          {bizName && <span className={bizNameClass}>{bizName}</span>}
-        </div>
+        {renderBrand("flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0")}
 
         {showNav && (
           <nav className="hidden md:flex items-center gap-5 sm:gap-6">
@@ -187,10 +256,7 @@ export default function HeaderSectionRenderer({
   if (activeStyle === "style4" || activeStyle === "minimal") {
     return (
       <div className="flex items-center justify-between gap-8 w-full py-1">
-        <div className="flex items-center gap-3 min-w-0">
-          {logo && <img src={logo} alt="" className={logoClass} />}
-          {bizName && <span className={bizNameClass}>{bizName}</span>}
-        </div>
+        {renderBrand("flex items-center gap-3 min-w-0")}
 
         {showNav && (
           <nav className="hidden md:flex items-center gap-7">
@@ -220,10 +286,7 @@ export default function HeaderSectionRenderer({
   if (activeStyle === "style5" || activeStyle === "premium-pill") {
     return (
       <div className="flex items-center justify-between gap-4 w-full">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
-          {logo && <img src={logo} alt="" className={logoClass} />}
-          {bizName && <span className={bizNameClass}>{bizName}</span>}
-        </div>
+        {renderBrand("flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0")}
 
         {showNav && (
           <nav className={pillNavClass}>
@@ -252,10 +315,7 @@ export default function HeaderSectionRenderer({
   ========================================================= */
   return (
     <div className="flex items-center justify-between gap-4 w-full">
-      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        {logo && <img src={logo} alt="" className={logoClass} />}
-        {bizName && <span className={bizNameClass}>{bizName}</span>}
-      </div>
+      {renderBrand("flex items-center gap-2.5 sm:gap-3 min-w-0")}
 
       {showNav && (
         <div className="flex items-center gap-5">
@@ -278,3 +338,4 @@ export default function HeaderSectionRenderer({
     </div>
   );
 }
+

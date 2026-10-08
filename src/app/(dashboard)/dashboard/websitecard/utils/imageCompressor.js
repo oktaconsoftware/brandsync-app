@@ -94,7 +94,27 @@ export async function uploadWebsiteImage(file, folder = "general") {
   if (!res.ok || !result.success) {
     throw new Error(result.error || "Image upload failed");
   }
-  return { url: result.url, key: result.key };
+
+  // Capture dimensions and aspect ratio
+  const dims = await new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth || img.width || 0;
+      const h = img.naturalHeight || img.height || 0;
+      const ar = (w > 0 && h > 0) ? (w / h) : 1;
+      resolve({ width: w, height: h, aspectRatio: ar });
+    };
+    img.onerror = () => resolve({ width: null, height: null, aspectRatio: 1 });
+    img.src = URL.createObjectURL(compressedFile);
+  });
+
+  return {
+    url: result.url,
+    key: result.key,
+    width: dims.width,
+    height: dims.height,
+    aspectRatio: dims.aspectRatio,
+  };
 }
 
 export async function deleteWebsiteImage(keyOrUrl) {

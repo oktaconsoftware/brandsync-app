@@ -34,6 +34,10 @@ export default function WebsiteCardDashboardPage() {
   const [headerData, setHeaderData] = useState({
     style: "style1",
     logo: "",
+    logoDisplayMode: "auto",
+    logoAspectRatio: null,
+    logoWidth: null,
+    logoHeight: null,
     businessName: "",
     showNavigation: true,
     ctaText: "Contact Us",
@@ -128,6 +132,10 @@ export default function WebsiteCardDashboardPage() {
         setHeaderData({
           style: c.headerData?.style || "style1",
           logo: c.headerData?.logo !== undefined ? (c.headerData?.logo || c.headerData?.logoUrl || "") : (b.logoUrl || ""),
+          logoDisplayMode: c.headerData?.logoDisplayMode || "auto",
+          logoAspectRatio: c.headerData?.logoAspectRatio || null,
+          logoWidth: c.headerData?.logoWidth || null,
+          logoHeight: c.headerData?.logoHeight || null,
           businessName: c.headerData?.businessName || b.businessName || "",
           showNavigation: c.headerData?.showNavigation !== false,
           ctaText: c.headerData?.ctaText || "Contact Us",
@@ -180,6 +188,10 @@ export default function WebsiteCardDashboardPage() {
         setHeaderData({
           style: "style1",
           logo: b.logoUrl || "",
+          logoDisplayMode: "auto",
+          logoAspectRatio: null,
+          logoWidth: null,
+          logoHeight: null,
           businessName: b.businessName || "",
           showNavigation: true,
           ctaText: "Contact Us",
@@ -248,6 +260,10 @@ export default function WebsiteCardDashboardPage() {
     setHeaderData({
       style: "style1",
       logo: b.logoUrl || "",
+      logoDisplayMode: "auto",
+      logoAspectRatio: null,
+      logoWidth: null,
+      logoHeight: null,
       businessName: b.businessName || "",
       showNavigation: true,
       ctaText: "Contact Us",
