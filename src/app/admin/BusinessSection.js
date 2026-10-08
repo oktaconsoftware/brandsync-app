@@ -1154,531 +1154,897 @@ const handleCashActivation = async () => {
     };
   };
 
-  const handlePreviewInvoice = (
-    biz
-  ) => {
-    if (!biz) return;
+  
+  const handlePreviewInvoice = async (biz) => {
+  if (!biz) return;
 
-    try {
-      const plan =
-        getPlanInfo(biz);
+  try {
+    const plan = getPlanInfo(biz);
+    const total = Number(plan?.amount || 0);
 
-      const total = Number(
-        plan.amount || 0
-      );
+    const doc = new jsPDF({
+      orientation: "landscape",
+      unit: "mm",
+      format: "a4",
+      compress: true,
+    });
 
-      const doc = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4",
+    const W = 297;
+    const H = 210;
+    const M = 14;
+    const R = W - M;
+
+    const primary = [30, 64, 175];
+    const dark = [15, 23, 42];
+    const muted = [100, 116, 139];
+    const border = [226, 232, 240];
+    const lightBg = [248, 250, 252];
+    const green = [22, 163, 74];
+
+    doc.setFont("helvetica", "normal");
+
+    const gateway = normalizeGateway(biz.paymentGateway);
+
+    const paymentMode =
+      gateway === "CASH_MODE"
+        ? "Cash"
+        : gateway === "RAZORPAY"
+          ? "Razorpay / Online"
+          : gateway === "TEST_MODE"
+            ? "Test Mode"
+            : "Online";
+
+    const paymentStatus = String(
+      biz.paymentStatus || "PAID"
+    )
+      .trim()
+      .toUpperCase();
+
+    const invoiceNumber = `INV-BS-${String(
+      biz.id || 0
+    ).padStart(5, "0")}`;
+
+    const businessName = String(
+      biz.businessName || "Business"
+    );
+
+    const ownerName = String(
+      biz.ownerName ||
+        biz.userName ||
+        "Not provided"
+    );
+
+    const phone = String(
+      biz.businessPhone || "Not provided"
+    );
+
+    const email = String(
+      biz.emailAddress ||
+        biz.userEmail ||
+        "Not provided"
+    );
+
+    const planName = String(
+      plan?.planName ||
+        "BrandSync Subscription"
+    );
+
+    const cycle = humanCycle(plan?.cycle);
+
+    const formattedTotal = total.toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    );
+
+    // -----------------------------------------
+    // LOGO
+    // -----------------------------------------
+    const loadImage = async (src) => {
+      const response = await fetch(src, {
+        cache: "no-store",
       });
 
-      const subtotal =
-        total > 0
-          ? Math.round(
-              (total / 1.18) * 100
-            ) / 100
-          : 0;
-
-      const tax =
-        Math.round(
-          (total - subtotal) * 100
-        ) / 100;
-
-      const cgst =
-        Math.round(
-          (tax / 2) * 100
-        ) / 100;
-
-      const sgst =
-        Math.round(
-          (tax - cgst) * 100
-        ) / 100;
-
-      const gateway =
-        normalizeGateway(
-          biz.paymentGateway
+      if (!response.ok) {
+        throw new Error(
+          `Logo loading failed: ${response.status}`
         );
+      }
 
-      const paymentMode =
-        gateway === "CASH_MODE"
-          ? "Cash"
-          : gateway === "RAZORPAY"
-            ? "Razorpay / Online"
-            : gateway === "TEST_MODE"
-              ? "Test Mode"
-              : "Not provided";
+      const blob = await response.blob();
 
-      doc.setFillColor(
-        30,
-        64,
-        175
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onloadend = () => {
+          resolve(reader.result);
+        };
+
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    };
+
+    let logo = null;
+
+    try {
+      logo = await loadImage("/whitebglogo.png");
+    } catch (error) {
+      console.warn(
+        "BrandSync logo unavailable:",
+        error
       );
+    }
 
-      doc.rect(
+    // -----------------------------------------
+    // RUPEE ICON
+    // -----------------------------------------
+    const createRupeeIcon = (
+      size = 96,
+      color = "#0F172A"
+    ) => {
+      const canvas =
+        document.createElement("canvas");
+
+      canvas.width = size;
+      canvas.height = size;
+
+      const ctx = canvas.getContext("2d");
+
+      if (!ctx) {
+        throw new Error(
+          "Canvas is not supported"
+        );
+      }
+
+      ctx.clearRect(
         0,
         0,
-        210,
-        8,
-        "F"
+        size,
+        size
       );
 
+      ctx.fillStyle = color;
+
+      ctx.font = `bold ${Math.round(
+        size * 0.76
+      )}px Arial, sans-serif`;
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.fillText(
+        "₹",
+        size / 2,
+        size / 2
+      );
+
+      return canvas.toDataURL("image/png");
+    };
+
+    const rupeeDark = createRupeeIcon(
+      96,
+      "#0F172A"
+    );
+
+    const rupeePrimary = createRupeeIcon(
+      96,
+      "#1E40AF"
+    );
+
+    // -----------------------------------------
+    // MONEY FUNCTION
+    // -----------------------------------------
+    const drawMoney = (
+      amountText,
+      x,
+      y,
+      {
+        fontSize = 10,
+        iconSize = 4,
+        color = dark,
+        bold = true,
+      } = {}
+    ) => {
       doc.setFont(
         "helvetica",
-        "bold"
+        bold ? "bold" : "normal"
       );
 
-      doc.setFontSize(22);
+      doc.setFontSize(fontSize);
+      doc.setTextColor(...color);
 
-      doc.setTextColor(
-        15,
-        23,
-        42
-      );
+      const textWidth =
+        doc.getTextWidth(amountText);
 
       doc.text(
-        "BrandSync",
-        14,
-        22
-      );
-
-      doc.setFont(
-        "helvetica",
-        "normal"
-      );
-
-      doc.setFontSize(8.5);
-
-      doc.setTextColor(
-        71,
-        85,
-        105
-      );
-
-      doc.text(
-        "Business Subscription Invoice",
-        14,
-        28
-      );
-
-      doc.text(
-        `Invoice No: INV-BS-${String(
-          biz.id || 0
-        ).padStart(5, "0")}`,
-        196,
-        22,
-        {
-          align: "right",
-        }
-      );
-
-      doc.text(
-        `Invoice Date: ${formatDate(
-          biz.createdAt
-        )}`,
-        196,
-        27,
-        {
-          align: "right",
-        }
-      );
-
-      doc.text(
-        `Payment Mode: ${paymentMode}`,
-        196,
-        32,
-        {
-          align: "right",
-        }
-      );
-
-      doc.setDrawColor(
-        226,
-        232,
-        240
-      );
-
-      doc.line(
-        14,
-        40,
-        196,
-        40
-      );
-
-      doc.setFont(
-        "helvetica",
-        "bold"
-      );
-
-      doc.setFontSize(9);
-
-      doc.setTextColor(
-        30,
-        64,
-        175
-      );
-
-      doc.text(
-        "BILLED TO",
-        14,
-        49
-      );
-
-      doc.text(
-        "SUBSCRIPTION",
-        108,
-        49
-      );
-
-      doc.setFont(
-        "helvetica",
-        "normal"
-      );
-
-      doc.setFontSize(9);
-
-      doc.setTextColor(
-        15,
-        23,
-        42
-      );
-
-      doc.text(
-        String(
-          biz.businessName ||
-            "Business"
-        ),
-        14,
-        56
-      );
-
-      doc.text(
-        `Owner: ${String(
-          biz.ownerName ||
-            biz.userName ||
-            "Not provided"
-        )}`,
-        14,
-        61
-      );
-
-      doc.text(
-        `Phone: ${String(
-          biz.businessPhone ||
-            "Not provided"
-        )}`,
-        14,
-        66
-      );
-
-      doc.text(
-        `Email: ${String(
-          biz.emailAddress ||
-            biz.userEmail ||
-            "Not provided"
-        )}`,
-        14,
-        71
-      );
-
-      doc.text(
-        `Plan: ${plan.planName}`,
-        108,
-        56
-      );
-
-      doc.text(
-        `Cycle: ${humanCycle(
-          plan.cycle
-        )}`,
-        108,
-        61
-      );
-
-      doc.text(
-        `Start: ${formatDate(
-          plan.startDate
-        )}`,
-        108,
-        66
-      );
-
-      doc.text(
-        `Expiry: ${formatDate(
-          plan.endDate
-        )}`,
-        108,
-        71
-      );
-
-      doc.setFillColor(
-        248,
-        250,
-        252
-      );
-
-      doc.roundedRect(
-        14,
-        82,
-        182,
-        25,
-        2,
-        2,
-        "F"
-      );
-
-      doc.setFont(
-        "helvetica",
-        "bold"
-      );
-
-      doc.setFontSize(9);
-
-      doc.setTextColor(
-        15,
-        23,
-        42
-      );
-
-      doc.text(
-        `${plan.planName} Subscription`,
-        20,
-        92
-      );
-
-      doc.setFont(
-        "helvetica",
-        "normal"
-      );
-
-      doc.setFontSize(8);
-
-      doc.setTextColor(
-        71,
-        85,
-        105
-      );
-
-      doc.text(
-        `Validity: ${formatDate(
-          plan.startDate
-        )} to ${formatDate(
-          plan.endDate
-        )}`,
-        20,
-        99
-      );
-
-      doc.text(
-        `Payment status: ${String(
-          biz.paymentStatus ||
-            "pending"
-        ).toUpperCase()}`,
-        20,
-        104
-      );
-
-      const y = 123;
-
-      doc.setFont(
-        "helvetica",
-        "normal"
-      );
-
-      doc.setFontSize(9);
-
-      doc.setTextColor(
-        71,
-        85,
-        105
-      );
-
-      doc.text(
-        "Taxable Value",
-        135,
-        y
-      );
-
-      doc.text(
-        `₹${subtotal.toLocaleString(
-          "en-IN",
-          {
-            minimumFractionDigits: 2,
-          }
-        )}`,
-        196,
+        amountText,
+        x,
         y,
         {
           align: "right",
         }
       );
 
-      doc.text(
-        "CGST (9%)",
-        135,
-        y + 7
+      doc.addImage(
+        color === primary
+          ? rupeePrimary
+          : rupeeDark,
+        "PNG",
+        x -
+          textWidth -
+          iconSize -
+          1.5,
+        y -
+          iconSize +
+          0.8,
+        iconSize,
+        iconSize,
+        undefined,
+        "FAST"
       );
+    };
 
-      doc.text(
-        `₹${cgst.toLocaleString(
-          "en-IN",
-          {
-            minimumFractionDigits: 2,
-          }
-        )}`,
-        196,
-        y + 7,
-        {
-          align: "right",
-        }
+    // -----------------------------------------
+    // WHITE BACKGROUND
+    // -----------------------------------------
+    doc.setFillColor(255, 255, 255);
+
+    doc.rect(
+      0,
+      0,
+      W,
+      H,
+      "F"
+    );
+
+    // -----------------------------------------
+    // TOP BLUE LINE
+    // -----------------------------------------
+    doc.setFillColor(...primary);
+
+    doc.rect(
+      0,
+      0,
+      W,
+      3,
+      "F"
+    );
+
+    // -----------------------------------------
+    // HEADER
+    // -----------------------------------------
+    if (logo) {
+      doc.addImage(
+        logo,
+        "PNG",
+        M,
+        9,
+        45,
+        12,
+        undefined,
+        "FAST"
       );
-
-      doc.text(
-        "SGST (9%)",
-        135,
-        y + 14
-      );
-
-      doc.text(
-        `₹${sgst.toLocaleString(
-          "en-IN",
-          {
-            minimumFractionDigits: 2,
-          }
-        )}`,
-        196,
-        y + 14,
-        {
-          align: "right",
-        }
-      );
-
-      doc.setFillColor(
-        30,
-        64,
-        175
-      );
-
-      doc.roundedRect(
-        132,
-        y + 20,
-        64,
-        11,
-        2,
-        2,
-        "F"
-      );
-
+    } else {
       doc.setFont(
         "helvetica",
         "bold"
       );
 
-      doc.setFontSize(10);
-
-      doc.setTextColor(
-        255,
-        255,
-        255
-      );
+      doc.setFontSize(20);
+      doc.setTextColor(...dark);
 
       doc.text(
-        `Total: ₹${total.toLocaleString(
-          "en-IN",
-          {
-            minimumFractionDigits: 2,
-          }
-        )}`,
-        164,
-        y + 27,
-        {
-          align: "center",
-        }
-      );
-
-      doc.setDrawColor(
-        226,
-        232,
-        240
-      );
-
-      doc.line(
-        14,
-        175,
-        196,
-        175
-      );
-
-      doc.setFont(
-        "helvetica",
-        "normal"
-      );
-
-      doc.setFontSize(7.5);
-
-      doc.setTextColor(
-        100,
-        116,
-        139
-      );
-
-      doc.text(
-        "Computer-generated invoice. No physical signature is required.",
-        14,
-        184
-      );
-
-      doc.text(
-        `Gateway: ${paymentMode}`,
-        14,
-        190
-      );
-
-      doc.text(
-        `Generated: ${formatDateTime(
-          new Date()
-        )}`,
-        14,
-        196
-      );
-
-      doc.setFillColor(
-        30,
-        64,
-        175
-      );
-
-      doc.rect(
-        0,
-        292,
-        210,
-        5,
-        "F"
-      );
-
-      const url =
-        doc.output("bloburl");
-
-      window.open(
-        url,
-        "_blank",
-        "noopener,noreferrer"
-      );
-
-      toast.success(
-        "Invoice preview opened"
-      );
-    } catch (error) {
-      console.error(
-        "Invoice generation error:",
-        error
-      );
-
-      toast.error(
-        "Failed to generate invoice"
+        "BrandSync",
+        M,
+        19
       );
     }
-  };
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setFontSize(7);
+    doc.setTextColor(...muted);
+
+    doc.text(
+      "AI-powered business growth platform",
+      M,
+      25
+    );
+
+    // -----------------------------------------
+    // INVOICE TITLE
+    // -----------------------------------------
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setFontSize(21);
+    doc.setTextColor(...dark);
+
+    doc.text(
+      "INVOICE",
+      R,
+      17,
+      {
+        align: "right",
+      }
+    );
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setFontSize(7.5);
+    doc.setTextColor(...muted);
+
+    doc.text(
+      invoiceNumber,
+      R,
+      24,
+      {
+        align: "right",
+      }
+    );
+
+    doc.text(
+      `Date: ${formatDate(
+        biz.createdAt
+      )}`,
+      R,
+      29,
+      {
+        align: "right",
+      }
+    );
+
+    // -----------------------------------------
+    // DIVIDER
+    // -----------------------------------------
+    doc.setDrawColor(...border);
+    doc.setLineWidth(0.35);
+
+    doc.line(
+      M,
+      34,
+      R,
+      34
+    );
+
+    // -----------------------------------------
+    // BILL TO
+    // -----------------------------------------
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setFontSize(7);
+    doc.setTextColor(...primary);
+
+    doc.text(
+      "BILL TO",
+      M,
+      43
+    );
+
+    doc.setFontSize(10.5);
+    doc.setTextColor(...dark);
+
+    doc.text(
+      businessName,
+      M,
+      50
+    );
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setFontSize(7.2);
+    doc.setTextColor(...muted);
+
+    doc.text(
+      `Owner: ${ownerName}`,
+      M,
+      56
+    );
+
+    doc.text(
+      `Phone: ${phone}`,
+      74,
+      56
+    );
+
+    doc.text(
+      `Email: ${email}`,
+      135,
+      56
+    );
+
+    // -----------------------------------------
+    // PAYMENT STATUS
+    // -----------------------------------------
+    const badgeX = R - 48;
+    const badgeY = 40;
+    const badgeW = 48;
+    const badgeH = 16;
+
+    if (paymentStatus === "PAID") {
+      doc.setFillColor(
+        240,
+        253,
+        244
+      );
+    } else {
+      doc.setFillColor(
+        ...lightBg
+      );
+    }
+
+    doc.roundedRect(
+      badgeX,
+      badgeY,
+      badgeW,
+      badgeH,
+      2,
+      2,
+      "F"
+    );
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setFontSize(6.2);
+
+    doc.setTextColor(
+      ...(paymentStatus === "PAID"
+        ? green
+        : muted)
+    );
+
+    doc.text(
+      "PAYMENT STATUS",
+      badgeX + 4,
+      badgeY + 6
+    );
+
+    doc.setFontSize(8);
+
+    doc.text(
+      paymentStatus,
+      badgeX + 4,
+      badgeY + 12.5
+    );
+
+    // -----------------------------------------
+    // TABLE
+    // -----------------------------------------
+    const tableY = 65;
+    const tableW = R - M;
+
+    doc.setFillColor(...primary);
+
+    doc.roundedRect(
+      M,
+      tableY,
+      tableW,
+      10,
+      1.5,
+      1.5,
+      "F"
+    );
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setFontSize(7);
+    doc.setTextColor(
+      255,
+      255,
+      255
+    );
+
+    doc.text(
+      "DESCRIPTION",
+      M + 5,
+      tableY + 6.5
+    );
+
+    doc.text(
+      "BILLING PERIOD",
+      184,
+      tableY + 6.5
+    );
+
+    doc.text(
+      "AMOUNT",
+      R - 5,
+      tableY + 6.5,
+      {
+        align: "right",
+      }
+    );
+
+    // -----------------------------------------
+    // TABLE ROW
+    // -----------------------------------------
+    const rowY = tableY + 10;
+
+    doc.setFillColor(
+      ...lightBg
+    );
+
+    doc.rect(
+      M,
+      rowY,
+      tableW,
+      22,
+      "F"
+    );
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setFontSize(9);
+    doc.setTextColor(...dark);
+
+    doc.text(
+      planName,
+      M + 5,
+      rowY + 8
+    );
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setFontSize(7.2);
+    doc.setTextColor(...muted);
+
+    doc.text(
+      `Subscription: ${cycle}`,
+      M + 5,
+      rowY + 15
+    );
+
+    doc.text(
+      `${formatDate(
+        plan?.startDate
+      )} - ${formatDate(
+        plan?.endDate
+      )}`,
+      184,
+      rowY + 10
+    );
+
+    // -----------------------------------------
+    // AMOUNT
+    // -----------------------------------------
+    drawMoney(
+      formattedTotal,
+      R - 5,
+      rowY + 10,
+      {
+        fontSize: 10,
+        iconSize: 5,
+        color: dark,
+        bold: true,
+      }
+    );
+
+    // -----------------------------------------
+    // SUMMARY
+    // -----------------------------------------
+    const summaryY =
+      rowY + 30;
+
+    // -----------------------------------------
+    // PAYMENT INFO
+    // -----------------------------------------
+    doc.setFillColor(
+      252,
+      253,
+      255
+    );
+
+    doc.setDrawColor(...border);
+
+    doc.roundedRect(
+      M,
+      summaryY,
+      165,
+      31,
+      2,
+      2,
+      "FD"
+    );
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setFontSize(7);
+    doc.setTextColor(...primary);
+
+    doc.text(
+      "PAYMENT INFORMATION",
+      M + 6,
+      summaryY + 7
+    );
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setFontSize(7.2);
+    doc.setTextColor(...muted);
+
+    doc.text(
+      "Method",
+      M + 6,
+      summaryY + 16
+    );
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setTextColor(...dark);
+
+    doc.text(
+      paymentMode,
+      M + 30,
+      summaryY + 16
+    );
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setTextColor(...muted);
+
+    doc.text(
+      "Status",
+      M + 90,
+      summaryY + 16
+    );
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setTextColor(
+      ...(paymentStatus === "PAID"
+        ? green
+        : dark)
+    );
+
+    doc.text(
+      paymentStatus,
+      M + 112,
+      summaryY + 16
+    );
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setTextColor(...muted);
+
+    doc.text(
+      "Invoice",
+      M + 6,
+      summaryY + 24
+    );
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setTextColor(...dark);
+
+    doc.text(
+      invoiceNumber,
+      M + 30,
+      summaryY + 24
+    );
+
+    // -----------------------------------------
+    // TOTAL BOX
+    // -----------------------------------------
+    const totalBoxX = M + 172;
+    const totalBoxW =
+      R - totalBoxX;
+
+    doc.setFillColor(
+      248,
+      250,
+      252
+    );
+
+    doc.setDrawColor(...border);
+
+    doc.roundedRect(
+      totalBoxX,
+      summaryY,
+      totalBoxW,
+      31,
+      2,
+      2,
+      "FD"
+    );
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setFontSize(8);
+    doc.setTextColor(...muted);
+
+    doc.text(
+      "TOTAL",
+      totalBoxX + 8,
+      summaryY + 9
+    );
+
+    drawMoney(
+      formattedTotal,
+      R - 8,
+      summaryY + 19,
+      {
+        fontSize: 18,
+        iconSize: 8,
+        color: primary,
+        bold: true,
+      }
+    );
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setFontSize(6.7);
+    doc.setTextColor(...muted);
+
+    doc.text(
+      paymentStatus === "PAID"
+        ? "Payment received"
+        : "Payment Paid",
+      R - 8,
+      summaryY + 27,
+      {
+        align: "right",
+      }
+    );
+
+    // -----------------------------------------
+    // FOOTER
+    // -----------------------------------------
+    const footerY = 177;
+
+    doc.setDrawColor(...border);
+
+    doc.line(
+      M,
+      footerY,
+      R,
+      footerY
+    );
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setFontSize(7.5);
+    doc.setTextColor(...dark);
+
+    doc.text(
+      "BrandSync",
+      M,
+      footerY + 8
+    );
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setFontSize(6.8);
+    doc.setTextColor(...muted);
+
+    doc.text(
+      "Thank you for choosing BrandSync.",
+      M,
+      footerY + 14
+    );
+
+    doc.text(
+      "Computer-generated invoice",
+      R,
+      footerY + 8,
+      {
+        align: "right",
+      }
+    );
+
+    doc.text(
+      `Generated: ${formatDateTime(
+        new Date()
+      )}`,
+      R,
+      footerY + 14,
+      {
+        align: "right",
+      }
+    );
+
+    // -----------------------------------------
+    // BOTTOM LINE
+    // -----------------------------------------
+    doc.setFillColor(...primary);
+
+    doc.rect(
+      0,
+      H - 3,
+      W,
+      3,
+      "F"
+    );
+
+    // -----------------------------------------
+    // OPEN PDF
+    // -----------------------------------------
+    const blobUrl =
+      doc.output("bloburl");
+
+    window.open(
+      blobUrl,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+    toast.success(
+      "Invoice preview opened"
+    );
+  } catch (error) {
+    console.error(
+      "Invoice generation error:",
+      error
+    );
+
+    toast.error(
+      "Failed to generate invoice"
+    );
+  }
+};
+
+  
 
   if (loading) {
     return <LoadingSkeleton />;
