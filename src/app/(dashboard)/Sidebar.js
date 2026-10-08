@@ -1261,7 +1261,8 @@ export default function Sidebar({
               closeSidebar
             }
           />
-        </nav> */}
+        */}
+        </nav>
 
         {/* ====================================================
             FOOTER
