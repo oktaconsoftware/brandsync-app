@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { businesses, websiteCards, websiteItems } from "@/db/schema";
 import { auth } from "@/auth";
 import { eq, sql } from "drizzle-orm";
+import { deleteWebsiteR2Data } from "@/lib/websiteBuilderR2";
 
 export const dynamic = "force-dynamic";
 
@@ -193,3 +194,94 @@ export async function POST(req) {
     return NextResponse.json({ error: "Failed to save website card" }, { status: 500 });
   }
 }
+
+/* =========================================================
+   DELETE /api/websitecard
+   PERMANENTLY DELETES Website Builder website:
+   1. Authenticates current user & scopes to authenticated business
+   2. Gathers all website-owned image references
+   3. Cleans up all R2 objects strictly under website/{businessId}/
+   4. Transactionally deletes website_items and website_cards records
+   5. Preserves the businesses table record & unrelated business data
+========================================================= */
+export async function DELETE() {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
+    const [biz] = await db
+      .select({ id: businesses.id, slug: businesses.slug, businessName: businesses.businessName })
+      .from(businesses)
+      .where(eq(businesses.userId, session.user.id))
+      .limit(1);
+
+    if (!biz) {
+      return NextResponse.json({ success: false, error: "Business not found" }, { status: 404 });
+    }
+
+    // 1. Fetch current website card
+    const [existingCard] = await db
+      .select()
+      .from(websiteCards)
+      .where(eq(websiteCards.businessId, biz.id))
+      .limit(1);
+
+    // 2. Fetch all website items for this business
+    const items = await db
+      .select()
+      .from(websiteItems)
+      .where(eq(websiteItems.businessId, biz.id));
+
+    // 3. Collect explicit image references for R2 cleanup
+    const explicitKeys = [];
+    if (existingCard) {
+      if (existingCard.headerData?.logo) explicitKeys.push(existingCard.headerData.logo);
+      if (existingCard.headerData?.logoUrl) explicitKeys.push(existingCard.headerData.logoUrl);
+      if (existingCard.heroData?.image) explicitKeys.push(existingCard.heroData.image);
+      if (existingCard.heroData?.imageUrl) explicitKeys.push(existingCard.heroData.imageUrl);
+      if (existingCard.aboutData?.imageUrl) explicitKeys.push(existingCard.aboutData.imageUrl);
+      if (existingCard.aboutData?.image) explicitKeys.push(existingCard.aboutData.image);
+      if (Array.isArray(existingCard.photosData)) {
+        for (const photo of existingCard.photosData) {
+          if (photo?.key) explicitKeys.push(photo.key);
+          if (photo?.url) explicitKeys.push(photo.url);
+        }
+      }
+    }
+
+    for (const item of items) {
+      if (item.imageUrl) explicitKeys.push(item.imageUrl);
+    }
+
+    // 4. Clean up R2 assets strictly belonging to this website (website/${biz.id}/)
+    const r2Result = await deleteWebsiteR2Data(biz.id, explicitKeys);
+
+    // 5. Transactionally delete database records (website items and website card)
+    await db.transaction(async (tx) => {
+      await tx
+        .delete(websiteItems)
+        .where(eq(websiteItems.businessId, biz.id));
+
+      await tx
+        .delete(websiteCards)
+        .where(eq(websiteCards.businessId, biz.id));
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Website and all associated assets deleted permanently.",
+      deletedR2Count: r2Result.deletedCount,
+      r2Errors: r2Result.errors,
+    });
+  } catch (err) {
+    console.error("[DELETE /api/websitecard]", err);
+    return NextResponse.json(
+      { success: false, error: err.message || "Failed to delete website" },
+      { status: 500 }
+    );
+  }
+}
+

@@ -22,7 +22,7 @@ export default async function PublicWebsitePage({ params }) {
   const { slug } = await params;
   const data = await loadPublicWebsiteData(slug);
 
-  // SECURITY CHECK: If website is missing, unpublished or in draft mode -> notFound()
+  // SECURITY CHECK: If website is missing, deleted, or in draft mode -> notFound()
   if (!data) {
     notFound();
   }

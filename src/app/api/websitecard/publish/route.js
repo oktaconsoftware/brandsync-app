@@ -31,7 +31,7 @@ export async function POST(req) {
       body = {};
     }
 
-    const newStatus = body.status === "published" ? "published" : "draft";
+    const newStatus = "published";
 
     const [card] = await db
       .select({ id: websiteCards.id })
