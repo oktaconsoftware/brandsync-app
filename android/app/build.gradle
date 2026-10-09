@@ -1,14 +1,52 @@
 apply plugin: 'com.android.application'
 
-// BrandSync release signing
+// =========================================================
+// BRANDSYNC RELEASE SIGNING
 // Keystore remains outside the project.
-def brandSyncKeystoreFile = file(
-    "${System.getProperty('user.home')}/android-keys/brandsync-release.jks"
+// =========================================================
+def brandSyncKeystoreFile = new File(
+    System.getProperty('user.home'),
+    'android-keys/brandsync-release.jks'
 )
 
-def brandSyncKeystorePassword = System.getenv("KEYSTORE_PASSWORD")
-def brandSyncKeyAlias = System.getenv("KEY_ALIAS")
-def brandSyncKeyPassword = System.getenv("KEY_PASSWORD")
+def brandSyncKeystorePassword = System.getenv('KEYSTORE_PASSWORD')
+def brandSyncKeyAlias = System.getenv('KEY_ALIAS')
+def brandSyncKeyPassword = System.getenv('KEY_PASSWORD')
+
+// Validate signing configuration only for release builds.
+// Debug builds and clean tasks can still run without secrets.
+def releaseRequested = gradle.startParameter.taskNames.any {
+    it.toLowerCase().contains('release')
+}
+
+if (releaseRequested) {
+    def missingSigningSettings = []
+
+    if (!brandSyncKeystoreFile.isFile()) {
+        missingSigningSettings.add(
+            "Keystore not found: ${brandSyncKeystoreFile}"
+        )
+    }
+
+    if (!brandSyncKeystorePassword?.trim()) {
+        missingSigningSettings.add('KEYSTORE_PASSWORD is missing')
+    }
+
+    if (!brandSyncKeyAlias?.trim()) {
+        missingSigningSettings.add('KEY_ALIAS is missing')
+    }
+
+    if (!brandSyncKeyPassword?.trim()) {
+        missingSigningSettings.add('KEY_PASSWORD is missing')
+    }
+
+    if (!missingSigningSettings.isEmpty()) {
+        throw new GradleException(
+            "BrandSync release signing configuration is invalid:\n - " +
+            missingSigningSettings.join('\n - ')
+        )
+    }
+}
 
 android {
     namespace = "com.oktacon.brandsync"
@@ -20,9 +58,9 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
 
-        // Must be greater than the previously released version code 3
-        versionCode 4
-        versionName "2.2"
+        // Check the latest version code in Google Play Console.
+        versionCode 7
+        versionName "2.3.2"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -43,6 +81,8 @@ android {
     buildTypes {
         release {
             signingConfig signingConfigs.release
+
+            // Keeps current behavior: no R8 obfuscation.
             minifyEnabled false
 
             proguardFiles(
@@ -80,14 +120,16 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
+// =========================================================
+// GOOGLE SERVICES
+// =========================================================
+def servicesJSON = file('google-services.json')
 
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch (Exception e) {
+if (servicesJSON.exists() && servicesJSON.length() > 0) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
     logger.info(
-        "google-services.json not found, google-services plugin not applied. Push Notifications won't work"
+        "google-services.json not found or empty. " +
+        "Google Services plugin was not applied."
     )
 }
