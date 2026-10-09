@@ -7,6 +7,7 @@ const config: CapacitorConfig = {
 
   server: {
     url: "https://brandsync.oktacon.com",
+    errorPath: "offline.html",
     cleartext: false,
   },
 };

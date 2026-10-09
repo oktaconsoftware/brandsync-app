@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#F5F8FF" />
+
+  <title>BrandSync - No Internet</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        22px
+        max(24px, env(safe-area-inset-bottom));
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background:
+        radial-gradient(
+          circle at top right,
+          #DFEAFF 0,
+          transparent 40%
+        ),
+        #F5F8FF;
+
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      color: #0F172A;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .logo {
+      margin-bottom: 38px;
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -1.3px;
+    }
+
+    .logo span {
+      color: #2563EB;
+    }
+
+    .illustration {
+      width: 126px;
+      height: 126px;
+      margin: 0 auto 28px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: linear-gradient(
+        145deg,
+        #FFFFFF,
+        #E8F0FF
+      );
+
+      border: 1px solid #D9E5FF;
+      border-radius: 36px;
+
+      box-shadow:
+        0 18px 40px rgba(37, 99, 235, 0.12);
+    }
+
+    .illustration svg {
+      width: 68px;
+      height: 68px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.2;
+      letter-spacing: -0.8px;
+      font-weight: 800;
+    }
+
+    .description {
+      margin: 14px auto 0;
+      max-width: 310px;
+
+      color: #64748B;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .status {
+      margin-top: 25px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      padding: 10px 14px;
+      border-radius: 999px;
+
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F59E0B;
+    }
+
+    .retry {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 30px;
+      padding: 14px 20px;
+
+      border: none;
+      border-radius: 16px;
+
+      background: #2563EB;
+      color: #FFFFFF;
+
+      font-size: 15px;
+      font-weight: 700;
+
+      box-shadow:
+        0 10px 25px rgba(37, 99, 235, 0.22);
+
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .retry:active {
+      transform: scale(0.98);
+    }
+
+    .hint {
+      margin-top: 17px;
+      color: #94A3B8;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .footer {
+      margin-top: 42px;
+      color: #94A3B8;
+      font-size: 11px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <div class="logo">
+      Brand<span>Sync</span>
+    </div>
+
+    <div class="illustration">
+      <svg
+        viewBox="0 0 64 64"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M17 43H47C54 43 58 38 58 32C58 26 53 21 46 21C43 12 35 7 26 10C19 12 15 17 14 24C7 25 4 30 5 36C6 40 11 43 17 43Z"
+          stroke="#2563EB"
+          stroke-width="3.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+
+        <path
+          d="M24 31L40 47"
+          stroke="#F59E0B"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+
+        <path
+          d="M40 31L24 47"
+          stroke="#F59E0B"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+
+    <h1>
+      You're offline
+    </h1>
+
+    <p class="description">
+      Your internet connection seems to be unavailable.
+      Please reconnect to continue using BrandSync's
+      business tools, marketing and automation.
+    </p>
+
+    <div class="status">
+      <span class="status-dot"></span>
+      <span id="connectionStatus">
+        No internet connection
+      </span>
+    </div>
+
+    <button
+      id="retryButton"
+      class="retry"
+      type="button"
+    >
+      Try Again
+    </button>
+
+    <p class="hint">
+      Check your Wi-Fi or mobile data.
+      We'll reconnect you when you're back online.
+    </p>
+
+    <div class="footer">
+      BrandSync · Your Business Stronger Online
+    </div>
+
+  </main>
+
+  <script>
+    const APP_URL = "https://brandsync.oktacon.com/";
+
+    const retryButton =
+      document.getElementById("retryButton");
+
+    const connectionStatus =
+      document.getElementById("connectionStatus");
+
+    let retrying = false;
+
+    function retryConnection() {
+      if (retrying) return;
+
+      retrying = true;
+
+      retryButton.disabled = true;
+      retryButton.textContent = "Reconnecting...";
+      connectionStatus.textContent =
+        "Checking connection...";
+
+      // Navigate to the real app.
+      // If offline, Capacitor should show this
+      // local fallback again.
+      window.location.href = APP_URL;
+    }
+
+    retryButton.addEventListener(
+      "click",
+      retryConnection
+    );
+
+    window.addEventListener("online", () => {
+      connectionStatus.textContent =
+        "Connection detected";
+
+      retryButton.textContent =
+        "Reconnect to BrandSync";
+
+      retryButton.disabled = false;
+      retrying = false;
+    });
+
+    window.addEventListener("offline", () => {
+      connectionStatus.textContent =
+        "No internet connection";
+
+      retryButton.textContent = "Try Again";
+      retryButton.disabled = false;
+      retrying = false;
+    });
+  </script>
+</body>
+</html>

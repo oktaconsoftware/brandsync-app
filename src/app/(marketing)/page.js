@@ -136,7 +136,7 @@ export default async function MarketingHomePage() {
       {/* =====================================================
           NORMAL WEBSITE HOME
       ===================================================== */}
-      <div className="w-full overflow-x-hidden bg-white">
+      <div className="w-full overflow-x-hidden ">
         <main className="font-['Poppins',sans-serif]">
           <HeroSection user={user} />
 
