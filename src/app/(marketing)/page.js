@@ -61,6 +61,57 @@
 
 
 
+// import { auth } from "../../auth";
+// import { redirect } from "next/navigation";
+
+// import HeroSection from "./components/HeroSection";
+// import PricingSection from "./components/PricingSection";
+// import FeaturesSection from "./components/FeaturesSection";
+// import ProductSection from "./components/ProductSection";
+// import HomeCTASection from "./components/HomeCTASection";
+// import MobileHomePage from "./components/MobileHomePage";
+
+// export default async function MarketingHomePage() {
+//   const session = await auth();
+//   const user = session?.user;
+
+//   // Logged-in users go directly to their dashboard/gateway
+//   if (user?.id) {
+//     redirect("/auth/gateway");
+//   }
+
+//   return (
+//     <div className="w-full overflow-x-hidden bg-white">
+//       {/* =====================================================
+//           DESKTOP HOME
+//           md and above
+//       ===================================================== */}
+//       <div className="hidden md:block">
+//         <main className="font-['Poppins',sans-serif]">
+//           <HeroSection user={user} />
+
+//           <FeaturesSection />
+
+//           {/* <ProductSection /> */}
+
+//           <PricingSection />
+
+//           <HomeCTASection />
+//         </main>
+//       </div>
+
+//       {/* =====================================================
+//           MOBILE HOME
+//           Below md
+//       ===================================================== */}
+//       <div className="block md:hidden">
+//         <MobileHomePage user={user} />
+//       </div>
+//     </div>
+//   );
+// }
+
+
 import { auth } from "../../auth";
 import { redirect } from "next/navigation";
 
@@ -69,24 +120,23 @@ import PricingSection from "./components/PricingSection";
 import FeaturesSection from "./components/FeaturesSection";
 import ProductSection from "./components/ProductSection";
 import HomeCTASection from "./components/HomeCTASection";
-import MobileHomePage from "./components/MobileHomePage";
+import NativeHomeRouter from "./components/NativeHomeRouter";
 
 export default async function MarketingHomePage() {
   const session = await auth();
   const user = session?.user;
 
-  // Logged-in users go directly to their dashboard/gateway
+  // Already logged in
   if (user?.id) {
     redirect("/auth/gateway");
   }
 
   return (
-    <div className="w-full overflow-x-hidden bg-white">
+    <NativeHomeRouter>
       {/* =====================================================
-          DESKTOP HOME
-          md and above
+          NORMAL WEBSITE HOME
       ===================================================== */}
-      <div className="hidden md:block">
+      <div className="w-full overflow-x-hidden bg-white">
         <main className="font-['Poppins',sans-serif]">
           <HeroSection user={user} />
 
@@ -99,14 +149,6 @@ export default async function MarketingHomePage() {
           <HomeCTASection />
         </main>
       </div>
-
-      {/* =====================================================
-          MOBILE HOME
-          Below md
-      ===================================================== */}
-      <div className="block md:hidden">
-        <MobileHomePage user={user} />
-      </div>
-    </div>
+    </NativeHomeRouter>
   );
 }
