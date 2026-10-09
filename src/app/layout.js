@@ -1,6 +1,7 @@
 
 import "./globals.css";
 import Script from "next/script";
+import AppLaunchTransition from "./components/AppLaunchTransition";
 
 export const viewport = {
   width: "device-width",
@@ -144,7 +145,7 @@ export default function RootLayout({ children }) {
 
       <body className="font-sans antialiased">
         {children}
-
+ <AppLaunchTransition />
         <Script
           id="brandsync-structured-data"
           type="application/ld+json"
