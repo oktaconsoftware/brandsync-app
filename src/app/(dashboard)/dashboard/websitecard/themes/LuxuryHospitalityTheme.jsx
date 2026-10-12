@@ -1,17 +1,16 @@
-import { useState } from "react";
-import { Compass, Instagram, Menu, Phone, ShoppingBag, Star, X, Calendar, Sparkles } from "lucide-react";
-import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
+
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Instagram, Star, X } from "lucide-react";
+
+import { getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
 
-/**
- * Theme 1: Luxury Hospitality
- * Suitable for: Hotels, resorts, luxury stays, boutique properties.
- * Aesthetic: Editorial luxury grandeur, champagne gold accents, obsidian charcoal, refined serif headlines.
- */
 export default function LuxuryHospitalityTheme({
   headerData = {},
   heroData = {},
@@ -28,300 +27,563 @@ export default function LuxuryHospitalityTheme({
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const bizName = headerData.businessName || business?.businessName || "Grand Sanctuary Resort";
-  const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
-  const heroImg = heroData.image || heroData.imageUrl || business?.logoUrl;
-  const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
+  const bizName =
+    headerData.businessName ||
+    business?.businessName ||
+    "Grand Sanctuary Resort";
+
+  const heroImg =
+    heroData.image ||
+    heroData.imageUrl ||
+    business?.coverImage ||
+    business?.bannerUrl ||
+    business?.logoUrl;
+
+  const aboutImg =
+    aboutData.imageUrl ||
+    aboutData.image ||
+    business?.coverImage ||
+    business?.logoUrl;
 
   const headerTheme = {
-    logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-md shrink-0 border border-[#C5A880]/30",
-    bizNameClass: "font-serif text-sm sm:text-base tracking-[0.2em] text-[#FDFBF7] uppercase truncate",
-    navLinkClass: "hover:text-[#C5A880] transition-colors text-[11px] uppercase tracking-[0.15em] font-medium text-slate-300",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-gradient-to-r from-[#C5A880] to-[#b39369] text-slate-950 text-xs font-serif uppercase tracking-widest font-medium rounded-lg hover:brightness-110 transition shrink-0 ml-3 shadow-md",
-    mobileButtonClass: "md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition focus:outline-none",
-    pillNavClass: "hidden md:flex items-center gap-2 bg-[#141418]/90 border border-[#C5A880]/30 px-3 py-1.5 rounded-full shadow-lg",
-    pillLinkClass: "px-3 py-1 rounded-full text-[10px] uppercase tracking-widest font-medium text-slate-300 hover:text-slate-950 hover:bg-[#C5A880] transition",
+    logoClass:
+      "h-9 w-9 shrink-0 rounded-md border border-[#C5A880]/30 object-contain sm:h-10 sm:w-10 lg:h-11 lg:w-11",
+    bizNameClass:
+      "min-w-0 truncate font-serif text-xs uppercase tracking-[0.14em] text-[#FDFBF7] sm:text-sm sm:tracking-[0.18em] lg:text-base",
+    navLinkClass:
+      "whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.12em] text-slate-300 transition-colors duration-200 hover:text-[#C5A880] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] sm:text-[11px] sm:tracking-[0.14em]",
+    ctaClass:
+      "inline-flex min-h-10 max-w-[40vw] shrink-0 items-center justify-center truncate whitespace-nowrap rounded-lg bg-gradient-to-r from-[#C5A880] to-[#b39369] px-2.5 py-2 text-[9px] font-semibold uppercase tracking-[0.08em] text-slate-950 shadow-md transition duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDFBF7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#121318] sm:min-h-11 sm:max-w-none sm:px-4 sm:text-[10px] sm:tracking-[0.12em] lg:px-5 lg:text-xs motion-reduce:transition-none",
+    mobileButtonClass:
+      "inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl p-2 text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] md:hidden sm:min-h-11 sm:min-w-11 motion-reduce:transition-none",
+    pillNavClass:
+      "hidden items-center gap-1 rounded-full border border-[#C5A880]/25 bg-[#141418]/90 px-2 py-1.5 shadow-lg md:flex lg:gap-2 lg:px-3",
+    pillLinkClass:
+      "whitespace-nowrap rounded-full px-2.5 py-2 text-[9px] font-medium uppercase tracking-[0.1em] text-slate-300 transition-colors hover:bg-[#C5A880] hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] lg:px-3 lg:text-[10px]",
   };
 
   const heroTheme = {
-    containerClass: "px-4 sm:px-8 py-16 sm:py-24 max-w-7xl mx-auto",
-    titleClass: "font-serif text-3xl sm:text-5xl lg:text-6xl text-[#FDFBF7] tracking-tight leading-[1.1] mb-5 font-normal",
-    subtitleClass: "text-[#C5A880] font-sans font-medium text-xs sm:text-sm uppercase tracking-[0.3em] mb-3",
-    descClass: "text-slate-300 text-xs sm:text-sm leading-relaxed mb-8 max-w-2xl font-light font-sans",
-    buttonClass: "inline-flex items-center justify-center px-8 py-3.5 bg-gradient-to-r from-[#C5A880] to-[#b39369] text-slate-950 text-xs font-serif uppercase tracking-widest font-medium rounded-lg shadow-lg hover:brightness-110 transition",
-    imageContainerClass: "rounded-2xl overflow-hidden border border-[#C5A880]/30 shadow-2xl aspect-[16/10] max-h-96 w-full",
-    cardClass: "bg-[#141418] border border-[#C5A880]/25 rounded-2xl p-8 sm:p-10 shadow-2xl space-y-4",
-    badgeClass: "text-[#C5A880] border border-[#C5A880]/30 bg-[#C5A880]/10 text-[10px] uppercase tracking-[0.25em] px-4 py-1.5 rounded-full inline-block mb-3",
-    overlayBg: "bg-[#0c0d10]/80 backdrop-blur-xs",
-    overlayTitleClass: "font-serif text-3xl sm:text-6xl text-white tracking-tight leading-[1.1] mb-5 font-normal",
-    overlaySubtitleClass: "text-[#C5A880] font-medium text-xs sm:text-sm uppercase tracking-[0.3em] mb-3",
-    overlayDescClass: "text-slate-200 text-xs sm:text-sm leading-relaxed mb-8 max-w-2xl mx-auto font-light font-sans",
+    containerClass:
+      "mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-7 px-4 py-10 sm:gap-9 sm:px-6 sm:py-16 md:py-20 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-24 xl:gap-16 xl:py-28",
+    titleClass:
+      "mb-4 font-serif text-[2.15rem] font-normal leading-[1.04] tracking-[-0.035em] text-[#FDFBF7] [overflow-wrap:anywhere] sm:mb-5 sm:text-4xl md:text-5xl xl:text-6xl",
+    subtitleClass:
+      "mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.28em] lg:text-sm",
+    descClass:
+      "mb-6 max-w-xl text-[13px] font-light leading-6 text-slate-300 sm:mb-8 sm:text-base sm:leading-8",
+    buttonClass:
+      "inline-flex min-h-12 w-full max-w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#D7BD91] via-[#C5A880] to-[#AD8A5E] px-5 py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-[#17130e] shadow-[0_10px_35px_rgba(197,168,128,0.14)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDFBF7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0d10] sm:w-auto sm:px-7 sm:text-xs sm:tracking-[0.16em] motion-reduce:transform-none motion-reduce:transition-none",
+    imageContainerClass:
+      "relative aspect-[5/4] w-full overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#141418] shadow-[0_24px_80px_rgba(0,0,0,0.35)] sm:aspect-[16/10] sm:rounded-[1.75rem] lg:max-h-[36rem]",
+    cardClass:
+      "w-full min-w-0 space-y-4 rounded-2xl border border-white/10 bg-gradient-to-br from-[#19191c] to-[#111114] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.2)] sm:space-y-5 sm:rounded-3xl sm:p-7 lg:p-9",
+    badgeClass:
+      "mb-3 inline-flex max-w-full items-center rounded-full border border-[#C5A880]/30 bg-[#C5A880]/10 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-[#C5A880] sm:px-4 sm:text-[10px] sm:tracking-[0.22em]",
+    overlayBg: "bg-[#0c0d10]/85 backdrop-blur-sm",
+    overlayTitleClass:
+      "mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-white [overflow-wrap:anywhere] sm:text-4xl md:text-5xl xl:text-6xl",
+    overlaySubtitleClass:
+      "mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.28em]",
+    overlayDescClass:
+      "mx-auto mb-6 max-w-2xl text-sm font-light leading-7 text-slate-200 sm:mb-8 sm:text-base sm:leading-8",
   };
 
   const aboutTheme = {
-    containerClass: "px-4 sm:px-8 py-16 sm:py-24 border-t border-[#C5A880]/20 bg-[#101014]",
-    titleClass: "font-serif text-2xl sm:text-4xl text-[#FDFBF7] tracking-tight leading-snug mb-4 font-normal",
-    descClass: "text-slate-300 text-xs sm:text-sm leading-relaxed whitespace-pre-line font-light font-sans",
-    badgeClass: "text-[#C5A880] uppercase tracking-[0.25em] text-[10px] border border-[#C5A880]/30 bg-[#C5A880]/10 px-3.5 py-1 rounded-full inline-block mb-3",
-    imageContainerClass: "relative rounded-2xl overflow-hidden border border-[#C5A880]/25 shadow-xl aspect-square max-h-96 w-full group",
-    cardClass: "bg-[#141418] border border-[#C5A880]/20 rounded-3xl p-8 sm:p-12 shadow-2xl space-y-5",
+    containerClass:
+      "w-full border-t border-[#C5A880]/20 bg-[#101014] px-4 py-11 sm:px-6 sm:py-16 lg:px-8 lg:py-24",
+    titleClass:
+      "mb-4 font-serif text-[1.8rem] font-normal leading-[1.08] tracking-[-0.025em] text-[#FDFBF7] [overflow-wrap:anywhere] sm:mb-5 sm:text-3xl md:text-4xl xl:text-5xl",
+    descClass:
+      "whitespace-pre-line text-sm font-light leading-7 text-slate-300 sm:text-base sm:leading-8",
+    badgeClass:
+      "mb-3 inline-flex max-w-full rounded-full border border-[#C5A880]/30 bg-[#C5A880]/10 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-[#C5A880] sm:px-3.5 sm:text-[10px] sm:tracking-[0.22em]",
+    imageContainerClass:
+      "group relative aspect-[4/3] w-full max-w-2xl overflow-hidden rounded-2xl border border-[#C5A880]/25 bg-[#141418] shadow-xl sm:aspect-square sm:max-h-[34rem]",
+    cardClass:
+      "w-full min-w-0 space-y-4 rounded-2xl border border-white/10 bg-gradient-to-br from-[#19191c] to-[#111114] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.2)] sm:space-y-5 sm:rounded-3xl sm:p-8 lg:p-12",
     bannerOverlayBg: "bg-[#0c0d10]/80",
-    bannerTitleClass: "font-serif text-2xl sm:text-5xl text-[#FDFBF7] leading-tight mb-4 tracking-tight font-normal",
-    bannerDescClass: "text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl mx-auto whitespace-pre-line font-light font-sans",
+    bannerTitleClass:
+      "mb-4 font-serif text-2xl font-normal leading-tight tracking-tight text-[#FDFBF7] [overflow-wrap:anywhere] sm:text-3xl md:text-4xl xl:text-5xl",
+    bannerDescClass:
+      "mx-auto max-w-2xl whitespace-pre-line text-sm font-light leading-7 text-slate-300 sm:text-base sm:leading-8",
   };
 
-  const activeServices = (services || []).filter((s) => s && s.isActive !== false);
-  const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
-  const activePhotos = (photosData || [])
-    .map((p) => (typeof p === "string" ? { url: p } : p?.url ? p : p?.image ? { ...p, url: p.image } : null))
-    .filter(Boolean);
-  const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
+  const activeServices = useMemo(
+    () =>
+      (Array.isArray(services) ? services : []).filter(
+        (item) => item && item.isActive !== false
+      ),
+    [services]
+  );
 
-  const navItems = getNavigationItems({
-    headerData,
-    activeServices,
-    activeProducts,
-    instagramData,
-    activePhotos,
-    activeVideos,
-    reviewsData,
-  });
+  const activeProducts = useMemo(
+    () =>
+      (Array.isArray(products) ? products : []).filter(
+        (item) => item && item.isActive !== false
+      ),
+    [products]
+  );
+
+  const activePhotos = useMemo(() => {
+    const input = Array.isArray(photosData) ? photosData : [];
+
+    return input
+      .map((photo) => {
+        if (typeof photo === "string") return { url: photo };
+        if (photo?.url) return photo;
+        if (photo?.image) return { ...photo, url: photo.image };
+        return null;
+      })
+      .filter((photo) => photo?.url);
+  }, [photosData]);
+
+  const activeVideos = useMemo(
+    () =>
+      (Array.isArray(videosData) ? videosData : []).filter(
+        (video) =>
+          video && (video.youtubeUrl || video.url || video.videoId)
+      ),
+    [videosData]
+  );
+
+  const navItems = useMemo(
+    () =>
+      getNavigationItems({
+        headerData,
+        activeServices,
+        activeProducts,
+        instagramData,
+        activePhotos,
+        activeVideos,
+        reviewsData,
+      }) || [],
+    [
+      headerData,
+      activeServices,
+      activeProducts,
+      instagramData,
+      activePhotos,
+      activeVideos,
+      reviewsData,
+    ]
+  );
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileMenuOpen]);
+
+  const showInstagram =
+    instagramData?.enabled !== false &&
+    Boolean(instagramData?.username);
+
+  const reviewUrl =
+    reviewsData?.googleReviewUrl || reviewsData?.googleMapsUrl;
+
+  const showReviews =
+    reviewsData?.enabled !== false && Boolean(reviewUrl);
 
   return (
-    <div className="bg-[#0c0d10] text-[#FDFBF7] font-sans text-xs min-h-screen w-full overflow-x-hidden border border-[#C5A880]/20 sm:rounded-2xl shadow-2xl relative">
-      {/* 1. HEADER */}
-      <header className="border-b border-[#C5A880]/20 bg-[#121318]/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-5">
-          <HeaderSectionRenderer
-            style={headerData.style}
-            headerData={headerData}
-            business={business}
-            navItems={navItems}
-            isMobileMenuOpen={isMobileMenuOpen}
-            setIsMobileMenuOpen={setIsMobileMenuOpen}
-            themeStyle={headerTheme}
-            showLogo={showLogo}
-          />
+    <div
+      className="relative isolate min-h-screen w-full min-w-0 max-w-full overflow-x-hidden bg-[#0c0d10] font-sans text-sm text-[#FDFBF7] shadow-2xl [overflow-wrap:break-word] sm:border sm:border-[#C5A880]/20 sm:rounded-2xl [&_*]:box-border [&_img]:max-w-full"
+      style={{ colorScheme: "dark" }}
+    >
+      {/* 1. Responsive sticky header */}
+      <header className="sticky top-0 z-40 w-full border-b border-[#C5A880]/20 bg-[#121318]/95 shadow-lg shadow-black/10 backdrop-blur-xl">
+        <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8">
+          <div className="flex min-h-[64px] items-center py-2.5 sm:min-h-[76px] sm:py-4">
+            <div className="min-w-0 flex-1">
+              <HeaderSectionRenderer
+                style={headerData.style}
+                headerData={headerData}
+                business={business}
+                navItems={navItems}
+                isMobileMenuOpen={isMobileMenuOpen}
+                setIsMobileMenuOpen={setIsMobileMenuOpen}
+                themeStyle={headerTheme}
+                showLogo={showLogo}
+              />
+            </div>
+          </div>
         </div>
 
-        {/* MOBILE HAMBURGER MENU DRAWER */}
+        {/* Mobile navigation drawer */}
         {headerData.showNavigation !== false && isMobileMenuOpen && (
-          <div className="md:hidden absolute top-full inset-x-0 bg-[#141418]/95 backdrop-blur-lg border-b border-[#C5A880]/30 z-40 p-6 shadow-2xl space-y-4 animate-in slide-in-from-top-2 duration-200">
-            <div className="flex items-center justify-between pb-3 border-b border-[#C5A880]/20">
-              <span className="text-[10px] uppercase font-serif tracking-[0.25em] text-[#C5A880]">Sanctuary Directory</span>
-              <button
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <nav className="grid grid-cols-1 gap-2">
-              {navItems.map((item) => (
-                <a
-                  key={item.key || item.href}
-                  href={item.href}
+          <>
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              className="fixed inset-0 z-40 cursor-default bg-black/60 md:hidden"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+
+            <div
+              id="luxury-mobile-navigation"
+              className="absolute inset-x-0 top-full z-50 border-b border-[#C5A880]/30 bg-[#141418]/[0.98] px-4 pb-5 pt-4 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:px-6 md:hidden"
+            >
+              <div className="mb-3 flex items-center justify-between border-b border-[#C5A880]/20 pb-3">
+                <span className="min-w-0 truncate pr-3 font-serif text-[10px] uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs">
+                  {bizName}
+                </span>
+
+                <button
+                  type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-4 py-2.5 rounded-xl font-serif text-slate-200 hover:text-[#C5A880] hover:bg-[#C5A880]/10 text-xs uppercase tracking-wider transition"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880]"
+                  aria-label="Close menu"
                 >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-            {headerData.ctaText && (
-              <div className="pt-2">
-                <a
-                  href={headerData.ctaLink || "#"}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="block text-center w-full py-3 bg-gradient-to-r from-[#C5A880] to-[#b39369] text-slate-950 font-serif uppercase tracking-widest text-xs font-medium rounded-xl shadow-md"
-                >
-                  {headerData.ctaText}
-                </a>
+                  <X size={20} aria-hidden="true" />
+                </button>
               </div>
-            )}
-          </div>
+
+              <nav
+                aria-label="Mobile navigation"
+                className="grid grid-cols-1 gap-1.5"
+              >
+                {navItems.map((item) => (
+                  <a
+                    key={item.key || item.href || item.label}
+                    href={item.href || "#top"}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex min-h-11 items-center rounded-lg px-3 py-2.5 font-serif text-xs uppercase tracking-[0.12em] text-slate-200 transition-colors hover:bg-[#C5A880]/10 hover:text-[#C5A880] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] sm:text-sm"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          </>
         )}
       </header>
 
-      {/* 2. HERO */}
-      <HeroSectionRenderer
-        style={heroData.style}
-        heroData={heroData}
-        heroImg={heroImg}
-        themeStyle={heroTheme}
-      />
-
-      {/* 3. ABOUT SANCTUARY */}
-      <AboutSectionRenderer
-        style={aboutData.style}
-        aboutData={aboutData}
-        aboutImg={aboutImg}
-        bizName={bizName}
-        themeStyle={aboutTheme}
-      />
-
-      {/* 4. LUXURY SUITES & PACKAGES (PRODUCTS) */}
-      {activeProducts.length > 0 && (
-        <section id="products" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-[#C5A880]/20 bg-[#0c0d10]">
-          <div className="max-w-7xl mx-auto space-y-10">
-            <div className="text-center space-y-2">
-              <span className="text-[#C5A880] font-sans text-[10px] sm:text-xs uppercase tracking-[0.25em] bg-[#C5A880]/10 px-4 py-1.5 rounded-full border border-[#C5A880]/30 inline-block">
-                Exclusive Accommodations
-              </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-[#FDFBF7] font-normal tracking-tight">
-                Suites & Private Villas
-              </h2>
-              <p className="text-slate-400 text-xs sm:text-sm font-light max-w-xl mx-auto font-sans">
-                Curated sanctuaries designed with understated luxury, private terraces, and bespoke concierge care.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-              {activeProducts.map((item) => (
-                <OfferingCardRenderer
-                  key={item.id || item.title}
-                  item={item}
-                  type="product"
-                  theme="hospitality-luxury"
-                />
-              ))}
-            </div>
-          </div>
+      <main id="top" className="w-full min-w-0">
+        {/* 2. Hero */}
+        <section className="w-full min-w-0 bg-[#0c0d10]">
+          <HeroSectionRenderer
+            style={heroData.style}
+            heroData={heroData}
+            heroImg={heroImg}
+            themeStyle={heroTheme}
+          />
         </section>
-      )}
 
-      {/* 5. EXPERIENCES & AMENITIES (SERVICES) */}
-      {activeServices.length > 0 && (
-        <section id="services" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-[#C5A880]/20 bg-[#101014]">
-          <div className="max-w-7xl mx-auto space-y-10">
-            <div className="text-center space-y-2">
-              <span className="text-[#C5A880] font-sans text-[10px] sm:text-xs uppercase tracking-[0.25em] bg-[#C5A880]/10 px-4 py-1.5 rounded-full border border-[#C5A880]/30 inline-block">
-                Curated Amenities
-              </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-[#FDFBF7] font-normal tracking-tight">
-                Resort Experiences & Concierge
-              </h2>
-              <p className="text-slate-400 text-xs sm:text-sm font-light max-w-xl mx-auto font-sans">
-                From cliffside private dining to bespoke holistic spa rituals and yacht excursions.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-              {activeServices.map((item) => (
-                <OfferingCardRenderer
-                  key={item.id || item.title}
-                  item={item}
-                  type="service"
-                  theme="hospitality-luxury"
-                />
-              ))}
-            </div>
-          </div>
+        {/* 3. About */}
+        <section className="w-full min-w-0">
+          <AboutSectionRenderer
+            style={aboutData.style}
+            aboutData={aboutData}
+            aboutImg={aboutImg}
+            bizName={bizName}
+            themeStyle={aboutTheme}
+          />
         </section>
-      )}
 
-      {/* 6. INSTAGRAM SHOWCASE */}
-      {instagramData.enabled !== false && instagramData.username && (
-        <section id="instagram" className="scroll-mt-20 px-4 sm:px-8 py-12 sm:py-16 border-t border-[#C5A880]/20 text-center bg-[#0e0f13]">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-[#C5A880] mb-1 font-serif">Moments of Tranquility</p>
-          <p className="font-serif text-lg sm:text-xl text-slate-100 mb-4">@{instagramData.username}</p>
-          {instagramData.profileUrl && (
-            <a
-              href={instagramData.profileUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-[#C5A880]/40 text-[#C5A880] hover:bg-[#C5A880] hover:text-slate-950 font-serif text-xs uppercase tracking-widest transition"
-            >
-              <Instagram size={14} /> View Instagram Feed
-            </a>
-          )}
-        </section>
-      )}
-
-      {/* 7. PHOTO GALLERY */}
-      {activePhotos.length > 0 && (
-        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-[#C5A880]/20 max-w-7xl mx-auto">
-          <div className="text-center space-y-2 mb-10">
-            <span className="text-[#C5A880] text-[10px] uppercase tracking-[0.25em] font-serif">Visual Narrative</span>
-            <h2 className="font-serif text-2xl sm:text-3xl text-slate-100 font-normal">Property Gallery</h2>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {activePhotos.map((photo, i) => (
-              <div key={photo.id || i} className="aspect-[4/5] rounded-xl overflow-hidden border border-[#C5A880]/25 shadow-md">
-                <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 8. YOUTUBE FILMS */}
-      {activeVideos.length > 0 && (
-        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-[#C5A880]/20 max-w-7xl mx-auto">
-          <div className="text-center space-y-2 mb-10">
-            <span className="text-[#C5A880] text-[10px] uppercase tracking-[0.25em] font-serif">Cinematic Glimpse</span>
-            <h2 className="font-serif text-2xl sm:text-3xl text-slate-100 font-normal">Resort Cinematics</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {activeVideos.map((video, idx) => {
-              const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
-              return (
-                <div key={video.id || idx} className="space-y-2">
-                  {vidId ? (
-                    <div className="aspect-video rounded-2xl overflow-hidden border border-[#C5A880]/30 bg-black shadow-xl w-full">
-                      <iframe
-                        src={`https://www.youtube.com/embed/${vidId}`}
-                        title={video.title || "Resort Video"}
-                        className="w-full h-full border-0"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : null}
-                  {video.title && <p className="font-serif text-xs text-slate-300 tracking-wide">{video.title}</p>}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* 9. GUEST REVIEWS */}
-      {reviewsData.enabled !== false && (reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) && (
-        <section id="reviews" className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-18 border-t border-[#C5A880]/20 text-center bg-[#101014]">
-          <span className="text-[#C5A880] text-[10px] uppercase tracking-[0.25em] font-serif block mb-2">Guest Testimonials</span>
-          <h2 className="font-serif text-2xl text-slate-100 mb-3 font-normal">Exceptional Experiences</h2>
-          <p className="text-slate-400 text-xs mb-6 max-w-md mx-auto font-light">Rated 5 Stars by world travelers and discerning guests</p>
-          <a
-            href={reviewsData.googleReviewUrl || reviewsData.googleMapsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#C5A880]/15 border border-[#C5A880]/40 text-[#C5A880] hover:bg-[#C5A880] hover:text-slate-950 font-serif text-xs uppercase tracking-widest transition"
+        {/* 4. Suites, rooms, packages, or products */}
+        {activeProducts.length > 0 && (
+          <section
+            id="products"
+            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#0c0d10] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24"
           >
-            <Star size={14} className="text-[#C5A880] fill-[#C5A880]" /> Read Verified Reviews
-          </a>
-        </section>
-      )}
+            <div className="mx-auto w-full max-w-7xl space-y-8 sm:space-y-10 lg:space-y-12">
+              <SectionHeading
+                eyebrow="Exclusive Accommodations"
+                title="Suites & Private Villas"
+                description="Discover thoughtfully designed stays, private retreats, and memorable experiences tailored to you."
+              />
 
-      {/* 10. CONCIERGE CONTACT */}
-      <ContactSectionRenderer
-        business={business}
-        footerData={footerData}
-        theme="hospitality-luxury"
-      />
-
-      {/* 11. FOOTER */}
-      <footer className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-20 bg-[#090a0d] border-t border-[#C5A880]/20 text-slate-300 text-center space-y-4">
-        <p className="font-serif text-lg tracking-[0.25em] text-[#C5A880] uppercase">{bizName}</p>
-        {footerData.description && (
-          <p className="text-slate-400 text-xs max-w-md mx-auto font-light font-sans">{footerData.description}</p>
+              <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-7">
+                {activeProducts.map((item, index) => (
+                  <div
+                    key={item.id || item.title || index}
+                    className="min-w-0"
+                  >
+                    <OfferingCardRenderer
+                      item={item}
+                      type="product"
+                      theme="hospitality-luxury"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
         )}
-        <div className="text-xs text-slate-400 space-y-1 font-light font-sans pt-2">
-          {footerData.phone && <p>Concierge Desk: {footerData.phone}</p>}
-          {footerData.email && <p>Reservations: {footerData.email}</p>}
-          {footerData.address && <p>Estate Coordinates: {footerData.address}</p>}
+
+        {/* 5. Services and experiences */}
+        {activeServices.length > 0 && (
+          <section
+            id="services"
+            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#101014] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24"
+          >
+            <div className="mx-auto w-full max-w-7xl space-y-8 sm:space-y-10 lg:space-y-12">
+              <SectionHeading
+                eyebrow="Curated Amenities"
+                title="Experiences & Concierge"
+                description="Explore the thoughtful details, signature amenities, and personalized services that make every stay exceptional."
+              />
+
+              <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-7">
+                {activeServices.map((item, index) => (
+                  <div
+                    key={item.id || item.title || index}
+                    className="min-w-0"
+                  >
+                    <OfferingCardRenderer
+                      item={item}
+                      type="service"
+                      theme="hospitality-luxury"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 6. Instagram */}
+        {showInstagram && (
+          <section
+            id="instagram"
+            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#0e0f13] px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8"
+          >
+            <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
+              <span className="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.25em]">
+                Moments of Tranquility
+              </span>
+
+              <h2 className="mb-5 max-w-full break-words font-serif text-xl font-normal text-slate-100 sm:text-2xl md:text-3xl">
+                @{instagramData.username}
+              </h2>
+
+              {instagramData.profileUrl && (
+                <a
+                  href={instagramData.profileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border border-[#C5A880]/40 px-5 py-3 text-center text-[10px] font-medium uppercase tracking-[0.12em] text-[#C5A880] transition-colors hover:bg-[#C5A880] hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] sm:px-6 sm:text-xs sm:tracking-[0.16em]"
+                >
+                  <Instagram size={16} aria-hidden="true" />
+                  <span>View Instagram Profile</span>
+                </a>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* 7. Property photo gallery */}
+        {activePhotos.length > 0 && (
+          <section
+            id="photos"
+            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#0c0d10] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24"
+          >
+            <div className="mx-auto w-full max-w-7xl">
+              <div className="mb-7 sm:mb-10">
+                <SectionHeading
+                  eyebrow="A Visual Narrative"
+                  title="Property Gallery"
+                  description="A closer look at the spaces, details, and moments that define your stay."
+                />
+              </div>
+
+              <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+                {activePhotos.map((photo, index) => (
+                  <figure
+                    key={photo.id || photo.url || index}
+                    className={`group relative min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#141418] sm:rounded-2xl ${
+                      activePhotos.length >= 4 && index === 0
+                        ? "col-span-2 aspect-[4/3] sm:row-span-2 sm:aspect-auto sm:min-h-[22rem] lg:min-h-[30rem]"
+                        : "aspect-[4/5]"
+                    }`}
+                  >
+                    <img
+                      src={photo.url}
+                      alt={
+                        photo.alt ||
+                        photo.title ||
+                        photo.caption ||
+                        `${bizName} property photo ${index + 1}`
+                      }
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.045] motion-reduce:transform-none motion-reduce:transition-none"
+                    />
+
+                    {photo.caption && (
+                      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-3 pb-3 pt-8 text-xs text-white sm:px-4 sm:pb-4">
+                        {photo.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 8. Resort videos */}
+        {activeVideos.length > 0 && (
+          <section
+            id="youtube"
+            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#101014] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24"
+          >
+            <div className="mx-auto w-full max-w-7xl">
+              <div className="mb-7 sm:mb-10">
+                <SectionHeading
+                  eyebrow="Cinematic Glimpse"
+                  title="See the Experience"
+                  description="Explore the destination through moving images and stories."
+                />
+              </div>
+
+              <div className="grid min-w-0 grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2 lg:gap-8">
+                {activeVideos.map((video, index) => {
+                  const videoId =
+                    video.videoId ||
+                    getYouTubeVideoId(video.youtubeUrl || video.url);
+
+                  if (!videoId) return null;
+
+                  return (
+                    <figure
+                      key={video.id || video.videoId || index}
+                      className="min-w-0 space-y-3"
+                    >
+                      <div className="aspect-video w-full overflow-hidden rounded-xl border border-[#C5A880]/25 bg-black shadow-xl sm:rounded-2xl">
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`}
+                          title={video.title || `${bizName} video ${index + 1}`}
+                          className="h-full w-full border-0"
+                          loading="lazy"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          referrerPolicy="strict-origin-when-cross-origin"
+                          allowFullScreen
+                        />
+                      </div>
+
+                      {video.title && (
+                        <figcaption className="break-words font-serif text-sm text-slate-200 sm:text-base">
+                          {video.title}
+                        </figcaption>
+                      )}
+                    </figure>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 9. Guest reviews */}
+        {showReviews && (
+          <section
+            id="reviews"
+            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#101014] px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8 lg:py-20"
+          >
+            <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
+              <span className="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.25em]">
+                Guest Testimonials
+              </span>
+
+              <h2 className="mb-3 font-serif text-2xl font-normal leading-tight text-slate-100 sm:text-3xl md:text-4xl">
+                Exceptional Experiences
+              </h2>
+
+              <p className="mb-6 max-w-xl text-sm font-light leading-6 text-slate-400 sm:text-base sm:leading-7">
+                Discover feedback from guests and travelers who have experienced your hospitality.
+              </p>
+
+              <a
+                href={reviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border border-[#C5A880]/40 bg-[#C5A880]/10 px-5 py-3 text-center text-[10px] font-medium uppercase tracking-[0.12em] text-[#C5A880] transition-colors hover:bg-[#C5A880] hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] sm:px-6 sm:text-xs sm:tracking-[0.16em]"
+              >
+                <Star
+                  size={15}
+                  className="shrink-0 fill-current"
+                  aria-hidden="true"
+                />
+                <span>Read Guest Reviews</span>
+              </a>
+            </div>
+          </section>
+        )}
+
+        {/* 10. Contact and concierge */}
+        <section
+          id="contact"
+          className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20"
+        >
+          <ContactSectionRenderer
+            business={business}
+            footerData={footerData}
+            theme="hospitality-luxury"
+          />
+        </section>
+      </main>
+
+      {/* 11. Footer */}
+      <footer className="w-full min-w-0 border-t border-[#C5A880]/20 bg-[#090a0d] px-4 py-10 text-center text-slate-300 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        <div className="mx-auto w-full max-w-4xl space-y-4 sm:space-y-5">
+          <p className="break-words font-serif text-base uppercase tracking-[0.16em] text-[#C5A880] sm:text-lg sm:tracking-[0.22em]">
+            {bizName}
+          </p>
+
+          {footerData.description && (
+            <p className="mx-auto max-w-2xl text-sm font-light leading-6 text-slate-400 sm:text-base sm:leading-7">
+              {footerData.description}
+            </p>
+          )}
+
+          {(footerData.phone || footerData.email || footerData.address) && (
+            <address className="space-y-2 not-italic text-sm font-light leading-6 text-slate-400 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-6 sm:gap-y-2 sm:space-y-0">
+              {footerData.phone && (
+                <p className="break-words">Concierge: {footerData.phone}</p>
+              )}
+
+              {footerData.email && (
+                <p className="break-words">Reservations: {footerData.email}</p>
+              )}
+
+              {footerData.address && (
+                <p className="break-words">{footerData.address}</p>
+              )}
+            </address>
+          )}
+
+          <div className="border-t border-white/10 pt-5 sm:pt-6">
+            <p className="text-[10px] leading-5 text-slate-500 sm:text-xs">
+              © {new Date().getFullYear()} {bizName}. All rights reserved.
+            </p>
+          </div>
         </div>
-        <p className="text-[10px] text-slate-600 pt-6 border-t border-slate-900 max-w-xl mx-auto font-sans">
-          © {new Date().getFullYear()} {bizName}. All Rights Reserved. Designed for Exceptional Stays.
-        </p>
       </footer>
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title, description }) {
+  return (
+    <div className="mx-auto w-full max-w-3xl text-center">
+      <span className="inline-flex max-w-full items-center justify-center rounded-full border border-[#C5A880]/30 bg-[#C5A880]/[0.08] px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.16em] text-[#D8BD91] shadow-sm sm:px-4 sm:text-[10px] sm:tracking-[0.22em]">
+        {eyebrow}
+      </span>
+
+      <h2 className="mt-4 break-words font-serif text-[1.8rem] font-normal leading-[1.08] tracking-[-0.025em] text-[#FDFBF7] sm:mt-5 sm:text-3xl md:text-4xl xl:text-5xl">
+        {title}
+      </h2>
+
+      {description && (
+        <p className="mx-auto mt-3 max-w-2xl text-sm font-light leading-6 text-slate-400 sm:mt-4 sm:text-base sm:leading-7">
+          {description}
+        </p>
+      )}
     </div>
   );
 }

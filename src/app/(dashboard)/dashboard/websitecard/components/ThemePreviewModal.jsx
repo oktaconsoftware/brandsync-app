@@ -9,13 +9,7 @@ import {
   THEME_RENDER_MAP,
 } from "../themes/themeRegistry";
 
-/**
- * ThemePreviewModal
- * Full-featured interactive theme preview drawer/modal featuring:
- * - Viewport Switcher (Desktop, Tablet, Mobile)
- * - Realistic website preview rendered using the user's actual data
- * - "Use This Theme" and "Close" controls
- */
+
 export default function ThemePreviewModal({
   themeId,
   currentSelectedTheme,

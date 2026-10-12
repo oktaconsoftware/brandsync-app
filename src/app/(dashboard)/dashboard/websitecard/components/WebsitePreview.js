@@ -1,4 +1,10 @@
+
+"use client";
+
+import React, { memo, useMemo } from "react";
+
 import { THEME_RENDER_MAP } from "../themes/themeRegistry";
+
 import LuxuryHospitalityTheme from "../themes/LuxuryHospitalityTheme";
 import RestaurantCafeTheme from "../themes/RestaurantCafeTheme";
 import FashionBoutiqueTheme from "../themes/FashionBoutiqueTheme";
@@ -14,7 +20,57 @@ import CreativeAgencyTheme from "../themes/CreativeAgencyTheme";
 import PortfolioCreatorTheme from "../themes/PortfolioCreatorTheme";
 import WeddingEventsTheme from "../themes/WeddingEventsTheme";
 
-export default function WebsitePreview({
+/**
+ * Maps normalized theme IDs to their actual React components.
+ */
+const THEME_COMPONENTS = {
+  "hospitality-luxury": LuxuryHospitalityTheme,
+  "restaurant-cafe": RestaurantCafeTheme,
+  "fashion-boutique": FashionBoutiqueTheme,
+  "modern-retail": ModernRetailTheme,
+  "salon-spa": SalonSpaTheme,
+  "real-estate": RealEstateTheme,
+  "construction-architecture": ConstructionArchitectureTheme,
+  "fitness-gym": FitnessGymTheme,
+  "education-institute": EducationInstituteTheme,
+  "medical-healthcare": MedicalHealthcareTheme,
+  "professional-services": ProfessionalServicesTheme,
+  "creative-agency": CreativeAgencyTheme,
+  "portfolio-creator": PortfolioCreatorTheme,
+  "wedding-events": WeddingEventsTheme,
+};
+
+const DEFAULT_THEME = "hospitality-luxury";
+
+function normalizeThemeKey(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-");
+}
+
+function resolveThemeComponent(theme) {
+  const normalizedTheme = normalizeThemeKey(theme);
+
+  // Resolve aliases using the project's existing theme registry.
+  const mappedTheme =
+    THEME_RENDER_MAP?.[normalizedTheme] ||
+    THEME_RENDER_MAP?.[String(theme || "").trim().toLowerCase()] ||
+    normalizedTheme;
+
+  const resolvedKey = normalizeThemeKey(mappedTheme);
+
+  return {
+    themeId: THEME_COMPONENTS[resolvedKey]
+      ? resolvedKey
+      : DEFAULT_THEME,
+    Component:
+      THEME_COMPONENTS[resolvedKey] ||
+      THEME_COMPONENTS[DEFAULT_THEME],
+  };
+}
+
+function WebsitePreview({
   theme,
   showLogo = true,
   headerData,
@@ -29,54 +85,72 @@ export default function WebsitePreview({
   footerData,
   business,
 }) {
-  const props = {
-    showLogo,
-    headerData,
-    heroData,
-    aboutData,
-    services,
-    products,
-    instagramData,
-    photosData,
-    videosData,
-    reviewsData,
-    footerData,
-    business,
-  };
+  const { themeId, Component } = useMemo(
+    () => resolveThemeComponent(theme),
+    [theme]
+  );
 
-  const cleanTheme = String(theme || "").toLowerCase().trim();
-  const resolvedTheme = THEME_RENDER_MAP[cleanTheme] || cleanTheme || "hospitality-luxury";
+  // Keep the data contract consistent across all themes.
+  const themeProps = useMemo(
+    () => ({
+      showLogo,
+      headerData,
+      heroData,
+      aboutData,
+      services,
+      products,
+      instagramData,
+      photosData,
+      videosData,
+      reviewsData,
+      footerData,
+      business,
+    }),
+    [
+      showLogo,
+      headerData,
+      heroData,
+      aboutData,
+      services,
+      products,
+      instagramData,
+      photosData,
+      videosData,
+      reviewsData,
+      footerData,
+      business,
+    ]
+  );
 
-  switch (resolvedTheme) {
-    case "hospitality-luxury":
-      return <LuxuryHospitalityTheme {...props} />;
-    case "restaurant-cafe":
-      return <RestaurantCafeTheme {...props} />;
-    case "fashion-boutique":
-      return <FashionBoutiqueTheme {...props} />;
-    case "modern-retail":
-      return <ModernRetailTheme {...props} />;
-    case "salon-spa":
-      return <SalonSpaTheme {...props} />;
-    case "real-estate":
-      return <RealEstateTheme {...props} />;
-    case "construction-architecture":
-      return <ConstructionArchitectureTheme {...props} />;
-    case "fitness-gym":
-      return <FitnessGymTheme {...props} />;
-    case "education-institute":
-      return <EducationInstituteTheme {...props} />;
-    case "medical-healthcare":
-      return <MedicalHealthcareTheme {...props} />;
-    case "professional-services":
-      return <ProfessionalServicesTheme {...props} />;
-    case "creative-agency":
-      return <CreativeAgencyTheme {...props} />;
-    case "portfolio-creator":
-      return <PortfolioCreatorTheme {...props} />;
-    case "wedding-events":
-      return <WeddingEventsTheme {...props} />;
-    default:
-      return <LuxuryHospitalityTheme {...props} />;
-  }
+  return (
+    <div
+      className="
+        website-preview-root
+        relative
+        mx-auto
+        w-full
+        min-w-0
+        max-w-full
+        bg-white
+        text-slate-900
+      "
+      data-theme={themeId}
+      aria-label="Website preview"
+    >
+      <div
+        className="
+          website-preview-content
+          w-full
+          min-w-0
+          max-w-full
+          bg-white
+          [&_*]:box-border
+        "
+      >
+        <Component {...themeProps} />
+      </div>
+    </div>
+  );
 }
+
+export default memo(WebsitePreview);

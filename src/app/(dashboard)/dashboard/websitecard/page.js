@@ -837,73 +837,7 @@ export default function WebsiteCardDashboardPage() {
         )}
       </div>
 
-      {/* MOBILE STICKY BOTTOM ACTION BAR */}
-      {isSetupMode ? (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-4 py-3 z-40 flex items-center justify-between gap-3 shadow-2xl safe-area-inset-bottom">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold text-slate-300 truncate">
-              Theme:{" "}
-              <span className="text-blue-400 capitalize">
-                {isValidTheme(theme) ? (getThemeById(theme)?.name || theme) : "None selected"}
-              </span>
-            </p>
-            <p className="text-[10px] text-slate-400">Step 1 of Setup</p>
-          </div>
-          <button
-            type="button"
-            onClick={handleNextFromTheme}
-            disabled={!isValidTheme(theme)}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#3956BC] text-white flex items-center gap-1.5 shadow-md disabled:opacity-40"
-          >
-            <span>Next</span>
-            <ArrowRight size={12} />
-          </button>
-        </div>
-      ) : (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-4 py-3 z-40 flex items-center justify-between gap-2 shadow-2xl safe-area-inset-bottom">
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2 h-2 rounded-full ${status === "published" ? "bg-emerald-400" : "bg-amber-400"}`}
-            />
-            <span className="text-[11px] font-bold text-slate-300">
-              {status === "published" ? "Live Published" : "Draft Mode"}
-            </span>
-            {autoSaveStatus === "saving" && (
-              <span className="text-[10px] text-blue-400 flex items-center gap-1 animate-pulse">
-                <Loader2 size={10} className="animate-spin" /> Saving
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleSave(status)}
-              disabled={saving || publishing || deleting}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1 shadow-xs disabled:opacity-50"
-            >
-              <Save size={12} /> Save
-            </button>
-            {status !== "published" && (
-              <button
-                type="button"
-                onClick={handlePublish}
-                disabled={publishing || saving || deleting}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 bg-emerald-600 text-white"
-              >
-                <Globe size={12} /> Publish
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setIsDeleteModalOpen(true)}
-              disabled={deleting || saving || publishing}
-              className="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30"
-            >
-              <Trash2 size={12} /> Delete
-            </button>
-          </div>
-        </div>
-      )}
+    
     </div>
   );
 }

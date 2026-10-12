@@ -14,14 +14,7 @@ import {
 } from "lucide-react";
 import { THEME_RENDER_MAP } from "./themeRegistry";
 
-/**
- * ContactSectionRenderer
- * A self-contained, responsive Contact Us section component.
- * Manages its own form state, validation, submission, loading, and theme-adaptive styling.
- * Fully supports all 13 production themes.
- *
- * Typography Rule: NO bold/heavy weights anywhere, NO pure black text.
- */
+
 export default function ContactSectionRenderer({
   business = {},
   footerData = {},

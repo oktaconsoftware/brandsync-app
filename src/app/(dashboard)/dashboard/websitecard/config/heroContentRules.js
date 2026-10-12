@@ -1,10 +1,4 @@
-/**
- * Rule-Based Dynamic Hero Content System
- * Predefined, rule-based content templates based on businessType and category.
- * NO AI / LLM / External API calls.
- */
 
-// Helper to replace placeholders like {businessName} and {location}
 function formatString(template, vars = {}) {
   if (!template) return "";
   let result = String(template);
@@ -16,7 +10,7 @@ function formatString(template, vars = {}) {
   return result.trim();
 }
 
-// Category keyword matching logic
+
 export function matchCategoryKey(rawCategory) {
   if (!rawCategory) return "general_business";
   const cat = String(rawCategory).toLowerCase().trim();

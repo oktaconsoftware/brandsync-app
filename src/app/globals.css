@@ -399,3 +399,39 @@ h3 {
     transform: translate3d(0, 0, 0);
   }
 }
+
+
+
+
+/* Shared website preview layout safeguards */
+.website-preview-root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  background: #ffffff;
+}
+
+.website-preview-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Prevent common media elements from expanding the layout. */
+.website-preview-content img,
+.website-preview-content video,
+.website-preview-content iframe,
+.website-preview-content canvas {
+  max-width: 100%;
+}
+
+/* Allow long content to wrap instead of creating horizontal overflow. */
+.website-preview-content {
+  overflow-wrap: break-word;
+}
+
+/* Keep images responsive within their individual theme layouts. */
+.website-preview-content img {
+  height: auto;
+}

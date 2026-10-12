@@ -10,7 +10,6 @@ import {
   Info,
   Instagram,
   Loader2,
-  Lock,
   MessageCircle,
   Palette,
   Pencil,
@@ -29,45 +28,7 @@ import { formatPrice } from "../themes/helpers";
 import { isValidTheme, getThemeById } from "../themes/themeRegistry";
 import ThemeGallery from "./ThemeGallery";
 
-/* =========================================================
-   THEMES DEFINITION
-========================================================= */
-const THEMES = [
-  {
-    id: "modern",
-    name: "Modern",
-    emoji: "✨",
-    description: "Clean rounded design with subtle shadows and blue accents",
-  },
-  {
-    id: "minimal",
-    name: "Minimal",
-    emoji: "◻️",
-    description: "Elegant monochrome design with clean typography and spacing",
-  },
-  {
-    id: "bold",
-    name: "Bold",
-    emoji: "⚡",
-    description: "High-contrast dynamic theme with strong visual hierarchy",
-  },
-  {
-    id: "luxury",
-    name: "Luxury",
-    emoji: "💎",
-    description: "Premium dark aesthetics with gold/amber refined touches",
-  },
-  {
-    id: "fashion",
-    name: "Fashion",
-    emoji: "👗",
-    description: "Image-first storefront layout with editorial typography",
-  },
-];
 
-/* =========================================================
-   UI FORM COMPONENTS
-========================================================= */
 
 export function StyleSelector({ label, selectedStyle, onSelectStyle, options }) {
   return (
@@ -525,9 +486,6 @@ export function ItemModal({ item, type, onSave, onClose }) {
   );
 }
 
-/* =========================================================
-   SINGLE WEBSITE EDITOR COMPONENT
-========================================================= */
 
 export default function WebsiteEditor({
   activeSection,
@@ -1137,7 +1095,7 @@ export default function WebsiteEditor({
               onClick={handleAddVideo}
               className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-slate-800 transition"
             >
-              <Plus size={14} /> Add Video
+              <Plus size={14} /> Add Video 
             </button>
           </div>
 

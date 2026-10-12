@@ -3,11 +3,7 @@
 import React from "react";
 import { THEME_CATEGORIES, THEMES_REGISTRY } from "../themes/themeRegistry";
 
-/**
- * ThemeTabs
- * Category filtering tabs with count badges and smooth active indicators.
- * Mobile-friendly with horizontal scroll and zero page overflow.
- */
+
 export default function ThemeTabs({
   activeCategory = "all",
   onSelectCategory,

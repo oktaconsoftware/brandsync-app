@@ -416,14 +416,7 @@ const ABOUT_CONTENT_RULES = {
   },
 };
 
-/**
- * Main Rule Generator for About Content
- * Uses fallback priority:
- * 1. Exact Category + Type match
- * 2. Category + generic type match
- * 3. Generic type fallback
- * 4. General business fallback
- */
+
 export function generateAboutContent(businessData = {}) {
   const name = businessData.businessName || "Our Brand";
   const rawCategory = businessData.category || businessData.categoryName || "";

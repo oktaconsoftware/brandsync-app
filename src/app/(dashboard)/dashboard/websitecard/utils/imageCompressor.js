@@ -1,7 +1,3 @@
-/* =========================================================
-   AUTOMATIC IMAGE COMPRESSION HELPER (~75 KB WebP)
-   Maintains aspect ratio, converts to WebP, targets ~75 KB
-========================================================= */
 
 export async function compressWebsiteImage(file, maxDimension = 1920, targetKb = 75) {
   if (!file || !file.type.startsWith("image/")) {
