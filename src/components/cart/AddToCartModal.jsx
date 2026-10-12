@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import { useCart } from "./CartContext";
 import { X, ShoppingBag, Plus, Minus, Check, MapPin, Phone, User, Package } from "lucide-react";
+import { getCartThemeTokens } from "./cartThemeTokens";
 
-function AddToCartForm({ item, type, customerDetails, onConfirm, onClose }) {
+function AddToCartForm({ item, type, customerDetails, onConfirm, onClose, tokens }) {
   const [quantity, setQuantity] = useState(1);
   const [name, setName] = useState(customerDetails.name || "");
   const [phone, setPhone] = useState(customerDetails.phone || "");
@@ -263,7 +264,7 @@ function AddToCartForm({ item, type, customerDetails, onConfirm, onClose }) {
           </button>
           <button
             type="submit"
-            className="px-5 py-2.5 bg-[#3956BC] hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center gap-2"
+            className={`px-5 py-2.5 ${tokens?.primaryBg || "bg-[#3956BC]"} ${tokens?.primaryHoverBg || "hover:bg-blue-700"} ${tokens?.primaryText || "text-white"} text-xs font-bold ${tokens?.rounded || "rounded-xl"} shadow-md hover:shadow-lg transition flex items-center gap-2`}
           >
             <ShoppingBag className="w-4 h-4" />
             Confirm & Add to Cart
@@ -275,7 +276,8 @@ function AddToCartForm({ item, type, customerDetails, onConfirm, onClose }) {
 }
 
 export default function AddToCartModal() {
-  const { activeModalItem, closeAddToCart, addToCart, customerDetails } = useCart();
+  const { activeModalItem, closeAddToCart, addToCart, customerDetails, theme } = useCart();
+  const tokens = getCartThemeTokens(theme);
 
   if (!activeModalItem) return null;
 
@@ -291,6 +293,7 @@ export default function AddToCartModal() {
         customerDetails={customerDetails}
         onConfirm={addToCart}
         onClose={closeAddToCart}
+        tokens={tokens}
       />
     </div>
   );

@@ -3,6 +3,11 @@ import { db } from "@/db";
 import { businesses, websiteCards } from "@/db/schema";
 import { auth } from "@/auth";
 import { eq } from "drizzle-orm";
+import {
+  ALLOWED_THEMES,
+  isValidTheme,
+  normalizeTheme,
+} from "@/app/(dashboard)/dashboard/websitecard/themes/themeRegistry";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +49,22 @@ export async function POST(req) {
       updatedAt: new Date(),
     };
 
-    if (body.theme) updatePayload.theme = body.theme;
+    let validatedTheme = null;
+    if (body.theme !== undefined && body.theme !== null) {
+      const rawThemeInput =
+        typeof body.theme === "object" && body.theme !== null
+          ? (body.theme.id || body.theme.name || "")
+          : body.theme;
+
+      if (!isValidTheme(rawThemeInput)) {
+        return NextResponse.json(
+          { error: `Invalid theme. Allowed values: ${ALLOWED_THEMES.join(", ")}` },
+          { status: 400 }
+        );
+      }
+      validatedTheme = normalizeTheme(rawThemeInput);
+      updatePayload.theme = validatedTheme;
+    }
     const rawShowLogo = body.showLogo !== undefined ? body.showLogo : body.show_logo;
     if (rawShowLogo !== undefined && rawShowLogo !== null) {
       const isFalse = rawShowLogo === false || rawShowLogo === "false" || rawShowLogo === 0 || rawShowLogo === "0";
@@ -74,7 +94,7 @@ export async function POST(req) {
         .insert(websiteCards)
         .values({
           businessId: biz.id,
-          theme: body.theme || "modern",
+          theme: validatedTheme || "modern",
           showLogo: showLogoVal,
           headerData: body.headerData || {},
           heroData: body.heroData || {},
@@ -104,4 +124,8 @@ export async function POST(req) {
     console.error("[POST /api/websitecard/publish]", err);
     return NextResponse.json({ error: "Failed to update publish status" }, { status: 500 });
   }
+}
+
+export async function PATCH(req) {
+  return POST(req);
 }

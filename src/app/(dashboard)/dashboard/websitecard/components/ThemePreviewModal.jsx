@@ -3,7 +3,11 @@
 import React, { useState } from "react";
 import { Check, Laptop, Monitor, Smartphone, Tablet, X } from "lucide-react";
 import WebsitePreview from "./WebsitePreview";
-import { getThemeById } from "../themes/themeRegistry";
+import {
+  getThemeById,
+  normalizeTheme,
+  THEME_RENDER_MAP,
+} from "../themes/themeRegistry";
 
 /**
  * ThemePreviewModal
@@ -21,7 +25,10 @@ export default function ThemePreviewModal({
 }) {
   const [viewport, setViewport] = useState("desktop"); // "desktop" | "tablet" | "mobile"
   const themeMeta = getThemeById(themeId);
-  const isCurrentlySelected = currentSelectedTheme === themeId;
+  const isCurrentlySelected =
+    currentSelectedTheme === themeId ||
+    normalizeTheme(currentSelectedTheme) === themeId ||
+    THEME_RENDER_MAP[currentSelectedTheme] === themeId;
 
   const handleApply = () => {
     onSelectTheme(themeId);

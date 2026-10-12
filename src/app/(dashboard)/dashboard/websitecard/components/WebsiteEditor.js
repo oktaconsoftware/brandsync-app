@@ -3,12 +3,14 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import {
+  ArrowRight,
   Check,
   Globe,
   ImagePlus,
   Info,
   Instagram,
   Loader2,
+  Lock,
   MessageCircle,
   Palette,
   Pencil,
@@ -24,6 +26,7 @@ import {
 
 import { deleteWebsiteImage, uploadWebsiteImage } from "../utils/imageCompressor";
 import { formatPrice } from "../themes/helpers";
+import { isValidTheme, getThemeById } from "../themes/themeRegistry";
 import ThemeGallery from "./ThemeGallery";
 
 /* =========================================================
@@ -562,6 +565,8 @@ export default function WebsiteEditor({
   footerData,
   setFooterData,
   business = {},
+  isSetupMode = false,
+  onNextFromTheme,
 }) {
   const serviceLimit = limits?.services ?? 20;
   const productLimit = limits?.products ?? 0;
@@ -616,47 +621,110 @@ export default function WebsiteEditor({
 
   return (
     <div className="space-y-6">
-      {/* SECTION SELECTION TABS - HORIZONTALLY SCROLLABLE ON MOBILE */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-xs overflow-x-auto">
-        <div className="flex items-center gap-1.5 min-w-max">
-          {[
-            { id: "theme", label: "Theme", icon: Palette },
-            { id: "header", label: "Header", icon: Globe },
-            { id: "hero", label: "Hero", icon: Zap },
-            { id: "about", label: "About Us", icon: Info },
-            { id: "offerings", label: offeringsTabLabel, icon: ShoppingBag },
-            { id: "instagram", label: "Instagram", icon: Instagram },
-            { id: "photos", label: "Photos", icon: ImagePlus },
-            { id: "videos", label: "YouTube", icon: Youtube },
-            { id: "reviews", label: "Reviews", icon: Star },
-            { id: "footer", label: "Footer", icon: MessageCircle },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeSection === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveSection(tab.id)}
-                className={`px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition ${isActive
-                  ? "bg-[#3956BC] text-white shadow-xs"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+      {/* SECTION SELECTION TABS - HORIZONTALLY SCROLLABLE ON MOBILE (OMITTED DURING THEME SETUP MODE) */}
+      {!isSetupMode && (
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-xs overflow-x-auto">
+          <div className="flex items-center gap-1.5 min-w-max">
+            {[
+              { id: "theme", label: "Theme", icon: Palette },
+              { id: "header", label: "Header", icon: Globe },
+              { id: "hero", label: "Hero", icon: Zap },
+              { id: "about", label: "About Us", icon: Info },
+              { id: "offerings", label: offeringsTabLabel, icon: ShoppingBag },
+              { id: "instagram", label: "Instagram", icon: Instagram },
+              { id: "photos", label: "Photos", icon: ImagePlus },
+              { id: "videos", label: "YouTube", icon: Youtube },
+              { id: "reviews", label: "Reviews", icon: Star },
+              { id: "footer", label: "Footer", icon: MessageCircle },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeSection === tab.id;
+
+              return (
+                <button
+                  key={tab.id}
+                  id={`tab-${tab.id}`}
+                  onClick={() => setActiveSection(tab.id)}
+                  title={tab.label}
+                  className={`px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition ${
+                    isActive
+                      ? "bg-[#3956BC] text-white shadow-xs"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
-              >
-                <Icon size={14} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+                >
+                  <Icon size={14} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 1. PREMIUM THEME GALLERY SECTION */}
       {activeSection === "theme" && (
-        <ThemeGallery
-          selectedTheme={theme}
-          onSelectTheme={setTheme}
-          previewData={previewData}
-        />
+        <div className="space-y-4">
+          {!isSetupMode && (
+            <div className="text-center py-2 space-y-1">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                Create your digital website in less than 5 minutes
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                Please select your theme from below
+              </p>
+            </div>
+          )}
+          <ThemeGallery
+            selectedTheme={theme}
+            onSelectTheme={setTheme}
+            onConfirmTheme={onNextFromTheme}
+            previewData={previewData}
+            isSetupMode={isSetupMode}
+          />
+
+          {/* NEXT BUTTON ACTION CARD */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-slate-800">
+                  {isValidTheme(theme) ? (
+                    <>
+                      Selected Theme:{" "}
+                      <span className="text-[#3956BC] font-black uppercase tracking-wide">
+                        {getThemeById(theme)?.name || theme}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-amber-600 font-semibold">
+                      Please select a theme above to continue
+                    </span>
+                  )}
+                </span>
+                {isValidTheme(theme) && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/60">
+                    <Check size={10} /> Selected
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500">
+                {isSetupMode
+                  ? "Click Next to proceed to Header settings and display your live website preview."
+                  : "Click Next to proceed to Header configuration."}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              id="theme-next-step-btn"
+              onClick={onNextFromTheme}
+              disabled={!isValidTheme(theme)}
+              className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs bg-[#3956BC] hover:bg-blue-700 text-white shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#3956BC] disabled:hover:shadow-none"
+            >
+              <span>Next: Header Settings</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+        </div>
       )}
 
       {/* 2. HEADER SECTION */}

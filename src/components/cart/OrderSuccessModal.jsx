@@ -3,9 +3,11 @@
 import React from "react";
 import { useCart } from "./CartContext";
 import { CheckCircle2, MessageSquare, X, ArrowRight, ExternalLink } from "lucide-react";
+import { getCartThemeTokens } from "./cartThemeTokens";
 
 export default function OrderSuccessModal() {
-  const { orderSuccess, closeOrderSuccess } = useCart();
+  const { orderSuccess, closeOrderSuccess, theme } = useCart();
+  const tokens = getCartThemeTokens(theme);
 
   if (!orderSuccess) return null;
 
@@ -63,7 +65,7 @@ export default function OrderSuccessModal() {
           </div>
           <div className="flex justify-between items-center pt-2 border-t border-slate-200/60 font-bold text-sm text-slate-900">
             <span>Grand Total:</span>
-            <span className="text-[#3956BC]">₹{order?.total ? order.total.toLocaleString("en-IN") : "0"}</span>
+            <span className={tokens.accentText || "text-emerald-600"}>₹{order?.total ? order.total.toLocaleString("en-IN") : "0"}</span>
           </div>
         </div>
 

@@ -4,24 +4,15 @@ import { businesses, websiteCards, websiteItems } from "@/db/schema";
 import { auth } from "@/auth";
 import { eq, sql } from "drizzle-orm";
 import { deleteWebsiteR2Data } from "@/lib/websiteBuilderR2";
+import {
+  ALLOWED_THEMES,
+  isValidTheme,
+  normalizeTheme,
+} from "@/app/(dashboard)/dashboard/websitecard/themes/themeRegistry";
 
 export const dynamic = "force-dynamic";
 
-export const ALLOWED_THEMES = [
-  "modern",
-  "minimal",
-  "bold",
-  "luxury",
-  "fashion",
-  "aurora",
-  "editorial",
-  "nova",
-  "heritage",
-  "zen",
-  "craft",
-  "urban",
-  "prestige",
-];
+export { ALLOWED_THEMES };
 
 export function getLimitsForBusinessType(rawType) {
   const bt = String(rawType || "").toLowerCase().trim();
@@ -126,20 +117,35 @@ export async function POST(req) {
       return NextResponse.json({ error: "Business not found" }, { status: 404 });
     }
 
-    const body = await req.json();
-
-    const rawTheme = String(body.theme || "").toLowerCase().trim();
-    if (body.theme && !ALLOWED_THEMES.includes(rawTheme)) {
-      return NextResponse.json(
-        { error: `Invalid theme. Allowed values: ${ALLOWED_THEMES.join(", ")}` },
-        { status: 400 }
-      );
+    let body = {};
+    try {
+      body = await req.json();
+    } catch (e) {
+      body = {};
     }
-    const theme = ALLOWED_THEMES.includes(rawTheme) ? rawTheme : "modern";
+
+    const rawThemeInput =
+      typeof body.theme === "object" && body.theme !== null
+        ? (body.theme.id || body.theme.name || "")
+        : body.theme;
+
+    if (rawThemeInput !== undefined && rawThemeInput !== null) {
+      if (!isValidTheme(rawThemeInput)) {
+        return NextResponse.json(
+          { error: `Invalid theme. Allowed values: ${ALLOWED_THEMES.join(", ")}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    const theme =
+      rawThemeInput !== undefined && rawThemeInput !== null
+        ? normalizeTheme(rawThemeInput)
+        : "modern";
+
     const rawShowLogo = body.showLogo !== undefined ? body.showLogo : body.show_logo;
 
     const payload = {
-      theme,
       headerData: body.headerData || {},
       heroData: body.heroData || {},
       aboutData: body.aboutData || {},
@@ -151,6 +157,10 @@ export async function POST(req) {
       status: body.status === "published" ? "published" : "draft",
       updatedAt: new Date(),
     };
+
+    if (rawThemeInput !== undefined && rawThemeInput !== null) {
+      payload.theme = theme;
+    }
 
     if (rawShowLogo !== undefined && rawShowLogo !== null) {
       const isFalse = rawShowLogo === false || rawShowLogo === "false" || rawShowLogo === 0 || rawShowLogo === "0";
@@ -175,6 +185,9 @@ export async function POST(req) {
       if (payload.showLogo === undefined) {
         payload.showLogo = true;
       }
+      if (!payload.theme) {
+        payload.theme = "modern";
+      }
       const [inserted] = await db
         .insert(websiteCards)
         .values({
@@ -193,6 +206,10 @@ export async function POST(req) {
     console.error("[POST /api/websitecard]", err);
     return NextResponse.json({ error: "Failed to save website card" }, { status: 500 });
   }
+}
+
+export async function PATCH(req) {
+  return POST(req);
 }
 
 /* =========================================================

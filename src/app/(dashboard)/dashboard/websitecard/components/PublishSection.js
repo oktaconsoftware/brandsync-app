@@ -18,12 +18,26 @@ export default function PublishSection({
   publishing,
   deleting,
   autoSaveStatus,
+  isSetupMode = false,
   onSave,
   onPublish,
   onDeleteClick,
   onCopyUrl,
 }) {
   const isPublished = status === "published";
+
+  if (isSetupMode) {
+    return (
+      <div className="w-full text-center pt-6 pb-2 sm:pt-8 sm:pb-3 space-y-2 select-none">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+          Create your digital website in less than 5 minutes
+        </h1>
+        <p className="text-sm sm:text-base text-slate-500 font-medium">
+          Please select your theme from below
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-slate-900 text-slate-100 rounded-2xl border border-slate-800/90 shadow-sm transition-all w-full">
@@ -37,35 +51,42 @@ export default function PublishSection({
               <span>Website Builder</span>
             </span>
 
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-medium tracking-wide border ${
-                isPublished
-                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                  : "bg-amber-500/10 text-amber-400 border-amber-500/20"
-              }`}
-            >
+            {isSetupMode ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-medium tracking-wide border bg-blue-500/10 text-blue-400 border-blue-500/20">
+                <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-blue-400 animate-pulse" />
+                <span>Step 1: Choose Theme</span>
+              </span>
+            ) : (
               <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  isPublished ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-medium tracking-wide border ${
+                  isPublished
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                    : "bg-amber-500/10 text-amber-400 border-amber-500/20"
                 }`}
-              />
-              <span>{isPublished ? "Live Published" : "Draft Mode"}</span>
-            </span>
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    isPublished ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+                  }`}
+                />
+                <span>{isPublished ? "Live Published" : "Draft Mode"}</span>
+              </span>
+            )}
 
             {/* AUTO SAVE STATUS INDICATOR */}
-            {autoSaveStatus === "saving" && (
+            {!isSetupMode && autoSaveStatus === "saving" && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-blue-500/10 text-blue-300 text-[10px] font-medium tracking-wide border border-blue-500/20">
                 <Loader2 size={11} className="animate-spin shrink-0 text-blue-400" />
                 <span>Saving...</span>
               </span>
             )}
-            {autoSaveStatus === "saved" && (
+            {!isSetupMode && autoSaveStatus === "saved" && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-800/60 text-slate-300 text-[10px] font-medium tracking-wide border border-slate-700/50">
                 <Check size={11} className="text-emerald-400 shrink-0" />
                 <span>Saved</span>
               </span>
             )}
-            {autoSaveStatus === "error" && (
+            {!isSetupMode && autoSaveStatus === "error" && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-500/10 text-rose-300 text-[10px] font-medium tracking-wide border border-rose-500/20">
                 <AlertTriangle size={11} className="text-rose-400 shrink-0" />
                 <span>Failed to save</span>
@@ -79,7 +100,9 @@ export default function PublishSection({
               {business?.businessName || "Your Website"}
             </h1>
             <p className="text-xs text-slate-400 leading-relaxed max-w-2xl mt-0.5 break-words">
-              Configure your website sections on the left and preview real-time updates on the right. Changes save automatically.
+              {isSetupMode
+                ? "Choose a theme below to start building your website. The live preview and customization options will unlock in the next step."
+                : "Configure your website sections on the left and preview real-time updates on the right. Changes save automatically."}
             </p>
           </div>
         </div>
@@ -89,7 +112,8 @@ export default function PublishSection({
           <button
             type="button"
             onClick={() => onSave(status)}
-            disabled={saving || publishing || deleting}
+            disabled={isSetupMode || saving || publishing || deleting}
+            title={isSetupMode ? "Complete theme selection first" : ""}
             className="flex-1 sm:flex-initial px-3.5 py-1.5 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 border border-slate-700/70 shadow-xs whitespace-nowrap"
           >
             {saving ? <Loader2 size={13} className="animate-spin shrink-0" /> : <Save size={13} className="shrink-0" />}
@@ -100,7 +124,8 @@ export default function PublishSection({
             <button
               type="button"
               onClick={onPublish}
-              disabled={publishing || saving || deleting}
+              disabled={isSetupMode || publishing || saving || deleting}
+              title={isSetupMode ? "Complete theme selection first" : ""}
               className="flex-1 sm:flex-initial px-4 py-1.5 sm:py-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 shadow-xs transition-colors disabled:opacity-50 bg-emerald-600 hover:bg-emerald-500 text-white whitespace-nowrap"
             >
               {publishing ? (
@@ -114,7 +139,8 @@ export default function PublishSection({
           <button
             type="button"
             onClick={onDeleteClick}
-            disabled={deleting || saving || publishing}
+            disabled={isSetupMode || deleting || saving || publishing}
+            title={isSetupMode ? "No website to delete" : ""}
             className="flex-1 sm:flex-initial px-3.5 py-1.5 sm:py-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 shadow-xs transition-colors disabled:opacity-50 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 border border-rose-500/25 hover:border-rose-500/40 whitespace-nowrap"
           >
             {deleting ? (

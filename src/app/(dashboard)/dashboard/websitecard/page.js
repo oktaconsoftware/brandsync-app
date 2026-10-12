@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { Eye, Globe, Loader2, Save, Trash2 } from "lucide-react";
+import { ArrowRight, Eye, Globe, Loader2, Save, Trash2 } from "lucide-react";
 
 import PublishSection from "./components/PublishSection";
 import WebsiteEditor, { ItemModal } from "./components/WebsiteEditor";
@@ -10,6 +10,7 @@ import WebsitePreview from "./components/WebsitePreview";
 import DeleteWebsiteModal from "./components/DeleteWebsiteModal";
 import { deleteWebsiteImage, uploadWebsiteImage } from "./utils/imageCompressor";
 import { DEFAULT_MENU_ITEMS, getYouTubeVideoId } from "./themes/helpers";
+import { isValidTheme, getThemeById } from "./themes/themeRegistry";
 
 export default function WebsiteCardDashboardPage() {
   const [loading, setLoading] = useState(true);
@@ -26,10 +27,12 @@ export default function WebsiteCardDashboardPage() {
   const [autoSaveStatus, setAutoSaveStatus] = useState("idle"); // "idle" | "saving" | "saved" | "error"
   const isDeletingRef = useRef(false);
 
-  // SECTION STATES FOR REAL TIME PREVIEW
-  const [theme, setTheme] = useState("modern");
+  // SECTION STATES FOR REAL TIME PREVIEW & FRESH SETUP FLOW
+  const [theme, setTheme] = useState("");
   const [status, setStatus] = useState("draft");
   const [showLogo, setShowLogo] = useState(true);
+  const [isSetupMode, setIsSetupMode] = useState(false);
+  const [hasCompletedThemeSetup, setHasCompletedThemeSetup] = useState(false);
 
   const [headerData, setHeaderData] = useState({
     style: "style1",
@@ -126,8 +129,20 @@ export default function WebsiteCardDashboardPage() {
 
       if (data.websiteCard) {
         const c = data.websiteCard;
-        setTheme(c.theme || "modern");
+        const isPublished = c.status === "published";
+        const setupDone = Boolean(
+          isPublished ||
+          c.headerData?.themeSetupCompleted ||
+          (b.id && typeof window !== "undefined" && localStorage.getItem(`brandsync_theme_setup_${b.id}`) === "true")
+        );
+
+        setTheme(c.theme || (setupDone ? "modern" : ""));
         setStatus(c.status || "draft");
+        setIsSetupMode(!setupDone);
+        setHasCompletedThemeSetup(setupDone);
+        if (!setupDone) {
+          setActiveSection("theme");
+        }
         setShowLogo(c.showLogo !== undefined && c.showLogo !== null ? Boolean(c.showLogo) : true);
         setHeaderData({
           style: c.headerData?.style || "style1",
@@ -183,7 +198,12 @@ export default function WebsiteCardDashboardPage() {
           youtube: c.footerData?.youtube || "",
         });
       } else {
-        // Initial Website Builder Creation with Business Table Defaults
+        // Initial Website Builder Creation with Business Table Defaults (no DB record yet)
+        setTheme("");
+        setStatus("draft");
+        setIsSetupMode(true);
+        setHasCompletedThemeSetup(false);
+        setActiveSection("theme");
         setShowLogo(true);
         setHeaderData({
           style: "style1",
@@ -255,7 +275,10 @@ export default function WebsiteCardDashboardPage() {
     const defaultAddress = [b.shippingAddress, b.city, b.state, b.shippingPincode].filter(Boolean).join(", ");
 
     setStatus("draft");
-    setTheme("modern");
+    setTheme("");
+    setIsSetupMode(true);
+    setHasCompletedThemeSetup(false);
+    setActiveSection("theme");
     setShowLogo(true);
     setHeaderData({
       style: "style1",
@@ -313,7 +336,7 @@ export default function WebsiteCardDashboardPage() {
 
   // DEBOUNCED AUTO-SAVE EFFECT (800ms DEBOUNCE WITH OVERLAP & DELETE PREVENTION)
   useEffect(() => {
-    if (!isInitialLoaded || isDeletingRef.current) return;
+    if (!isInitialLoaded || isDeletingRef.current || isSetupMode || !hasCompletedThemeSetup) return;
 
     setAutoSaveStatus("saving");
 
@@ -359,6 +382,8 @@ export default function WebsiteCardDashboardPage() {
     return () => clearTimeout(timer);
   }, [
     isInitialLoaded,
+    isSetupMode,
+    hasCompletedThemeSetup,
     theme,
     showLogo,
     headerData,
@@ -372,9 +397,79 @@ export default function WebsiteCardDashboardPage() {
     status,
   ]);
 
+  // NEXT STEP HANDLER FROM THEME SELECTION (FRESH SETUP FLOW)
+  const handleNextFromTheme = async (explicitTheme) => {
+    const candidateTheme = typeof explicitTheme === "string" ? explicitTheme : theme;
+    const targetTheme = isValidTheme(candidateTheme) ? candidateTheme : theme;
+
+    if (!isValidTheme(targetTheme)) {
+      toast.error("Please select a theme above to continue.");
+      return;
+    }
+
+    if (targetTheme !== theme) {
+      setTheme(targetTheme);
+    }
+
+    setIsSetupMode(false);
+    setHasCompletedThemeSetup(true);
+
+    if (business?.id && typeof window !== "undefined") {
+      try {
+        localStorage.setItem(`brandsync_theme_setup_${business.id}`, "true");
+      } catch (e) {}
+    }
+
+    const updatedHeaderData = {
+      ...headerData,
+      themeSetupCompleted: true,
+    };
+    setHeaderData(updatedHeaderData);
+    setActiveSection("header");
+    toast.success(`Theme "${getThemeById(targetTheme)?.name || targetTheme}" selected! Let's customize your header.`);
+
+    // Persist initial website configuration to database
+    setAutoSaveStatus("saving");
+    try {
+      const payload = {
+        theme: targetTheme,
+        showLogo,
+        headerData: updatedHeaderData,
+        heroData,
+        aboutData,
+        instagramData,
+        photosData,
+        videosData,
+        reviewsData,
+        footerData,
+        status: status || "draft",
+      };
+
+      const res = await fetch("/api/websitecard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to initialize website draft");
+      }
+      setAutoSaveStatus("saved");
+    } catch (err) {
+      console.error("[SETUP SAVE ERROR]", err);
+      setAutoSaveStatus("error");
+    }
+  };
+
   // MANUAL SAVE DRAFT BUTTON HANDLER
   const handleSave = async (explicitStatus = status) => {
-    if (isDeletingRef.current) return;
+    if (isDeletingRef.current || isSetupMode || !hasCompletedThemeSetup) {
+      if (isSetupMode || !hasCompletedThemeSetup) {
+        toast.error("Please select a theme and click Next to continue.");
+      }
+      return;
+    }
     setSaving(true);
     setAutoSaveStatus("saving");
     try {
@@ -414,7 +509,12 @@ export default function WebsiteCardDashboardPage() {
 
   // PUBLISH HANDLER (SAVING LATEST PENDING CHANGES FIRST)
   const handlePublish = async () => {
-    if (isDeletingRef.current) return;
+    if (isDeletingRef.current || isSetupMode || !hasCompletedThemeSetup) {
+      if (isSetupMode || !hasCompletedThemeSetup) {
+        toast.error("Please complete theme selection before publishing.");
+      }
+      return;
+    }
     setPublishing(true);
     setAutoSaveStatus("saving");
     try {
@@ -468,8 +568,18 @@ export default function WebsiteCardDashboardPage() {
         throw new Error(data.error || "Failed to delete website");
       }
 
+      if (business?.id && typeof window !== "undefined") {
+        try {
+          localStorage.removeItem(`brandsync_theme_setup_${business.id}`);
+        } catch (e) {}
+      }
+
       // Reset all editor section states back to pristine business defaults
       resetWebsiteState();
+      setIsSetupMode(true);
+      setHasCompletedThemeSetup(false);
+      setTheme("");
+      setActiveSection("theme");
       setIsDeleteModalOpen(false);
       toast.success("Website and all uploaded assets deleted permanently! 🗑️");
     } catch (err) {
@@ -650,6 +760,7 @@ export default function WebsiteCardDashboardPage() {
         publishing={publishing}
         deleting={deleting}
         autoSaveStatus={autoSaveStatus}
+        isSetupMode={isSetupMode}
         onSave={handleSave}
         onPublish={handlePublish}
         onDeleteClick={() => setIsDeleteModalOpen(true)}
@@ -696,92 +807,103 @@ export default function WebsiteCardDashboardPage() {
             footerData={footerData}
             setFooterData={setFooterData}
             business={business}
+            isSetupMode={isSetupMode}
+            onNextFromTheme={handleNextFromTheme}
           />
         </div>
 
-        {/* UNIFIED LIVE WEBSITE PREVIEW (ALWAYS BELOW THE ACTIVE TAB EDITOR FOR ALL TABS) */}
-        <div className="w-full pt-4 border-t border-slate-200/90 space-y-3">
-          {/* Live Preview Header Banner */}
-          <div className="bg-slate-900 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3 text-white shadow-md">
-            <div className="flex items-center gap-2.5">
-              <Eye size={16} className="text-emerald-400" />
-              <span className="text-xs sm:text-sm font-black tracking-tight uppercase">
-                LIVE WEBSITE PREVIEW
-              </span>
-              <span className="uppercase tracking-widest text-[9px] text-amber-400 font-black px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700">
-                {theme}
-              </span>
-            </div>
-            <div className="text-[11px] text-slate-400 font-medium hidden sm:block">
-              Real-time preview with your active business details &amp; catalog
+        {/* UNIFIED LIVE WEBSITE PREVIEW (HIDDEN COMPLETELY DURING INITIAL THEME SETUP FLOW) */}
+        {!isSetupMode && (
+          <div className="w-full pt-4 border-t border-slate-200/90 space-y-3">
+            {/* Live Preview Full-Width Canvas */}
+            <div className="w-full rounded-2xl shadow-xl border border-slate-200 overflow-hidden bg-white relative">
+              <WebsitePreview
+                theme={theme}
+                showLogo={showLogo}
+                headerData={headerData}
+                heroData={heroData}
+                aboutData={aboutData}
+                services={servicesList}
+                products={productsList}
+                instagramData={instagramData}
+                photosData={photosData}
+                videosData={videosData}
+                reviewsData={reviewsData}
+                footerData={footerData}
+                business={business}
+              />
             </div>
           </div>
-
-          {/* Live Preview Full-Width Canvas */}
-          <div className="w-full rounded-2xl shadow-xl border border-slate-200 overflow-hidden bg-white relative">
-            <WebsitePreview
-              theme={theme}
-              showLogo={showLogo}
-              headerData={headerData}
-              heroData={heroData}
-              aboutData={aboutData}
-              services={servicesList}
-              products={productsList}
-              instagramData={instagramData}
-              photosData={photosData}
-              videosData={videosData}
-              reviewsData={reviewsData}
-              footerData={footerData}
-              business={business}
-            />
-          </div>
-        </div>
+        )}
       </div>
 
       {/* MOBILE STICKY BOTTOM ACTION BAR */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-4 py-3 z-40 flex items-center justify-between gap-2 shadow-2xl safe-area-inset-bottom">
-        <div className="flex items-center gap-2">
-          <span
-            className={`w-2 h-2 rounded-full ${status === "published" ? "bg-emerald-400" : "bg-amber-400"}`}
-          />
-          <span className="text-[11px] font-bold text-slate-300">
-            {status === "published" ? "Live Published" : "Draft Mode"}
-          </span>
-          {autoSaveStatus === "saving" && (
-            <span className="text-[10px] text-blue-400 flex items-center gap-1 animate-pulse">
-              <Loader2 size={10} className="animate-spin" /> Saving
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-1.5">
+      {isSetupMode ? (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-4 py-3 z-40 flex items-center justify-between gap-3 shadow-2xl safe-area-inset-bottom">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-slate-300 truncate">
+              Theme:{" "}
+              <span className="text-blue-400 capitalize">
+                {isValidTheme(theme) ? (getThemeById(theme)?.name || theme) : "None selected"}
+              </span>
+            </p>
+            <p className="text-[10px] text-slate-400">Step 1 of Setup</p>
+          </div>
           <button
             type="button"
-            onClick={() => handleSave(status)}
-            disabled={saving || publishing || deleting}
-            className="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1 shadow-xs disabled:opacity-50"
+            onClick={handleNextFromTheme}
+            disabled={!isValidTheme(theme)}
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#3956BC] text-white flex items-center gap-1.5 shadow-md disabled:opacity-40"
           >
-            <Save size={12} /> Save
+            <span>Next</span>
+            <ArrowRight size={12} />
           </button>
-          {status !== "published" && (
+        </div>
+      ) : (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-4 py-3 z-40 flex items-center justify-between gap-2 shadow-2xl safe-area-inset-bottom">
+          <div className="flex items-center gap-2">
+            <span
+              className={`w-2 h-2 rounded-full ${status === "published" ? "bg-emerald-400" : "bg-amber-400"}`}
+            />
+            <span className="text-[11px] font-bold text-slate-300">
+              {status === "published" ? "Live Published" : "Draft Mode"}
+            </span>
+            {autoSaveStatus === "saving" && (
+              <span className="text-[10px] text-blue-400 flex items-center gap-1 animate-pulse">
+                <Loader2 size={10} className="animate-spin" /> Saving
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={handlePublish}
-              disabled={publishing || saving || deleting}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 bg-emerald-600 text-white"
+              onClick={() => handleSave(status)}
+              disabled={saving || publishing || deleting}
+              className="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1 shadow-xs disabled:opacity-50"
             >
-              <Globe size={12} /> Publish
+              <Save size={12} /> Save
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setIsDeleteModalOpen(true)}
-            disabled={deleting || saving || publishing}
-            className="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30"
-          >
-            <Trash2 size={12} /> Delete
-          </button>
+            {status !== "published" && (
+              <button
+                type="button"
+                onClick={handlePublish}
+                disabled={publishing || saving || deleting}
+                className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 bg-emerald-600 text-white"
+              >
+                <Globe size={12} /> Publish
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsDeleteModalOpen(true)}
+              disabled={deleting || saving || publishing}
+              className="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs disabled:opacity-50 bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30"
+            >
+              <Trash2 size={12} /> Delete
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
+import { getCartThemeTokens } from "./cartThemeTokens";
 
 export default function CartDrawer() {
   const {
@@ -35,7 +36,10 @@ export default function CartDrawer() {
     placeOrder,
     isSubmittingOrder,
     orderError,
+    theme,
   } = useCart();
+
+  const tokens = getCartThemeTokens(theme);
 
   const [isEditingCustomer, setIsEditingCustomer] = useState(false);
   const [editName, setEditName] = useState("");
@@ -76,11 +80,11 @@ export default function CartDrawer() {
           {/* Header */}
           <div className="px-6 pt-[calc(1rem+var(--safe-area-top))] pb-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#3956BC] flex items-center justify-center font-bold">
+              <div className={`w-8 h-8 ${tokens.rounded || "rounded-xl"} bg-slate-100 ${tokens.accentText} flex items-center justify-center font-bold`}>
                 <ShoppingBag className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-bold text-slate-900 text-base">Your Cart</h3>
+                <h3 className={`font-bold text-slate-900 text-base ${tokens.headingFont}`}>{tokens.cartTitle || "Your Cart"}</h3>
                 <p className="text-xs text-slate-500">
                   {items.length} {items.length === 1 ? "item" : "items"} selected
                 </p>
@@ -317,7 +321,7 @@ export default function CartDrawer() {
                 </div>
                 <div className="flex justify-between items-center text-sm font-bold text-slate-900 pt-1 border-t border-slate-200/60">
                   <span>Grand Total</span>
-                  <span className="text-base text-[#3956BC]">
+                  <span className={`text-base font-black ${tokens.accentText}`}>
                     ₹{grandTotal.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -327,7 +331,7 @@ export default function CartDrawer() {
                 type="button"
                 onClick={() => placeOrder()}
                 disabled={isSubmittingOrder}
-                className="w-full py-3 bg-[#3956BC] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2"
+                className={`w-full py-3.5 ${tokens.primaryBg || "bg-[#3956BC]"} ${tokens.primaryHoverBg || "hover:bg-blue-700"} disabled:opacity-60 ${tokens.primaryText || "text-white"} font-bold text-sm ${tokens.rounded || "rounded-xl"} shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2`}
               >
                 {isSubmittingOrder ? (
                   <>
@@ -336,7 +340,7 @@ export default function CartDrawer() {
                   </>
                 ) : (
                   <>
-                    Place Order via WhatsApp
+                    {tokens.checkoutBtnLabel || "Place Order via WhatsApp"}
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
