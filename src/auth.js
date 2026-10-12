@@ -6,7 +6,7 @@ import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { db } from "./db"; 
 // 👇 We added businesses and googleBusinessConnections here
 import { users, marketers, businesses, googleBusinessConnections } from "./db/schema"; 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 const cleanImage = (img) => {
@@ -43,55 +43,96 @@ session: {
         },
       },
     }),
-    Credentials({
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error("Missing credentials");
-        }
-        
-        const emailLower = credentials.email.toLowerCase().trim();
-        
-        let [dbUser] = await db.select().from(users).where(eq(users.email, emailLower)).limit(1);
-        
-        if (!dbUser) {
-          const [dbMarketer] = await db.select().from(marketers).where(eq(marketers.email, emailLower)).limit(1);
-          if (dbMarketer && dbMarketer.role === "m_manager") {
-            const isValid = await bcrypt.compare(credentials.password, dbMarketer.passwordHash);
-            if (!isValid) {
-              throw new Error("Invalid email or password");
-            }
-             return {
-              id: dbMarketer.id,
-              email: dbMarketer.email,
-              name: dbMarketer.name,
-              role: dbMarketer.role, 
-              onboarded: true,
-              image: cleanImage(dbMarketer.image)
-            };
-          }
-          throw new Error("Invalid email or password");
-        }
-        
-        if (!dbUser.passwordHash) {
-          throw new Error("Please login with Google");
-        }
+Credentials({
+  async authorize(credentials) {
+    const emailLower = String(
+      credentials?.email ?? ""
+    )
+      .trim()
+      .toLowerCase();
 
-        const isValid = await bcrypt.compare(credentials.password, dbUser.passwordHash);
-        
-        if (!isValid) {
-          throw new Error("Invalid email or password");
-        }
+    const password =
+      typeof credentials?.password === "string"
+        ? credentials.password
+        : "";
 
-        return { 
-          id: dbUser.id, 
-          email: dbUser.email, 
-          name: dbUser.name, 
-          role: dbUser.role,
-          onboarded: dbUser.onboarded,
-          image: cleanImage(dbUser.image)
-        };
+    // Missing credentials are normal validation failures.
+    if (!emailLower || !password) {
+      return null;
+    }
+
+    // Find the user without depending on email capitalization.
+    const [dbUser] = await db
+      .select()
+      .from(users)
+      .where(
+        sql`lower(${users.email}) = ${emailLower}`
+      )
+      .limit(1);
+
+    // Regular business user.
+    if (dbUser) {
+      // Google-only users cannot authenticate with a password
+      // unless a password has been configured for their account.
+      if (!dbUser.passwordHash) {
+        return null;
       }
-    })
+
+      const isValid = await bcrypt.compare(
+        password,
+        dbUser.passwordHash
+      );
+
+      if (!isValid) {
+        return null;
+      }
+
+      return {
+        id: dbUser.id,
+        email: dbUser.email,
+        name: dbUser.name,
+        role: dbUser.role,
+        onboarded: dbUser.onboarded,
+        image: cleanImage(dbUser.image),
+      };
+    }
+
+    // Check marketing managers only when no regular user exists.
+    const [dbMarketer] = await db
+      .select()
+      .from(marketers)
+      .where(
+        sql`lower(${marketers.email}) = ${emailLower}`
+      )
+      .limit(1);
+
+    if (
+      !dbMarketer ||
+      dbMarketer.role !== "m_manager" ||
+      !dbMarketer.passwordHash
+    ) {
+      return null;
+    }
+
+    const isValid = await bcrypt.compare(
+      password,
+      dbMarketer.passwordHash
+    );
+
+    if (!isValid) {
+      return null;
+    }
+
+    return {
+      id: dbMarketer.id,
+      email: dbMarketer.email,
+      name: dbMarketer.name,
+      role: dbMarketer.role,
+      onboarded: true,
+      image: cleanImage(dbMarketer.image),
+    };
+  },
+})
   ],
   callbacks: {
     // 👇 NEW LOGIC: This runs when someone signs in, saving Google tokens invisibly
