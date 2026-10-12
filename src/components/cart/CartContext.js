@@ -16,7 +16,7 @@ function generateCartToken() {
   return `cart_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export function CartProvider({ children, business, items: initialItems = [] }) {
+export function CartProvider({ children, business, items: initialItems = [], theme = "hospitality-luxury" }) {
   const businessId = business?.id;
 
   const [cartToken, setCartToken] = useState("");
@@ -332,6 +332,7 @@ export function CartProvider({ children, business, items: initialItems = [] }) {
   }, []);
 
   const value = {
+    theme,
     business,
     cartToken,
     items,
@@ -366,6 +367,7 @@ export function useCart() {
   const ctx = useContext(CartContext);
   if (!ctx) {
     return {
+      theme: "hospitality-luxury",
       business: null,
       cartToken: "",
       items: [],

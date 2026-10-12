@@ -1,16 +1,18 @@
-import ModernTheme from "../themes/ModernTheme";
-import MinimalTheme from "../themes/MinimalTheme";
-import BoldTheme from "../themes/BoldTheme";
-import LuxuryTheme from "../themes/LuxuryTheme";
-import FashionTheme from "../themes/FashionTheme";
-import AuroraTheme from "../themes/AuroraTheme";
-import EditorialTheme from "../themes/EditorialTheme";
-import NovaTheme from "../themes/NovaTheme";
-import HeritageTheme from "../themes/HeritageTheme";
-import ZenTheme from "../themes/ZenTheme";
-import CraftTheme from "../themes/CraftTheme";
-import UrbanTheme from "../themes/UrbanTheme";
-import PrestigeTheme from "../themes/PrestigeTheme";
+import { THEME_RENDER_MAP } from "../themes/themeRegistry";
+import LuxuryHospitalityTheme from "../themes/LuxuryHospitalityTheme";
+import RestaurantCafeTheme from "../themes/RestaurantCafeTheme";
+import FashionBoutiqueTheme from "../themes/FashionBoutiqueTheme";
+import ModernRetailTheme from "../themes/ModernRetailTheme";
+import SalonSpaTheme from "../themes/SalonSpaTheme";
+import RealEstateTheme from "../themes/RealEstateTheme";
+import ConstructionArchitectureTheme from "../themes/ConstructionArchitectureTheme";
+import FitnessGymTheme from "../themes/FitnessGymTheme";
+import EducationInstituteTheme from "../themes/EducationInstituteTheme";
+import MedicalHealthcareTheme from "../themes/MedicalHealthcareTheme";
+import ProfessionalServicesTheme from "../themes/ProfessionalServicesTheme";
+import CreativeAgencyTheme from "../themes/CreativeAgencyTheme";
+import PortfolioCreatorTheme from "../themes/PortfolioCreatorTheme";
+import WeddingEventsTheme from "../themes/WeddingEventsTheme";
 
 export default function WebsitePreview({
   theme,
@@ -42,33 +44,39 @@ export default function WebsitePreview({
     business,
   };
 
-  switch (theme) {
-    case "minimal":
-      return <MinimalTheme {...props} />;
-    case "bold":
-      return <BoldTheme {...props} />;
-    case "luxury":
-      return <LuxuryTheme {...props} />;
-    case "fashion":
-      return <FashionTheme {...props} />;
-    case "aurora":
-      return <AuroraTheme {...props} />;
-    case "editorial":
-      return <EditorialTheme {...props} />;
-    case "nova":
-      return <NovaTheme {...props} />;
-    case "heritage":
-      return <HeritageTheme {...props} />;
-    case "zen":
-      return <ZenTheme {...props} />;
-    case "craft":
-      return <CraftTheme {...props} />;
-    case "urban":
-      return <UrbanTheme {...props} />;
-    case "prestige":
-      return <PrestigeTheme {...props} />;
-    case "modern":
+  const cleanTheme = String(theme || "").toLowerCase().trim();
+  const resolvedTheme = THEME_RENDER_MAP[cleanTheme] || cleanTheme || "hospitality-luxury";
+
+  switch (resolvedTheme) {
+    case "hospitality-luxury":
+      return <LuxuryHospitalityTheme {...props} />;
+    case "restaurant-cafe":
+      return <RestaurantCafeTheme {...props} />;
+    case "fashion-boutique":
+      return <FashionBoutiqueTheme {...props} />;
+    case "modern-retail":
+      return <ModernRetailTheme {...props} />;
+    case "salon-spa":
+      return <SalonSpaTheme {...props} />;
+    case "real-estate":
+      return <RealEstateTheme {...props} />;
+    case "construction-architecture":
+      return <ConstructionArchitectureTheme {...props} />;
+    case "fitness-gym":
+      return <FitnessGymTheme {...props} />;
+    case "education-institute":
+      return <EducationInstituteTheme {...props} />;
+    case "medical-healthcare":
+      return <MedicalHealthcareTheme {...props} />;
+    case "professional-services":
+      return <ProfessionalServicesTheme {...props} />;
+    case "creative-agency":
+      return <CreativeAgencyTheme {...props} />;
+    case "portfolio-creator":
+      return <PortfolioCreatorTheme {...props} />;
+    case "wedding-events":
+      return <WeddingEventsTheme {...props} />;
     default:
-      return <ModernTheme {...props} />;
+      return <LuxuryHospitalityTheme {...props} />;
   }
 }

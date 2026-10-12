@@ -26,24 +26,32 @@ export const DEFAULT_MENU_ITEMS = {
 
 export function getNavigationItems({
   headerData = {},
-  activeServices = [],
-  activeProducts = [],
+  activeServices,
+  services,
+  activeProducts,
+  products,
   instagramData = {},
-  activePhotos = [],
-  activeVideos = [],
+  activePhotos,
+  photosData,
+  activeVideos,
+  videosData,
   reviewsData = {},
-}) {
-  const menuItems = headerData.menuItems || DEFAULT_MENU_ITEMS;
+} = {}) {
+  const menuItems = headerData?.menuItems || DEFAULT_MENU_ITEMS;
+  const sList = activeServices || services || [];
+  const pList = activeProducts || products || [];
+  const phList = activePhotos || photosData || [];
+  const vList = activeVideos || videosData || [];
 
   const allItems = [
     { key: "home", label: "Home", href: "#home", isAvailable: true },
     { key: "about", label: "About Us", href: "#about", isAvailable: true },
-    { key: "services", label: "Services", href: "#services", isAvailable: activeServices.length > 0 },
-    { key: "products", label: "Products", href: "#products", isAvailable: activeProducts.length > 0 },
-    { key: "instagram", label: "Instagram", href: "#instagram", isAvailable: instagramData.enabled !== false && Boolean(instagramData.username) },
-    { key: "photos", label: "Photos", href: "#photos", isAvailable: activePhotos.length > 0 },
-    { key: "youtube", label: "YouTube", href: "#youtube", isAvailable: activeVideos.length > 0 },
-    { key: "reviews", label: "Reviews", href: "#reviews", isAvailable: reviewsData.enabled !== false && Boolean(reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) },
+    { key: "services", label: "Services", href: "#services", isAvailable: sList.length > 0 },
+    { key: "products", label: "Products", href: "#products", isAvailable: pList.length > 0 },
+    { key: "instagram", label: "Instagram", href: "#instagram", isAvailable: instagramData?.enabled !== false && Boolean(instagramData?.username) },
+    { key: "photos", label: "Photos", href: "#photos", isAvailable: phList.length > 0 },
+    { key: "youtube", label: "YouTube", href: "#youtube", isAvailable: vList.length > 0 },
+    { key: "reviews", label: "Reviews", href: "#reviews", isAvailable: reviewsData?.enabled !== false && Boolean(reviewsData?.googleReviewUrl || reviewsData?.googleMapsUrl) },
     { key: "contact", label: "Contact", href: "#contact", isAvailable: true },
   ];
 

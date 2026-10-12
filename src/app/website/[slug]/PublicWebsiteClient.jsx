@@ -24,7 +24,7 @@ export default function PublicWebsiteClient({ business, websiteCard, items = [] 
   const products = useMemo(() => (items || []).filter((i) => i.type === "product"), [items]);
 
   return (
-    <CartProvider business={business} items={items}>
+    <CartProvider business={business} items={items} theme={theme}>
       <div className="min-h-screen bg-slate-100 text-slate-900 relative">
         <WebsitePreview
           theme={theme}
