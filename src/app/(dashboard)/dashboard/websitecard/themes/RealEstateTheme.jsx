@@ -314,7 +314,7 @@ export default function RealEstateTheme({
           {footerData.address && <p>📍 Corporate Office: {footerData.address}</p>}
         </div>
         <p className="text-[10px] text-slate-600 pt-6 border-t border-slate-900 max-w-xl mx-auto">
-          © {new Date().getFullYear()} {bizName}. Licensed Real Estate & Architectural Holdings.
+          © {new Date().getFullYear()} {bizName}. Licensed Real Estate & Architectural Holdings
         </p>
       </footer>
     </div>
