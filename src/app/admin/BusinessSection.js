@@ -1,6 +1,5 @@
 "use client";
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Eye,
@@ -16,6 +15,7 @@ import {
   CreditCard,
   Banknote,
   Mail,
+    KeyRound,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { jsPDF } from "jspdf";
@@ -285,6 +285,10 @@ export default function BusinessSection() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [passwordError, setPasswordError] = useState("");
+
+const [newOwnerPassword, setNewOwnerPassword] = useState("");
+const [resettingOwnerPassword, setResettingOwnerPassword] =
+  useState(false);
 
   const [cashBusiness, setCashBusiness] = useState(null);
 const [cashLoading, setCashLoading] = useState(false);
@@ -2044,7 +2048,66 @@ const handleCashActivation = async () => {
   }
 };
 
-  
+const handleResetOwnerPassword = async () => {
+  if (!selectedBusiness?.id) {
+    alert("Please select a business.");
+    return;
+  }
+
+  if (
+    typeof newOwnerPassword !== "string" ||
+    newOwnerPassword.trim().length < 8
+  ) {
+    alert("Enter a new password with at least 8 characters.");
+    return;
+  }
+
+  setResettingOwnerPassword(true);
+
+  try {
+    const response = await fetch(
+      `/api/admin/business/${selectedBusiness.id}/reset-password`,
+      {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        cache: "no-store",
+        body: JSON.stringify({
+          newPassword: newOwnerPassword,
+        }),
+      }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || `Request failed (${response.status}).`
+      );
+    }
+
+    if (!result.success) {
+      throw new Error(
+        result.message || "Password reset failed."
+      );
+    }
+
+    setNewOwnerPassword("");
+
+    alert(
+      `Password updated successfully for ${
+        result.businessName || "this business"
+      }.`
+    );
+  } catch (error) {
+    console.error("Password reset failed:", error);
+    alert(error.message || "Failed to reset the password.");
+  } finally {
+    setResettingOwnerPassword(false);
+  }
+};
 
   if (loading) {
     return <LoadingSkeleton />;
@@ -2926,17 +2989,17 @@ const handleCashActivation = async () => {
         </div>
 
         {isEditMode ? (
-          <EditForm
-            data={editFormData}
-            setField={setField}
-            setData={setEditFormData}
-            actionLoading={
-              actionLoading
-            }
-            onSubmit={
-              handleEditSubmit
-            }
-          />
+      <EditForm
+  data={editFormData}
+  setField={setField}
+  setData={setEditFormData}
+  actionLoading={actionLoading}
+  onSubmit={handleEditSubmit}
+newOwnerPassword={newOwnerPassword}
+setNewOwnerPassword={setNewOwnerPassword}
+resettingOwnerPassword={resettingOwnerPassword}
+onResetPassword={handleResetOwnerPassword}
+/>
         ) : (
           <DetailsView
             biz={
@@ -3040,7 +3103,11 @@ function EditForm({
   setData,
   actionLoading,
   onSubmit,
-}) {
+ newOwnerPassword,
+  setNewOwnerPassword,
+  resettingOwnerPassword,
+  onResetPassword,
+})  {
   const updateCycle = (cycle) => {
     const start = normalizeDate(
       data.currentPeriodStart
@@ -3225,6 +3292,78 @@ function EditForm({
           />
         </Field>
       </FormSection>
+
+
+<FormSection title="Business Login Password">
+  <div className="sm:col-span-2 rounded-2xl border border-blue-200 bg-blue-50 p-4 space-y-4">
+    <div className="flex items-start gap-3">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700 border border-blue-200">
+        <KeyRound size={19} />
+      </div>
+
+      <div className="min-w-0">
+        <h3 className="text-sm font-bold text-slate-900">
+          Change Business Owner Password
+        </h3>
+
+        <p className="mt-1 text-xs leading-5 text-slate-600">
+          Set a new password for this business owner.
+          The existing password will stop working after
+          the change. The new password will be securely
+          hashed before it is saved.
+        </p>
+      </div>
+    </div>
+
+    <Field label="New Owner Password" full>
+      <input
+        type="password"
+        autoComplete="new-password"
+        value={newOwnerPassword}
+        onChange={(event) =>
+          setNewOwnerPassword(event.target.value)
+        }
+        placeholder="Enter a new password (minimum 8 characters)"
+        minLength={8}
+        maxLength={128}
+        className={INPUT_CLASS}
+        disabled={resettingOwnerPassword}
+      />
+    </Field>
+
+    <button
+      type="button"
+      onClick={onResetPassword}
+      disabled={
+        resettingOwnerPassword ||
+        newOwnerPassword.trim().length < 8 ||
+        newOwnerPassword.length > 128
+      }
+      className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {resettingOwnerPassword ? (
+        <Loader2
+          size={16}
+          className="animate-spin"
+        />
+      ) : (
+        <KeyRound size={16} />
+      )}
+
+      {resettingOwnerPassword
+        ? "Updating Password..."
+        : "Update Owner Password"}
+    </button>
+
+    <p className="text-[11px] leading-5 text-slate-500">
+      Only an authorized administrator can perform this action.
+      The owner must use the new password for subsequent
+      email/password logins.
+    </p>
+  </div>
+</FormSection>
+
+
 
       <FormSection title="Contact & Social">
         <Field
@@ -4442,77 +4581,32 @@ function MiniInfo({
   );
 }
 function getBusinessLogoUrl(url) {
-  if (!url) {
+  if (!url || typeof url !== "string") {
     return "";
   }
 
-  const value = String(url).trim();
+  const value = url.trim();
 
-  if (!value) {
+  if (
+    !value ||
+    value.startsWith("data:image/")
+  ) {
     return "";
   }
-
-  /*
-   * Base64 should never be used as the stored business logo URL.
-   * Do not try to render it here.
-   */
-  if (value.startsWith("data:image/")) {
-    return "";
-  }
-
-  /*
-   * Your required public R2 structure is:
-
-   * https://pub-....r2.dev/
-   *   brandsync-posts/
-   *     businessLogo/
-   *       business-39.webp
-   */
 
   try {
     const parsed = new URL(value);
 
     const pathname = parsed.pathname;
 
-    /*
-     * Already correct:
-     *
-     * /brandsync-posts/businessLogo/business-39.webp
-     */
+    // Preserve the correct Cloudflare R2 object path.
     if (
       pathname.includes(
         "/brandsync-posts/businessLogo/"
       )
     ) {
-      return value;
-    }
-
-    /*
-     * Existing DB URL may be:
-     *
-     * /businessLogo/business-39.webp
-     *
-     * Add only the missing public folder.
-     */
-    if (
-      pathname.includes(
-        "/businessLogo/"
-      )
-    ) {
-      const fileName =
-        pathname.substring(
-          pathname.indexOf(
-            "/businessLogo/"
-          )
-        );
-
-      parsed.pathname =
-        `/brandsync-posts${fileName}`;
-
-      /*
-       * Cache busting is important because the same
-       * business-{id}.webp object is overwritten.
-       */
+      // Refresh the cache-busting version without changing
+      // the actual R2 object key.
       parsed.searchParams.set(
         "v",
         String(Date.now())
@@ -4521,7 +4615,26 @@ function getBusinessLogoUrl(url) {
       return parsed.toString();
     }
 
-    return value;
+    // Support older URLs missing the brandsync-posts prefix.
+    if (
+      pathname.includes("/businessLogo/")
+    ) {
+      const logoPath = pathname.substring(
+        pathname.indexOf("/businessLogo/")
+      );
+
+      parsed.pathname =
+        `/brandsync-posts${logoPath}`;
+
+      parsed.searchParams.set(
+        "v",
+        String(Date.now())
+      );
+
+      return parsed.toString();
+    }
+
+    return parsed.toString();
   } catch {
     return value;
   }
