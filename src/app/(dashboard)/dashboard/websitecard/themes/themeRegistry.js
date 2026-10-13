@@ -38,6 +38,8 @@ export const THEMES_REGISTRY = [
     palette: ["#141416", "#C5A880", "#FDFBF7", "#D4AF37"],
     fontFamily: "Editorial Serif",
     features: ["Suite & Villa Cards", "Discreet Booking CTA", "Champagne Accents", "Editorial Narrative"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/luxury-hospitality.png",
   },
   {
     id: "restaurant-cafe",
@@ -54,6 +56,8 @@ export const THEMES_REGISTRY = [
     palette: ["#C2410C", "#1C1917", "#FDFBF7", "#F59E0B"],
     fontFamily: "Warm Editorial Sans",
     features: ["Dish & Food Cards", "Table Reservation CTA", "Menu Hierarchy", "Quick Add to Order"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/restaurant-cafe.png",
   },
   {
     id: "fashion-boutique",
@@ -70,6 +74,8 @@ export const THEMES_REGISTRY = [
     palette: ["#881337", "#18181B", "#FAF9F6", "#E2C4B8"],
     fontFamily: "High Fashion Serif",
     features: ["Lookbook Product Cards", "Minimalist Price Badges", "Atelier Storytelling", "Luxury Bag Action"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/fashion-luxury-retail.png",
   },
   {
     id: "modern-retail",
@@ -86,6 +92,8 @@ export const THEMES_REGISTRY = [
     palette: ["#2563EB", "#0F172A", "#F8FAFC", "#60A5FA"],
     fontFamily: "Crisp Commerce Sans",
     features: ["Retail Grid Cards", "Clear Price & Discount", "Commercial Cart Drawer", "Product Discovery"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/modern-retail-ecommerce.png",
   },
   {
     id: "salon-spa",
@@ -102,6 +110,8 @@ export const THEMES_REGISTRY = [
     palette: ["#2D5A46", "#F6F8F6", "#9B7255", "#E8EFE9"],
     fontFamily: "Soft Humanist Sans",
     features: ["Treatment Ritual Cards", "Duration & Pricing Badges", "Calm Whitespace", "Booking Inquiries"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/salon-spa.png",
   },
   {
     id: "real-estate",
@@ -118,6 +128,8 @@ export const THEMES_REGISTRY = [
     palette: ["#0B132B", "#1C2541", "#C8963E", "#F8FAFC"],
     fontFamily: "Architectural Sans",
     features: ["Estate & Unit Cards", "Property Spec Badges", "Tour Booking CTA", "Trust Metrics"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/real-estate.png",
   },
   {
     id: "construction-architecture",
@@ -134,6 +146,8 @@ export const THEMES_REGISTRY = [
     palette: ["#0F172A", "#1E293B", "#D97706", "#94A3B8"],
     fontFamily: "Technical Precision Sans",
     features: ["Material & Build Cards", "Project Portfolio Grid", "Request Quote CTA", "Compliance Badges"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/construction.png",
   },
   {
     id: "fitness-gym",
@@ -150,6 +164,8 @@ export const THEMES_REGISTRY = [
     palette: ["#090A0F", "#E11D48", "#3B82F6", "#FFFFFF"],
     fontFamily: "Athletic Bold Sans",
     features: ["Membership & Plan Cards", "Coaching Session Cards", "High-Contrast UI", "Trial Pass CTA"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/fitness-gym.png",
   },
   {
     id: "education-institute",
@@ -166,6 +182,8 @@ export const THEMES_REGISTRY = [
     palette: ["#1E3A8A", "#B45309", "#0F172A", "#F8FAFC"],
     fontFamily: "Collegiate Serif + Sans",
     features: ["Course & Program Cards", "Tuition & Fee Badges", "Accreditation Badges", "Admission CTA"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/education.png",
   },
   {
     id: "medical-healthcare",
@@ -182,6 +200,8 @@ export const THEMES_REGISTRY = [
     palette: ["#0D9488", "#0284C7", "#0F172A", "#F0FDFA"],
     fontFamily: "Accessible Humanist Sans",
     features: ["Treatment & Checkup Cards", "Doctor Consultation Badges", "Emergency Contact Bar", "Appointment CTA"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/medical-healthcare.png",
   },
   {
     id: "professional-services",
@@ -198,6 +218,8 @@ export const THEMES_REGISTRY = [
     palette: ["#1E3A5F", "#0F172A", "#D97706", "#E2E8F0"],
     fontFamily: "Executive Sans",
     features: ["Retainer & Practice Cards", "Client Confidentiality", "Consultation Booking", "Corporate Hierarchy"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/professional-services.png",
   },
   {
     id: "creative-agency",
@@ -214,6 +236,8 @@ export const THEMES_REGISTRY = [
     palette: ["#0D0E15", "#7C3AED", "#8B5CF6", "#FBFBFD"],
     fontFamily: "Avant-Garde Display Sans",
     features: ["Design Deliverable Cards", "Case Study Showcase", "Start Project CTA", "High-Concept Aesthetics"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/creative-agency.png",
   },
   {
     id: "portfolio-creator",
@@ -230,6 +254,8 @@ export const THEMES_REGISTRY = [
     palette: ["#09090B", "#18181B", "#FFFFFF", "#71717A"],
     fontFamily: "Clean Minimalist Sans",
     features: ["Fine Art Print Cards", "Curated Photo Grid", "Commission Inquiry", "Generous Whitespace"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/portfolio.png",
   },
   {
     id: "wedding-events",
@@ -246,6 +272,8 @@ export const THEMES_REGISTRY = [
     palette: ["#F43F5E", "#B45309", "#FFFDFB", "#FFE4E6"],
     fontFamily: "Romantic Editorial Serif",
     features: ["Wedding Package Cards", "Styling & Floral Cards", "Reserve Date CTA", "Delicate Gold Borders"],
+    //thumbnail image preview
+    previewImage: "/theme-thumbnails/wedding-events.png",
   },
 ];
 

@@ -30,7 +30,7 @@ export default function PublishSection({
     return (
       <div className="w-full text-center pt-6 pb-2 sm:pt-8 sm:pb-3 space-y-2 select-none">
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Create your digital website in less than 5 minutes
+          Create your digital website in Just 5 minutes..!
         </h1>
         <p className="text-sm sm:text-base text-slate-500 font-medium">
           Please select your theme from below

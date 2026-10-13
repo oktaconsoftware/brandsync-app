@@ -13,14 +13,20 @@ export default function ThemeCard({
   onOpenPreview,
   hasDragged = false,
 }) {
-  if (!theme) return null;
+  const [imgFailed, setImgFailed] = React.useState(false);
 
   const previewImage =
-    theme.previewImage ||
-    theme.screenshot ||
-    theme.thumbnail ||
-    theme.image ||
+    theme?.previewImage ||
+    theme?.screenshot ||
+    theme?.thumbnail ||
+    theme?.image ||
     "";
+
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [previewImage]);
+
+  if (!theme) return null;
 
   const category =
     theme.category ||
@@ -216,12 +222,20 @@ export default function ThemeCard({
     >
       {/* Website thumbnail */}
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
-        {previewImage ? (
+        {previewImage && !imgFailed ? (
           <img
             src={previewImage}
             alt={`${theme.name || "Website theme"} preview`}
             loading="lazy"
             className="h-full w-full object-cover object-top"
+            onError={(e) => {
+              if (!e.currentTarget.dataset.fallback && previewImage.endsWith(".png")) {
+                e.currentTarget.dataset.fallback = "true";
+                e.currentTarget.src = `${previewImage}.png`;
+              } else {
+                setImgFailed(true);
+              }
+            }}
           />
         ) : (
           renderMockPreview()
