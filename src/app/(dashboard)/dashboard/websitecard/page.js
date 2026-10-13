@@ -93,6 +93,7 @@ export default function WebsiteCardDashboardPage() {
 
   // ACTIVE TAB IN EDITOR FORM
   const [activeSection, setActiveSection] = useState("theme");
+  const [previousSection, setPreviousSection] = useState("header");
 
   // MODALS & INPUTS
   const [itemModal, setItemModal] = useState(null); // { type: "service"|"product", item: object|null }
@@ -142,6 +143,8 @@ export default function WebsiteCardDashboardPage() {
         setHasCompletedThemeSetup(setupDone);
         if (!setupDone) {
           setActiveSection("theme");
+        } else {
+          setActiveSection("header");
         }
         setShowLogo(c.showLogo !== undefined && c.showLogo !== null ? Boolean(c.showLogo) : true);
         setHeaderData({
@@ -336,7 +339,7 @@ export default function WebsiteCardDashboardPage() {
 
   // DEBOUNCED AUTO-SAVE EFFECT (800ms DEBOUNCE WITH OVERLAP & DELETE PREVENTION)
   useEffect(() => {
-    if (!isInitialLoaded || isDeletingRef.current || isSetupMode || !hasCompletedThemeSetup) return;
+    if (!isInitialLoaded || isDeletingRef.current || isSetupMode || activeSection === "theme" || !hasCompletedThemeSetup) return;
 
     setAutoSaveStatus("saving");
 
@@ -383,6 +386,7 @@ export default function WebsiteCardDashboardPage() {
   }, [
     isInitialLoaded,
     isSetupMode,
+    activeSection,
     hasCompletedThemeSetup,
     theme,
     showLogo,
@@ -396,6 +400,25 @@ export default function WebsiteCardDashboardPage() {
     footerData,
     status,
   ]);
+
+  // SECTION SWITCHER / NAVIGATION HANDLER (NAVIGATING TO THEME TAB OPENS FULL THEME SELECTION SCREEN)
+  const handleSelectSection = useCallback((sectionId) => {
+    if (sectionId === "theme") {
+      setPreviousSection(activeSection !== "theme" ? activeSection : "header");
+      setIsSetupMode(true);
+      setActiveSection("theme");
+    } else {
+      setIsSetupMode(false);
+      setActiveSection(sectionId);
+      setPreviousSection(sectionId);
+    }
+  }, [activeSection]);
+
+  // RETURN TO EDITOR FROM THEME SELECTION SCREEN
+  const handleReturnToEditor = useCallback(() => {
+    setIsSetupMode(false);
+    setActiveSection(previousSection || "header");
+  }, [previousSection]);
 
   // NEXT STEP HANDLER FROM THEME SELECTION (FRESH SETUP FLOW)
   const handleNextFromTheme = async (explicitTheme) => {
@@ -464,8 +487,9 @@ export default function WebsiteCardDashboardPage() {
 
   // MANUAL SAVE DRAFT BUTTON HANDLER
   const handleSave = async (explicitStatus = status) => {
-    if (isDeletingRef.current || isSetupMode || !hasCompletedThemeSetup) {
-      if (isSetupMode || !hasCompletedThemeSetup) {
+    const isThemeSelectionActive = isSetupMode || activeSection === "theme";
+    if (isDeletingRef.current || isThemeSelectionActive || !hasCompletedThemeSetup) {
+      if (isThemeSelectionActive || !hasCompletedThemeSetup) {
         toast.error("Please select a theme and click Next to continue.");
       }
       return;
@@ -760,7 +784,7 @@ export default function WebsiteCardDashboardPage() {
         publishing={publishing}
         deleting={deleting}
         autoSaveStatus={autoSaveStatus}
-        isSetupMode={isSetupMode}
+        isSetupMode={isSetupMode || activeSection === "theme"}
         onSave={handleSave}
         onPublish={handlePublish}
         onDeleteClick={() => setIsDeleteModalOpen(true)}
@@ -773,7 +797,7 @@ export default function WebsiteCardDashboardPage() {
         <div className="w-full">
           <WebsiteEditor
             activeSection={activeSection}
-            setActiveSection={setActiveSection}
+            setActiveSection={handleSelectSection}
             theme={theme}
             setTheme={setTheme}
             showLogo={showLogo}
@@ -807,13 +831,15 @@ export default function WebsiteCardDashboardPage() {
             footerData={footerData}
             setFooterData={setFooterData}
             business={business}
-            isSetupMode={isSetupMode}
+            isSetupMode={isSetupMode || activeSection === "theme"}
+            hasCompletedThemeSetup={hasCompletedThemeSetup}
+            onReturnToEditor={handleReturnToEditor}
             onNextFromTheme={handleNextFromTheme}
           />
         </div>
 
-        {/* UNIFIED LIVE WEBSITE PREVIEW (HIDDEN COMPLETELY DURING INITIAL THEME SETUP FLOW) */}
-        {!isSetupMode && (
+        {/* UNIFIED LIVE WEBSITE PREVIEW (HIDDEN COMPLETELY DURING THEME SELECTION SCREEN) */}
+        {!(isSetupMode || activeSection === "theme") && (
           <div className="w-full pt-4 border-t border-slate-200/90 space-y-3">
             {/* Live Preview Full-Width Canvas */}
             <div className="w-full rounded-2xl shadow-xl border border-slate-200 overflow-hidden bg-white relative">

@@ -524,6 +524,8 @@ export default function WebsiteEditor({
   setFooterData,
   business = {},
   isSetupMode = false,
+  hasCompletedThemeSetup = false,
+  onReturnToEditor,
   onNextFromTheme,
 }) {
   const serviceLimit = limits?.services ?? 20;
@@ -622,16 +624,6 @@ export default function WebsiteEditor({
       {/* 1. PREMIUM THEME GALLERY SECTION */}
       {activeSection === "theme" && (
         <div className="space-y-4">
-          {!isSetupMode && (
-            <div className="text-center py-2 space-y-1">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                Create your digital website in less than 5 minutes
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                Please select your theme from below
-              </p>
-            </div>
-          )}
           <ThemeGallery
             selectedTheme={theme}
             onSelectTheme={setTheme}
@@ -640,7 +632,7 @@ export default function WebsiteEditor({
             isSetupMode={isSetupMode}
           />
 
-          {/* NEXT BUTTON ACTION CARD */}
+          {/* NEXT / RETURN ACTION CARD */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
@@ -665,22 +657,34 @@ export default function WebsiteEditor({
                 )}
               </div>
               <p className="text-[11px] text-slate-500">
-                {isSetupMode
-                  ? "Click Next to proceed to Header settings and display your live website preview."
-                  : "Click Next to proceed to Header configuration."}
+                {hasCompletedThemeSetup
+                  ? "Click Select Theme on any card or Next below to apply and return to editor."
+                  : "Click Next to proceed to Header settings and display your live website preview."}
               </p>
             </div>
 
-            <button
-              type="button"
-              id="theme-next-step-btn"
-              onClick={onNextFromTheme}
-              disabled={!isValidTheme(theme)}
-              className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs bg-[#3956BC] hover:bg-blue-700 text-white shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#3956BC] disabled:hover:shadow-none"
-            >
-              <span>Next: Header Settings</span>
-              <ArrowRight size={14} />
-            </button>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              {hasCompletedThemeSetup && onReturnToEditor && (
+                <button
+                  type="button"
+                  id="theme-back-to-editor-btn"
+                  onClick={onReturnToEditor}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all flex items-center justify-center gap-1.5"
+                >
+                  <span>Back to Editor</span>
+                </button>
+              )}
+              <button
+                type="button"
+                id="theme-next-step-btn"
+                onClick={onNextFromTheme}
+                disabled={!isValidTheme(theme)}
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs bg-[#3956BC] hover:bg-blue-700 text-white shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#3956BC] disabled:hover:shadow-none"
+              >
+                <span>{hasCompletedThemeSetup ? "Apply & Go to Header" : "Next: Header Settings"}</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
           </div>
         </div>
       )}
