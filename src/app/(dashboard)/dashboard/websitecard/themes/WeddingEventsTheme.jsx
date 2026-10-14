@@ -101,11 +101,11 @@ export default function WeddingEventsTheme({
               </a>
               <button
                 type="button"
-                className="md:hidden p-2 rounded-full text-stone-700 hover:bg-rose-50 focus:outline-none"
+                className={`md:hidden p-2 rounded-full text-stone-700 hover:bg-rose-50 focus:outline-none ${isMobileMenuOpen ? "hidden" : ""}`}
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label="Toggle menu"
               >
-                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                <Menu className="w-5 h-5" />
               </button>
             </div>
           </div>
@@ -114,6 +114,17 @@ export default function WeddingEventsTheme({
         {/* Mobile Dropdown */}
         {isMobileMenuOpen && (
           <div className="md:hidden bg-white border-b border-rose-200 px-4 py-4 space-y-2">
+            <div className="flex items-center justify-between pb-2 border-b border-rose-100">
+              <span className="text-[10px] uppercase font-serif tracking-widest text-rose-600">Celebration Menu</span>
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="p-1 rounded-lg text-stone-400 hover:text-stone-900"
+                aria-label="Close menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
             {getNavigationItems({ services, products, photosData, videosData, reviewsData }).map((item) => (
               <a
                 key={item.label}

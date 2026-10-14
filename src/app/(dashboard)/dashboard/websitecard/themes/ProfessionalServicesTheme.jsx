@@ -101,11 +101,11 @@ export default function ProfessionalServicesTheme({
               </a>
               <button
                 type="button"
-                className="md:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 focus:outline-none"
+                className={`md:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 focus:outline-none ${isMobileMenuOpen ? "hidden" : ""}`}
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label="Toggle menu"
               >
-                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                <Menu className="w-5 h-5" />
               </button>
             </div>
           </div>
@@ -114,6 +114,17 @@ export default function ProfessionalServicesTheme({
         {/* Mobile Dropdown */}
         {isMobileMenuOpen && (
           <div className="md:hidden bg-slate-900 border-b border-slate-800 px-4 py-4 space-y-2">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+              <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400">Navigation</span>
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-white"
+                aria-label="Close menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
             {getNavigationItems({ services, products, photosData, videosData, reviewsData }).map((item) => (
               <a
                 key={item.label}

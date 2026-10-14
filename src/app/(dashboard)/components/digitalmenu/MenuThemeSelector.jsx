@@ -44,9 +44,84 @@ export default function MenuThemeSelector({
   );
 
   const themeList = getAllThemes();
+  const galleryRef = React.useRef(null);
+  const isInteractingRef = React.useRef(false);
+  const resumeTimeoutRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const el = galleryRef.current;
+    if (!el) return;
+
+    let animationFrameId;
+    let lastTime = performance.now();
+    let currentScroll = el.scrollLeft;
+    const speed = 0.6;
+
+    const step = (time) => {
+      const delta = time - lastTime;
+      lastTime = time;
+
+      if (!isInteractingRef.current && window.innerWidth < 640) {
+        const maxScroll = el.scrollWidth - el.clientWidth;
+        if (maxScroll > 0) {
+          currentScroll += speed * (delta / 16.67);
+          if (currentScroll >= maxScroll) {
+            currentScroll = 0;
+          }
+          el.scrollLeft = currentScroll;
+        }
+      } else {
+        currentScroll = el.scrollLeft;
+      }
+
+      animationFrameId = requestAnimationFrame(step);
+    };
+
+    animationFrameId = requestAnimationFrame(step);
+
+    const pause = () => {
+      isInteractingRef.current = true;
+      if (resumeTimeoutRef.current) {
+        clearTimeout(resumeTimeoutRef.current);
+      }
+    };
+
+    const resume = () => {
+      if (resumeTimeoutRef.current) {
+        clearTimeout(resumeTimeoutRef.current);
+      }
+      resumeTimeoutRef.current = setTimeout(() => {
+        isInteractingRef.current = false;
+        lastTime = performance.now();
+        if (el) {
+          currentScroll = el.scrollLeft;
+        }
+      }, 1500);
+    };
+
+    el.addEventListener("touchstart", pause, { passive: true });
+    el.addEventListener("touchend", resume, { passive: true });
+    el.addEventListener("pointerdown", pause, { passive: true });
+    el.addEventListener("pointerup", resume, { passive: true });
+    el.addEventListener("mouseenter", pause);
+    el.addEventListener("mouseleave", resume);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      if (resumeTimeoutRef.current) {
+        clearTimeout(resumeTimeoutRef.current);
+      }
+      el.removeEventListener("touchstart", pause);
+      el.removeEventListener("touchend", resume);
+      el.removeEventListener("pointerdown", pause);
+      el.removeEventListener("pointerup", resume);
+      el.removeEventListener("mouseenter", pause);
+      el.removeEventListener("mouseleave", resume);
+    };
+  }, []);
 
   return (
-    <section className="w-full">
+    <section className="w-full min-w-0">
       {/* HEADER */}
       <div className="mb-2.5 flex min-w-0 items-center justify-between gap-2">
         <div className="min-w-0">
@@ -70,8 +145,11 @@ export default function MenuThemeSelector({
         </span>
       </div>
 
-      {/* COMPACT + RESPONSIVE GRID */}
-      <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 md:grid-cols-4 lg:grid-cols-5 lg:gap-2 xl:grid-cols-6">
+      {/* THEME GALLERY: HORIZONTAL ROW ON MOBILE, GRID ON TABLET/DESKTOP */}
+      <div
+        ref={galleryRef}
+        className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto pb-1.5 pt-0.5 touch-pan-x overscroll-x-contain [-webkit-overflow-scrolling:touch] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-2 sm:overflow-visible sm:pb-0 sm:pt-0 sm:touch-auto md:grid-cols-4 lg:grid-cols-5 lg:gap-2 xl:grid-cols-6"
+      >
         {themeList.map((theme) => {
           const themeId = getNormalizedThemeId(theme?.id);
           const isSelected = normalizedSelected === themeId;
@@ -111,8 +189,9 @@ function ThemeOption({
       className={`
         group
         relative
-        w-full
-        min-w-0
+        w-[140px]
+        min-w-[140px]
+        shrink-0
         overflow-hidden
         rounded-lg
         bg-white
@@ -123,6 +202,9 @@ function ThemeOption({
         focus-visible:ring-2
         focus-visible:ring-slate-900
         focus-visible:ring-offset-1
+        sm:w-full
+        sm:min-w-0
+        sm:shrink
         ${
           isSelected
             ? "border border-slate-950 shadow-md ring-1 ring-slate-950/10"
@@ -180,7 +262,7 @@ function ThemeOption({
             className={`
               min-w-0
               truncate
-              text-[7px]
+              text-[7.5px]
               leading-tight
               sm:text-[8px]
               md:text-[9px]
@@ -201,7 +283,7 @@ function ThemeOption({
           </div>
         </div>
 
-        <p className="mt-0.5 truncate text-[6px] leading-tight text-slate-400 sm:text-[7px]">
+        <p className="mt-0.5 truncate text-[6.5px] leading-tight text-slate-400 sm:text-[7px]">
           {theme.category}
         </p>
       </div>
@@ -1295,7 +1377,7 @@ function ColorDot({
 }) {
   return (
     <span
-      className="h-2 w-2 rounded-full border border-black/10"
+      className="h-2 w-2 shrink-0 rounded-full border border-black/10"
       style={{
         backgroundColor:
           color ||

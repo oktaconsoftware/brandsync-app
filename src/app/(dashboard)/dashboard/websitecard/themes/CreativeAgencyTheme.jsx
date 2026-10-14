@@ -102,11 +102,11 @@ export default function CreativeAgencyTheme({
               </a>
               <button
                 type="button"
-                className="md:hidden p-2 rounded-xl text-zinc-300 hover:bg-zinc-800 focus:outline-none"
+                className={`md:hidden p-2 rounded-xl text-zinc-300 hover:bg-zinc-800 focus:outline-none ${isMobileMenuOpen ? "hidden" : ""}`}
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label="Toggle menu"
               >
-                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                <Menu className="w-5 h-5" />
               </button>
             </div>
           </div>
@@ -115,6 +115,17 @@ export default function CreativeAgencyTheme({
         {/* Mobile Dropdown */}
         {isMobileMenuOpen && (
           <div className="md:hidden bg-zinc-950 border-b border-zinc-800 px-4 py-5 space-y-2 font-mono text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+              <span className="text-[10px] uppercase font-bold tracking-widest text-zinc-400">Navigation</span>
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="p-1 rounded-lg text-zinc-400 hover:text-white"
+                aria-label="Close menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
             {getNavigationItems({ services, products, photosData, videosData, reviewsData }).map((item) => (
               <a
                 key={item.label}

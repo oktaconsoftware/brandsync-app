@@ -103,7 +103,10 @@ export default function HeaderSectionRenderer({
     return logoClass;
   }, [isHorizontalLogo, shouldShowBizName, logoClass]);
 
-  const showNav = headerData.showNavigation !== false;
+  const showNav =
+    headerData.showNavigation !== false &&
+    Array.isArray(navItems) &&
+    navItems.length > 0;
   const ctaText = headerData.ctaText || "";
   const ctaLink = headerData.ctaLink || "#";
 
@@ -111,10 +114,10 @@ export default function HeaderSectionRenderer({
     <button
       type="button"
       onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-      className={mobileButtonClass}
+      className={`${mobileButtonClass} ${isMobileMenuOpen ? "hidden" : ""}`}
       aria-label="Toggle Navigation Menu"
     >
-      {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+      <Menu size={18} />
     </button>
   );
 
