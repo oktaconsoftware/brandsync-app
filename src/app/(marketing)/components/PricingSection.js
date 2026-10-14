@@ -209,7 +209,7 @@ export default function PricingSection() {
             variants={itemVariants}
             className="text-[14px] sm:text-[15px] md:text-[16.5px] leading-relaxed text-[#64748b] max-w-md mx-auto"
           >
-            Start free. Upgrade when your business is ready to grow faster. No hidden fees, ever.
+            Start free. Upgrade when your business is ready to grow faster. No hidden fees, ever
           </motion.p>
         </motion.div>
 
