@@ -17,6 +17,27 @@ import {
 import ThemeCard from "./ThemeCard";
 import ThemePreviewModal from "./ThemePreviewModal";
 
+// Fixed, manually curated theme order to ensure visual balance:
+// Alternates between dark, light, colorful, and neutral themes, avoiding
+// consecutive dark themes, similar dominant colors, or adjacent categories.
+const CURATED_THEME_ORDER = [
+
+  "creative-agency",
+  "modern-retail",
+  "hospitality-luxury",
+  "salon-spa",
+  "fashion-boutique",
+  "construction-architecture",
+  "education-institute",
+  "wedding-events",
+  "real-estate",
+  "portfolio-creator",
+  "restaurant-cafe",
+  "professional-services",
+  "medical-healthcare",
+  "fitness-gym",
+];
+
 export default function ThemeGallery({
   selectedTheme = "",
   onSelectTheme,
@@ -44,11 +65,31 @@ export default function ThemeGallery({
     setActiveThemeId(canonicalSelectedId);
   }, [canonicalSelectedId]);
 
-  // Ensure the registry is always treated as an array.
+  // Use the fixed curated order for a visually balanced gallery display.
   const themes = useMemo(() => {
-    return Array.isArray(THEMES_REGISTRY)
-      ? THEMES_REGISTRY.filter((theme) => theme && theme.id)
-      : [];
+    if (!Array.isArray(THEMES_REGISTRY)) {
+      return [];
+    }
+
+    const themeMap = new Map(
+      THEMES_REGISTRY.filter((theme) => theme && theme.id).map((theme) => [
+        theme.id,
+        theme,
+      ])
+    );
+
+    const orderedThemes = CURATED_THEME_ORDER.map((id) =>
+      themeMap.get(id)
+    ).filter(Boolean);
+
+    // Safeguard: include any registry themes not present in CURATED_THEME_ORDER
+    THEMES_REGISTRY.forEach((theme) => {
+      if (theme && theme.id && !CURATED_THEME_ORDER.includes(theme.id)) {
+        orderedThemes.push(theme);
+      }
+    });
+
+    return orderedThemes;
   }, []);
 
   // Select a theme.
