@@ -2,9 +2,10 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { Check, Eye, ArrowUpRight } from "lucide-react";
 
-export default function ThemeCard({
+const ThemeCard = React.memo(function ThemeCard({
   theme,
   isSelected = false,
   instanceKey = "",
@@ -12,7 +13,9 @@ export default function ThemeCard({
   onConfirm,
   onOpenPreview,
   hasDragged = false,
+  priority = false,
 }) {
+  const [imgLoaded, setImgLoaded] = React.useState(false);
   const [imgFailed, setImgFailed] = React.useState(false);
 
   const previewImage =
@@ -23,6 +26,7 @@ export default function ThemeCard({
     "";
 
   React.useEffect(() => {
+    setImgLoaded(false);
     setImgFailed(false);
   }, [previewImage]);
 
@@ -64,147 +68,7 @@ export default function ThemeCard({
     callback?.(theme.id, event);
   };
 
-  const renderMockPreview = () => {
-    const id = String(theme.id || "").toLowerCase();
 
-    const dark =
-      /luxury|real-estate|prestige|fitness|gym|creative|aurora|nova|bold/.test(
-        id
-      );
-
-    const accent = theme.primaryColor || (dark ? "#D6A75D" : "#3956BC");
-    const title = theme.name || "Your Brand";
-
-    return (
-      <div
-        className={`flex h-full w-full flex-col overflow-hidden ${
-          dark
-            ? "bg-slate-950 text-white"
-            : "bg-stone-50 text-slate-900"
-        }`}
-      >
-        {/* Website navigation */}
-        <div
-          className={`flex h-[9%] shrink-0 items-center justify-between border-b px-[6%] ${
-            dark ? "border-white/10" : "border-slate-200"
-          }`}
-        >
-          <div className="flex items-center gap-1.5">
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: accent }}
-            />
-            <span
-              className={`h-1.5 w-10 rounded-sm ${
-                dark ? "bg-white/80" : "bg-slate-800"
-              }`}
-            />
-          </div>
-
-          <div className="flex gap-1">
-            <span
-              className={`h-1 w-3 rounded ${
-                dark ? "bg-white/30" : "bg-slate-300"
-              }`}
-            />
-            <span
-              className={`h-1 w-3 rounded ${
-                dark ? "bg-white/30" : "bg-slate-300"
-              }`}
-            />
-            <span
-              className="h-1 w-5 rounded"
-              style={{ backgroundColor: accent }}
-            />
-          </div>
-        </div>
-
-        {/* Hero preview */}
-        <div
-          className="relative flex h-[52%] shrink-0 items-center px-[8%]"
-          style={{
-            background: dark
-              ? `linear-gradient(120deg, #101827, ${accent}55)`
-              : `linear-gradient(120deg, #ffffff, ${accent}22)`,
-          }}
-        >
-          <div className="relative z-10 w-[68%] space-y-2">
-            <div
-              className="h-1 w-1/2 rounded"
-              style={{ backgroundColor: accent }}
-            />
-
-            <div className="break-words text-[clamp(8px,1.3vw,18px)] font-black leading-tight">
-              {title}
-            </div>
-
-            <div
-              className={`h-1 w-[88%] rounded ${
-                dark ? "bg-white/40" : "bg-slate-300"
-              }`}
-            />
-
-            <div
-              className={`h-1 w-[65%] rounded ${
-                dark ? "bg-white/25" : "bg-slate-200"
-              }`}
-            />
-
-            <div
-              className="mt-1 inline-flex rounded-sm px-3 py-1"
-              style={{ backgroundColor: accent }}
-            >
-              <span className="h-1 w-7 rounded bg-white/90" />
-            </div>
-          </div>
-
-          <div
-            className="absolute bottom-[10%] right-[8%] h-[68%] w-[25%] rounded-t-full opacity-70"
-            style={{
-              background: `linear-gradient(160deg, ${accent}, ${
-                dark ? "#111827" : "#E7E5E4"
-              })`,
-            }}
-          />
-        </div>
-
-        {/* Website content preview */}
-        <div className="grid min-h-0 flex-1 grid-cols-3 gap-[3%] px-[5%] py-[4%]">
-          {[0, 1, 2].map((item) => (
-            <div
-              key={item}
-              className={`overflow-hidden rounded-sm border ${
-                dark
-                  ? "border-white/10 bg-white/5"
-                  : "border-slate-200 bg-white"
-              }`}
-            >
-              <div
-                className="h-[58%]"
-                style={{
-                  background: `linear-gradient(135deg, ${
-                    accent + (item === 1 ? "66" : "33")
-                  }, ${dark ? "#1E293B" : "#E7E5E4"})`,
-                }}
-              />
-
-              <div
-                className={`mx-[12%] mt-[10%] h-1 w-3/4 rounded ${
-                  dark ? "bg-white/50" : "bg-slate-400"
-                }`}
-              />
-
-              <div
-                className={`mx-[12%] mt-[6%] h-1 w-1/2 rounded ${
-                  dark ? "bg-white/20" : "bg-slate-200"
-                }`}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  };
 
   return (
     <article
@@ -214,49 +78,74 @@ export default function ThemeCard({
       onKeyDown={handleKeyDown}
       aria-label={`Select ${theme.name || theme.id} theme`}
       aria-pressed={isSelected}
-      className={`group min-w-0 cursor-pointer overflow-hidden rounded-md border bg-white text-left transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3956BC] ${
-        isSelected
-          ? "border-[#3956BC] ring-1 ring-[#3956BC]/25"
-          : "border-slate-200 hover:border-slate-400 hover:shadow-md"
-      }`}
+      className={`group min-w-0 cursor-pointer overflow-hidden rounded-md border bg-white text-left transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3956BC] ${isSelected
+        ? "border-[#3956BC] ring-1 ring-[#3956BC]/25"
+        : "border-slate-200 hover:border-slate-400 hover:shadow-md"
+        }`}
     >
       {/* Website thumbnail */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
+      <div className="relative aspect-[4/5] w-full overflow-hidden">
+        {!imgLoaded && !imgFailed && (
+          <div className="absolute inset-0 bg-slate-100 animate-pulse" />
+        )}
+
         {previewImage && !imgFailed ? (
-          <img
+          <Image
             src={previewImage}
             alt={`${theme.name || "Website theme"} preview`}
-            loading="lazy"
-            className="h-full w-full object-cover object-top"
-            onError={(e) => {
-              if (!e.currentTarget.dataset.fallback && previewImage.endsWith(".png")) {
-                e.currentTarget.dataset.fallback = "true";
-                e.currentTarget.src = `${previewImage}.png`;
-              } else {
-                setImgFailed(true);
-              }
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 320px"
+            priority={priority}
+            loading={priority ? "eager" : "lazy"}
+            quality={75}
+            className={`object-contain transition duration-200 sm:group-hover:blur-[2px] ${imgLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            onLoad={() => {
+              setImgLoaded(true);
+            }}
+            onError={() => {
+              setImgFailed(true);
             }}
           />
         ) : (
-          renderMockPreview()
+          <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-400 text-xs">
+            <span>No preview</span>
+          </div>
         )}
 
         {isSelected && (
-          <span className="absolute left-1.5 top-1.5 z-10 inline-flex items-center gap-1 rounded-sm bg-[#3956BC] px-1.5 py-1 text-[9px] font-semibold text-white shadow-sm">
+          <span className="pointer-events-none absolute left-1.5 top-1.5 z-20 inline-flex items-center gap-1 rounded-sm bg-[#3956BC] px-1.5 py-1 text-[9px] font-semibold text-white shadow-sm">
             <Check size={10} />
             Selected
           </span>
         )}
 
+        {/* Mobile eye preview button: permanently in top-right corner */}
         <button
           type="button"
           onClick={(event) => stopAndRun(event, onOpenPreview)}
-          className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/70 bg-white/95 text-slate-700 shadow-sm transition hover:bg-white sm:opacity-0 sm:group-hover:opacity-100"
-          title={`Preview ${theme.name || theme.id}`}
-          aria-label={`Preview ${theme.name || theme.id}`}
+          className="sm:hidden absolute right-1.5 top-1.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/60 bg-white/90 text-slate-700 shadow-sm backdrop-blur-sm transition-colors active:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3956BC]"
+          title="Preview theme"
+          aria-label="Preview theme"
         >
-          <Eye size={14} />
+          <Eye size={14} aria-hidden="true" />
         </button>
+
+        {/* Desktop eye preview button: centered on hover with subtle blur on image */}
+        <div
+          onClick={(event) => stopAndRun(event, onOpenPreview)}
+          className="hidden sm:flex absolute inset-0 z-10 items-center justify-center cursor-pointer pointer-events-none sm:group-hover:pointer-events-auto"
+        >
+          <button
+            type="button"
+            onClick={(event) => stopAndRun(event, onOpenPreview)}
+            className="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-900/80 text-white shadow-lg backdrop-blur-sm transition-all duration-200 opacity-0 scale-90 sm:group-hover:opacity-100 sm:group-hover:scale-100 focus-visible:opacity-100 focus-visible:scale-100 focus-visible:ring-2 focus-visible:ring-[#3956BC] focus:outline-none hover:bg-slate-900 hover:scale-105 active:scale-95"
+            title="Preview theme"
+            aria-label="Preview theme"
+          >
+            <Eye size={16} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {/* Compact details */}
@@ -291,11 +180,10 @@ export default function ThemeCard({
           <button
             type="button"
             onClick={(event) => stopAndRun(event, onConfirm)}
-            className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-1 text-[9px] font-semibold transition sm:px-2 sm:text-[10px] ${
-              isSelected
-                ? "bg-[#3956BC] text-white hover:bg-blue-700"
-                : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400"
-            }`}
+            className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-1 text-[9px] font-semibold transition sm:px-2 sm:text-[10px] ${isSelected
+              ? "bg-[#3956BC] text-white hover:bg-blue-700"
+              : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400"
+              }`}
           >
             {isSelected ? "Continue" : "Select"}
             <ArrowUpRight size={10} />
@@ -304,4 +192,6 @@ export default function ThemeCard({
       </div>
     </article>
   );
-}
+});
+
+export default ThemeCard;

@@ -132,7 +132,7 @@ export default function ThemeGallery({
             xl:grid-cols-4
           "
         >
-          {themes.map((themeItem) => (
+          {themes.map((themeItem, index) => (
             <div
               key={themeItem.id}
               className="
@@ -151,6 +151,7 @@ export default function ThemeGallery({
                 onConfirm={handleConfirmTheme}
                 onOpenPreview={handleOpenPreview}
                 hasDragged={false}
+                priority={index < 4}
               />
             </div>
           ))}
