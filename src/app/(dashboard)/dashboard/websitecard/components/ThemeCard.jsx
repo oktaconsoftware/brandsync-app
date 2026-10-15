@@ -169,7 +169,7 @@ const ThemeCard = React.memo(function ThemeCard({
             priority={priority}
             loading={priority ? "eager" : "lazy"}
             quality={75}
-            className={`object-contain transition duration-200 sm:group-hover:blur-[2px] ${isTouchActive ? "blur-[2px]" : ""} ${imgLoaded ? "opacity-100" : "opacity-0"
+            className={`object-cover transition duration-200 sm:group-hover:blur-[2px] ${isTouchActive ? "blur-[2px]" : ""} ${imgLoaded ? "opacity-100" : "opacity-0"
               }`}
             onLoad={() => {
               setImgLoaded(true);
