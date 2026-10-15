@@ -1,3 +1,7 @@
+"use client";
+
+import { Capacitor, registerPlugin } from "@capacitor/core";
+import toast from "react-hot-toast";
 import {
   AlertTriangle,
   Check,
@@ -25,6 +29,59 @@ export default function PublishSection({
   onCopyUrl,
 }) {
   const isPublished = status === "published";
+
+  const handleOpenWebsite = async (e) => {
+    // When running in a standard web browser (desktop or mobile browser),
+    // preserve default link behavior (opens target="_blank" in a new tab).
+    if (!Capacitor.isNativePlatform()) {
+      return;
+    }
+
+    // On native platforms (e.g. Android app WebView), prevent standard anchor navigation
+    // to strictly avoid opening or navigating the website inside the app's WebView.
+    e.preventDefault();
+
+    if (!publicUrl) {
+      toast.error("Website URL is not available yet.");
+      return;
+    }
+
+    try {
+      // 1. Check if Capacitor Browser plugin is installed and available
+      if (Capacitor.isPluginAvailable("Browser")) {
+        const Browser = registerPlugin("Browser");
+        await Browser.open({ url: publicUrl, windowName: "_system" });
+        return;
+      }
+
+      // 2. Check if Capacitor App plugin is installed and available
+      if (Capacitor.isPluginAvailable("App")) {
+        const App = registerPlugin("App");
+        await App.openUrl({ url: publicUrl });
+        return;
+      }
+
+      // 3. Fallback when native external browser plugin is not installed:
+      // Prevent in-app WebView hijack, copy the public URL, and notify the user.
+      if (onCopyUrl) {
+        onCopyUrl();
+      } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(publicUrl);
+        toast.success("Website URL copied successfully! 📋");
+      }
+
+      toast.error(
+        "External browser plugin (@capacitor/browser) is not installed. URL copied to clipboard.",
+        { duration: 4000 }
+      );
+    } catch (err) {
+      console.error("Failed to launch external browser:", err);
+      if (onCopyUrl) {
+        onCopyUrl();
+      }
+      toast.error("Could not launch external browser. URL copied to clipboard.");
+    }
+  };
 
   if (isSetupMode) {
     return (
@@ -58,16 +115,14 @@ export default function PublishSection({
               </span>
             ) : (
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-medium tracking-wide border ${
-                  isPublished
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-medium tracking-wide border ${isPublished
                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                     : "bg-amber-500/10 text-amber-400 border-amber-500/20"
-                }`}
+                  }`}
               >
                 <span
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                    isPublished ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
-                  }`}
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${isPublished ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+                    }`}
                 />
                 <span>{isPublished ? "Live Published" : "Draft Mode"}</span>
               </span>
@@ -201,6 +256,7 @@ export default function PublishSection({
                 href={publicUrl}
                 target="_blank"
                 rel="noreferrer"
+                onClick={handleOpenWebsite}
                 className="flex-1 sm:flex-initial px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-medium rounded-lg flex items-center justify-center gap-1.5 transition-colors border border-slate-700/70 hover:border-slate-600 shadow-xs whitespace-nowrap"
               >
                 <ExternalLink size={12} className="shrink-0" /> <span>Open Website</span>

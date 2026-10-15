@@ -196,7 +196,7 @@ export default function LuxuryHospitalityTheme({
     >
       {/* 1. Responsive sticky header */}
       <header className="sticky top-0 z-40 w-full border-b border-[#C5A880]/20 bg-[#121318]/95 shadow-lg shadow-black/10 backdrop-blur-xl">
-        <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8 relative z-50">
           <div className="flex min-h-[64px] items-center py-2.5 sm:min-h-[76px] sm:py-4">
             <div className="min-w-0 flex-1">
               <HeaderSectionRenderer
@@ -227,19 +227,10 @@ export default function LuxuryHospitalityTheme({
               id="luxury-mobile-navigation"
               className="absolute inset-x-0 top-full z-50 border-b border-[#C5A880]/30 bg-[#141418]/[0.98] px-4 pb-5 pt-4 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:px-6 md:hidden"
             >
-              <div className="mb-3 flex items-center justify-between border-b border-[#C5A880]/20 pb-3">
+              <div className="mb-3 border-b border-[#C5A880]/20 pb-3">
                 <span className="min-w-0 truncate pr-3 font-serif text-[10px] uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs">
                   {bizName}
                 </span>
-
-                <button
-                  type="button"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880]"
-                  aria-label="Close menu"
-                >
-                  <X size={20} aria-hidden="true" />
-                </button>
               </div>
 
               <nav

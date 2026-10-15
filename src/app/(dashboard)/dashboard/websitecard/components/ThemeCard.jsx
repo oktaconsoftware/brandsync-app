@@ -5,6 +5,23 @@ import React from "react";
 import Image from "next/image";
 import { Check, Eye, ArrowUpRight } from "lucide-react";
 
+let activeTouchedThumbnailId = null;
+const touchListeners = new Set();
+
+function setActiveTouchedThumbnail(id) {
+  if (activeTouchedThumbnailId === id) return;
+  activeTouchedThumbnailId = id;
+  touchListeners.forEach((listener) => listener(id));
+}
+
+let isGlobalTouchSetup = false;
+function ensureGlobalTouchEnd() {
+  if (isGlobalTouchSetup || typeof window === "undefined") return;
+  isGlobalTouchSetup = true;
+  window.addEventListener("touchend", () => setActiveTouchedThumbnail(null), { passive: true });
+  window.addEventListener("touchcancel", () => setActiveTouchedThumbnail(null), { passive: true });
+}
+
 const ThemeCard = React.memo(function ThemeCard({
   theme,
   isSelected = false,
@@ -17,13 +34,60 @@ const ThemeCard = React.memo(function ThemeCard({
 }) {
   const [imgLoaded, setImgLoaded] = React.useState(false);
   const [imgFailed, setImgFailed] = React.useState(false);
+  const [isTouchActive, setIsTouchActive] = React.useState(false);
 
-  const previewImage =
-    theme?.previewImage ||
-    theme?.screenshot ||
-    theme?.thumbnail ||
-    theme?.image ||
-    "";
+  React.useEffect(() => {
+    ensureGlobalTouchEnd();
+    const onTouchChange = (currentId) => {
+      setIsTouchActive(currentId === theme?.id);
+    };
+    touchListeners.add(onTouchChange);
+    return () => {
+      touchListeners.delete(onTouchChange);
+    };
+  }, [theme?.id]);
+
+  const updateTouchTarget = (event) => {
+    if (!event.touches || !event.touches[0]) return;
+    const touch = event.touches[0];
+    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+    const thumbnail = target?.closest?.("[data-theme-thumbnail-id]");
+    const id = thumbnail?.getAttribute("data-theme-thumbnail-id") || null;
+    setActiveTouchedThumbnail(id);
+  };
+
+  const handleTouchStart = (event) => {
+    updateTouchTarget(event);
+  };
+
+  const handleTouchMove = (event) => {
+    updateTouchTarget(event);
+  };
+
+  const handleTouchEnd = () => {
+    setActiveTouchedThumbnail(null);
+  };
+
+  const handleTouchCancel = () => {
+    setActiveTouchedThumbnail(null);
+  };
+
+  const previewImage = React.useMemo(() => {
+    let img =
+      theme?.previewImage ||
+      theme?.screenshot ||
+      theme?.thumbnail ||
+      theme?.image ||
+      "";
+    if (!img) return "";
+    if (img.startsWith("/theme/theme-thumbnails/")) {
+      img = img.replace("/theme/theme-thumbnails/", "/theme-thumbnails/");
+    }
+    if (img.includes("theme-thumbnails") && img.endsWith(".png")) {
+      img = img.replace(/\.png$/, ".jpeg");
+    }
+    return img;
+  }, [theme?.previewImage, theme?.screenshot, theme?.thumbnail, theme?.image]);
 
   React.useEffect(() => {
     setImgLoaded(false);
@@ -84,7 +148,14 @@ const ThemeCard = React.memo(function ThemeCard({
         }`}
     >
       {/* Website thumbnail */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden">
+      <div
+        data-theme-thumbnail-id={theme.id}
+        className="relative aspect-[2/3] w-full overflow-hidden bg-slate-100"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchCancel}
+      >
         {!imgLoaded && !imgFailed && (
           <div className="absolute inset-0 bg-slate-100 animate-pulse" />
         )}
@@ -98,7 +169,7 @@ const ThemeCard = React.memo(function ThemeCard({
             priority={priority}
             loading={priority ? "eager" : "lazy"}
             quality={75}
-            className={`object-contain transition duration-200 sm:group-hover:blur-[2px] ${imgLoaded ? "opacity-100" : "opacity-0"
+            className={`object-contain transition duration-200 sm:group-hover:blur-[2px] ${isTouchActive ? "blur-[2px]" : ""} ${imgLoaded ? "opacity-100" : "opacity-0"
               }`}
             onLoad={() => {
               setImgLoaded(true);

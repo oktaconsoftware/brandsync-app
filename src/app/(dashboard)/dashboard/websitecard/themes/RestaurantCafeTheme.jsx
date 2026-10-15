@@ -262,7 +262,7 @@ export default function RestaurantCafeTheme({
     >
       {/* 1. Sticky responsive header */}
       <header className="sticky top-0 z-40 w-full border-b border-[#E6E3DA] bg-white/95 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8 relative z-50">
           <div className="flex min-h-[66px] items-center py-2.5 sm:min-h-[76px] sm:py-3.5">
             <div className="min-w-0 flex-1">
               <HeaderSectionRenderer
@@ -298,7 +298,7 @@ export default function RestaurantCafeTheme({
                 sm:px-6 md:hidden
               "
             >
-              <div className="mb-4 flex items-center justify-between border-b border-[#E6E3DA] pb-3">
+              <div className="mb-4 border-b border-[#E6E3DA] pb-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6E6DF] text-[#D45D3F]">
                     <UtensilsCrossed size={17} aria-hidden="true" />
@@ -308,21 +308,6 @@ export default function RestaurantCafeTheme({
                     {bizName}
                   </span>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="
-                    inline-flex h-11 w-11 shrink-0 items-center
-                    justify-center rounded-xl text-[#73766D]
-                    transition hover:bg-[#F7F6F2] hover:text-[#20231F]
-                    focus-visible:outline-none focus-visible:ring-2
-                    focus-visible:ring-[#D45D3F]
-                  "
-                  aria-label="Close menu"
-                >
-                  <X size={20} aria-hidden="true" />
-                </button>
               </div>
 
               <nav

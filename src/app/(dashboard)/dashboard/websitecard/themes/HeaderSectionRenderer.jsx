@@ -21,9 +21,11 @@ export default function HeaderSectionRenderer({
   isMobileMenuOpen = false,
   setIsMobileMenuOpen = () => {},
   themeStyle = {},
+  themeConfig,
   showLogo = true,
 }) {
   const activeStyle = style || "style1";
+  const activeThemeStyle = (themeStyle && Object.keys(themeStyle).length > 0) ? themeStyle : (themeConfig || {});
 
   const {
     logoClass = "w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-lg shadow-2xs shrink-0",
@@ -33,7 +35,7 @@ export default function HeaderSectionRenderer({
     mobileButtonClass = "md:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition focus:outline-none",
     pillNavClass = "hidden md:flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/80 p-1.5 rounded-full shadow-2xs",
     pillLinkClass = "px-3.5 py-1 rounded-full text-[11px] font-medium transition hover:bg-white text-slate-700 hover:text-slate-900",
-  } = themeStyle;
+  } = activeThemeStyle;
 
   const bizName = headerData.businessName || business?.businessName || "Business Name";
   const rawLogo = headerData.logo || headerData.logoUrl || business?.logoUrl || "";
@@ -114,10 +116,10 @@ export default function HeaderSectionRenderer({
     <button
       type="button"
       onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-      className={`${mobileButtonClass} ${isMobileMenuOpen ? "hidden" : ""}`}
-      aria-label="Toggle Navigation Menu"
+      className={mobileButtonClass}
+      aria-label={isMobileMenuOpen ? "Close Navigation Menu" : "Open Navigation Menu"}
     >
-      <Menu size={18} />
+      {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
     </button>
   );
 
