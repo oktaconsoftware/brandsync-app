@@ -107,14 +107,8 @@ export default function EducationInstituteTheme({
         {/* MOBILE MENU */}
         {headerData.showNavigation !== false && isMobileMenuOpen && (
           <div className="md:hidden absolute top-full inset-x-0 bg-white border-b border-slate-200 z-40 p-5 shadow-xl space-y-3 animate-in slide-in-from-top-2 duration-150">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="pb-2 border-b border-slate-100">
               <span className="text-[10px] uppercase font-bold tracking-widest text-blue-900">Academic Portal</span>
-              <button
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-900"
-              >
-                <X size={18} />
-              </button>
             </div>
             <nav className="grid grid-cols-1 gap-1.5">
               {navItems.map((item) => (

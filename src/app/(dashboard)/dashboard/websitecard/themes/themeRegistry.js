@@ -39,7 +39,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Editorial Serif",
     features: ["Suite & Villa Cards", "Discreet Booking CTA", "Champagne Accents", "Editorial Narrative"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/luxury-hospitality.png",
+    previewImage: "/theme-thumbnails/luxury-hospitality.jpeg",
   },
   {
     id: "restaurant-cafe",
@@ -57,7 +57,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Warm Editorial Sans",
     features: ["Dish & Food Cards", "Table Reservation CTA", "Menu Hierarchy", "Quick Add to Order"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/restaurant-cafe.png",
+    previewImage: "/theme-thumbnails/restaurant-cafe.jpeg",
   },
   {
     id: "fashion-boutique",
@@ -75,7 +75,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "High Fashion Serif",
     features: ["Lookbook Product Cards", "Minimalist Price Badges", "Atelier Storytelling", "Luxury Bag Action"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/fashion-luxury-retail.png",
+    previewImage: "/theme-thumbnails/fashion-luxury-retail.jpeg",
   },
   {
     id: "modern-retail",
@@ -93,7 +93,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Crisp Commerce Sans",
     features: ["Retail Grid Cards", "Clear Price & Discount", "Commercial Cart Drawer", "Product Discovery"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/modern-retail-ecommerce.png",
+    previewImage: "/theme-thumbnails/modern-retail-ecommerce.jpeg",
   },
   {
     id: "salon-spa",
@@ -111,7 +111,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Soft Humanist Sans",
     features: ["Treatment Ritual Cards", "Duration & Pricing Badges", "Calm Whitespace", "Booking Inquiries"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/salon-spa.png",
+    previewImage: "/theme-thumbnails/salon-spa.jpeg",
   },
   {
     id: "real-estate",
@@ -129,7 +129,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Architectural Sans",
     features: ["Estate & Unit Cards", "Property Spec Badges", "Tour Booking CTA", "Trust Metrics"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/real-estate.png",
+    previewImage: "/theme-thumbnails/real-estate.jpeg",
   },
   {
     id: "construction-architecture",
@@ -147,7 +147,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Technical Precision Sans",
     features: ["Material & Build Cards", "Project Portfolio Grid", "Request Quote CTA", "Compliance Badges"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/construction.png",
+    previewImage: "/theme-thumbnails/construction.jpeg",
   },
   {
     id: "fitness-gym",
@@ -165,7 +165,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Athletic Bold Sans",
     features: ["Membership & Plan Cards", "Coaching Session Cards", "High-Contrast UI", "Trial Pass CTA"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/fitness-gym.png",
+    previewImage: "/theme-thumbnails/fitness-gym.jpeg",
   },
   {
     id: "education-institute",
@@ -183,7 +183,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Collegiate Serif + Sans",
     features: ["Course & Program Cards", "Tuition & Fee Badges", "Accreditation Badges", "Admission CTA"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/education.png",
+    previewImage: "/theme-thumbnails/education.jpeg",
   },
   {
     id: "medical-healthcare",
@@ -201,7 +201,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Accessible Humanist Sans",
     features: ["Treatment & Checkup Cards", "Doctor Consultation Badges", "Emergency Contact Bar", "Appointment CTA"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/medical-healthcare.png",
+    previewImage: "/theme-thumbnails/medical-healthcare.jpeg",
   },
   {
     id: "professional-services",
@@ -219,7 +219,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Executive Sans",
     features: ["Retainer & Practice Cards", "Client Confidentiality", "Consultation Booking", "Corporate Hierarchy"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/professional-services.png",
+    previewImage: "/theme-thumbnails/professional-services.jpeg",
   },
   {
     id: "creative-agency",
@@ -237,7 +237,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Avant-Garde Display Sans",
     features: ["Design Deliverable Cards", "Case Study Showcase", "Start Project CTA", "High-Concept Aesthetics"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/creative-agency.png",
+    previewImage: "/theme-thumbnails/creative-agency.jpeg",
   },
   {
     id: "portfolio-creator",
@@ -255,7 +255,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Clean Minimalist Sans",
     features: ["Fine Art Print Cards", "Curated Photo Grid", "Commission Inquiry", "Generous Whitespace"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/portfolio.png",
+    previewImage: "/theme-thumbnails/portfolio.jpeg",
   },
   {
     id: "wedding-events",
@@ -273,7 +273,7 @@ export const THEMES_REGISTRY = [
     fontFamily: "Romantic Editorial Serif",
     features: ["Wedding Package Cards", "Styling & Floral Cards", "Reserve Date CTA", "Delicate Gold Borders"],
     //thumbnail image preview
-    previewImage: "/theme-thumbnails/wedding-events.png",
+    previewImage: "/theme-thumbnails/wedding-events.jpeg",
   },
 ];
 

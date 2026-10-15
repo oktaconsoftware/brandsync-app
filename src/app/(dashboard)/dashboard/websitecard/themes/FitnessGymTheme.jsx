@@ -107,16 +107,8 @@ export default function FitnessGymTheme({
         {/* MOBILE MENU */}
         {headerData.showNavigation !== false && isMobileMenuOpen && (
           <div className="md:hidden absolute top-full inset-x-0 bg-[#11131A] border-b border-slate-800 z-40 p-6 shadow-2xl space-y-4 animate-in slide-in-from-top-2 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div className="pb-3 border-b border-slate-800">
               <span className="text-[10px] uppercase font-black tracking-widest text-rose-500">Club Schedule</span>
-              <button
-                type="button"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white"
-                aria-label="Close menu"
-              >
-                <X size={18} />
-              </button>
             </div>
             <nav className="grid grid-cols-1 gap-2">
               {navItems.map((item) => (

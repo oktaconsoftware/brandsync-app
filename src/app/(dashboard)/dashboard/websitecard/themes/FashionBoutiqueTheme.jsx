@@ -107,14 +107,8 @@ export default function FashionBoutiqueTheme({
         {/* MOBILE DRAWER */}
         {headerData.showNavigation !== false && isMobileMenuOpen && (
           <div className="md:hidden absolute top-full inset-x-0 bg-white border-b border-stone-200 z-40 p-6 shadow-2xl space-y-4 animate-in slide-in-from-top-2 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+            <div className="pb-3 border-b border-stone-100">
               <span className="text-[10px] uppercase font-serif tracking-[0.25em] text-stone-900">Maison Directory</span>
-              <button
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1 text-stone-400 hover:text-stone-900"
-              >
-                <X size={18} />
-              </button>
             </div>
             <nav className="grid grid-cols-1 gap-2">
               {navItems.map((item) => (
