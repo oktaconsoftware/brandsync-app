@@ -34,11 +34,11 @@ export default function PortfolioCreatorTheme({
   const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
 
   const headerTheme = {
-    logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0 filter grayscale",
-    bizNameClass: "font-serif text-sm sm:text-lg tracking-widest uppercase text-zinc-900 truncate",
+    logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0",
+    bizNameClass: "font-serif text-sm sm:text-lg tracking-wider sm:tracking-widest uppercase text-zinc-900 truncate",
     navLinkClass: "hover:text-black transition text-xs font-mono uppercase tracking-widest text-zinc-500",
     ctaClass: "hidden sm:inline-block px-4 py-2 border border-zinc-900 text-zinc-900 hover:bg-zinc-900 hover:text-white text-xs font-mono uppercase tracking-widest transition shrink-0 ml-3",
-    mobileButtonClass: "md:hidden p-2 text-zinc-800 hover:bg-zinc-100 transition focus:outline-none",
+    mobileButtonClass: "md:hidden p-2 rounded-xl text-zinc-800 hover:bg-zinc-100 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-2 border border-zinc-200 px-3 py-1 rounded-full bg-white/80 backdrop-blur-xs",
     pillLinkClass: "px-3 py-0.5 text-xs font-mono uppercase tracking-wider text-zinc-600 hover:text-black transition",
   };
@@ -70,6 +70,23 @@ export default function PortfolioCreatorTheme({
     bannerDescClass: "text-zinc-300 text-xs sm:text-sm leading-relaxed max-w-2xl mx-auto whitespace-pre-line font-normal",
   };
 
+  const activeServices = (services || []).filter((s) => s && s.isActive !== false);
+  const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
+  const activePhotos = (photosData || [])
+    .map((p) => (typeof p === "string" ? { url: p } : p?.url ? p : p?.image ? { ...p, url: p.image } : null))
+    .filter(Boolean);
+  const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
+
+  const navItems = getNavigationItems({
+    headerData,
+    activeServices,
+    activeProducts,
+    instagramData,
+    activePhotos,
+    activeVideos,
+    reviewsData,
+  });
+
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 font-sans selection:bg-black selection:text-white">
       {/* Top Gallery Bar */}
@@ -81,57 +98,51 @@ export default function PortfolioCreatorTheme({
       {/* Main Header */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-zinc-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="flex items-center justify-between h-20">
-            <HeaderSectionRenderer
-              headerData={headerData}
-              business={business}
-              showLogo={showLogo}
-              themeConfig={headerTheme}
-            />
-
-            <div className="flex items-center gap-3">
-              <a
-                href="#contact"
-                className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-black hover:bg-zinc-800 text-white text-xs font-mono uppercase tracking-widest transition"
-              >
-                Inquire
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
-              <button
-                type="button"
-                className="md:hidden p-2 text-zinc-800 hover:bg-zinc-100 focus:outline-none"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              >
-                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
+          <div className="flex min-h-[56px] items-center py-2 sm:min-h-[72px] sm:py-3.5">
+            <div className="min-w-0 flex-1">
+              <HeaderSectionRenderer
+                style={headerData.style}
+                headerData={headerData}
+                business={business}
+                navItems={navItems}
+                isMobileMenuOpen={isMobileMenuOpen}
+                setIsMobileMenuOpen={setIsMobileMenuOpen}
+                themeStyle={headerTheme}
+                showLogo={showLogo}
+              />
             </div>
           </div>
         </div>
 
         {/* Mobile Dropdown */}
-        {isMobileMenuOpen && (
+        {headerData.showNavigation !== false && isMobileMenuOpen && (
           <div className="md:hidden bg-white border-b border-zinc-200 px-4 py-5 space-y-3 font-mono text-xs uppercase tracking-wider">
             <div className="pb-2 border-b border-zinc-100">
               <span className="text-[10px] uppercase font-bold tracking-widest text-zinc-500">Navigation</span>
             </div>
-            {getNavigationItems({ services, products, photosData, videosData, reviewsData }).map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-2 py-1 text-zinc-600 hover:text-black"
-              >
-                {item.label}
-              </a>
-            ))}
-            <a
-              href="#contact"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="block w-full text-center px-4 py-3 bg-black text-white text-xs font-mono uppercase tracking-widest mt-4"
-            >
-              Inquire
-            </a>
+            <nav className="grid grid-cols-1 gap-1.5">
+              {navItems.map((item) => (
+                <a
+                  key={item.key || item.href || item.label}
+                  href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-2 py-1 text-zinc-600 hover:text-black transition"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            {headerData.ctaText && (
+              <div className="pt-2">
+                <a
+                  href={headerData.ctaLink || "#contact"}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-center px-4 py-3 bg-black hover:bg-zinc-800 text-white text-xs font-mono uppercase tracking-widest transition"
+                >
+                  {headerData.ctaText}
+                </a>
+              </div>
+            )}
           </div>
         )}
       </header>

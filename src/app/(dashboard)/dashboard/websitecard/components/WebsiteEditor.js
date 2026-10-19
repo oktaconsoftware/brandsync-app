@@ -205,8 +205,9 @@ export function Toggle({ label, value, onChange }) {
 export function LogoDisplayModeSelector({ value = "auto", onChange }) {
   const options = [
     { id: "auto", label: "Auto" },
+    { id: "logo_and_name", label: "Logo + Name" },
     { id: "logo_only", label: "Logo Only" },
-    { id: "logo_and_name", label: "Logo + Business Name" },
+    { id: "name_only", label: "Name Only" },
   ];
 
   return (
@@ -214,7 +215,7 @@ export function LogoDisplayModeSelector({ value = "auto", onChange }) {
       <label className="block text-[10px] uppercase tracking-wider font-black text-slate-400 mb-1.5">
         Logo Display Mode
       </label>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {options.map((opt) => {
           const isSelected = (value || "auto") === opt.id;
           return (

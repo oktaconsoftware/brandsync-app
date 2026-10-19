@@ -35,7 +35,7 @@ export default function RealEstateTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-lg shrink-0 border border-[#C8963E]/40",
-    bizNameClass: "font-bold text-sm sm:text-base tracking-[0.15em] text-white uppercase truncate",
+    bizNameClass: "font-bold text-sm sm:text-base tracking-normal sm:tracking-[0.15em] text-white uppercase truncate",
     navLinkClass: "hover:text-[#C8963E] transition-colors text-[11px] uppercase tracking-wider font-bold text-slate-300",
     ctaClass: "hidden sm:inline-block px-4 py-2 bg-[#C8963E] hover:bg-[#b88632] text-slate-950 text-xs font-bold uppercase tracking-wider rounded-xl transition shrink-0 ml-3 shadow-md",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition focus:outline-none",
@@ -91,7 +91,7 @@ export default function RealEstateTheme({
     <div className="bg-[#0B132B] text-slate-100 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-slate-800 sm:rounded-2xl shadow-2xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-slate-800 bg-[#0B132B]/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-4">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}

@@ -67,7 +67,7 @@ export default function RestaurantCafeTheme({
   // Modern, clean header design.
   const headerTheme = {
     logoClass:
-      "h-10 w-10 shrink-0 rounded-xl border border-[#E6E3DA] bg-white object-cover sm:h-11 sm:w-11",
+      "h-8 w-8 shrink-0 rounded-xl border border-[#E6E3DA] bg-white object-contain p-0.5 sm:h-9 sm:w-9",
 
     bizNameClass:
       "min-w-0 truncate text-sm font-extrabold tracking-[-0.04em] text-[#20231F] sm:text-base lg:text-lg",
@@ -263,7 +263,7 @@ export default function RestaurantCafeTheme({
       {/* 1. Sticky responsive header */}
       <header className="sticky top-0 z-40 w-full border-b border-[#E6E3DA] bg-white/95 shadow-sm backdrop-blur-xl">
         <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8 relative z-50">
-          <div className="flex min-h-[66px] items-center py-2.5 sm:min-h-[76px] sm:py-3.5">
+          <div className="flex min-h-[56px] items-center py-2 sm:min-h-[72px] sm:py-3.5">
             <div className="min-w-0 flex-1">
               <HeaderSectionRenderer
                 style={headerData.style}

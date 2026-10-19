@@ -11,7 +11,6 @@ import {
   TrendingUp,
   Star,
   BadgeCheck,
-  Package,
 } from "lucide-react";
 
 function useTypewriter(
@@ -533,20 +532,15 @@ function MenuItemEditor({
       <div className="p-3">
         <div className="flex items-start gap-3">
           {/* IMAGE */}
-          <div className="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
-            {item.imageUrl ? (
+          {item.imageUrl ? (
+            <div className="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
               <img
                 src={item.imageUrl}
                 alt=""
                 className="w-full h-full object-cover"
               />
-            ) : (
-              <Package
-                size={18}
-                className="text-slate-400"
-              />
-            )}
-          </div>
+            </div>
+          ) : null}
 
           <div className="flex-1 min-w-0">
             <div className="flex flex-col sm:flex-row gap-2">

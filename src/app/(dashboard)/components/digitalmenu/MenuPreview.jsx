@@ -2491,6 +2491,8 @@ function ThemeItemCard({
         item?.isRecommended,
     );
 
+  const hasImage = Boolean(item?.imageUrl);
+
   return (
     <button
       type="button"
@@ -2500,7 +2502,11 @@ function ThemeItemCard({
         grid
         w-full
         min-w-0
-        grid-cols-[56px_minmax(0,1fr)_auto]
+        ${
+          hasImage
+            ? "grid-cols-[56px_minmax(0,1fr)_auto] sm:grid-cols-[72px_minmax(0,1fr)_auto]"
+            : "grid-cols-[minmax(0,1fr)_auto]"
+        }
         items-start
         gap-2.5
         rounded-xl
@@ -2509,7 +2515,6 @@ function ThemeItemCard({
         text-left
         transition-all
         duration-200
-        sm:grid-cols-[72px_minmax(0,1fr)_auto]
         sm:gap-3
         sm:p-2.5
 
@@ -2532,25 +2537,25 @@ function ThemeItemCard({
           IMAGE
       ================================================== */}
 
-      <div
-        className="
-          relative
-          aspect-square
-          w-14
-          shrink-0
-          overflow-hidden
-          rounded-lg
-          bg-slate-100
-          sm:w-[72px]
-        "
-        style={{
-          background:
-            dark
-              ? palette.surface
-              : "#F1F5F9",
-        }}
-      >
-        {item?.imageUrl ? (
+      {hasImage && (
+        <div
+          className="
+            relative
+            aspect-square
+            w-14
+            shrink-0
+            overflow-hidden
+            rounded-lg
+            bg-slate-100
+            sm:w-[72px]
+          "
+          style={{
+            background:
+              dark
+                ? palette.surface
+                : "#F1F5F9",
+          }}
+        >
           <img
             src={
               item.imageUrl
@@ -2575,19 +2580,8 @@ function ThemeItemCard({
                 "none";
             }}
           />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <Utensils
-              size={18}
-              className={
-                dark
-                  ? "text-white/20"
-                  : "text-slate-300"
-              }
-            />
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* ==================================================
           CONTENT

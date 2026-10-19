@@ -47,13 +47,13 @@ export default function LuxuryHospitalityTheme({
 
   const headerTheme = {
     logoClass:
-      "h-9 w-9 shrink-0 rounded-md border border-[#C5A880]/30 object-contain sm:h-10 sm:w-10 lg:h-11 lg:w-11",
+      "h-8 w-8 shrink-0 rounded-md border border-[#C5A880]/30 object-contain sm:h-9 sm:w-9 lg:h-10 lg:w-10",
     bizNameClass:
-      "min-w-0 truncate font-serif text-xs uppercase tracking-[0.14em] text-[#FDFBF7] sm:text-sm sm:tracking-[0.18em] lg:text-base",
+      "min-w-0 truncate font-serif text-xs uppercase tracking-[0.12em] text-[#FDFBF7] sm:text-sm sm:tracking-[0.16em] lg:text-base",
     navLinkClass:
       "whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.12em] text-slate-300 transition-colors duration-200 hover:text-[#C5A880] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] sm:text-[11px] sm:tracking-[0.14em]",
     ctaClass:
-      "inline-flex min-h-10 max-w-[40vw] shrink-0 items-center justify-center truncate whitespace-nowrap rounded-lg bg-gradient-to-r from-[#C5A880] to-[#b39369] px-2.5 py-2 text-[9px] font-semibold uppercase tracking-[0.08em] text-slate-950 shadow-md transition duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDFBF7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#121318] sm:min-h-11 sm:max-w-none sm:px-4 sm:text-[10px] sm:tracking-[0.12em] lg:px-5 lg:text-xs motion-reduce:transition-none",
+      "hidden md:inline-flex min-h-10 shrink-0 items-center justify-center truncate whitespace-nowrap rounded-lg bg-gradient-to-r from-[#C5A880] to-[#b39369] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-950 shadow-md transition duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDFBF7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#121318] lg:px-5 lg:text-xs motion-reduce:transition-none",
     mobileButtonClass:
       "inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl p-2 text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] md:hidden sm:min-h-11 sm:min-w-11 motion-reduce:transition-none",
     pillNavClass:
@@ -197,7 +197,7 @@ export default function LuxuryHospitalityTheme({
       {/* 1. Responsive sticky header */}
       <header className="sticky top-0 z-40 w-full border-b border-[#C5A880]/20 bg-[#121318]/95 shadow-lg shadow-black/10 backdrop-blur-xl">
         <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8 relative z-50">
-          <div className="flex min-h-[64px] items-center py-2.5 sm:min-h-[76px] sm:py-4">
+          <div className="flex min-h-[56px] items-center py-2 sm:min-h-[72px] sm:py-3.5">
             <div className="min-w-0 flex-1">
               <HeaderSectionRenderer
                 style={headerData.style}
@@ -248,6 +248,18 @@ export default function LuxuryHospitalityTheme({
                   </a>
                 ))}
               </nav>
+
+              {headerData.ctaText && (
+                <div className="mt-4 border-t border-[#C5A880]/20 pt-3">
+                  <a
+                    href={headerData.ctaLink || "#contact"}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-gradient-to-r from-[#C5A880] to-[#b39369] px-4 py-2.5 font-serif text-xs font-semibold uppercase tracking-[0.12em] text-slate-950 shadow-md transition duration-200 hover:brightness-110"
+                  >
+                    {headerData.ctaText}
+                  </a>
+                </div>
+              )}
             </div>
           </>
         )}

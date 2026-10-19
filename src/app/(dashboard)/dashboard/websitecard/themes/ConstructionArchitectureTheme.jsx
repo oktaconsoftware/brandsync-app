@@ -91,7 +91,7 @@ export default function ConstructionArchitectureTheme({
     <div className="bg-[#0F172A] text-slate-100 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-slate-700 sm:rounded-2xl shadow-2xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-slate-700 bg-[#0F172A]/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-4">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}
