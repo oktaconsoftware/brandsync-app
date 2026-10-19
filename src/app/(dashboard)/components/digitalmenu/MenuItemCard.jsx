@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronUp,
   Image as ImageIcon,
-  Package,
   Plus,
   Star,
   Trash2,
@@ -698,24 +697,21 @@ export default function MenuItemCard({
 ================================================= */
 
 function ItemImage({ item }) {
+  if (!item?.imageUrl) {
+    return null;
+  }
+
   return (
     <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-slate-100 border border-slate-200 flex items-center justify-center">
-      {item?.imageUrl ? (
-        <img
-          src={item.imageUrl}
-          alt=""
-          className="w-full h-full object-cover"
-          onError={(event) => {
-            event.currentTarget.style.display =
-              "none";
-          }}
-        />
-      ) : (
-        <Package
-          size={20}
-          className="text-slate-400"
-        />
-      )}
+      <img
+        src={item.imageUrl}
+        alt=""
+        className="w-full h-full object-cover"
+        onError={(event) => {
+          event.currentTarget.style.display =
+            "none";
+        }}
+      />
     </div>
   );
 }

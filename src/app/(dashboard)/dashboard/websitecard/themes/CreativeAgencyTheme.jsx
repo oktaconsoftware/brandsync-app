@@ -70,6 +70,23 @@ export default function CreativeAgencyTheme({
     bannerDescClass: "text-zinc-300 text-xs sm:text-sm leading-relaxed max-w-2xl mx-auto whitespace-pre-line font-light",
   };
 
+  const activeServices = (services || []).filter((s) => s && s.isActive !== false);
+  const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
+  const activePhotos = (photosData || [])
+    .map((p) => (typeof p === "string" ? { url: p } : p?.url ? p : p?.image ? { ...p, url: p.image } : null))
+    .filter(Boolean);
+  const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
+
+  const navItems = getNavigationItems({
+    headerData,
+    activeServices,
+    activeProducts,
+    instagramData,
+    activePhotos,
+    activeVideos,
+    reviewsData,
+  });
+
   return (
     <div className="min-h-screen bg-[#090A0F] text-zinc-100 font-sans selection:bg-violet-600 selection:text-white">
       {/* Avant-Garde Status Bar */}
@@ -84,57 +101,51 @@ export default function CreativeAgencyTheme({
       {/* Main Sticky Header */}
       <header className="sticky top-0 z-40 bg-[#090A0F]/90 backdrop-blur-xl border-b border-zinc-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="flex items-center justify-between h-20">
-            <HeaderSectionRenderer
-              headerData={headerData}
-              business={business}
-              showLogo={showLogo}
-              themeConfig={headerTheme}
-            />
-
-            <div className="flex items-center gap-3">
-              <a
-                href="#contact"
-                className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono uppercase tracking-widest rounded-full transition shadow-lg shadow-violet-900/40"
-              >
-                Initiate Project
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
-              <button
-                type="button"
-                className="md:hidden p-2 rounded-xl text-zinc-300 hover:bg-zinc-800 focus:outline-none"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              >
-                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
+          <div className="flex min-h-[56px] items-center py-2 sm:min-h-[72px] sm:py-3.5">
+            <div className="min-w-0 flex-1">
+              <HeaderSectionRenderer
+                style={headerData.style}
+                headerData={headerData}
+                business={business}
+                navItems={navItems}
+                isMobileMenuOpen={isMobileMenuOpen}
+                setIsMobileMenuOpen={setIsMobileMenuOpen}
+                themeStyle={headerTheme}
+                showLogo={showLogo}
+              />
             </div>
           </div>
         </div>
 
         {/* Mobile Dropdown */}
-        {isMobileMenuOpen && (
+        {headerData.showNavigation !== false && isMobileMenuOpen && (
           <div className="md:hidden bg-zinc-950 border-b border-zinc-800 px-4 py-5 space-y-2 font-mono text-xs">
             <div className="pb-2 border-b border-zinc-800">
               <span className="text-[10px] uppercase font-bold tracking-widest text-zinc-400">Navigation</span>
             </div>
-            {getNavigationItems({ services, products, photosData, videosData, reviewsData }).map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-2 text-zinc-300 hover:text-violet-400 uppercase tracking-wider"
-              >
-                {item.label}
-              </a>
-            ))}
-            <a
-              href="#contact"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="block w-full text-center px-4 py-3 bg-violet-600 text-white font-mono uppercase tracking-widest rounded-full mt-4"
-            >
-              Initiate Project
-            </a>
+            <nav className="grid grid-cols-1 gap-1.5">
+              {navItems.map((item) => (
+                <a
+                  key={item.key || item.href || item.label}
+                  href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-3 py-2 text-zinc-300 hover:text-violet-400 uppercase tracking-wider transition"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            {headerData.ctaText && (
+              <div className="pt-2">
+                <a
+                  href={headerData.ctaLink || "#contact"}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-center px-4 py-3 bg-violet-600 hover:bg-violet-500 text-white font-mono uppercase tracking-widest text-xs rounded-full shadow-lg shadow-violet-900/40 transition"
+                >
+                  {headerData.ctaText}
+                </a>
+              </div>
+            )}
           </div>
         )}
       </header>

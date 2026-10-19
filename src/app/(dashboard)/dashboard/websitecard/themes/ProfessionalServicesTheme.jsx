@@ -38,7 +38,7 @@ export default function ProfessionalServicesTheme({
     bizNameClass: "font-serif font-bold text-sm sm:text-base tracking-tight text-slate-100 truncate",
     navLinkClass: "hover:text-blue-400 transition text-xs font-semibold text-slate-300",
     ctaClass: "hidden sm:inline-block px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition shrink-0 ml-3 shadow-xs",
-    mobileButtonClass: "md:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 transition focus:outline-none",
+    mobileButtonClass: "md:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/80 p-1.5 rounded-lg shadow-inner",
     pillLinkClass: "px-3.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-700 transition",
   };
@@ -70,6 +70,23 @@ export default function ProfessionalServicesTheme({
     bannerDescClass: "text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl mx-auto whitespace-pre-line font-normal",
   };
 
+  const activeServices = (services || []).filter((s) => s && s.isActive !== false);
+  const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
+  const activePhotos = (photosData || [])
+    .map((p) => (typeof p === "string" ? { url: p } : p?.url ? p : p?.image ? { ...p, url: p.image } : null))
+    .filter(Boolean);
+  const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
+
+  const navItems = getNavigationItems({
+    headerData,
+    activeServices,
+    activeProducts,
+    instagramData,
+    activePhotos,
+    activeVideos,
+    reviewsData,
+  });
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-blue-900 selection:text-white">
       {/* Top Advisory Bar */}
@@ -84,56 +101,51 @@ export default function ProfessionalServicesTheme({
       {/* Main Header */}
       <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="flex items-center justify-between h-18">
-            <HeaderSectionRenderer
-              headerData={headerData}
-              business={business}
-              showLogo={showLogo}
-              themeConfig={headerTheme}
-            />
-
-            <div className="flex items-center gap-3">
-              <a
-                href="#contact"
-                className="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition shadow-xs"
-              >
-                Schedule Consultation
-              </a>
-              <button
-                type="button"
-                className="md:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 focus:outline-none"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              >
-                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
+          <div className="flex min-h-[56px] items-center py-2 sm:min-h-[72px] sm:py-3.5">
+            <div className="min-w-0 flex-1">
+              <HeaderSectionRenderer
+                style={headerData.style}
+                headerData={headerData}
+                business={business}
+                navItems={navItems}
+                isMobileMenuOpen={isMobileMenuOpen}
+                setIsMobileMenuOpen={setIsMobileMenuOpen}
+                themeStyle={headerTheme}
+                showLogo={showLogo}
+              />
             </div>
           </div>
         </div>
 
         {/* Mobile Dropdown */}
-        {isMobileMenuOpen && (
+        {headerData.showNavigation !== false && isMobileMenuOpen && (
           <div className="md:hidden bg-slate-900 border-b border-slate-800 px-4 py-4 space-y-2">
             <div className="pb-2 border-b border-slate-800">
               <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400">Navigation</span>
             </div>
-            {getNavigationItems({ services, products, photosData, videosData, reviewsData }).map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg"
-              >
-                {item.label}
-              </a>
-            ))}
-            <a
-              href="#contact"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="block w-full text-center px-4 py-2.5 bg-blue-600 text-white text-xs font-semibold rounded-lg mt-3"
-            >
-              Schedule Consultation
-            </a>
+            <nav className="grid grid-cols-1 gap-1.5">
+              {navItems.map((item) => (
+                <a
+                  key={item.key || item.href || item.label}
+                  href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            {headerData.ctaText && (
+              <div className="pt-2">
+                <a
+                  href={headerData.ctaLink || "#contact"}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-center px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow-xs transition"
+                >
+                  {headerData.ctaText}
+                </a>
+              </div>
+            )}
           </div>
         )}
       </header>

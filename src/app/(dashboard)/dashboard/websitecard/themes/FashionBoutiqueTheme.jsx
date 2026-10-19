@@ -35,10 +35,10 @@ export default function FashionBoutiqueTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0",
-    bizNameClass: "font-serif text-sm sm:text-base tracking-[0.25em] text-stone-900 uppercase truncate font-normal",
+    bizNameClass: "font-serif text-sm sm:text-base tracking-wider sm:tracking-[0.25em] text-stone-900 uppercase truncate font-normal",
     navLinkClass: "hover:text-rose-900 transition text-[11px] uppercase tracking-widest font-medium text-stone-600",
     ctaClass: "hidden sm:inline-block px-4 py-2 bg-stone-900 text-white text-[11px] uppercase tracking-widest font-medium hover:bg-rose-950 transition shrink-0 ml-3",
-    mobileButtonClass: "md:hidden p-2 text-stone-900 hover:bg-stone-100 transition focus:outline-none",
+    mobileButtonClass: "md:hidden p-2 rounded-xl text-stone-900 hover:bg-stone-100 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-2 border-b border-stone-200 py-1",
     pillLinkClass: "px-3 py-1 text-[11px] uppercase tracking-widest font-medium text-stone-600 hover:text-stone-950 transition",
   };
@@ -91,7 +91,7 @@ export default function FashionBoutiqueTheme({
     <div className="bg-[#FAF9F6] text-stone-900 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-stone-200 sm:rounded-2xl shadow-xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-stone-200 bg-white/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-4">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}
