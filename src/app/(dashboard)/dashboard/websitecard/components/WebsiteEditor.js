@@ -940,7 +940,7 @@ export default function WebsiteEditor({
               {servicesList.length === 0 ? (
                 <p className="text-xs text-slate-400 italic py-2 text-center">No services added yet.</p>
               ) : (
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {servicesList.map((s) => (
                     <div key={s.id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between bg-slate-50/50">
                       <div className="flex items-center gap-3">
@@ -991,7 +991,7 @@ export default function WebsiteEditor({
               {productsList.length === 0 ? (
                 <p className="text-xs text-slate-400 italic py-2 text-center">No products added yet.</p>
               ) : (
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {productsList.map((p) => (
                     <div key={p.id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between bg-slate-50/50">
                       <div className="flex items-center gap-3">
