@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { businesses, websiteCards, websiteItems } from "@/db/schema";
 import { eq, and, sql } from "drizzle-orm";
+import { signBusinessId, isReviewConfigured } from "@/lib/reviewLink";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,7 @@ export async function loadPublicWebsiteData(slug) {
       facebookUrl: businesses.facebookUrl,
       googleMapsUrl: businesses.googleMapsUrl,
       googleReviewUrl: businesses.googleReviewUrl,
+      googlePlaceId: businesses.googlePlaceId,
     })
     .from(businesses)
     .where(eq(businesses.slug, slug))
@@ -57,6 +59,7 @@ export async function loadPublicWebsiteData(slug) {
         facebookUrl: businesses.facebookUrl,
         googleMapsUrl: businesses.googleMapsUrl,
         googleReviewUrl: businesses.googleReviewUrl,
+        googlePlaceId: businesses.googlePlaceId,
       })
       .from(businesses)
       .where(eq(businesses.id, Number(slug)))
@@ -89,9 +92,40 @@ export async function loadPublicWebsiteData(slug) {
     )
     .orderBy(sql`${websiteItems.sortOrder} ASC, ${websiteItems.createdAt} ASC`);
 
+  let reviewToken = null;
+  let reviewUrl = "";
+  try {
+    reviewToken = signBusinessId(biz.id);
+    reviewUrl = reviewToken ? `/review/${reviewToken}` : "";
+  } catch (e) {
+    console.warn("[loadPublicWebsiteData] Failed to sign review token:", e);
+  }
+
+  const hasReviewDestination = isReviewConfigured(biz);
+
+  const enrichedReviewsData = {
+    heading: "Rate Us on Google",
+    subheading: "Your feedback helps us grow and serve our community better.",
+    buttonText: "Rate Us on Google",
+    ...(card.reviewsData || {}),
+    reviewToken,
+    reviewUrl,
+    googleReviewUrl: biz.googleReviewUrl || "",
+    googlePlaceId: biz.googlePlaceId || "",
+    isReviewConfigured: hasReviewDestination,
+  };
+
   return {
-    business: biz,
-    websiteCard: card,
+    business: {
+      ...biz,
+      reviewToken,
+      reviewUrl,
+      isReviewConfigured: hasReviewDestination,
+    },
+    websiteCard: {
+      ...card,
+      reviewsData: enrichedReviewsData,
+    },
     items: items || [],
   };
 }

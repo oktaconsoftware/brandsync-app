@@ -1,11 +1,14 @@
 import { useState } from "react";
-import { Stethoscope, ShieldCheck, Instagram, Menu, Phone, ShoppingBag, Star, X, Calendar, Activity, Clock } from "lucide-react";
+import { Stethoscope, ShieldCheck, Instagram, Menu, Phone, ShoppingBag, Star, X, Calendar, Activity, Clock, ArrowUpRight } from "lucide-react";
 import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import GoogleGIcon from "./GoogleGIcon";
 
 /**
  * Theme 10: Medical & Healthcare
@@ -25,6 +28,7 @@ export default function MedicalHealthcareTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -32,6 +36,7 @@ export default function MedicalHealthcareTheme({
   const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
   const heroImg = heroData.image || heroData.imageUrl || business?.logoUrl;
   const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl shrink-0 border border-teal-200 shadow-2xs",
@@ -232,62 +237,104 @@ export default function MedicalHealthcareTheme({
 
       {/* 7. PHOTO GALLERY */}
       {activePhotos.length > 0 && (
-        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-20 border-t border-teal-100 max-w-7xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-bold text-teal-700 text-center mb-8">
-            Clinic Sanitation & Equipment Gallery
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
-            {activePhotos.map((photo, i) => (
-              <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-teal-100 shadow-2xs">
-                <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-300" />
-              </div>
-            ))}
+        <section id="photos" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-teal-100 bg-white">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-xs uppercase tracking-widest font-bold text-teal-700 text-center mb-8">
+              Clinic Sanitation & Equipment Gallery
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+              {activePhotos.map((photo, i) => (
+                <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-teal-100 shadow-2xs">
+                  <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-300" />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* 8. YOUTUBE */}
       {activeVideos.length > 0 && (
-        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-20 border-t border-teal-100 max-w-7xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-bold text-teal-700 text-center mb-8">
-            Doctor Insights & Health Awareness
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            {activeVideos.map((video, idx) => {
-              const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
-              return (
-                <div key={video.id || idx} className="space-y-1.5">
-                  {vidId ? (
-                    <div className="aspect-video rounded-2xl overflow-hidden border border-teal-100 bg-slate-900 shadow-xs w-full">
-                      <iframe
-                        src={`https://www.youtube.com/embed/${vidId}`}
-                        title={video.title || "Health video"}
-                        className="w-full h-full border-0"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : null}
-                  {video.title && <p className="text-xs font-bold text-slate-700 truncate">{video.title}</p>}
-                </div>
-              );
-            })}
+        <section id="youtube" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-teal-100 bg-teal-50/40">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-xs uppercase tracking-widest font-bold text-teal-700 text-center mb-8">
+              Doctor Insights & Health Awareness
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              {activeVideos.map((video, idx) => {
+                const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
+                return (
+                  <div key={video.id || idx} className="space-y-1.5">
+                    {vidId ? (
+                      <div className="aspect-video rounded-2xl overflow-hidden border border-teal-100 bg-slate-900 shadow-xs w-full">
+                        <iframe
+                          src={`https://www.youtube.com/embed/${vidId}`}
+                          title={video.title || "Health video"}
+                          className="w-full h-full border-0"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : null}
+                    {video.title && <p className="text-xs font-bold text-slate-700 truncate">{video.title}</p>}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
 
-      {/* 9. REVIEWS */}
-      {reviewsData.enabled !== false && (reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) && (
-        <section id="reviews" className="scroll-mt-20 px-4 sm:px-6 py-12 border-t border-teal-100 text-center bg-white">
-          <h2 className="text-xs uppercase tracking-widest font-bold text-teal-800 mb-2">Patient Testimonials</h2>
-          <p className="text-slate-500 text-xs mb-4">Empathetic care, prompt diagnosis, and compassionate doctors</p>
-          <a
-            href={reviewsData.googleReviewUrl || reviewsData.googleMapsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 font-bold text-xs shadow-2xs hover:bg-teal-100 transition"
-          >
-            <Star size={14} className="text-amber-500 fill-amber-500" /> Read Verified Reviews
-          </a>
+      {/* 9. Medical Healthcare Review CTA Section */}
+      {reviewCta.shouldRender && (
+        <section
+          id="reviews"
+          className="scroll-mt-24 w-full min-w-0 border-t border-teal-100 bg-[#F0FDFA] px-4 py-20 sm:py-26 text-center text-slate-900 relative"
+          aria-label="Patient Reviews Call to Action"
+        >
+          <div className="relative z-10 mx-auto max-w-3xl rounded-2xl border border-teal-100 bg-white p-8 sm:p-14 shadow-[0_10px_30px_rgba(13,148,136,0.06)] relative">
+            <div className="flex items-center justify-center gap-2 mb-4 text-teal-600" aria-hidden="true">
+              <ShieldCheck size={18} />
+            </div>
+            <div>
+              <span className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full border border-teal-200 bg-teal-50 text-teal-800 text-xs font-semibold uppercase tracking-wider">
+                Patient Care & Trust
+              </span>
+            </div>
+            <h2 className="font-bold text-2xl sm:text-4xl md:text-5xl tracking-tight text-slate-900 mb-4 leading-tight max-w-2xl mx-auto">
+              {reviewCta.heading || "How Was Your Consultation?"}
+            </h2>
+            <p className="font-light text-xs sm:text-sm md:text-base leading-relaxed text-slate-600 max-w-lg mx-auto mb-9">
+              {reviewCta.subheading || "We are committed to compassionate, professional healthcare. Please share your feedback on Google."}
+            </p>
+            <div className="flex flex-col items-center justify-center">
+              {reviewCta.hasValidLink ? (
+                <a
+                  href={reviewCta.reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs sm:text-sm px-8 sm:px-11 py-4 shadow-[0_8px_24px_rgba(13,148,136,0.25)] transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                  aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                >
+                  <GoogleGIcon className="w-4 h-4 shrink-0" variant="monochrome" />
+                  <span>{reviewCta.buttonText}</span>
+                  <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <div className="flex flex-col items-center gap-3.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-teal-600 text-white font-semibold text-xs sm:text-sm px-8 sm:px-11 py-4 opacity-50 cursor-not-allowed"
+                  >
+                    <GoogleGIcon className="w-4 h-4 shrink-0" variant="monochrome" />
+                    <span>{reviewCta.buttonText}</span>
+                    <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                  </button>
+                  <ReviewCtaEditorNotice />
+                </div>
+              )}
+            </div>
+          </div>
         </section>
       )}
 

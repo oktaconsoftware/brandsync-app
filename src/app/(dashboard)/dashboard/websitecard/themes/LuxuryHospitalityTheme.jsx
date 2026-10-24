@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Instagram, Star, X } from "lucide-react";
+import { Instagram, Star, X, ArrowUpRight } from "lucide-react";
 
 import { getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
@@ -10,6 +10,8 @@ import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
 
 export default function LuxuryHospitalityTheme({
   headerData = {},
@@ -24,6 +26,7 @@ export default function LuxuryHospitalityTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -183,11 +186,7 @@ export default function LuxuryHospitalityTheme({
     instagramData?.enabled !== false &&
     Boolean(instagramData?.username);
 
-  const reviewUrl =
-    reviewsData?.googleReviewUrl || reviewsData?.googleMapsUrl;
-
-  const showReviews =
-    reviewsData?.enabled !== false && Boolean(reviewUrl);
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   return (
     <div
@@ -482,38 +481,62 @@ export default function LuxuryHospitalityTheme({
           </section>
         )}
 
-        {/* 9. Guest reviews */}
-        {showReviews && (
+        {/* 9. Guest Review CTA Section */}
+        {reviewCta.shouldRender && (
           <section
             id="reviews"
-            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#101014] px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8 lg:py-20"
+            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#0c0d10] px-4 py-20 sm:py-28 text-center text-[#FDFBF7] relative overflow-hidden"
+            aria-label="Guest Reviews Call to Action"
           >
-            <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
-              <span className="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.25em]">
-                Guest Testimonials
-              </span>
-
-              <h2 className="mb-3 font-serif text-2xl font-normal leading-tight text-slate-100 sm:text-3xl md:text-4xl">
-                Exceptional Experiences
+            <div
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(197,168,128,0.14),transparent_75%)]"
+              aria-hidden="true"
+            />
+            <div className="relative z-10 mx-auto max-w-3xl rounded-2xl border border-[#C5A880]/30 bg-gradient-to-b from-[#14151C]/90 via-[#101117]/95 to-[#0b0c10]/98 p-8 sm:p-14 lg:p-16 shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-md">
+              <div className="flex items-center justify-center gap-3 mb-6" aria-hidden="true">
+                <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#C5A880]/50" />
+                <span className="w-1.5 h-1.5 rotate-45 border border-[#C5A880] bg-[#C5A880]/30" />
+                <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#C5A880]/50" />
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-2 mb-3 px-3.5 py-1 rounded-full border border-[#C5A880]/30 bg-[#C5A880]/10 text-[#C5A880] font-serif text-[10px] sm:text-xs uppercase tracking-[0.28em]">
+                  Guest Recognition
+                </span>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-normal leading-tight text-[#FDFBF7] tracking-tight mb-4 max-w-2xl mx-auto">
+                {reviewCta.heading || "Share Your Grand Experience"}
               </h2>
-
-              <p className="mb-6 max-w-xl text-sm font-light leading-6 text-slate-400 sm:text-base sm:leading-7">
-                Discover feedback from guests and travelers who have experienced your hospitality.
+              <p className="font-serif font-light text-xs sm:text-sm md:text-base leading-relaxed text-slate-300/85 max-w-xl mx-auto mb-9">
+                {reviewCta.subheading || "Your impressions enrich our heritage of hospitality. We invite you to rate your stay on Google."}
               </p>
-
-              <a
-                href={reviewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border border-[#C5A880]/40 bg-[#C5A880]/10 px-5 py-3 text-center text-[10px] font-medium uppercase tracking-[0.12em] text-[#C5A880] transition-colors hover:bg-[#C5A880] hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] sm:px-6 sm:text-xs sm:tracking-[0.16em]"
-              >
-                <Star
-                  size={15}
-                  className="shrink-0 fill-current"
-                  aria-hidden="true"
-                />
-                <span>Read Guest Reviews</span>
-              </a>
+              <div className="flex flex-col items-center justify-center">
+                {reviewCta.hasValidLink ? (
+                  <a
+                    href={reviewCta.reviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-lg border border-[#F0DCB6]/40 bg-gradient-to-r from-[#DFCA9F] via-[#C5A880] to-[#AD895C] px-8 sm:px-10 py-4 text-xs font-serif font-bold uppercase tracking-[0.2em] text-slate-950 shadow-[0_12px_35px_rgba(197,168,128,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(197,168,128,0.42)] hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0d10]"
+                    aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                  >
+                    <Star size={15} className="shrink-0 fill-[#0c0d10] text-[#0c0d10]" aria-hidden="true" />
+                    <span>{reviewCta.buttonText}</span>
+                    <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <div className="flex flex-col items-center gap-3.5">
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-lg border border-[#F0DCB6]/40 bg-gradient-to-r from-[#DFCA9F] via-[#C5A880] to-[#AD895C] px-8 sm:px-10 py-4 text-xs font-serif font-bold uppercase tracking-[0.2em] text-slate-950 opacity-50 cursor-not-allowed"
+                    >
+                      <Star size={15} className="shrink-0 fill-[#0c0d10] text-[#0c0d10]" aria-hidden="true" />
+                      <span>{reviewCta.buttonText}</span>
+                      <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                    </button>
+                    <ReviewCtaEditorNotice />
+                  </div>
+                )}
+              </div>
             </div>
           </section>
         )}

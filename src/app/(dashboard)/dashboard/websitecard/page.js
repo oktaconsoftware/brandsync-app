@@ -74,8 +74,14 @@ export default function WebsiteCardDashboardPage() {
 
   const [reviewsData, setReviewsData] = useState({
     enabled: true,
+    heading: "Rate Us on Google",
+    subheading: "Your feedback helps us grow and serve our community better.",
+    buttonText: "Rate Us on Google",
+    reviewUrl: "",
+    reviewToken: "",
     googleReviewUrl: "",
     googleMapsUrl: "",
+    googlePlaceId: "",
   });
 
   const [footerData, setFooterData] = useState({
@@ -187,8 +193,15 @@ export default function WebsiteCardDashboardPage() {
         
         setReviewsData({
           enabled: c.reviewsData?.enabled !== false,
+          heading: c.reviewsData?.heading || "Rate Us on Google",
+          subheading: c.reviewsData?.subheading || "Your feedback helps us grow and serve our community better.",
+          buttonText: c.reviewsData?.buttonText || "Rate Us on Google",
+          reviewUrl: c.reviewsData?.reviewUrl || data.reviewUrl || (b.reviewToken ? `/review/${b.reviewToken}` : ""),
+          reviewToken: c.reviewsData?.reviewToken || data.reviewToken || b.reviewToken || "",
           googleReviewUrl: c.reviewsData?.googleReviewUrl || b.googleReviewUrl || "",
           googleMapsUrl: c.reviewsData?.googleMapsUrl || b.googleMapsUrl || "",
+          googlePlaceId: b.googlePlaceId || "",
+          isReviewConfigured: Boolean(b.googleReviewUrl || b.googlePlaceId),
         });
         setFooterData({
           description: c.footerData?.description || b.description || "",
@@ -245,8 +258,15 @@ export default function WebsiteCardDashboardPage() {
         setVideosData([]);
         setReviewsData({
           enabled: true,
+          heading: "Rate Us on Google",
+          subheading: "Your feedback helps us grow and serve our community better.",
+          buttonText: "Rate Us on Google",
+          reviewUrl: data.reviewUrl || (b.reviewToken ? `/review/${b.reviewToken}` : ""),
+          reviewToken: data.reviewToken || b.reviewToken || "",
           googleReviewUrl: b.googleReviewUrl || "",
           googleMapsUrl: b.googleMapsUrl || "",
+          googlePlaceId: b.googlePlaceId || "",
+          isReviewConfigured: Boolean(b.googleReviewUrl || b.googlePlaceId),
         });
         setFooterData({
           description: b.description || "",
@@ -266,6 +286,27 @@ export default function WebsiteCardDashboardPage() {
       // ENABLE AUTO-SAVE PROTECTION AFTER INITIAL HYDRATION
       setTimeout(() => setIsInitialLoaded(true), 300);
     }
+  }, []);
+
+  // SYNCHRONIZE WITH QR PANEL REVIEW LINK DIRECTLY
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/review-link", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled && json?.token) {
+          setReviewsData((prev) => ({
+            ...prev,
+            reviewToken: json.token,
+            reviewUrl: `/review/${json.token}`,
+          }));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -320,8 +361,15 @@ export default function WebsiteCardDashboardPage() {
     setVideosData([]);
     setReviewsData({
       enabled: true,
+      heading: "Rate Us on Google",
+      subheading: "Your feedback helps us grow and serve our community better.",
+      buttonText: "Rate Us on Google",
+      reviewUrl: b.reviewUrl || (b.reviewToken ? `/review/${b.reviewToken}` : ""),
+      reviewToken: b.reviewToken || "",
       googleReviewUrl: b.googleReviewUrl || "",
       googleMapsUrl: b.googleMapsUrl || "",
+      googlePlaceId: b.googlePlaceId || "",
+      isReviewConfigured: Boolean(b.googleReviewUrl || b.googlePlaceId),
     });
     setFooterData({
       description: b.description || "",
@@ -857,6 +905,7 @@ export default function WebsiteCardDashboardPage() {
                 reviewsData={reviewsData}
                 footerData={footerData}
                 business={business}
+                isEditor={true}
               />
             </div>
           </div>

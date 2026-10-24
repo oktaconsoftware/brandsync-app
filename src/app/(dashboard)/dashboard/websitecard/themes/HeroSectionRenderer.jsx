@@ -12,30 +12,49 @@ export default function HeroSectionRenderer({
   heroData = {},
   heroImg = "",
   themeStyle = {},
+  themeConfig,
+  business = {},
+  defaultTitle,
+  defaultSubtitle,
+  defaultDescription,
+  defaultButtonText,
 }) {
-  const activeStyle = style || "style1";
+  const activeStyle = style || heroData?.style || "style1";
+  const activeThemeStyle =
+    themeStyle && Object.keys(themeStyle).length > 0
+      ? themeStyle
+      : themeConfig || {};
 
   const {
     containerClass = "px-4 sm:px-6 py-12 sm:py-20 max-w-6xl mx-auto",
     titleClass = "text-3xl sm:text-4xl lg:text-5xl font-medium text-slate-900 tracking-tight leading-[1.15] mb-4",
-    subtitleClass = "text-[#3956BC] font-medium text-xs sm:text-sm uppercase tracking-widest mb-3",
+    subtitleClass = "text-slate-600 font-medium text-xs sm:text-sm uppercase tracking-widest mb-3",
     descClass = "text-slate-600 text-xs sm:text-sm leading-relaxed mb-6 font-normal",
     buttonClass = "inline-flex items-center justify-center px-6 sm:px-8 py-3 bg-slate-900 text-white text-xs sm:text-sm font-medium rounded-xl shadow-2xs hover:bg-slate-800 transition",
     imageContainerClass = "rounded-2xl overflow-hidden border border-slate-200/80 shadow-md max-h-80 sm:max-h-96 w-full",
     cardClass = "bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-lg",
-    badgeClass = "bg-[#3956BC] text-white text-[10px] sm:text-[11px] font-medium uppercase tracking-widest px-3.5 py-1 rounded-full inline-block mb-3",
+    badgeClass = "bg-slate-100 text-slate-800 text-[10px] sm:text-[11px] font-medium uppercase tracking-widest px-3.5 py-1 rounded-full inline-block mb-3",
     overlayBg = "bg-slate-950/75",
     overlayTitleClass = "text-3xl sm:text-5xl font-medium text-white tracking-tight leading-[1.15] mb-4 drop-shadow-sm",
     overlaySubtitleClass = "text-amber-300 font-medium text-xs sm:text-sm uppercase tracking-widest mb-3",
     overlayDescClass = "text-slate-200 text-xs sm:text-sm leading-relaxed mb-6 max-w-xl mx-auto font-normal",
-  } = themeStyle;
+  } = activeThemeStyle;
 
-  const title = heroData.title;
-  const subtitle = heroData.subtitle;
-  const description = heroData.description;
-  const buttonText = heroData.buttonText;
-  const buttonLink = heroData.buttonLink || "#";
-  const hasImg = Boolean(heroImg && heroImg.trim());
+  const resolvedBizName = business?.businessName || "";
+  const title = heroData.title || defaultTitle || (resolvedBizName ? `Welcome to ${resolvedBizName}` : "");
+  const subtitle = heroData.subtitle || defaultSubtitle || "";
+  const description = heroData.description || defaultDescription || "";
+  const buttonText = heroData.buttonText || defaultButtonText || "";
+  const buttonLink = heroData.buttonLink || (buttonText ? "#contact" : "#");
+  const resolvedImg =
+    heroImg ||
+    heroData.image ||
+    heroData.imageUrl ||
+    business?.coverImage ||
+    business?.bannerUrl ||
+    business?.logoUrl ||
+    "";
+  const hasImg = Boolean(resolvedImg && resolvedImg.trim());
 
   if (!title && !subtitle && !description && !hasImg && !buttonText) {
     return null;
@@ -63,7 +82,7 @@ export default function HeroSectionRenderer({
           {hasImg && (
             <div className="md:col-span-5 lg:col-span-5 w-full">
               <div className={`relative w-full overflow-hidden flex items-center justify-center max-h-[360px] sm:max-h-[420px] aspect-[4/3] sm:aspect-auto ${imageContainerClass}`}>
-                <img src={heroImg} alt={title || "Hero"} className="w-full h-full object-cover rounded-inherit" />
+                <img src={resolvedImg} alt={title || "Hero"} className="w-full h-full object-cover rounded-inherit" />
               </div>
             </div>
           )}
@@ -82,7 +101,7 @@ export default function HeroSectionRenderer({
           {hasImg && (
             <div className="md:col-span-5 lg:col-span-5 order-2 md:order-1 w-full">
               <div className={`relative w-full overflow-hidden flex items-center justify-center max-h-[360px] sm:max-h-[420px] aspect-[4/3] sm:aspect-auto ${imageContainerClass}`}>
-                <img src={heroImg} alt={title || "Hero"} className="w-full h-full object-cover rounded-inherit" />
+                <img src={resolvedImg} alt={title || "Hero"} className="w-full h-full object-cover rounded-inherit" />
               </div>
             </div>
           )}
@@ -121,7 +140,7 @@ export default function HeroSectionRenderer({
         )}
         {hasImg && (
           <div className="mt-6 w-full max-w-3xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg border border-slate-200/70 max-h-[360px] sm:max-h-[420px]">
-            <img src={heroImg} alt={title || "Hero"} className="w-full h-full object-cover" />
+            <img src={resolvedImg} alt={title || "Hero"} className="w-full h-full object-cover" />
           </div>
         )}
       </section>
@@ -138,7 +157,7 @@ export default function HeroSectionRenderer({
           className={`relative min-h-[380px] sm:min-h-[460px] flex items-center justify-center p-6 sm:p-12 md:p-16 text-center ${
             hasImg ? "bg-cover bg-center" : "bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900"
           }`}
-          style={{ backgroundImage: hasImg ? `url(${heroImg})` : undefined }}
+          style={{ backgroundImage: hasImg ? `url(${resolvedImg})` : undefined }}
         >
           <div className={`absolute inset-0 ${overlayBg}`} />
           <div className="relative z-10 max-w-3xl mx-auto space-y-4 sm:space-y-5">
@@ -167,7 +186,7 @@ export default function HeroSectionRenderer({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative">
           <div className="lg:col-span-7 relative w-full">
             <div className="rounded-3xl overflow-hidden border border-slate-200/60 shadow-lg max-h-[360px] sm:max-h-[420px] w-full min-h-[240px]">
-              <img src={heroImg} alt={title || "Hero"} className="w-full h-full object-cover" />
+              <img src={resolvedImg} alt={title || "Hero"} className="w-full h-full object-cover" />
             </div>
           </div>
           <div className="lg:col-span-5 relative z-10 w-full lg:-ml-12 lg:my-4">

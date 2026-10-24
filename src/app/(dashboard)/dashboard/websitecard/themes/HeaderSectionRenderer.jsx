@@ -40,8 +40,8 @@ export default function HeaderSectionRenderer({
   const {
     logoClass = "w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-lg shadow-2xs shrink-0",
     bizNameClass = "font-medium text-xs sm:text-sm tracking-tight text-slate-900 truncate",
-    navLinkClass = "hover:text-[#3956BC] transition-colors text-[11px] font-medium text-slate-600",
-    ctaClass = "hidden md:inline-flex px-3.5 sm:px-4 py-1.5 sm:py-2 bg-[#3956BC] text-white text-[11px] sm:text-xs font-medium rounded-xl shadow-2xs hover:bg-blue-700 transition shrink-0 ml-2",
+    navLinkClass = "hover:text-slate-900 transition-colors text-[11px] font-medium text-slate-600",
+    ctaClass = "hidden md:inline-flex px-3.5 sm:px-4 py-1.5 sm:py-2 bg-slate-900 text-white text-[11px] sm:text-xs font-medium rounded-xl shadow-2xs hover:bg-slate-800 transition shrink-0 ml-2",
     mobileButtonClass = "p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition focus:outline-none",
     pillNavClass = "hidden md:flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/80 p-1.5 rounded-full shadow-2xs",
     pillLinkClass = "px-3.5 py-1 rounded-full text-[11px] font-medium transition hover:bg-white text-slate-700 hover:text-slate-900",

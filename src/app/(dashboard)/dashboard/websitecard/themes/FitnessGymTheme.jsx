@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Dumbbell, Instagram, Menu, Phone, ShoppingBag, Star, X, Zap, Trophy, Timer } from "lucide-react";
+import { Dumbbell, Instagram, Menu, Phone, ShoppingBag, Star, X, Zap, Trophy, Timer, ArrowUpRight } from "lucide-react";
 import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
 
 /**
  * Theme 8: Fitness & Athletic Club
@@ -25,6 +27,7 @@ export default function FitnessGymTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -32,6 +35,7 @@ export default function FitnessGymTheme({
   const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
   const heroImg = heroData.image || heroData.imageUrl || business?.logoUrl;
   const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl shrink-0 border border-slate-800",
@@ -232,62 +236,101 @@ export default function FitnessGymTheme({
 
       {/* 7. PHOTO GALLERY */}
       {activePhotos.length > 0 && (
-        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 max-w-7xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-black text-rose-500 text-center mb-10">
-            Facility & Athletic Training Gallery
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {activePhotos.map((photo, i) => (
-              <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-slate-800 shadow-md">
-                <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-500" />
-              </div>
-            ))}
+        <section id="photos" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#0C0F17]">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-xs uppercase tracking-widest font-black text-rose-500 text-center mb-10">
+              Facility & Athletic Training Gallery
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              {activePhotos.map((photo, i) => (
+                <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-slate-800 shadow-md">
+                  <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-500" />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* 8. YOUTUBE */}
       {activeVideos.length > 0 && (
-        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 max-w-7xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-black text-rose-500 text-center mb-10">
-            Workouts, Form Guides & Masterclasses
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {activeVideos.map((video, idx) => {
-              const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
-              return (
-                <div key={video.id || idx} className="space-y-2">
-                  {vidId ? (
-                    <div className="aspect-video rounded-2xl overflow-hidden border border-slate-800 bg-black shadow-xl w-full">
-                      <iframe
-                        src={`https://www.youtube.com/embed/${vidId}`}
-                        title={video.title || "Workout video"}
-                        className="w-full h-full border-0"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : null}
-                  {video.title && <p className="text-xs font-bold text-slate-300">{video.title}</p>}
-                </div>
-              );
-            })}
+        <section id="youtube" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#151924]">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-xs uppercase tracking-widest font-black text-rose-500 text-center mb-10">
+              Workouts, Form Guides & Masterclasses
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {activeVideos.map((video, idx) => {
+                const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
+                return (
+                  <div key={video.id || idx} className="space-y-2">
+                    {vidId ? (
+                      <div className="aspect-video rounded-2xl overflow-hidden border border-slate-800 bg-black shadow-xl w-full">
+                        <iframe
+                          src={`https://www.youtube.com/embed/${vidId}`}
+                          title={video.title || "Workout video"}
+                          className="w-full h-full border-0"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : null}
+                    {video.title && <p className="text-xs font-bold text-slate-300">{video.title}</p>}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
 
-      {/* 9. REVIEWS */}
-      {reviewsData.enabled !== false && (reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) && (
-        <section id="reviews" className="scroll-mt-20 px-4 sm:px-6 py-12 border-t border-slate-800 text-center bg-[#11131A]">
-          <h2 className="text-xs uppercase tracking-widest font-black text-rose-500 mb-2">Member Transformations</h2>
-          <p className="text-slate-400 text-xs mb-4">Real results, PRs shattered, and lives changed</p>
-          <a
-            href={reviewsData.googleReviewUrl || reviewsData.googleMapsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-rose-500 text-rose-400 hover:bg-rose-600 hover:text-white font-black text-xs uppercase tracking-wider transition"
-          >
-            <Star size={14} className="text-rose-400 fill-rose-400" /> Read Google Reviews
-          </a>
+      {/* 9. Fitness Gym Review CTA Section */}
+      {reviewCta.shouldRender && (
+        <section
+          id="reviews"
+          className="scroll-mt-24 w-full min-w-0 border-t border-slate-800 bg-[#08090C] px-4 py-20 sm:py-28 text-center text-white relative overflow-hidden"
+          aria-label="Athlete Reviews Call to Action"
+        >
+          <div className="relative z-10 mx-auto max-w-3xl rounded-2xl border-l-4 border-l-rose-600 border border-slate-800/90 bg-gradient-to-b from-[#151722] to-[#0D0E15] p-8 sm:p-14 shadow-2xl relative overflow-hidden">
+            <div>
+              <span className="inline-flex items-center gap-2 mb-4 px-4 py-1.5 rounded-md border border-rose-500/30 bg-rose-500/15 text-rose-400 font-black text-xs uppercase tracking-widest">
+                ATHLETE FEEDBACK
+              </span>
+            </div>
+            <h2 className="font-black text-3xl sm:text-5xl md:text-6xl uppercase tracking-tighter text-white mb-4 leading-none max-w-2xl mx-auto">
+              {reviewCta.heading || "CRUSHED YOUR WORKOUT?"}
+            </h2>
+            <p className="font-medium text-xs sm:text-sm md:text-base leading-relaxed text-slate-400 max-w-lg mx-auto mb-9">
+              {reviewCta.subheading || "Fuel our fitness community. Let others know what it feels like to train with us by rating on Google."}
+            </p>
+            <div className="flex flex-col items-center justify-center">
+              {reviewCta.hasValidLink ? (
+                <a
+                  href={reviewCta.reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-xs sm:text-sm uppercase tracking-wider px-8 sm:px-11 py-4 shadow-[0_10px_30px_rgba(225,29,72,0.4)] transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090C]"
+                  aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                >
+                  <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
+                  <span>{reviewCta.buttonText}</span>
+                  <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <div className="flex flex-col items-center gap-3.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-xs sm:text-sm uppercase tracking-wider px-8 sm:px-11 py-4 opacity-50 cursor-not-allowed"
+                  >
+                    <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
+                    <span>{reviewCta.buttonText}</span>
+                    <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                  </button>
+                  <ReviewCtaEditorNotice />
+                </div>
+              )}
+            </div>
+          </div>
         </section>
       )}
 

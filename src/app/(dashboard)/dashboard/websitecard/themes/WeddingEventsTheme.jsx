@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Heart, Sparkles, Instagram, Menu, Phone, ShoppingBag, Star, X, Calendar, Wine, Music } from "lucide-react";
+import { Heart, Sparkles, Instagram, Menu, Phone, ShoppingBag, Star, X, Calendar, Wine, Music, ArrowUpRight } from "lucide-react";
 import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
 
 /**
  * Theme 14: Wedding & Events
@@ -25,8 +27,10 @@ export default function WeddingEventsTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   const bizName = headerData.businessName || business?.businessName || "Élégance Wedding & Events";
   const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
@@ -85,6 +89,7 @@ export default function WeddingEventsTheme({
     activePhotos,
     activeVideos,
     reviewsData,
+    business,
   });
 
   return (
@@ -152,8 +157,11 @@ export default function WeddingEventsTheme({
 
       {/* Hero Section */}
       <HeroSectionRenderer
+        style={heroData.style}
         heroData={heroData}
+        heroImg={heroImg}
         business={business}
+        themeStyle={heroTheme}
         themeConfig={heroTheme}
         defaultSubtitle="Timeless Romance • Flawless Artistry"
         defaultTitle={`Unforgettable Celebrations by ${bizName}`}
@@ -162,7 +170,7 @@ export default function WeddingEventsTheme({
       />
 
       {/* Romantic Highlight Bar */}
-      <section className="bg-white border-y border-rose-100 py-8 px-4 sm:px-8">
+      <section className="w-full min-w-0 bg-white border-y border-rose-100 py-8 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           <div>
             <p className="text-2xl sm:text-3xl font-serif italic text-rose-700">350+</p>
@@ -183,34 +191,49 @@ export default function WeddingEventsTheme({
         </div>
       </section>
 
+      {/* About Section */}
+      <AboutSectionRenderer
+        style={aboutData.style}
+        aboutData={aboutData}
+        aboutImg={aboutImg}
+        business={business}
+        themeStyle={aboutTheme}
+        themeConfig={aboutTheme}
+        defaultBadge="Our Story"
+        defaultTitle="We Turn Love Stories Into Lifelong Memories"
+        defaultDescription="Founded on the belief that wedding celebrations should be as effortless as they are breathtaking, our studio merges refined editorial aesthetics with seamless event production."
+      />
+
       {/* Wedding Services & Coordination */}
       {services && services.length > 0 && (
-        <section id="services" className="py-16 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
-          <div className="text-center mb-14 max-w-2xl mx-auto">
-            <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Our Artistry</span>
-            <h2 className="text-2xl sm:text-4xl font-serif italic text-stone-900 tracking-tight">Curated Planning & Design Services</h2>
-            <p className="text-stone-500 text-xs sm:text-sm mt-3 font-light">
-              From full destination coordination to bespoke floral styling, we transform your dream into reality.
-            </p>
-          </div>
+        <section id="services" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFFDFD] py-16 sm:py-24 px-4 sm:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-14 max-w-2xl mx-auto">
+              <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Our Artistry</span>
+              <h2 className="text-2xl sm:text-4xl font-serif italic text-stone-900 tracking-tight">Curated Planning & Design Services</h2>
+              <p className="text-stone-500 text-xs sm:text-sm mt-3 font-light">
+                From full destination coordination to bespoke floral styling, we transform your dream into reality.
+              </p>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {services.map((service, index) => (
-              <OfferingCardRenderer
-                key={service.id || index}
-                item={service}
-                index={index}
-                theme="wedding-events"
-                type="service"
-              />
-            ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {services.map((service, index) => (
+                <OfferingCardRenderer
+                  key={service.id || index}
+                  item={service}
+                  index={index}
+                  theme="wedding-events"
+                  type="service"
+                />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* Wedding Packages / Products */}
       {products && products.length > 0 && (
-        <section id="products" className="py-16 sm:py-24 px-4 sm:px-8 bg-[#FFF7F7] border-t border-rose-100">
+        <section id="products" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFF7F7] py-16 sm:py-24 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-14 max-w-2xl mx-auto">
               <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Celebration Collections</span>
@@ -235,63 +258,135 @@ export default function WeddingEventsTheme({
         </section>
       )}
 
-      {/* About Section */}
-      <AboutSectionRenderer
-        aboutData={aboutData}
-        business={business}
-        themeConfig={aboutTheme}
-        defaultBadge="Our Story"
-        defaultTitle="We Turn Love Stories Into Lifelong Memories"
-        defaultDescription="Founded on the belief that wedding celebrations should be as effortless as they are breathtaking, our studio merges refined editorial aesthetics with seamless event production."
-      />
+      {/* Instagram Romance Journal Section */}
+      {instagramData.enabled !== false && instagramData.username && (
+        <section id="instagram" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFF5F5] px-4 sm:px-8 py-14 text-center">
+          <p className="font-serif italic text-xs uppercase tracking-widest text-rose-600 mb-1">Our Romance Journal</p>
+          <p className="font-serif italic text-base sm:text-xl text-stone-900 mb-4">@{instagramData.username}</p>
+          {instagramData.profileUrl && (
+            <a
+              href={instagramData.profileUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-serif italic text-xs tracking-wider transition"
+            >
+              <Instagram size={14} /> View Bridal Instagram Journal
+            </a>
+          )}
+        </section>
+      )}
 
       {/* Real Weddings Gallery */}
       {photosData && photosData.length > 0 && (
-        <section id="photos" className="py-16 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Gallery of Moments</span>
-            <h2 className="text-2xl sm:text-3xl font-serif italic text-stone-900 tracking-tight">Real Celebrations & Vignettes</h2>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {photosData.map((photo, i) => (
-              <div key={i} className="group relative rounded-2xl overflow-hidden aspect-[4/5] bg-rose-50 border border-rose-200">
-                <img
-                  src={photo.url || photo}
-                  alt={`Wedding Moment ${i + 1}`}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  loading="lazy"
-                />
-              </div>
-            ))}
+        <section id="photos" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFFDFD] py-16 sm:py-24 px-4 sm:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-12">
+              <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Gallery of Moments</span>
+              <h2 className="text-2xl sm:text-3xl font-serif italic text-stone-900 tracking-tight">Real Celebrations & Vignettes</h2>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {photosData.map((photo, i) => (
+                <div key={i} className="group relative rounded-2xl overflow-hidden aspect-[4/5] bg-rose-50 border border-rose-200">
+                  <img
+                    src={photo.url || photo}
+                    alt={`Wedding Moment ${i + 1}`}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
-      {/* Bride & Groom Testimonials */}
-      {reviewsData && reviewsData.items && reviewsData.items.length > 0 && (
-        <section id="reviews" className="py-16 sm:py-24 px-4 sm:px-8 bg-white border-t border-rose-100">
+      {/* Cinematic Films / YouTube Showcase */}
+      {activeVideos.length > 0 && (
+        <section id="youtube" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFF9F9] px-4 sm:px-8 py-16 sm:py-24">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Couples' Words</span>
-              <h2 className="text-2xl sm:text-3xl font-serif italic text-stone-900 tracking-tight">Love Notes From Our Couples</h2>
+              <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Cinematic Love Stories</span>
+              <h2 className="text-2xl sm:text-3xl font-serif italic text-stone-900 tracking-tight">Wedding Films & Teasers</h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {reviewsData.items.map((rev, idx) => (
-                <div key={idx} className="bg-[#FFFDFD] border border-rose-200 rounded-2xl p-6 sm:p-8 shadow-2xs">
-                  <div className="flex gap-1 text-rose-500 mb-4">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-rose-500" />
-                    ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {activeVideos.map((video, idx) => {
+                const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
+                return (
+                  <div key={video.id || idx} className="space-y-2">
+                    {vidId ? (
+                      <div className="aspect-video rounded-3xl overflow-hidden border border-rose-200 bg-black shadow-md w-full">
+                        <iframe
+                          src={`https://www.youtube.com/embed/${vidId}`}
+                          title={video.title || "Wedding film"}
+                          className="w-full h-full border-0"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : null}
+                    {video.title && <p className="font-serif italic text-xs text-stone-700 text-center">{video.title}</p>}
                   </div>
-                  <p className="text-stone-700 text-xs sm:text-sm font-serif italic leading-relaxed mb-6 font-light">
-                    "{rev.reviewText || rev.text || rev.comment}"
-                  </p>
-                  <div className="border-t border-rose-100 pt-4">
-                    <p className="font-medium text-xs text-stone-900">{rev.reviewerName || rev.name || "Newlyweds"}</p>
-                    <p className="text-[10px] text-stone-500 mt-0.5">Verified Celebration</p>
-                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Review CTA Section */}
+      {reviewCta.shouldRender && (
+        <section
+          id="reviews"
+          className="scroll-mt-24 w-full min-w-0 border-t border-rose-100 bg-[#FFFDFB] px-4 py-20 sm:py-28 text-center text-stone-900 relative overflow-hidden"
+          aria-label="Celebrations & Love Notes Review Call to Action"
+        >
+          <div
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(244,63,94,0.05),transparent_75%)]"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 mx-auto max-w-3xl rounded-3xl border border-rose-200/90 bg-white/95 p-8 sm:p-14 shadow-[0_16px_50px_rgba(244,63,94,0.06)] backdrop-blur-xs relative">
+            <div className="flex items-center justify-center gap-3 mb-4 text-rose-300" aria-hidden="true">
+              <span className="w-8 h-px bg-rose-200" />
+              <Sparkles size={14} className="text-rose-400" />
+              <span className="w-8 h-px bg-rose-200" />
+            </div>
+            <div>
+              <span className="font-serif italic text-xs uppercase tracking-[0.26em] text-rose-700 inline-block mb-3">
+                Celebrations & Love Notes
+              </span>
+            </div>
+            <h2 className="font-serif italic text-2xl sm:text-4xl lg:text-5xl font-light text-stone-900 tracking-tight max-w-2xl mx-auto mb-4 leading-tight">
+              {reviewCta.heading || "Rate Your Celebration with Us"}
+            </h2>
+            <p className="font-serif italic text-xs sm:text-sm md:text-base font-light leading-relaxed text-stone-600 max-w-lg mx-auto mb-9">
+              {reviewCta.subheading || "Crafting unforgettable celebrations is our life's joy. We would be honored by your review on Google."}
+            </p>
+            <div className="flex flex-col items-center justify-center">
+              {reviewCta.hasValidLink ? (
+                <a
+                  href={reviewCta.reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white font-serif italic text-xs sm:text-sm tracking-wide px-9 sm:px-12 py-4 shadow-[0_10px_30px_rgba(244,63,94,0.25)] hover:shadow-[0_14px_36px_rgba(244,63,94,0.35)] transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
+                  aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                >
+                  <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
+                  <span>{reviewCta.buttonText}</span>
+                  <ArrowUpRight size={14} className="shrink-0 opacity-80 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <div className="flex flex-col items-center gap-3.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-rose-500 to-rose-600 text-white font-serif italic text-xs sm:text-sm tracking-wide px-9 sm:px-12 py-4 opacity-50 cursor-not-allowed"
+                  >
+                    <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
+                    <span>{reviewCta.buttonText}</span>
+                    <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                  </button>
+                  <ReviewCtaEditorNotice />
                 </div>
-              ))}
+              )}
             </div>
           </div>
         </section>
@@ -305,13 +400,18 @@ export default function WeddingEventsTheme({
       />
 
       {/* Footer */}
-      <footer className="bg-stone-950 text-stone-400 text-xs border-t border-stone-800 py-12 px-4 sm:px-8">
+      <footer className="w-full min-w-0 bg-stone-950 text-stone-400 text-xs border-t border-stone-800 py-12 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-3">
-            {showLogo && logo && (
-              <img src={logo} alt={bizName} className="w-8 h-8 object-contain rounded-full border border-stone-700" />
+          <div className="flex flex-col gap-1.5 items-center md:items-start text-center md:text-left">
+            <div className="flex items-center gap-3">
+              {showLogo && logo && (
+                <img src={logo} alt={bizName} className="w-8 h-8 object-contain rounded-full border border-stone-700" />
+              )}
+              <span className="font-serif italic text-stone-200 text-base">{bizName}</span>
+            </div>
+            {footerData?.description && (
+              <p className="text-[11px] font-serif italic text-stone-400 max-w-sm">{footerData.description}</p>
             )}
-            <span className="font-serif italic text-stone-200 text-base">{bizName}</span>
           </div>
           <p className="text-[11px] text-stone-500 font-serif italic">
             © {new Date().getFullYear()} {bizName}. Celebrating Love Across Continents.

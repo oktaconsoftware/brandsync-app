@@ -3,8 +3,11 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import {
+  AlertCircle,
   ArrowRight,
   Check,
+  CheckCircle2,
+  ExternalLink,
   Globe,
   ImagePlus,
   Info,
@@ -1126,28 +1129,124 @@ export default function WebsiteEditor({
         </SectionCard>
       )}
 
-      {/* 8. GOOGLE REVIEWS SECTION */}
-      {activeSection === "reviews" && (
-        <SectionCard title="Google Reviews Section" description="Link your Google Business reviews">
-          <Toggle
-            label="Enable Google Reviews Section"
-            value={reviewsData.enabled}
-            onChange={(val) => setReviewsData((c) => ({ ...c, enabled: val }))}
-          />
-          <Input
-            label="Google Review URL"
-            value={reviewsData.googleReviewUrl}
-            onChange={(val) => setReviewsData((c) => ({ ...c, googleReviewUrl: val }))}
-            placeholder="https://g.page/r/..."
-          />
-          <Input
-            label="Google Maps URL (Optional)"
-            value={reviewsData.googleMapsUrl}
-            onChange={(val) => setReviewsData((c) => ({ ...c, googleMapsUrl: val }))}
-            placeholder="https://maps.google.com/..."
-          />
-        </SectionCard>
-      )}
+      {/* 8. REVIEW CTA SECTION */}
+      {activeSection === "reviews" && (() => {
+        const hasValidReviewLink = Boolean(
+          (business?.googleReviewUrl || business?.googlePlaceId || reviewsData?.googleReviewUrl) &&
+          (reviewsData?.reviewUrl || reviewsData?.reviewToken)
+        );
+
+        return (
+          <SectionCard
+            title="Review CTA Section"
+            description="Display a theme-matching Call-to-Action button automatically connected to your QR Panel review link. No customer reviews or ratings are shown in this section."
+          >
+            <Toggle
+              label="Enable Review CTA Section"
+              value={reviewsData.enabled !== false}
+              onChange={(val) => setReviewsData((c) => ({ ...c, enabled: val }))}
+            />
+
+            {reviewsData.enabled !== false && (
+              <>
+                <Input
+                  label="Section Heading"
+                  value={reviewsData.heading || ""}
+                  onChange={(val) => setReviewsData((c) => ({ ...c, heading: val }))}
+                  placeholder="e.g., Rate Us on Google or Share Your Experience"
+                />
+
+                <Textarea
+                  label="Supporting Text (Optional)"
+                  value={reviewsData.subheading || ""}
+                  onChange={(val) => setReviewsData((c) => ({ ...c, subheading: val }))}
+                  placeholder="e.g., Help us grow and serve you better by rating our business on Google."
+                  rows={2}
+                />
+
+                <Input
+                  label="CTA Button Label"
+                  value={reviewsData.buttonText || ""}
+                  onChange={(val) => setReviewsData((c) => ({ ...c, buttonText: val }))}
+                  placeholder="Rate Us on Google"
+                />
+
+                {/* Automatic QR Panel Review Link Mapping */}
+                <div className="pt-2">
+                  <label className="block text-[10px] uppercase tracking-wider font-black text-slate-400 mb-1.5">
+                    Assigned Review Destination
+                  </label>
+
+                  {hasValidReviewLink ? (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="text-xs font-bold text-emerald-900">
+                            Connected to QR Panel Review Link
+                          </span>
+                        </div>
+                        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                          Auto-Assigned
+                        </span>
+                      </div>
+
+                      <div className="text-xs text-emerald-900 font-mono break-all bg-white/90 p-2.5 rounded-lg border border-emerald-200/60 flex items-center justify-between gap-2">
+                        <span>{reviewsData.reviewUrl || (reviewsData.reviewToken ? `/review/${reviewsData.reviewToken}` : "Assigned automatically")}</span>
+                      </div>
+
+                      <p className="text-[11px] text-emerald-800 leading-relaxed">
+                        The Review CTA button is automatically wired to this business's review gateway. Customers who click the button will be routed to your Google review destination.
+                      </p>
+
+                      {reviewsData.reviewUrl && (
+                        <a
+                          href={reviewsData.reviewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950 underline pt-0.5"
+                        >
+                          <span>Test Review Destination</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 space-y-3">
+                      <div className="flex items-start gap-2.5">
+                        <AlertCircle size={18} className="text-amber-600 shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <h4 className="text-xs font-bold text-amber-900">
+                            No Active Google Review Link Configured
+                          </h4>
+                          <p className="text-[11px] text-amber-800 leading-relaxed">
+                            This business does not have a Google Review destination set up yet. Configure your Google Review link in the QR Panel so customers can rate your business.
+                          </p>
+                          <p className="text-[10px] text-amber-700 italic">
+                            On the published website, this CTA section will be hidden gracefully until configured.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="pt-1">
+                        <a
+                          href="/dashboard/reviews/qr-manager"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-xs"
+                        >
+                          <span>Open QR Panel to Configure</span>
+                          <ExternalLink size={13} />
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </SectionCard>
+        );
+      })()}
 
       {/* 9. FOOTER SECTION */}
       {activeSection === "footer" && (

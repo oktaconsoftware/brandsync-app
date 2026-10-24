@@ -84,6 +84,7 @@ function WebsitePreview({
   reviewsData,
   footerData,
   business,
+  isEditor = false,
 }) {
   const { themeId, Component } = useMemo(
     () => resolveThemeComponent(theme),
@@ -105,6 +106,7 @@ function WebsitePreview({
       reviewsData,
       footerData,
       business,
+      isEditor,
     }),
     [
       showLogo,
@@ -119,6 +121,7 @@ function WebsitePreview({
       reviewsData,
       footerData,
       business,
+      isEditor,
     ]
   );
 

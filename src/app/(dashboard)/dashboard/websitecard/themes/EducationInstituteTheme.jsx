@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { GraduationCap, Instagram, Menu, Phone, ShoppingBag, Star, X, BookOpen, Award, CheckCircle } from "lucide-react";
+import { GraduationCap, Instagram, Menu, Phone, ShoppingBag, Star, X, BookOpen, Award, CheckCircle, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
 
 /**
  * Theme 9: Education & Institutes
@@ -25,6 +27,7 @@ export default function EducationInstituteTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -32,6 +35,7 @@ export default function EducationInstituteTheme({
   const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
   const heroImg = heroData.image || heroData.imageUrl || business?.logoUrl;
   const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-lg shrink-0 border border-blue-900/20",
@@ -232,62 +236,104 @@ export default function EducationInstituteTheme({
 
       {/* 7. PHOTO GALLERY */}
       {activePhotos.length > 0 && (
-        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 max-w-7xl mx-auto">
-          <h2 className="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 text-center mb-8">
-            Classroom & Campus Facilities
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
-            {activePhotos.map((photo, i) => (
-              <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-slate-200 shadow-2xs">
-                <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-300" />
-              </div>
-            ))}
+        <section id="photos" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 bg-white">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 text-center mb-8">
+              Classroom & Campus Facilities
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+              {activePhotos.map((photo, i) => (
+                <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-slate-200 shadow-2xs">
+                  <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-300" />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* 8. YOUTUBE */}
       {activeVideos.length > 0 && (
-        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 max-w-7xl mx-auto">
-          <h2 className="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 text-center mb-8">
-            Lectures, Webinars & Masterclasses
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            {activeVideos.map((video, idx) => {
-              const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
-              return (
-                <div key={video.id || idx} className="space-y-1.5">
-                  {vidId ? (
-                    <div className="aspect-video rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-xs w-full">
-                      <iframe
-                        src={`https://www.youtube.com/embed/${vidId}`}
-                        title={video.title || "Lecture video"}
-                        className="w-full h-full border-0"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : null}
-                  {video.title && <p className="text-xs font-bold text-slate-700 truncate">{video.title}</p>}
-                </div>
-              );
-            })}
+        <section id="youtube" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 bg-slate-50/60">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 text-center mb-8">
+              Lectures, Webinars & Masterclasses
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              {activeVideos.map((video, idx) => {
+                const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
+                return (
+                  <div key={video.id || idx} className="space-y-1.5">
+                    {vidId ? (
+                      <div className="aspect-video rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-xs w-full">
+                        <iframe
+                          src={`https://www.youtube.com/embed/${vidId}`}
+                          title={video.title || "Lecture video"}
+                          className="w-full h-full border-0"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : null}
+                    {video.title && <p className="text-xs font-bold text-slate-700 truncate">{video.title}</p>}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
 
-      {/* 9. REVIEWS */}
-      {reviewsData.enabled !== false && (reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) && (
-        <section id="reviews" className="scroll-mt-20 px-4 sm:px-6 py-12 border-t border-slate-200 text-center bg-white">
-          <h2 className="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 mb-2">Student & Alumni Testimonials</h2>
-          <p className="text-slate-500 text-xs mb-4">Empowering thousands of learners across competitive examinations</p>
-          <a
-            href={reviewsData.googleReviewUrl || reviewsData.googleMapsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-xs shadow-2xs hover:bg-blue-100 transition"
-          >
-            <Star size={14} className="text-amber-500 fill-amber-500" /> Read Google Reviews
-          </a>
+      {/* 9. Education Institute Review CTA Section */}
+      {reviewCta.shouldRender && (
+        <section
+          id="reviews"
+          className="scroll-mt-24 w-full min-w-0 border-t border-slate-200 bg-[#F8FAFC] px-4 py-20 sm:py-26 text-center text-slate-900 relative"
+          aria-label="Student & Parent Reviews Call to Action"
+        >
+          <div className="relative z-10 mx-auto max-w-3xl rounded-2xl border border-slate-200/90 bg-white p-8 sm:p-14 shadow-[0_12px_36px_rgba(30,58,138,0.06)] relative">
+            <div className="flex items-center justify-center gap-2 mb-4 text-[#1E3A8A]/70" aria-hidden="true">
+              <ShieldCheck size={18} />
+            </div>
+            <div>
+              <span className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full border border-blue-900/15 bg-blue-900/5 text-blue-900 font-serif font-bold text-xs uppercase tracking-wider">
+                Academic Excellence
+              </span>
+            </div>
+            <h2 className="font-serif font-bold text-2xl sm:text-4xl md:text-5xl tracking-tight text-slate-900 mb-4 leading-tight max-w-2xl mx-auto">
+              {reviewCta.heading || "Student & Parent Feedback"}
+            </h2>
+            <p className="text-xs sm:text-sm md:text-base leading-relaxed text-slate-600 max-w-lg mx-auto mb-9">
+              {reviewCta.subheading || "Your educational journey matters. Share your learning and mentoring experience on Google."}
+            </p>
+            <div className="flex flex-col items-center justify-center">
+              {reviewCta.hasValidLink ? (
+                <a
+                  href={reviewCta.reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-lg border border-blue-950 bg-[#1E3A8A] hover:bg-[#162C69] text-white font-medium text-xs sm:text-sm tracking-wide px-8 sm:px-11 py-4 shadow-md transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2"
+                  aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                >
+                  <Star size={15} className="shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
+                  <span>{reviewCta.buttonText}</span>
+                  <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <div className="flex flex-col items-center gap-3.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-lg border border-blue-950 bg-[#1E3A8A] text-white font-medium text-xs sm:text-sm tracking-wide px-8 sm:px-11 py-4 opacity-50 cursor-not-allowed"
+                  >
+                    <Star size={15} className="shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
+                    <span>{reviewCta.buttonText}</span>
+                    <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                  </button>
+                  <ReviewCtaEditorNotice />
+                </div>
+              )}
+            </div>
+          </div>
         </section>
       )}
 

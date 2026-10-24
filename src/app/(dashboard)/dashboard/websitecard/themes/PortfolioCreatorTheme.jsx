@@ -6,6 +6,8 @@ import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
 
 /**
  * Theme 13: Portfolio & Personal Brand
@@ -25,8 +27,10 @@ export default function PortfolioCreatorTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   const bizName = headerData.businessName || business?.businessName || "Julian Vance";
   const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
@@ -85,6 +89,7 @@ export default function PortfolioCreatorTheme({
     activePhotos,
     activeVideos,
     reviewsData,
+    business,
   });
 
   return (
@@ -149,8 +154,11 @@ export default function PortfolioCreatorTheme({
 
       {/* Hero Section */}
       <HeroSectionRenderer
+        style={heroData.style}
         heroData={heroData}
+        heroImg={heroImg}
         business={business}
+        themeStyle={heroTheme}
         themeConfig={heroTheme}
         defaultSubtitle="Visual Arts • Editorial Narrative"
         defaultTitle={`The Visual Monographs of ${bizName}`}
@@ -158,43 +166,58 @@ export default function PortfolioCreatorTheme({
         defaultButtonText="View Selected Works"
       />
 
+      {/* About Section */}
+      <AboutSectionRenderer
+        style={aboutData.style}
+        aboutData={aboutData}
+        aboutImg={aboutImg}
+        business={business}
+        themeStyle={aboutTheme}
+        themeConfig={aboutTheme}
+        defaultBadge="Artist Monograph"
+        defaultTitle="Purity of Medium. Restraint in Form."
+        defaultDescription="Working between Paris, Kyoto, and New York, Julian Vance investigates memory, spatial silence, and architectural geometry. His monographs have been featured in international biennials and permanent gallery archives."
+      />
+
       {/* Portfolio Works / Photo Exhibition */}
       {photosData && photosData.length > 0 && (
-        <section id="photos" className="py-20 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto border-t border-zinc-200">
-          <div className="mb-14 flex items-end justify-between border-b border-zinc-300 pb-6">
-            <div>
-              <span className="text-zinc-400 font-mono text-[11px] uppercase tracking-widest block mb-2">CATALOGUE</span>
-              <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Exhibited Plates</h2>
+        <section id="photos" className="scroll-mt-20 w-full min-w-0 border-t border-zinc-200 bg-white py-20 sm:py-32 px-4 sm:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="mb-14 flex items-end justify-between border-b border-zinc-300 pb-6">
+              <div>
+                <span className="text-zinc-400 font-mono text-[11px] uppercase tracking-widest block mb-2">CATALOGUE</span>
+                <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Exhibited Plates</h2>
+              </div>
+              <span className="font-mono text-xs text-zinc-400 hidden sm:inline">{photosData.length} ARCHIVAL WORKS</span>
             </div>
-            <span className="font-mono text-xs text-zinc-400 hidden sm:inline">{photosData.length} ARCHIVAL WORKS</span>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-12">
-            {photosData.map((photo, i) => (
-              <div key={i} className="group space-y-3">
-                <div className="border border-zinc-200 bg-white p-3 sm:p-4 shadow-xs">
-                  <div className="overflow-hidden aspect-[4/5] bg-zinc-100">
-                    <img
-                      src={photo.url || photo}
-                      alt={`Archival Plate ${i + 1}`}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102"
-                      loading="lazy"
-                    />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-12">
+              {photosData.map((photo, i) => (
+                <div key={i} className="group space-y-3">
+                  <div className="border border-zinc-200 bg-white p-3 sm:p-4 shadow-xs">
+                    <div className="overflow-hidden aspect-[4/5] bg-zinc-100">
+                      <img
+                        src={photo.url || photo}
+                        alt={`Archival Plate ${i + 1}`}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102"
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-baseline px-1 font-mono text-[11px] text-zinc-500 uppercase">
+                    <span>Plate № {String(i + 1).padStart(2, "0")}</span>
+                    <span className="text-zinc-400">Archival Pigment</span>
                   </div>
                 </div>
-                <div className="flex justify-between items-baseline px-1 font-mono text-[11px] text-zinc-500 uppercase">
-                  <span>Plate № {String(i + 1).padStart(2, "0")}</span>
-                  <span className="text-zinc-400">Archival Pigment</span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* Creative Commissions & Services */}
       {services && services.length > 0 && (
-        <section id="services" className="py-20 sm:py-32 px-4 sm:px-8 bg-zinc-100 border-y border-zinc-200">
+        <section id="services" className="scroll-mt-20 w-full min-w-0 border-t border-zinc-200 bg-zinc-100 py-20 sm:py-32 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6 border-b border-zinc-300 pb-6">
               <div>
@@ -223,61 +246,134 @@ export default function PortfolioCreatorTheme({
 
       {/* Limited Edition Prints / Products */}
       {products && products.length > 0 && (
-        <section id="products" className="py-20 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6 border-b border-zinc-300 pb-6">
-            <div>
-              <span className="text-zinc-500 font-mono text-[11px] uppercase tracking-widest block mb-2">ACQUISITIONS</span>
-              <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Fine Art Prints & Editions</h2>
+        <section id="products" className="scroll-mt-20 w-full min-w-0 border-t border-zinc-200 bg-white py-20 sm:py-32 px-4 sm:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6 border-b border-zinc-300 pb-6">
+              <div>
+                <span className="text-zinc-500 font-mono text-[11px] uppercase tracking-widest block mb-2">ACQUISITIONS</span>
+                <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Fine Art Prints & Editions</h2>
+              </div>
+              <p className="text-zinc-600 text-xs sm:text-sm max-w-md font-normal">
+                Museum-grade Hahnemühle rag prints, individually numbered and signed in archival pigment ink.
+              </p>
             </div>
-            <p className="text-zinc-600 text-xs sm:text-sm max-w-md font-normal">
-              Museum-grade Hahnemühle rag prints, individually numbered and signed in archival pigment ink.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-12">
-            {products.map((product, index) => (
-              <OfferingCardRenderer
-                key={product.id || index}
-                item={product}
-                index={index}
-                theme="portfolio-creator"
-                type="product"
-              />
-            ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-12">
+              {products.map((product, index) => (
+                <OfferingCardRenderer
+                  key={product.id || index}
+                  item={product}
+                  index={index}
+                  theme="portfolio-creator"
+                  type="product"
+                />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
-      {/* About Section */}
-      <AboutSectionRenderer
-        aboutData={aboutData}
-        business={business}
-        themeConfig={aboutTheme}
-        defaultBadge="Artist Monograph"
-        defaultTitle="Purity of Medium. Restraint in Form."
-        defaultDescription="Working between Paris, Kyoto, and New York, Julian Vance investigates memory, spatial silence, and architectural geometry. His monographs have been featured in international biennials and permanent gallery archives."
-      />
+      {/* Instagram Monograph Section */}
+      {instagramData.enabled !== false && instagramData.username && (
+        <section id="instagram" className="scroll-mt-20 w-full min-w-0 border-t border-zinc-200 bg-zinc-50 px-4 sm:px-8 py-16 text-center">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">MONOGRAPH DISPATCH</p>
+          <p className="font-serif text-base sm:text-xl text-zinc-950 mb-4">@{instagramData.username}</p>
+          {instagramData.profileUrl && (
+            <a
+              href={instagramData.profileUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-white font-mono uppercase text-xs tracking-widest transition"
+            >
+              <Instagram size={14} /> Open Instagram Monograph
+            </a>
+          )}
+        </section>
+      )}
 
-      {/* Curatorial Reviews / Critical Acclaim */}
-      {reviewsData && reviewsData.items && reviewsData.items.length > 0 && (
-        <section id="reviews" className="py-20 sm:py-32 px-4 sm:px-8 bg-zinc-950 text-white">
+      {/* Motion Archive / YouTube */}
+      {activeVideos.length > 0 && (
+        <section id="youtube" className="scroll-mt-20 w-full min-w-0 border-t border-zinc-200 bg-zinc-100/60 px-4 sm:px-8 py-20 sm:py-32">
           <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-16">
-              <span className="text-zinc-400 font-mono text-[11px] uppercase tracking-widest block mb-2">CRITICAL DIALOGUE</span>
-              <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-tight">Curatorial Endorsements</h2>
+            <div className="mb-14 flex items-end justify-between border-b border-zinc-300 pb-6">
+              <div>
+                <span className="text-zinc-500 font-mono text-[11px] uppercase tracking-widest block mb-2">MOTION ARCHIVE</span>
+                <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Visual Documentaries</h2>
+              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {reviewsData.items.map((rev, idx) => (
-                <div key={idx} className="border border-zinc-800 p-8 flex flex-col justify-between bg-zinc-900/40">
-                  <p className="text-zinc-300 text-sm font-serif italic leading-relaxed mb-8">
-                    "{rev.reviewText || rev.text || rev.comment}"
-                  </p>
-                  <div className="border-t border-zinc-800 pt-4">
-                    <p className="font-mono text-xs text-white uppercase tracking-wider">{rev.reviewerName || rev.name || "Gallery Curator"}</p>
-                    <p className="text-[10px] text-zinc-500 font-mono mt-0.5">Contemporary Arts Review</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {activeVideos.map((video, idx) => {
+                const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
+                return (
+                  <div key={video.id || idx} className="space-y-3">
+                    {vidId ? (
+                      <div className="aspect-video border border-zinc-300 bg-black shadow-xs w-full overflow-hidden">
+                        <iframe
+                          src={`https://www.youtube.com/embed/${vidId}`}
+                          title={video.title || "Artist documentary"}
+                          className="w-full h-full border-0"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : null}
+                    {video.title && <p className="font-mono text-xs text-zinc-600 uppercase tracking-wider">{video.title}</p>}
                   </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Review CTA Section */}
+      {reviewCta.shouldRender && (
+        <section
+          id="reviews"
+          className="scroll-mt-24 w-full min-w-0 border-t border-zinc-800 bg-[#09090B] px-4 py-20 sm:py-28 text-center text-white relative"
+          aria-label="Art Collector and Client Reviews"
+        >
+          <div className="relative z-10 mx-auto max-w-3xl border border-zinc-800 bg-zinc-950/80 p-8 sm:p-14 relative shadow-2xs">
+            <div className="font-mono text-[10px] tracking-[0.3em] uppercase text-zinc-500 mb-4" aria-hidden="true">
+              MONOGRAPH 08 // CRITICAL DIALOGUE
+            </div>
+            <div>
+              <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.32em] text-zinc-400 inline-block mb-3">
+                Art Collector & Client Notes
+              </span>
+            </div>
+            <h2 className="font-light text-2xl sm:text-4xl md:text-5xl uppercase tracking-wide text-white max-w-2xl mx-auto mb-4 leading-tight">
+              {reviewCta.heading || "Rate Your Creative Experience"}
+            </h2>
+            <p className="font-light text-xs sm:text-sm leading-relaxed text-zinc-400 max-w-md mx-auto mb-9">
+              {reviewCta.subheading || "Every project and commission is personal. Thank you for rating our studio on Google."}
+            </p>
+            <div className="flex flex-col items-center justify-center">
+              {reviewCta.hasValidLink ? (
+                <a
+                  href={reviewCta.reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-none border border-white bg-white px-9 sm:px-12 py-4 text-[11px] sm:text-xs font-mono font-semibold uppercase tracking-[0.26em] text-zinc-950 transition-all duration-300 hover:bg-transparent hover:text-white active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                >
+                  <Star size={14} className="shrink-0 fill-zinc-950 text-zinc-950 group-hover:fill-white group-hover:text-white transition-colors duration-300" aria-hidden="true" />
+                  <span>{reviewCta.buttonText}</span>
+                  <ArrowUpRight size={13} className="shrink-0 opacity-70 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <div className="flex flex-col items-center gap-3.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-none border border-white/50 bg-white/70 px-9 sm:px-12 py-4 text-[11px] sm:text-xs font-mono font-semibold uppercase tracking-[0.26em] text-zinc-950 opacity-60 cursor-not-allowed"
+                  >
+                    <Star size={14} className="shrink-0 fill-zinc-950 text-zinc-950" aria-hidden="true" />
+                    <span>{reviewCta.buttonText}</span>
+                    <ArrowUpRight size={13} className="shrink-0 opacity-50" aria-hidden="true" />
+                  </button>
+                  <ReviewCtaEditorNotice />
                 </div>
-              ))}
+              )}
             </div>
           </div>
         </section>
@@ -291,21 +387,26 @@ export default function PortfolioCreatorTheme({
       />
 
       {/* Minimal Footer */}
-      <footer className="bg-white text-zinc-500 text-xs border-t border-zinc-200 py-16 px-4 sm:px-8">
+      <footer className="w-full min-w-0 bg-[#09090B] text-zinc-400 text-xs border-t border-zinc-800 py-16 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex items-center gap-4">
-            {showLogo && logo && (
-              <img src={logo} alt={bizName} className="w-8 h-8 object-contain filter grayscale" />
+          <div className="flex flex-col gap-2 items-center md:items-start text-center md:text-left">
+            <div className="flex items-center gap-4">
+              {showLogo && logo && (
+                <img src={logo} alt={bizName} className="w-8 h-8 object-contain filter invert" />
+              )}
+              <span className="font-serif uppercase tracking-widest text-zinc-100 font-normal">{bizName}</span>
+            </div>
+            {footerData?.description && (
+              <p className="text-[11px] font-mono text-zinc-400 max-w-sm">{footerData.description}</p>
             )}
-            <span className="font-serif uppercase tracking-widest text-zinc-900 font-normal">{bizName}</span>
           </div>
-          <p className="text-[10px] font-mono text-zinc-400">
+          <p className="text-[10px] font-mono text-zinc-500">
             © {new Date().getFullYear()} {bizName}. ALL MONOGRAPHS PROTECTED UNDER INTERNATIONAL COPYRIGHT.
           </p>
-          <div className="flex gap-8 text-[11px] font-mono uppercase tracking-widest">
-            <a href="#photos" className="hover:text-black transition">Catalogue</a>
-            <a href="#products" className="hover:text-black transition">Acquisitions</a>
-            <a href="#contact" className="hover:text-black transition">Studio</a>
+          <div className="flex gap-8 text-[11px] font-mono uppercase tracking-widest text-zinc-400">
+            <a href="#photos" className="hover:text-white transition">Catalogue</a>
+            <a href="#products" className="hover:text-white transition">Acquisitions</a>
+            <a href="#contact" className="hover:text-white transition">Studio</a>
           </div>
         </div>
       </footer>

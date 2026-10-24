@@ -1,11 +1,14 @@
 import { useState } from "react";
-import { ShoppingBag, Star, X, Package, ShieldCheck, Truck, Headphones, Search } from "lucide-react";
+import { ShoppingBag, Star, X, Package, ShieldCheck, Truck, Headphones, Search, ArrowUpRight } from "lucide-react";
 import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import GoogleGIcon from "./GoogleGIcon";
 
 /**
  * Theme 4: Modern Retail & E-Commerce
@@ -25,6 +28,7 @@ export default function ModernRetailTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -32,6 +36,7 @@ export default function ModernRetailTheme({
   const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
   const heroImg = heroData.image || heroData.imageUrl || business?.logoUrl;
   const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl shrink-0 border border-slate-200 shadow-2xs",
@@ -254,62 +259,102 @@ export default function ModernRetailTheme({
 
       {/* 7. PHOTO GALLERY */}
       {activePhotos.length > 0 && (
-        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 max-w-7xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-bold text-blue-600 text-center mb-8">
-            Product Showcase Gallery
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
-            {activePhotos.map((photo, i) => (
-              <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-slate-200 shadow-2xs bg-white p-2">
-                <img src={photo.url} alt="" className="w-full h-full object-contain hover:scale-105 transition duration-300" />
-              </div>
-            ))}
+        <section id="photos" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 bg-white">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-xs uppercase tracking-widest font-bold text-blue-600 text-center mb-8">
+              Product Showcase Gallery
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+              {activePhotos.map((photo, i) => (
+                <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-slate-200 shadow-2xs bg-white p-2">
+                  <img src={photo.url} alt="" className="w-full h-full object-contain hover:scale-105 transition duration-300" />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* 8. YOUTUBE */}
       {activeVideos.length > 0 && (
-        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 max-w-7xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-bold text-blue-600 text-center mb-8">
-            Product Unboxings & Demos
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            {activeVideos.map((video, idx) => {
-              const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
-              return (
-                <div key={video.id || idx} className="space-y-1.5">
-                  {vidId ? (
-                    <div className="aspect-video rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-xs w-full">
-                      <iframe
-                        src={`https://www.youtube.com/embed/${vidId}`}
-                        title={video.title || "Product video"}
-                        className="w-full h-full border-0"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : null}
-                  {video.title && <p className="text-xs font-bold text-slate-700 truncate">{video.title}</p>}
-                </div>
-              );
-            })}
+        <section id="youtube" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 bg-slate-50/70">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-xs uppercase tracking-widest font-bold text-blue-600 text-center mb-8">
+              Product Unboxings & Demos
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              {activeVideos.map((video, idx) => {
+                const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
+                return (
+                  <div key={video.id || idx} className="space-y-1.5">
+                    {vidId ? (
+                      <div className="aspect-video rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-xs w-full">
+                        <iframe
+                          src={`https://www.youtube.com/embed/${vidId}`}
+                          title={video.title || "Product video"}
+                          className="w-full h-full border-0"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : null}
+                    {video.title && <p className="text-xs font-bold text-slate-700 truncate">{video.title}</p>}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
 
-      {/* 9. REVIEWS */}
-      {reviewsData.enabled !== false && (reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) && (
-        <section id="reviews" className="scroll-mt-20 px-4 sm:px-6 py-12 border-t border-slate-200 text-center bg-white">
-          <h2 className="text-xs uppercase tracking-widest font-bold text-slate-800 mb-2">Customer Feedback</h2>
-          <p className="text-slate-500 text-xs mb-4">Verified purchases and satisfied buyers</p>
-          <a
-            href={reviewsData.googleReviewUrl || reviewsData.googleMapsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold text-xs shadow-2xs hover:bg-slate-100 transition"
-          >
-            <Star size={14} className="text-amber-500 fill-amber-500" /> Read Google Reviews
-          </a>
+      {/* 9. Modern Retail Review CTA Section */}
+      {reviewCta.shouldRender && (
+        <section
+          id="reviews"
+          className="scroll-mt-24 w-full min-w-0 border-t border-slate-200 bg-[#F8FAFC] px-4 py-20 sm:py-26 text-center text-slate-900 relative"
+          aria-label="Customer Reviews Call to Action"
+        >
+          <div className="relative z-10 mx-auto max-w-3xl rounded-2xl border border-slate-200/90 bg-white p-8 sm:p-14 shadow-[0_12px_40px_rgba(37,99,235,0.06)] relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-600" aria-hidden="true" />
+            <div>
+              <span className="inline-flex items-center gap-2 mb-4 px-3.5 py-1.5 rounded-full border border-blue-200/80 bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider">
+                Customer Experience
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight mb-4 max-w-2xl mx-auto">
+              {reviewCta.heading || "How Was Your Shopping Experience?"}
+            </h2>
+            <p className="text-xs sm:text-sm md:text-base leading-relaxed text-slate-600 max-w-lg mx-auto mb-9">
+              {reviewCta.subheading || "Your feedback helps us deliver faster, curate better products, and serve you better every day."}
+            </p>
+            <div className="flex flex-col items-center justify-center">
+              {reviewCta.hasValidLink ? (
+                <a
+                  href={reviewCta.reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-blue-600 px-8 sm:px-11 py-4 text-xs sm:text-sm font-bold text-white shadow-[0_8px_24px_rgba(37,99,235,0.28)] transition-all duration-200 hover:bg-blue-700 hover:shadow-[0_12px_30px_rgba(37,99,235,0.38)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                  aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                >
+                  <GoogleGIcon className="w-4 h-4 shrink-0" variant="monochrome" />
+                  <span>{reviewCta.buttonText}</span>
+                  <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <div className="flex flex-col items-center gap-3.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-blue-600 px-8 sm:px-11 py-4 text-xs sm:text-sm font-bold text-white opacity-50 cursor-not-allowed"
+                  >
+                    <GoogleGIcon className="w-4 h-4 shrink-0" variant="monochrome" />
+                    <span>{reviewCta.buttonText}</span>
+                    <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                  </button>
+                  <ReviewCtaEditorNotice />
+                </div>
+              )}
+            </div>
+          </div>
         </section>
       )}
 

@@ -36,12 +36,26 @@ export function getNavigationItems({
   activeVideos,
   videosData,
   reviewsData = {},
+  business = {},
 } = {}) {
   const menuItems = headerData?.menuItems || DEFAULT_MENU_ITEMS;
   const sList = activeServices || services || [];
   const pList = activeProducts || products || [];
   const phList = activePhotos || photosData || [];
   const vList = activeVideos || videosData || [];
+
+  const hasReviewConfig =
+    Boolean(
+      reviewsData?.reviewUrl ||
+      reviewsData?.reviewToken ||
+      reviewsData?.googleReviewUrl ||
+      reviewsData?.googleMapsUrl ||
+      business?.reviewToken ||
+      business?.reviewUrl ||
+      business?.googleReviewUrl ||
+      business?.googleMapsUrl ||
+      business?.isReviewConfigured
+    );
 
   const allItems = [
     { key: "home", label: "Home", href: "#home", isAvailable: true },
@@ -51,7 +65,7 @@ export function getNavigationItems({
     { key: "instagram", label: "Instagram", href: "#instagram", isAvailable: instagramData?.enabled !== false && Boolean(instagramData?.username) },
     { key: "photos", label: "Photos", href: "#photos", isAvailable: phList.length > 0 },
     { key: "youtube", label: "YouTube", href: "#youtube", isAvailable: vList.length > 0 },
-    { key: "reviews", label: "Reviews", href: "#reviews", isAvailable: reviewsData?.enabled !== false && Boolean(reviewsData?.googleReviewUrl || reviewsData?.googleMapsUrl) },
+    { key: "reviews", label: "Reviews", href: "#reviews", isAvailable: reviewsData?.enabled !== false && hasReviewConfig },
     { key: "contact", label: "Contact", href: "#contact", isAvailable: true },
   ];
 
