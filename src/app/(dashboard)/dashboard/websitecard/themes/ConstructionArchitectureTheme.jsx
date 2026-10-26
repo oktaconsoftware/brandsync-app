@@ -39,12 +39,12 @@ export default function ConstructionArchitectureTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-md shrink-0 border border-slate-700",
-    bizNameClass: "font-black text-sm sm:text-base tracking-wider text-white uppercase truncate",
-    navLinkClass: "hover:text-amber-400 transition-colors text-xs uppercase font-bold tracking-wider text-slate-300",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider rounded-lg transition shrink-0 ml-3 shadow-md",
+    bizNameClass: "min-w-0 font-black text-sm sm:text-base tracking-wider text-white uppercase truncate",
+    navLinkClass: "whitespace-nowrap hover:text-amber-400 transition-colors text-xs uppercase font-bold tracking-wider text-slate-300",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider rounded-lg transition shrink-0 shadow-md whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-2 bg-[#1E293B] border border-slate-700 px-3.5 py-1.5 rounded-lg shadow-md",
-    pillLinkClass: "px-3 py-1 text-xs uppercase tracking-wider font-bold text-slate-300 hover:text-amber-400 transition",
+    pillLinkClass: "whitespace-nowrap px-3 py-1 text-xs uppercase tracking-wider font-bold text-slate-300 hover:text-amber-400 transition",
   };
 
   const heroTheme = {
@@ -95,7 +95,7 @@ export default function ConstructionArchitectureTheme({
     <div className="bg-[#0F172A] text-slate-100 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-slate-700 sm:rounded-2xl shadow-2xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-slate-700 bg-[#0F172A]/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-4">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-4">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}

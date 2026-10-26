@@ -39,12 +39,12 @@ export default function PortfolioCreatorTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0",
-    bizNameClass: "font-serif text-sm sm:text-lg tracking-wider sm:tracking-widest uppercase text-zinc-900 truncate",
-    navLinkClass: "hover:text-black transition text-xs font-mono uppercase tracking-widest text-zinc-500",
-    ctaClass: "hidden sm:inline-block px-4 py-2 border border-zinc-900 text-zinc-900 hover:bg-zinc-900 hover:text-white text-xs font-mono uppercase tracking-widest transition shrink-0 ml-3",
+    bizNameClass: "min-w-0 font-serif text-sm sm:text-lg tracking-wider sm:tracking-widest uppercase text-zinc-900 truncate",
+    navLinkClass: "whitespace-nowrap hover:text-black transition text-xs font-mono uppercase tracking-widest text-zinc-500",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 border border-zinc-900 text-zinc-900 hover:bg-zinc-900 hover:text-white text-xs font-mono uppercase tracking-widest transition shrink-0 whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-zinc-800 hover:bg-zinc-100 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-2 border border-zinc-200 px-3 py-1 rounded-full bg-white/80 backdrop-blur-xs",
-    pillLinkClass: "px-3 py-0.5 text-xs font-mono uppercase tracking-wider text-zinc-600 hover:text-black transition",
+    pillLinkClass: "whitespace-nowrap px-3 py-0.5 text-xs font-mono uppercase tracking-wider text-zinc-600 hover:text-black transition",
   };
 
   const heroTheme = {
@@ -102,7 +102,7 @@ export default function PortfolioCreatorTheme({
 
       {/* Main Header */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="flex min-h-[56px] items-center py-2 sm:min-h-[72px] sm:py-3.5">
             <div className="min-w-0 flex-1">
               <HeaderSectionRenderer

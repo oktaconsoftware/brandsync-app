@@ -39,12 +39,12 @@ export default function SalonSpaTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl shrink-0 border border-[#2D5A46]/30",
-    bizNameClass: "font-serif text-sm sm:text-base tracking-normal sm:tracking-[0.15em] text-slate-800 truncate font-normal",
-    navLinkClass: "hover:text-[#2D5A46] transition text-[11px] uppercase tracking-widest font-medium text-slate-600",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-[#2D5A46] hover:bg-[#234737] text-white text-[11px] uppercase tracking-wider font-medium rounded-full transition shrink-0 ml-3 shadow-xs",
+    bizNameClass: "min-w-0 font-serif text-sm sm:text-base tracking-normal sm:tracking-[0.15em] text-slate-800 truncate font-normal",
+    navLinkClass: "whitespace-nowrap hover:text-[#2D5A46] transition text-[11px] uppercase tracking-widest font-medium text-slate-600",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 bg-[#2D5A46] hover:bg-[#234737] text-white text-[11px] uppercase tracking-wider font-medium rounded-full transition shrink-0 shadow-xs whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-full text-slate-700 hover:bg-[#2D5A46]/10 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-1.5 bg-[#F0F4F0] border border-[#2D5A46]/15 p-1.5 rounded-full",
-    pillLinkClass: "px-3.5 py-1 rounded-full text-[11px] font-medium text-slate-700 hover:text-white hover:bg-[#2D5A46] transition",
+    pillLinkClass: "whitespace-nowrap px-3.5 py-1 rounded-full text-[11px] font-medium text-slate-700 hover:text-white hover:bg-[#2D5A46] transition",
   };
 
   const heroTheme = {
@@ -95,7 +95,7 @@ export default function SalonSpaTheme({
     <div className="bg-[#F6F8F6] text-slate-800 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-[#2D5A46]/20 sm:rounded-2xl shadow-xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-[#2D5A46]/15 bg-white/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-4">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-4">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}

@@ -39,12 +39,12 @@ export default function FitnessGymTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl shrink-0 border border-slate-800",
-    bizNameClass: "font-black text-sm sm:text-base tracking-wider text-white uppercase truncate",
-    navLinkClass: "hover:text-rose-500 transition-colors text-xs uppercase font-black tracking-wider text-slate-300",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-wider rounded-xl transition shrink-0 ml-3 shadow-md",
+    bizNameClass: "min-w-0 font-black text-sm sm:text-base tracking-wider text-white uppercase truncate",
+    navLinkClass: "whitespace-nowrap hover:text-rose-500 transition-colors text-xs uppercase font-black tracking-wider text-slate-300",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-wider rounded-xl transition shrink-0 shadow-md whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-2 bg-[#11131A] border border-slate-800 px-3.5 py-1.5 rounded-xl shadow-md",
-    pillLinkClass: "px-3 py-1 text-xs uppercase tracking-wider font-black text-slate-300 hover:text-rose-400 transition",
+    pillLinkClass: "whitespace-nowrap px-3 py-1 text-xs uppercase tracking-wider font-black text-slate-300 hover:text-rose-400 transition",
   };
 
   const heroTheme = {
@@ -95,7 +95,7 @@ export default function FitnessGymTheme({
     <div className="bg-[#090A0F] text-slate-100 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-slate-800 sm:rounded-2xl shadow-2xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-slate-800 bg-[#090A0F]/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-4">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-4">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}

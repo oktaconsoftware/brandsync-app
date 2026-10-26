@@ -40,12 +40,12 @@ export default function ModernRetailTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl shrink-0 border border-slate-200 shadow-2xs",
-    bizNameClass: "font-black text-sm sm:text-base tracking-tight text-slate-900 truncate",
-    navLinkClass: "hover:text-blue-600 transition text-xs font-bold text-slate-700",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition shrink-0 ml-3",
+    bizNameClass: "min-w-0 font-black text-sm sm:text-base tracking-tight text-slate-900 truncate",
+    navLinkClass: "whitespace-nowrap hover:text-blue-600 transition text-xs font-bold text-slate-700",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition shrink-0 whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 p-1.5 rounded-full shadow-2xs",
-    pillLinkClass: "px-3.5 py-1 rounded-full text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-white transition",
+    pillLinkClass: "whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-white transition",
   };
 
   const heroTheme = {
@@ -96,7 +96,7 @@ export default function ModernRetailTheme({
     <div className="bg-[#F8FAFC] text-slate-900 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-slate-200 sm:rounded-2xl shadow-xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-3.5">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}

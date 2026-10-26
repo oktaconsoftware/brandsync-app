@@ -39,12 +39,12 @@ export default function ProfessionalServicesTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-lg shrink-0 border border-slate-700/60 shadow-xs",
-    bizNameClass: "font-serif font-bold text-sm sm:text-base tracking-tight text-slate-100 truncate",
-    navLinkClass: "hover:text-blue-400 transition text-xs font-semibold text-slate-300",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition shrink-0 ml-3 shadow-xs",
+    bizNameClass: "min-w-0 font-serif font-bold text-sm sm:text-base tracking-tight text-slate-100 truncate",
+    navLinkClass: "whitespace-nowrap hover:text-blue-400 transition text-xs font-semibold text-slate-300",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition shrink-0 shadow-xs whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/80 p-1.5 rounded-lg shadow-inner",
-    pillLinkClass: "px-3.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-700 transition",
+    pillLinkClass: "whitespace-nowrap px-3.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-700 transition",
   };
 
   const heroTheme = {
@@ -105,7 +105,7 @@ export default function ProfessionalServicesTheme({
 
       {/* Main Header */}
       <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="flex min-h-[56px] items-center py-2 sm:min-h-[72px] sm:py-3.5">
             <div className="min-w-0 flex-1">
               <HeaderSectionRenderer

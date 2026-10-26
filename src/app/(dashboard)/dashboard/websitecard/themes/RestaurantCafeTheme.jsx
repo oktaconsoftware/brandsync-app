@@ -80,7 +80,7 @@ export default function RestaurantCafeTheme({
       "whitespace-nowrap text-xs font-semibold text-[#73766D] transition-colors duration-200 hover:text-[#D45D3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D45D3F]",
 
     ctaClass:
-      "hidden min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#D45D3F] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition duration-200 hover:bg-[#B94A30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D45D3F] focus-visible:ring-offset-2 sm:inline-flex",
+      "hidden min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D45D3F] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition duration-200 hover:bg-[#B94A30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D45D3F] focus-visible:ring-offset-2 sm:inline-flex",
 
     mobileButtonClass:
       "inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-[#20231F] transition-colors hover:bg-[#F6E6DF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D45D3F] md:hidden",

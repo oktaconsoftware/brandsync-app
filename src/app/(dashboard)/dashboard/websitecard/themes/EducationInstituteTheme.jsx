@@ -39,12 +39,12 @@ export default function EducationInstituteTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-lg shrink-0 border border-blue-900/20",
-    bizNameClass: "font-serif text-sm sm:text-base tracking-tight text-blue-950 font-bold truncate",
-    navLinkClass: "hover:text-blue-900 transition-colors text-xs font-bold text-slate-700",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold rounded-xl transition shrink-0 ml-3 shadow-xs",
+    bizNameClass: "min-w-0 font-serif text-sm sm:text-base tracking-tight text-blue-950 font-bold truncate",
+    navLinkClass: "whitespace-nowrap hover:text-blue-900 transition-colors text-xs font-bold text-slate-700",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold rounded-xl transition shrink-0 shadow-xs whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-slate-700 hover:bg-blue-50 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-1.5 bg-blue-50/80 border border-blue-200/80 p-1.5 rounded-xl",
-    pillLinkClass: "px-3.5 py-1 rounded-lg text-xs font-bold text-slate-700 hover:text-white hover:bg-blue-900 transition",
+    pillLinkClass: "whitespace-nowrap px-3.5 py-1 rounded-lg text-xs font-bold text-slate-700 hover:text-white hover:bg-blue-900 transition",
   };
 
   const heroTheme = {
@@ -95,7 +95,7 @@ export default function EducationInstituteTheme({
     <div className="bg-[#F8FAFC] text-slate-900 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-slate-200 sm:rounded-2xl shadow-xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-3.5">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}

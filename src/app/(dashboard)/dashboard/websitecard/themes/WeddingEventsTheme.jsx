@@ -39,12 +39,12 @@ export default function WeddingEventsTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-lg shrink-0 border border-rose-200 shadow-2xs",
-    bizNameClass: "font-serif italic text-base sm:text-lg tracking-normal sm:tracking-wide text-stone-900 truncate",
-    navLinkClass: "hover:text-rose-600 transition text-xs font-serif italic tracking-wide text-stone-700",
-    ctaClass: "hidden sm:inline-block px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium rounded-full transition shrink-0 ml-3 shadow-xs",
+    bizNameClass: "min-w-0 font-serif italic text-base sm:text-lg tracking-normal sm:tracking-wide text-stone-900 truncate",
+    navLinkClass: "whitespace-nowrap hover:text-rose-600 transition text-xs font-serif italic tracking-wide text-stone-700",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium rounded-full transition shrink-0 shadow-xs whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-stone-700 hover:bg-rose-50 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-1.5 bg-rose-50/70 border border-rose-200/80 p-1.5 rounded-full shadow-2xs",
-    pillLinkClass: "px-3.5 py-1 rounded-full text-xs font-medium text-stone-700 hover:text-white hover:bg-rose-600 transition",
+    pillLinkClass: "whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-medium text-stone-700 hover:text-white hover:bg-rose-600 transition",
   };
 
   const heroTheme = {
@@ -105,7 +105,7 @@ export default function WeddingEventsTheme({
 
       {/* Main Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-rose-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="flex min-h-[56px] items-center py-2 sm:min-h-[72px] sm:py-3.5">
             <div className="min-w-0 flex-1">
               <HeaderSectionRenderer

@@ -40,12 +40,12 @@ export default function MedicalHealthcareTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl shrink-0 border border-teal-200 shadow-2xs",
-    bizNameClass: "font-black text-sm sm:text-base tracking-tight text-slate-900 truncate",
-    navLinkClass: "hover:text-teal-700 transition text-xs font-bold text-slate-700",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition shrink-0 ml-3 shadow-xs",
+    bizNameClass: "min-w-0 font-black text-sm sm:text-base tracking-tight text-slate-900 truncate",
+    navLinkClass: "whitespace-nowrap hover:text-teal-700 transition text-xs font-bold text-slate-700",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition shrink-0 shadow-xs whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-slate-700 hover:bg-teal-50 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-1.5 bg-teal-50/80 border border-teal-200/80 p-1.5 rounded-full shadow-2xs",
-    pillLinkClass: "px-3.5 py-1 rounded-full text-xs font-bold text-slate-700 hover:text-white hover:bg-teal-600 transition",
+    pillLinkClass: "whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-bold text-slate-700 hover:text-white hover:bg-teal-600 transition",
   };
 
   const heroTheme = {
@@ -96,7 +96,7 @@ export default function MedicalHealthcareTheme({
     <div className="bg-[#F0FDFA] text-slate-900 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-teal-100 sm:rounded-2xl shadow-xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-teal-100 bg-white/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-3.5">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}

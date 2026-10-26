@@ -6,16 +6,6 @@ import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
 
 export { useReviewCta, resolveReviewCtaState };
 
-/**
- * ReviewCtaSectionRenderer (Backward-compatibility adapter)
- *
- * Architecture Refactor Notice:
- * Each of the 14 canonical themes now defines and renders its own native Review CTA UI,
- * consuming shared review-link association logic from `useReviewCta.js`.
- *
- * This renderer is maintained purely for backward compatibility so that any legacy
- * calls gracefully resolve their link association through `useReviewCta`.
- */
 export default function ReviewCtaSectionRenderer({
   reviewsData = {},
   business = {},

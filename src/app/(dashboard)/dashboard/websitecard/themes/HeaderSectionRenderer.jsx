@@ -161,12 +161,12 @@ export default function HeaderSectionRenderer({
 
     if (isHorizontalLogo) {
       if (shouldShowBizName) {
-        return `${cleaned} w-auto h-7 sm:h-8 max-w-[96px] sm:max-w-[130px] shrink-0`;
+        return `${cleaned} w-auto !h-7 sm:!h-8 max-w-[96px] sm:max-w-[130px] shrink-0`;
       } else {
-        return `${cleaned} w-auto h-7.5 sm:h-9 max-w-[120px] sm:max-w-[160px] shrink-0`;
+        return `${cleaned} w-auto !h-7.5 sm:!h-9 max-w-[120px] sm:max-w-[160px] shrink-0`;
       }
     } else {
-      return `${cleaned} h-7 w-7 sm:h-8 sm:w-8 shrink-0`;
+      return `${cleaned} !h-7 !w-7 sm:!h-8 sm:!w-8 shrink-0`;
     }
   }, [logoClass, isHorizontalLogo, shouldShowBizName]);
 
@@ -175,11 +175,74 @@ export default function HeaderSectionRenderer({
   const ctaText = headerData.ctaText || "";
   const ctaLink = headerData.ctaLink || "#";
 
+  // Clean, robust navigation link class with guaranteed single-line layout and proper alignment
+  const finalNavLinkClass = useMemo(() => {
+    let cls = navLinkClass || "";
+    if (!cls.includes("whitespace-nowrap")) {
+      cls += " whitespace-nowrap";
+    }
+    if (!cls.includes("shrink-0")) {
+      cls += " shrink-0";
+    }
+    return cls.replace(/\s+/g, " ").trim();
+  }, [navLinkClass]);
+
+  // Clean, robust pill link class
+  const finalPillLinkClass = useMemo(() => {
+    let cls = pillLinkClass || "";
+    if (!cls.includes("whitespace-nowrap")) {
+      cls += " whitespace-nowrap";
+    }
+    if (!cls.includes("shrink-0")) {
+      cls += " shrink-0";
+    }
+    return cls.replace(/\s+/g, " ").trim();
+  }, [pillLinkClass]);
+
+  // Clean pill nav container with flex and no clipping
+  const finalPillNavClass = useMemo(() => {
+    let cls = pillNavClass || "";
+    if (!cls.includes("shrink-0")) {
+      cls += " shrink-0";
+    }
+    if (!cls.includes("min-w-0")) {
+      cls += " min-w-0";
+    }
+    return cls.replace(/\s+/g, " ").trim();
+  }, [pillNavClass]);
+
+  // Clean, robust CTA button class:
+  // - Enforce inline-flex with vertical centering
+  // - Prevent rogue margins (e.g. ml-3, ml-2) from pushing CTA past the container edge
+  // - Prevent wrapping or clipping on tablet viewports
+  const finalCtaClass = useMemo(() => {
+    let cls = ctaClass || "";
+    cls = cls.replace(/\binline-block\b/g, "inline-flex");
+    if (!cls.includes("inline-flex") && !cls.includes("flex")) {
+      cls += " inline-flex";
+    }
+    if (!cls.includes("items-center")) cls += " items-center";
+    if (!cls.includes("justify-center")) cls += " justify-center";
+    if (!cls.includes("whitespace-nowrap")) cls += " whitespace-nowrap";
+    if (!cls.includes("shrink-0")) cls += " shrink-0";
+    // Strip fixed margin-left so flex gaps control spacing uniformly without pushing past boundary
+    cls = cls.replace(/\b([a-z]{2}:)?ml-\d+(\.\d+)?\b/g, "");
+    return cls.replace(/\s+/g, " ").trim();
+  }, [ctaClass]);
+
+  // Clean mobile menu button class (strip any md:hidden so the button element itself is not hidden when mobile bar is visible)
+  const finalMobileButtonClass = useMemo(() => {
+    return (mobileButtonClass || "")
+      .replace(/\b([a-z]{2}:)?hidden\b/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }, [mobileButtonClass]);
+
   const mobileMenuButton = (
     <button
       type="button"
       onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-      className={`${mobileButtonClass} min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0`}
+      className={`${finalMobileButtonClass} min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0`}
       aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
       aria-expanded={Boolean(isMobileMenuOpen)}
     >
@@ -196,10 +259,14 @@ export default function HeaderSectionRenderer({
           onLoad={handleImageLoad}
           onError={handleImageError}
           className={finalLogoClass}
+          style={{
+            maxHeight: isHorizontalLogo ? (shouldShowBizName ? "32px" : "36px") : "32px",
+            objectFit: "contain",
+          }}
         />
       )}
       {shouldShowBizName && (
-        <span className={bizNameClass}>{bizName}</span>
+        <span className={`min-w-0 ${bizNameClass}`}>{bizName}</span>
       )}
     </div>
   );
@@ -207,7 +274,7 @@ export default function HeaderSectionRenderer({
   const renderDesktopCta = () => {
     if (!ctaText) return null;
     return (
-      <a href={ctaLink} className={ctaClass}>
+      <a href={ctaLink} className={finalCtaClass}>
         {ctaText}
       </a>
     );
@@ -242,22 +309,22 @@ export default function HeaderSectionRenderer({
           const rightMenuItems = navList.slice(midpoint);
 
           return (
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 sm:gap-6 w-full">
-              <div className="flex items-center justify-end gap-4 sm:gap-6 min-w-0">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-3 lg:gap-6 w-full">
+              <div className="flex items-center justify-end gap-1.5 md:gap-2.5 lg:gap-4 xl:gap-6 min-w-0">
                 {showNav &&
                   leftMenuItems.map((item) => (
-                    <a key={item.key || item.href} href={item.href} className={navLinkClass}>
+                    <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
                       {item.label}
                     </a>
                   ))}
               </div>
 
-              {renderBrand("flex items-center justify-center gap-2.5 sm:gap-3 px-4 shrink-0")}
+              {renderBrand("flex items-center justify-center gap-2 md:gap-2.5 lg:gap-3 px-2 md:px-3 lg:px-4 shrink-0")}
 
-              <div className="flex items-center justify-start gap-4 sm:gap-6 min-w-0">
+              <div className="flex items-center justify-start gap-1.5 md:gap-2.5 lg:gap-4 xl:gap-6 min-w-0">
                 {showNav &&
                   rightMenuItems.map((item) => (
-                    <a key={item.key || item.href} href={item.href} className={navLinkClass}>
+                    <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
                       {item.label}
                     </a>
                   ))}
@@ -269,12 +336,12 @@ export default function HeaderSectionRenderer({
 
         {/* STYLE 2: CENTERED / STACKED HEADER */}
         {(activeStyle === "style2" || activeStyle === "centered") && (
-          <div className="flex flex-col items-center justify-center gap-2.5 w-full py-1">
-            {renderBrand("flex items-center justify-center gap-2.5 sm:gap-3 min-w-0")}
+          <div className="flex flex-col items-center justify-center gap-2 sm:gap-2.5 w-full py-1">
+            {renderBrand("flex items-center justify-center gap-2 sm:gap-2.5 lg:gap-3 min-w-0")}
             {showNav && (
-              <nav className="flex items-center justify-center flex-wrap gap-6 pt-2 border-t border-slate-200/40 w-full">
+              <nav className="flex items-center justify-center flex-wrap gap-2 md:gap-3.5 lg:gap-6 pt-2 border-t border-slate-200/40 w-full">
                 {navList.map((item) => (
-                  <a key={item.key || item.href} href={item.href} className={navLinkClass}>
+                  <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
                     {item.label}
                   </a>
                 ))}
@@ -286,12 +353,12 @@ export default function HeaderSectionRenderer({
 
         {/* STYLE 3: BRAND LEFT + NAVIGATION + CTA */}
         {(activeStyle === "style3" || activeStyle === "brand-cta") && (
-          <div className="flex items-center justify-between gap-4 sm:gap-6 w-full">
-            {renderBrand("flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0")}
+          <div className="flex items-center justify-between gap-2 md:gap-3 lg:gap-6 w-full min-w-0">
+            {renderBrand("flex items-center gap-2 md:gap-2.5 lg:gap-3 min-w-0 shrink-0 max-w-[170px] md:max-w-[200px] lg:max-w-none")}
             {showNav && (
-              <nav className="flex items-center gap-5 sm:gap-6">
+              <nav className="flex items-center gap-1.5 md:gap-2.5 lg:gap-4 xl:gap-6 min-w-0">
                 {navList.map((item) => (
-                  <a key={item.key || item.href} href={item.href} className={navLinkClass}>
+                  <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
                     {item.label}
                   </a>
                 ))}
@@ -303,12 +370,12 @@ export default function HeaderSectionRenderer({
 
         {/* STYLE 4: MINIMAL HEADER */}
         {(activeStyle === "style4" || activeStyle === "minimal") && (
-          <div className="flex items-center justify-between gap-8 w-full py-1">
-            {renderBrand("flex items-center gap-3 min-w-0")}
+          <div className="flex items-center justify-between gap-3 md:gap-4 lg:gap-8 w-full py-1 min-w-0">
+            {renderBrand("flex items-center gap-2 md:gap-2.5 lg:gap-3 min-w-0 shrink")}
             {showNav && (
-              <nav className="flex items-center gap-7">
+              <nav className="flex items-center gap-2 md:gap-3 lg:gap-5 xl:gap-7 min-w-0">
                 {navList.map((item) => (
-                  <a key={item.key || item.href} href={item.href} className={navLinkClass}>
+                  <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
                     {item.label}
                   </a>
                 ))}
@@ -320,12 +387,12 @@ export default function HeaderSectionRenderer({
 
         {/* STYLE 5: PREMIUM FLOATING PILL NAV */}
         {(activeStyle === "style5" || activeStyle === "premium-pill") && (
-          <div className="flex items-center justify-between gap-4 w-full">
-            {renderBrand("flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0")}
+          <div className="flex items-center justify-between gap-2 md:gap-3 lg:gap-4 w-full min-w-0">
+            {renderBrand("flex items-center gap-2 md:gap-2.5 lg:gap-3 min-w-0 shrink-0 max-w-[170px] md:max-w-[200px] lg:max-w-none")}
             {showNav && (
-              <nav className={pillNavClass}>
+              <nav className={`${finalPillNavClass} shrink-0`}>
                 {navList.map((item) => (
-                  <a key={item.key || item.href} href={item.href} className={pillLinkClass}>
+                  <a key={item.key || item.href} href={item.href} className={finalPillLinkClass}>
                     {item.label}
                   </a>
                 ))}
@@ -346,13 +413,13 @@ export default function HeaderSectionRenderer({
           activeStyle !== "premium-pill" &&
           activeStyle !== "style6" &&
           activeStyle !== "centered-split" && (
-            <div className="flex items-center justify-between gap-4 w-full">
-              {renderBrand("flex items-center gap-2.5 sm:gap-3 min-w-0")}
-              <div className="flex items-center gap-6">
+            <div className="flex items-center justify-between gap-3 md:gap-4 lg:gap-6 w-full min-w-0">
+              {renderBrand("flex items-center gap-2 md:gap-2.5 lg:gap-3 min-w-0 shrink")}
+              <div className="flex items-center gap-2 md:gap-3 lg:gap-5 xl:gap-6 shrink-0">
                 {showNav && (
-                  <nav className="flex items-center gap-6">
+                  <nav className="flex items-center gap-1.5 md:gap-2.5 lg:gap-4 xl:gap-6">
                     {navList.map((item) => (
-                      <a key={item.key || item.href} href={item.href} className={navLinkClass}>
+                      <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
                         {item.label}
                       </a>
                     ))}

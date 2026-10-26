@@ -156,6 +156,133 @@ function syncStylesToIframe(doc, viewport = "desktop") {
     }
     `
     }
+    /* =========================================================
+       RESPONSIVE HAMBURGER NAVIGATION (Preview Modal Only):
+       Active on ALL screen sizes except Desktop and Laptop (below 1024px),
+       including Tablet (768px) and Mobile (375px).
+       Desktop and Laptop (1024px+) retain the full horizontal nav bar.
+       Logo, business name, and hamburger menu remain properly aligned and visible.
+       ========================================================= */
+    @media (max-width: 1023.98px) {
+      header .flex.md\\:hidden,
+      [data-theme] header .flex.md\\:hidden {
+        display: flex !important;
+        position: relative;
+        z-index: 50 !important;
+      }
+      header .hidden.md\\:block,
+      [data-theme] header .hidden.md\\:block {
+        display: none !important;
+      }
+      header div.md\\:hidden,
+      [data-theme] header div.md\\:hidden {
+        display: block !important;
+        position: relative;
+        z-index: 50 !important;
+      }
+      header button.fixed.md\\:hidden,
+      [data-theme] header button.fixed.md\\:hidden {
+        display: block !important;
+        z-index: 40 !important;
+      }
+      header button[aria-label*="navigation menu"],
+      [data-theme] header button[aria-label*="navigation menu"] {
+        display: inline-flex !important;
+        pointer-events: auto !important;
+      }
+    }
+    ${
+      viewport !== "desktop"
+        ? `
+    header .flex.md\\:hidden,
+    [data-theme] header .flex.md\\:hidden {
+      display: flex !important;
+      position: relative;
+      z-index: 50 !important;
+    }
+    header .hidden.md\\:block,
+    [data-theme] header .hidden.md\\:block {
+      display: none !important;
+    }
+    header div.md\\:hidden,
+    [data-theme] header div.md\\:hidden {
+      display: block !important;
+      position: relative;
+      z-index: 50 !important;
+    }
+    header button.fixed.md\\:hidden,
+    [data-theme] header button.fixed.md\\:hidden {
+      display: block !important;
+      z-index: 40 !important;
+    }
+    header button[aria-label*="navigation menu"],
+    [data-theme] header button[aria-label*="navigation menu"] {
+      display: inline-flex !important;
+      pointer-events: auto !important;
+    }
+    `
+        : ""
+    }
+
+    /* =========================================================
+       BACKGROUND INTERACTION LOCK (When Hamburger Menu Is Open):
+       1. Lock page scrolling on html and body.
+       2. Disable all background clicks, hover, and actions outside header.
+       3. Keep only the header and open menu interactive.
+       ========================================================= */
+    html[data-menu-open="true"],
+    body[data-menu-open="true"],
+    html:has(header button[aria-expanded="true"]),
+    body:has(header button[aria-expanded="true"]) {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
+      height: 100% !important;
+      max-height: 100vh !important;
+    }
+
+    html[data-menu-open="true"] [data-theme] > :not(header),
+    body[data-menu-open="true"] [data-theme] > :not(header),
+    html:has(header button[aria-expanded="true"]) [data-theme] > :not(header),
+    body:has(header button[aria-expanded="true"]) [data-theme] > :not(header),
+    html[data-menu-open="true"] .website-preview-content > :not(header),
+    body[data-menu-open="true"] .website-preview-content > :not(header),
+    html:has(header button[aria-expanded="true"]) .website-preview-content > :not(header),
+    body:has(header button[aria-expanded="true"]) .website-preview-content > :not(header) {
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+
+    header,
+    [data-theme] header {
+      position: sticky;
+      top: 0;
+      z-index: 50 !important;
+    }
+
+    header .flex.md\\:hidden,
+    [data-theme] header .flex.md\\:hidden {
+      position: relative;
+      z-index: 50 !important;
+      pointer-events: auto !important;
+    }
+
+    header div.md\\:hidden,
+    [data-theme] header div.md\\:hidden {
+      position: relative;
+      z-index: 50 !important;
+      pointer-events: auto !important;
+      max-height: calc(100vh - 64px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    header button,
+    [data-theme] header button,
+    header a,
+    [data-theme] header a {
+      pointer-events: auto !important;
+    }
   `;
 
   // 3. Ensure base tag for resolving any relative URLs
@@ -208,6 +335,11 @@ function syncStylesToIframe(doc, viewport = "desktop") {
       doc.head.appendChild(newStyle);
     }
   });
+
+  // 6. Ensure baseStyle is at the end of doc.head for highest precedence
+  if (baseStyle && doc.head.lastElementChild !== baseStyle) {
+    doc.head.appendChild(baseStyle);
+  }
 }
 
 export default function ThemePreviewModal({
@@ -344,7 +476,7 @@ export default function ThemePreviewModal({
     [initIframeDoc]
   );
 
-  // Keep styles synchronized when mountNode or viewport mode changes
+  // Keep styles synchronized and manage background lock when menu is toggled
   useEffect(() => {
     if (!mountNode) return;
     const doc = mountNode.ownerDocument;
@@ -352,7 +484,109 @@ export default function ThemePreviewModal({
 
     syncStylesToIframe(doc, viewport);
 
-    // Prevent external link clicks from leaving the builder while preserving in-page anchor navigation
+    // 1. Manage background overlay element inside the iframe to block background clicks and close menu on outside click
+    let backdrop = doc.getElementById("preview-menu-backdrop");
+    if (!backdrop) {
+      backdrop = doc.createElement("div");
+      backdrop.id = "preview-menu-backdrop";
+      backdrop.style.position = "fixed";
+      backdrop.style.inset = "0";
+      backdrop.style.backgroundColor = "rgba(0, 0, 0, 0.55)";
+      backdrop.style.backdropFilter = "blur(3px)";
+      backdrop.style.WebkitBackdropFilter = "blur(3px)";
+      backdrop.style.zIndex = "35";
+      backdrop.style.display = "none";
+      backdrop.style.cursor = "pointer";
+      backdrop.setAttribute("aria-hidden", "true");
+      doc.body.appendChild(backdrop);
+    }
+
+    const handleBackdropClick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const openBtn = doc.querySelector('header button[aria-expanded="true"]');
+      if (openBtn) {
+        openBtn.click();
+      }
+    };
+    backdrop.addEventListener("click", handleBackdropClick);
+
+    // 2. Track menu open/closed state to lock/unlock background interactions
+    const checkMenuState = () => {
+      const openBtn = doc.querySelector('header button[aria-expanded="true"]');
+      const isMenuOpen = Boolean(openBtn);
+
+      if (isMenuOpen) {
+        doc.documentElement.setAttribute("data-menu-open", "true");
+        doc.body.setAttribute("data-menu-open", "true");
+        doc.documentElement.style.overflow = "hidden";
+        doc.body.style.overflow = "hidden";
+        backdrop.style.display = "block";
+      } else {
+        doc.documentElement.removeAttribute("data-menu-open");
+        doc.body.removeAttribute("data-menu-open");
+        doc.documentElement.style.overflow = "";
+        doc.body.style.overflow = "";
+        backdrop.style.display = "none";
+      }
+    };
+
+    checkMenuState();
+
+    // 3. MutationObserver on iframe document to immediately detect menu opening/closing
+    const menuObserver = new MutationObserver(() => {
+      checkMenuState();
+    });
+
+    menuObserver.observe(doc.body, {
+      attributes: true,
+      attributeFilter: ["aria-expanded"],
+      subtree: true,
+      childList: true,
+    });
+
+    // 4. Keyboard handler to close menu on Escape and prevent scrolling keys on background
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        const openBtn = doc.querySelector('header button[aria-expanded="true"]');
+        if (openBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          openBtn.click();
+        }
+      } else if (doc.documentElement.getAttribute("data-menu-open") === "true") {
+        if (
+          ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key) &&
+          !e.target.closest("header")
+        ) {
+          e.preventDefault();
+        }
+      }
+    };
+    doc.addEventListener("keydown", handleKeyDown);
+
+    // 5. Wheel and touch prevention on background when menu is open
+    const handleDocWheel = (e) => {
+      if (doc.documentElement.getAttribute("data-menu-open") === "true") {
+        if (!e.target.closest("header")) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    };
+    doc.addEventListener("wheel", handleDocWheel, { passive: false });
+
+    const handleDocTouch = (e) => {
+      if (doc.documentElement.getAttribute("data-menu-open") === "true") {
+        if (!e.target.closest("header")) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    };
+    doc.addEventListener("touchmove", handleDocTouch, { passive: false });
+
+    // 6. Prevent external link clicks from leaving the builder while preserving in-page anchor navigation
     const handleDocClick = (e) => {
       const anchor = e.target.closest("a");
       if (!anchor) return;
@@ -387,13 +621,29 @@ export default function ThemePreviewModal({
 
     return () => {
       doc.removeEventListener("click", handleDocClick);
+      doc.removeEventListener("keydown", handleKeyDown);
+      doc.removeEventListener("wheel", handleDocWheel);
+      doc.removeEventListener("touchmove", handleDocTouch);
+      backdrop.removeEventListener("click", handleBackdropClick);
+      menuObserver.disconnect();
       observer.disconnect();
+      doc.documentElement.removeAttribute("data-menu-open");
+      doc.body.removeAttribute("data-menu-open");
+      doc.documentElement.style.overflow = "";
+      doc.body.style.overflow = "";
     };
   }, [mountNode, viewport]);
 
-  // Forward wheel events from the device frame chrome to the iframe window
+  // Forward wheel events from the device frame chrome to the iframe window (blocked when menu is open)
   const handleFrameWheel = useCallback((e) => {
     if (iframeRef.current?.contentWindow) {
+      const iframeDoc = iframeRef.current.contentDocument;
+      if (
+        iframeDoc?.documentElement?.getAttribute("data-menu-open") === "true" ||
+        iframeDoc?.querySelector('header button[aria-expanded="true"]')
+      ) {
+        return;
+      }
       try {
         iframeRef.current.contentWindow.scrollBy({
           top: e.deltaY,

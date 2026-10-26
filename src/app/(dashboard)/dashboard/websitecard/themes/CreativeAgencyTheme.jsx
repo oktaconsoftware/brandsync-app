@@ -39,12 +39,12 @@ export default function CreativeAgencyTheme({
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl shrink-0 border border-violet-500/30 shadow-md",
-    bizNameClass: "font-black tracking-tighter text-sm sm:text-base uppercase text-white truncate",
-    navLinkClass: "hover:text-violet-400 transition text-xs font-mono uppercase tracking-widest text-zinc-400",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold rounded-full transition shrink-0 ml-3 shadow-lg shadow-violet-900/40",
+    bizNameClass: "min-w-0 font-black tracking-tighter text-sm sm:text-base uppercase text-white truncate",
+    navLinkClass: "whitespace-nowrap hover:text-violet-400 transition text-xs font-mono uppercase tracking-widest text-zinc-400",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold rounded-full transition shrink-0 shadow-lg shadow-violet-900/40 whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-zinc-300 hover:bg-zinc-800 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-1.5 bg-zinc-900/90 border border-zinc-800 p-1.5 rounded-full shadow-2xl backdrop-blur-md",
-    pillLinkClass: "px-3.5 py-1 rounded-full text-xs font-mono uppercase tracking-wider text-zinc-400 hover:text-white hover:bg-zinc-800 transition",
+    pillLinkClass: "whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-mono uppercase tracking-wider text-zinc-400 hover:text-white hover:bg-zinc-800 transition",
   };
 
   const heroTheme = {
@@ -105,7 +105,7 @@ export default function CreativeAgencyTheme({
 
       {/* Main Sticky Header */}
       <header className="sticky top-0 z-40 bg-[#090A0F]/90 backdrop-blur-xl border-b border-zinc-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="flex min-h-[56px] items-center py-2 sm:min-h-[72px] sm:py-3.5">
             <div className="min-w-0 flex-1">
               <HeaderSectionRenderer
