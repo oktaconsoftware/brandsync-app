@@ -8,6 +8,7 @@ import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
 import useReviewCta from "./useReviewCta";
 import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import InlineText from "../components/InlineText";
 
 /**
  * Theme 12: Creative Agency
@@ -99,9 +100,22 @@ export default function CreativeAgencyTheme({
       <div className="bg-zinc-950 text-zinc-400 text-[10px] font-mono py-2 px-4 sm:px-8 border-b border-zinc-800/80 flex justify-between items-center tracking-widest">
         <span className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          STUDIO STATUS: ACCEPTING SELECT COMMISSIONS
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.creative-agency"
+            fieldKey="statusBarLeft"
+            value={headerData?.themeOverrides?.["creative-agency"]?.statusBarLeft}
+            fallback="STUDIO STATUS: ACCEPTING SELECT COMMISSIONS"
+          />
         </span>
-        <span className="hidden sm:inline text-zinc-500">DISCIPLINE: STRATEGY × IDENTITY × DIGITAL</span>
+        <InlineText
+          as="span"
+          sectionKey="themeOverrides.creative-agency"
+          fieldKey="statusBarRight"
+          value={headerData?.themeOverrides?.["creative-agency"]?.statusBarRight}
+          fallback="DISCIPLINE: STRATEGY × IDENTITY × DIGITAL"
+          className="hidden sm:inline text-zinc-500"
+        />
       </div>
 
       {/* Main Sticky Header */}
@@ -173,15 +187,45 @@ export default function CreativeAgencyTheme({
       {/* Agency Marquee / Credibility Strip */}
       <section className="w-full min-w-0 border-y border-zinc-800 bg-zinc-950 py-5 overflow-hidden">
         <div className="flex gap-8 whitespace-nowrap text-xs font-mono uppercase tracking-widest text-zinc-500 justify-around">
-          <span>// BRAND SYSTEMS</span>
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.creative-agency"
+            fieldKey="marqueeItem1"
+            value={headerData?.themeOverrides?.["creative-agency"]?.marqueeItem1}
+            fallback="// BRAND SYSTEMS"
+          />
           <span>•</span>
-          <span>DIGITAL COMMERCE</span>
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.creative-agency"
+            fieldKey="marqueeItem2"
+            value={headerData?.themeOverrides?.["creative-agency"]?.marqueeItem2}
+            fallback="DIGITAL COMMERCE"
+          />
           <span>•</span>
-          <span>3D & MOTION DIRECTION</span>
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.creative-agency"
+            fieldKey="marqueeItem3"
+            value={headerData?.themeOverrides?.["creative-agency"]?.marqueeItem3}
+            fallback="3D & MOTION DIRECTION"
+          />
           <span>•</span>
-          <span>EDITORIAL DESIGN</span>
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.creative-agency"
+            fieldKey="marqueeItem4"
+            value={headerData?.themeOverrides?.["creative-agency"]?.marqueeItem4}
+            fallback="EDITORIAL DESIGN"
+          />
           <span>•</span>
-          <span>PHYSICAL ARTIFACTS</span>
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.creative-agency"
+            fieldKey="marqueeItem5"
+            value={headerData?.themeOverrides?.["creative-agency"]?.marqueeItem5}
+            fallback="PHYSICAL ARTIFACTS"
+          />
         </div>
       </section>
 
@@ -204,12 +248,32 @@ export default function CreativeAgencyTheme({
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6 border-b border-zinc-800 pb-8">
               <div>
-                <span className="text-violet-400 font-mono text-xs uppercase tracking-widest block mb-2">// CAPABILITIES</span>
-                <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tighter">Strategic Creative Services</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.creative-agency"
+                  fieldKey="servicesEyebrow"
+                  value={headerData?.themeOverrides?.["creative-agency"]?.servicesEyebrow}
+                  fallback="// CAPABILITIES"
+                  className="text-violet-400 font-mono text-xs uppercase tracking-widest block mb-2"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.creative-agency"
+                  fieldKey="servicesTitle"
+                  value={headerData?.themeOverrides?.["creative-agency"]?.servicesTitle}
+                  fallback="Strategic Creative Services"
+                  className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tighter"
+                />
               </div>
-              <p className="text-zinc-400 text-xs sm:text-sm max-w-md font-light">
-                From genesis brand systems to full-stack e-commerce deployment, executed with uncompromising craft.
-              </p>
+              <InlineText
+                as="p"
+                sectionKey="themeOverrides.creative-agency"
+                fieldKey="servicesDescription"
+                value={headerData?.themeOverrides?.["creative-agency"]?.servicesDescription}
+                fallback="From genesis brand systems to full-stack e-commerce deployment, executed with uncompromising craft."
+                className="text-zinc-400 text-xs sm:text-sm max-w-md font-light"
+                multiline={true}
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -233,12 +297,32 @@ export default function CreativeAgencyTheme({
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6 border-b border-zinc-800 pb-8">
               <div>
-                <span className="text-violet-400 font-mono text-xs uppercase tracking-widest block mb-2">// ARTIFACTS & TOOLKITS</span>
-                <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tighter">Design Systems & Studio Assets</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.creative-agency"
+                  fieldKey="productsEyebrow"
+                  value={headerData?.themeOverrides?.["creative-agency"]?.productsEyebrow}
+                  fallback="// ARTIFACTS & TOOLKITS"
+                  className="text-violet-400 font-mono text-xs uppercase tracking-widest block mb-2"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.creative-agency"
+                  fieldKey="productsTitle"
+                  value={headerData?.themeOverrides?.["creative-agency"]?.productsTitle}
+                  fallback="Design Systems & Studio Assets"
+                  className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tighter"
+                />
               </div>
-              <p className="text-zinc-400 text-xs sm:text-sm max-w-md font-light">
-                Production-ready design tokens, asset bundles, and sprint packages engineered for high-growth brands.
-              </p>
+              <InlineText
+                as="p"
+                sectionKey="themeOverrides.creative-agency"
+                fieldKey="productsDescription"
+                value={headerData?.themeOverrides?.["creative-agency"]?.productsDescription}
+                fallback="Production-ready design tokens, asset bundles, and sprint packages engineered for high-growth brands."
+                className="text-zinc-400 text-xs sm:text-sm max-w-md font-light"
+                multiline={true}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -259,7 +343,14 @@ export default function CreativeAgencyTheme({
       {/* Instagram Transmission Section */}
       {instagramData.enabled !== false && instagramData.username && (
         <section id="instagram" className="scroll-mt-20 w-full min-w-0 border-t border-zinc-800 bg-zinc-950/90 px-4 sm:px-8 py-14 text-center">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-violet-400 mb-1">// TRANSMISSION</p>
+          <InlineText
+            as="p"
+            sectionKey="themeOverrides.creative-agency"
+            fieldKey="instagramEyebrow"
+            value={headerData?.themeOverrides?.["creative-agency"]?.instagramEyebrow}
+            fallback="// TRANSMISSION"
+            className="text-[10px] font-mono uppercase tracking-widest text-violet-400 mb-1"
+          />
           <p className="font-mono text-base sm:text-lg font-bold text-white mb-4">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
@@ -268,7 +359,14 @@ export default function CreativeAgencyTheme({
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-violet-500/40 text-violet-300 hover:bg-violet-600 hover:text-white font-mono uppercase text-xs tracking-widest transition"
             >
-              <Instagram size={14} /> Open Instagram Feed
+              <Instagram size={14} />
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.creative-agency"
+                fieldKey="instagramCtaText"
+                value={headerData?.themeOverrides?.["creative-agency"]?.instagramCtaText}
+                fallback="Open Instagram Feed"
+              />
             </a>
           )}
         </section>
@@ -280,8 +378,22 @@ export default function CreativeAgencyTheme({
           <div className="max-w-7xl mx-auto">
             <div className="mb-12 flex items-center justify-between border-b border-zinc-800 pb-6">
               <div>
-                <span className="text-violet-400 font-mono text-xs uppercase tracking-widest block mb-1">// EXHIBIT</span>
-                <h2 className="text-2xl sm:text-4xl font-black text-white uppercase tracking-tighter">Selected Visual Index</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.creative-agency"
+                  fieldKey="photosEyebrow"
+                  value={headerData?.themeOverrides?.["creative-agency"]?.photosEyebrow}
+                  fallback="// EXHIBIT"
+                  className="text-violet-400 font-mono text-xs uppercase tracking-widest block mb-1"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.creative-agency"
+                  fieldKey="photosTitle"
+                  value={headerData?.themeOverrides?.["creative-agency"]?.photosTitle}
+                  fallback="Selected Visual Index"
+                  className="text-2xl sm:text-4xl font-black text-white uppercase tracking-tighter"
+                />
               </div>
               <span className="font-mono text-xs text-zinc-500 hidden sm:inline">{activePhotos.length} WORKS ARCHIVED</span>
             </div>
@@ -307,8 +419,22 @@ export default function CreativeAgencyTheme({
           <div className="max-w-7xl mx-auto">
             <div className="mb-12 flex items-center justify-between border-b border-zinc-800 pb-6">
               <div>
-                <span className="text-violet-400 font-mono text-xs uppercase tracking-widest block mb-1">// MOTION</span>
-                <h2 className="text-2xl sm:text-4xl font-black text-white uppercase tracking-tighter">Selected Motion Reels</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.creative-agency"
+                  fieldKey="videosEyebrow"
+                  value={headerData?.themeOverrides?.["creative-agency"]?.videosEyebrow}
+                  fallback="// MOTION"
+                  className="text-violet-400 font-mono text-xs uppercase tracking-widest block mb-1"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.creative-agency"
+                  fieldKey="videosTitle"
+                  value={headerData?.themeOverrides?.["creative-agency"]?.videosTitle}
+                  fallback="Selected Motion Reels"
+                  className="text-2xl sm:text-4xl font-black text-white uppercase tracking-tighter"
+                />
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -349,14 +475,32 @@ export default function CreativeAgencyTheme({
           <div className="relative z-10 mx-auto max-w-3xl rounded-2xl border border-white/10 bg-zinc-900/60 p-8 sm:p-14 shadow-2xl backdrop-blur-xl relative overflow-hidden">
             <div>
               <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-400 inline-block mb-3 border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 rounded-full">
-                // CLIENT ENDORSEMENT
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="eyebrow"
+                  value={reviewsData?.eyebrow}
+                  fallback="// CLIENT ENDORSEMENT"
+                />
               </span>
             </div>
             <h2 className="font-black text-3xl sm:text-5xl md:text-6xl uppercase tracking-tighter text-white mb-4 leading-tight max-w-2xl mx-auto">
-              {reviewCta.heading || "COLLABORATE & RATE US"}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="heading"
+                value={reviewsData?.heading}
+                fallback={reviewCta.heading || "COLLABORATE & RATE US"}
+              />
             </h2>
             <p className="font-light text-xs sm:text-sm md:text-base leading-relaxed text-zinc-400 max-w-lg mx-auto mb-9">
-              {reviewCta.subheading || "We push boundary-breaking work for bold brands. Tell the creative world about our collaboration."}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="subheading"
+                value={reviewsData?.subheading}
+                fallback={reviewCta.subheading || "We push boundary-breaking work for bold brands. Tell the creative world about our collaboration."}
+              />
             </p>
             <div className="flex flex-col items-center justify-center">
               {reviewCta.hasValidLink ? (
@@ -368,7 +512,13 @@ export default function CreativeAgencyTheme({
                   aria-label={`${reviewCta.buttonText} for ${bizName}`}
                 >
                   <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
-                  <span>{reviewCta.buttonText}</span>
+                  <InlineText
+                    as="span"
+                    sectionKey="reviewsData"
+                    fieldKey="buttonText"
+                    value={reviewsData?.buttonText}
+                    fallback={reviewCta.buttonText}
+                  />
                   <ArrowUpRight size={14} className="shrink-0 opacity-80 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </a>
               ) : (
@@ -379,7 +529,13 @@ export default function CreativeAgencyTheme({
                     className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white font-bold text-xs sm:text-sm uppercase tracking-widest px-9 sm:px-12 py-4 opacity-50 cursor-not-allowed"
                   >
                     <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
-                    <span>{reviewCta.buttonText}</span>
+                    <InlineText
+                      as="span"
+                      sectionKey="reviewsData"
+                      fieldKey="buttonText"
+                      value={reviewsData?.buttonText}
+                      fallback={reviewCta.buttonText}
+                    />
                     <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
                   </button>
                   <ReviewCtaEditorNotice />
@@ -407,12 +563,24 @@ export default function CreativeAgencyTheme({
               )}
               <span className="font-black text-white text-base uppercase tracking-wider">{bizName}</span>
             </div>
-            {footerData?.description && (
-              <p className="text-[11px] font-mono text-zinc-400 max-w-sm">{footerData.description}</p>
-            )}
+            <InlineText
+              as="p"
+              sectionKey="footerData"
+              fieldKey="description"
+              value={footerData?.description}
+              fallback="Radical brand systems, bespoke digital flagships, and spatial motion design."
+              className="text-[11px] font-mono text-zinc-400 max-w-sm"
+            />
           </div>
           <p className="text-[10px] font-mono text-zinc-600">
-            © {new Date().getFullYear()} {bizName}. ALL RIGHTS RESERVED. FORGED WITH INTENT.
+            © {new Date().getFullYear()} {bizName}.{" "}
+            <InlineText
+              as="span"
+              sectionKey="themeOverrides.creative-agency"
+              fieldKey="footerTagline"
+              value={headerData?.themeOverrides?.["creative-agency"]?.footerTagline}
+              fallback="ALL RIGHTS RESERVED. FORGED WITH INTENT."
+            />
           </p>
           <div className="flex gap-8 text-[11px] font-mono uppercase tracking-wider">
             <a href="#services" className="hover:text-violet-400 transition">Services</a>

@@ -8,6 +8,7 @@ import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
 import useReviewCta from "./useReviewCta";
 import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import InlineText from "../components/InlineText";
 
 /**
  * Theme 13: Portfolio & Personal Brand
@@ -97,8 +98,21 @@ export default function PortfolioCreatorTheme({
     <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 font-sans selection:bg-black selection:text-white">
       {/* Top Gallery Bar */}
       <div className="bg-white text-zinc-500 text-[10px] font-mono py-2.5 px-4 sm:px-8 border-b border-zinc-200 flex justify-between items-center tracking-widest">
-        <span>ARCHIVE & MONOGRAPH EDITION // 2026</span>
-        <span className="hidden sm:inline">GLOBAL COMMISSIONS & LICENSING</span>
+        <InlineText
+          as="span"
+          sectionKey="themeOverrides.portfolio-creator"
+          fieldKey="topBarTitle"
+          value={headerData?.themeOverrides?.["portfolio-creator"]?.topBarTitle}
+          fallback="ARCHIVE & MONOGRAPH EDITION // 2026"
+        />
+        <InlineText
+          as="span"
+          sectionKey="themeOverrides.portfolio-creator"
+          fieldKey="topBarSubtitle"
+          value={headerData?.themeOverrides?.["portfolio-creator"]?.topBarSubtitle}
+          fallback="GLOBAL COMMISSIONS & LICENSING"
+          className="hidden sm:inline"
+        />
       </div>
 
       {/* Main Header */}
@@ -186,8 +200,22 @@ export default function PortfolioCreatorTheme({
           <div className="max-w-7xl mx-auto">
             <div className="mb-14 flex items-end justify-between border-b border-zinc-300 pb-6">
               <div>
-                <span className="text-zinc-400 font-mono text-[11px] uppercase tracking-widest block mb-2">CATALOGUE</span>
-                <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Exhibited Plates</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.portfolio-creator"
+                  fieldKey="photosEyebrow"
+                  value={headerData?.themeOverrides?.["portfolio-creator"]?.photosEyebrow}
+                  fallback="CATALOGUE"
+                  className="text-zinc-400 font-mono text-[11px] uppercase tracking-widest block mb-2"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.portfolio-creator"
+                  fieldKey="photosTitle"
+                  value={headerData?.themeOverrides?.["portfolio-creator"]?.photosTitle}
+                  fallback="Exhibited Plates"
+                  className="text-3xl sm:text-5xl font-serif font-light text-zinc-950"
+                />
               </div>
               <span className="font-mono text-xs text-zinc-400 hidden sm:inline">{activePhotos.length} ARCHIVAL WORKS</span>
             </div>
@@ -214,12 +242,32 @@ export default function PortfolioCreatorTheme({
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6 border-b border-zinc-300 pb-6">
               <div>
-                <span className="text-zinc-500 font-mono text-[11px] uppercase tracking-widest block mb-2">COMMISSIONS</span>
-                <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Bespoke Engagements</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.portfolio-creator"
+                  fieldKey="servicesEyebrow"
+                  value={headerData?.themeOverrides?.["portfolio-creator"]?.servicesEyebrow}
+                  fallback="COMMISSIONS"
+                  className="text-zinc-500 font-mono text-[11px] uppercase tracking-widest block mb-2"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.portfolio-creator"
+                  fieldKey="servicesTitle"
+                  value={headerData?.themeOverrides?.["portfolio-creator"]?.servicesTitle}
+                  fallback="Bespoke Engagements"
+                  className="text-3xl sm:text-5xl font-serif font-light text-zinc-950"
+                />
               </div>
-              <p className="text-zinc-600 text-xs sm:text-sm max-w-md font-normal">
-                Available for select editorial spreads, commercial campaigns, and private collectors globally.
-              </p>
+              <InlineText
+                as="p"
+                sectionKey="themeOverrides.portfolio-creator"
+                fieldKey="servicesDescription"
+                value={headerData?.themeOverrides?.["portfolio-creator"]?.servicesDescription}
+                fallback="Available for select editorial spreads, commercial campaigns, and private collectors globally."
+                className="text-zinc-600 text-xs sm:text-sm max-w-md font-normal"
+                multiline={true}
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -243,12 +291,32 @@ export default function PortfolioCreatorTheme({
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6 border-b border-zinc-300 pb-6">
               <div>
-                <span className="text-zinc-500 font-mono text-[11px] uppercase tracking-widest block mb-2">ACQUISITIONS</span>
-                <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Fine Art Prints & Editions</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.portfolio-creator"
+                  fieldKey="productsEyebrow"
+                  value={headerData?.themeOverrides?.["portfolio-creator"]?.productsEyebrow}
+                  fallback="ACQUISITIONS"
+                  className="text-zinc-500 font-mono text-[11px] uppercase tracking-widest block mb-2"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.portfolio-creator"
+                  fieldKey="productsTitle"
+                  value={headerData?.themeOverrides?.["portfolio-creator"]?.productsTitle}
+                  fallback="Fine Art Prints & Editions"
+                  className="text-3xl sm:text-5xl font-serif font-light text-zinc-950"
+                />
               </div>
-              <p className="text-zinc-600 text-xs sm:text-sm max-w-md font-normal">
-                Museum-grade Hahnemühle rag prints, individually numbered and signed in archival pigment ink.
-              </p>
+              <InlineText
+                as="p"
+                sectionKey="themeOverrides.portfolio-creator"
+                fieldKey="productsDescription"
+                value={headerData?.themeOverrides?.["portfolio-creator"]?.productsDescription}
+                fallback="Museum-grade Hahnemühle rag prints, individually numbered and signed in archival pigment ink."
+                className="text-zinc-600 text-xs sm:text-sm max-w-md font-normal"
+                multiline={true}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-12">
@@ -269,7 +337,14 @@ export default function PortfolioCreatorTheme({
       {/* Instagram Monograph Section */}
       {instagramData.enabled !== false && instagramData.username && (
         <section id="instagram" className="scroll-mt-20 w-full min-w-0 border-t border-zinc-200 bg-zinc-50 px-4 sm:px-8 py-16 text-center">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">MONOGRAPH DISPATCH</p>
+          <InlineText
+            as="p"
+            sectionKey="themeOverrides.portfolio-creator"
+            fieldKey="instagramEyebrow"
+            value={headerData?.themeOverrides?.["portfolio-creator"]?.instagramEyebrow}
+            fallback="MONOGRAPH DISPATCH"
+            className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1"
+          />
           <p className="font-serif text-base sm:text-xl text-zinc-950 mb-4">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
@@ -278,7 +353,14 @@ export default function PortfolioCreatorTheme({
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-6 py-2.5 border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-white font-mono uppercase text-xs tracking-widest transition"
             >
-              <Instagram size={14} /> Open Instagram Monograph
+              <Instagram size={14} />
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.portfolio-creator"
+                fieldKey="instagramCtaText"
+                value={headerData?.themeOverrides?.["portfolio-creator"]?.instagramCtaText}
+                fallback="Open Instagram Monograph"
+              />
             </a>
           )}
         </section>
@@ -290,8 +372,22 @@ export default function PortfolioCreatorTheme({
           <div className="max-w-7xl mx-auto">
             <div className="mb-14 flex items-end justify-between border-b border-zinc-300 pb-6">
               <div>
-                <span className="text-zinc-500 font-mono text-[11px] uppercase tracking-widest block mb-2">MOTION ARCHIVE</span>
-                <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Visual Documentaries</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.portfolio-creator"
+                  fieldKey="videosEyebrow"
+                  value={headerData?.themeOverrides?.["portfolio-creator"]?.videosEyebrow}
+                  fallback="MOTION ARCHIVE"
+                  className="text-zinc-500 font-mono text-[11px] uppercase tracking-widest block mb-2"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.portfolio-creator"
+                  fieldKey="videosTitle"
+                  value={headerData?.themeOverrides?.["portfolio-creator"]?.videosTitle}
+                  fallback="Visual Documentaries"
+                  className="text-3xl sm:text-5xl font-serif font-light text-zinc-950"
+                />
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -331,14 +427,32 @@ export default function PortfolioCreatorTheme({
             </div>
             <div>
               <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.32em] text-zinc-400 inline-block mb-3">
-                Art Collector & Client Notes
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="eyebrow"
+                  value={reviewsData?.eyebrow}
+                  fallback="Art Collector & Client Notes"
+                />
               </span>
             </div>
             <h2 className="font-light text-2xl sm:text-4xl md:text-5xl uppercase tracking-wide text-white max-w-2xl mx-auto mb-4 leading-tight">
-              {reviewCta.heading || "Rate Your Creative Experience"}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="heading"
+                value={reviewsData?.heading}
+                fallback={reviewCta.heading || "Rate Your Creative Experience"}
+              />
             </h2>
             <p className="font-light text-xs sm:text-sm leading-relaxed text-zinc-400 max-w-md mx-auto mb-9">
-              {reviewCta.subheading || "Every project and commission is personal. Thank you for rating our studio on Google."}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="subheading"
+                value={reviewsData?.subheading}
+                fallback={reviewCta.subheading || "Every project and commission is personal. Thank you for rating our studio on Google."}
+              />
             </p>
             <div className="flex flex-col items-center justify-center">
               {reviewCta.hasValidLink ? (
@@ -350,7 +464,13 @@ export default function PortfolioCreatorTheme({
                   aria-label={`${reviewCta.buttonText} for ${bizName}`}
                 >
                   <Star size={14} className="shrink-0 fill-zinc-950 text-zinc-950 group-hover:fill-white group-hover:text-white transition-colors duration-300" aria-hidden="true" />
-                  <span>{reviewCta.buttonText}</span>
+                  <InlineText
+                    as="span"
+                    sectionKey="reviewsData"
+                    fieldKey="buttonText"
+                    value={reviewsData?.buttonText}
+                    fallback={reviewCta.buttonText}
+                  />
                   <ArrowUpRight size={13} className="shrink-0 opacity-70 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </a>
               ) : (
@@ -361,7 +481,13 @@ export default function PortfolioCreatorTheme({
                     className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-none border border-white/50 bg-white/70 px-9 sm:px-12 py-4 text-[11px] sm:text-xs font-mono font-semibold uppercase tracking-[0.26em] text-zinc-950 opacity-60 cursor-not-allowed"
                   >
                     <Star size={14} className="shrink-0 fill-zinc-950 text-zinc-950" aria-hidden="true" />
-                    <span>{reviewCta.buttonText}</span>
+                    <InlineText
+                      as="span"
+                      sectionKey="reviewsData"
+                      fieldKey="buttonText"
+                      value={reviewsData?.buttonText}
+                      fallback={reviewCta.buttonText}
+                    />
                     <ArrowUpRight size={13} className="shrink-0 opacity-50" aria-hidden="true" />
                   </button>
                   <ReviewCtaEditorNotice />
@@ -389,12 +515,24 @@ export default function PortfolioCreatorTheme({
               )}
               <span className="font-serif uppercase tracking-widest text-zinc-100 font-normal">{bizName}</span>
             </div>
-            {footerData?.description && (
-              <p className="text-[11px] font-mono text-zinc-400 max-w-sm">{footerData.description}</p>
-            )}
+            <InlineText
+              as="p"
+              sectionKey="footerData"
+              fieldKey="description"
+              value={footerData?.description}
+              fallback="Visual monographs, archival fine art prints, and international gallery exhibitions."
+              className="text-[11px] font-mono text-zinc-400 max-w-sm"
+            />
           </div>
           <p className="text-[10px] font-mono text-zinc-500">
-            © {new Date().getFullYear()} {bizName}. ALL MONOGRAPHS PROTECTED UNDER INTERNATIONAL COPYRIGHT.
+            © {new Date().getFullYear()} {bizName}.{" "}
+            <InlineText
+              as="span"
+              sectionKey="themeOverrides.portfolio-creator"
+              fieldKey="footerTagline"
+              value={headerData?.themeOverrides?.["portfolio-creator"]?.footerTagline}
+              fallback="ALL MONOGRAPHS PROTECTED UNDER INTERNATIONAL COPYRIGHT."
+            />
           </p>
           <div className="flex gap-8 text-[11px] font-mono uppercase tracking-widest text-zinc-400">
             <a href="#photos" className="hover:text-white transition">Catalogue</a>

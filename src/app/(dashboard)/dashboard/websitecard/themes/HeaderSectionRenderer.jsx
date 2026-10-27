@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { Menu, X } from "lucide-react";
+import InlineText from "../components/InlineText";
+import { useInlineEdit } from "../components/InlineEditContext";
 
 /**
  * HeaderSectionRenderer
@@ -30,7 +32,11 @@ export default function HeaderSectionRenderer({
   themeStyle = {},
   themeConfig,
   showLogo = true,
+  isEditor: isEditorProp,
 }) {
+  const inlineEdit = useInlineEdit();
+  const isEditor =
+    isEditorProp !== undefined ? Boolean(isEditorProp) : Boolean(inlineEdit?.isEditor);
   const activeStyle = style || headerData?.style || "style1";
   const activeThemeStyle =
     themeStyle && Object.keys(themeStyle).length > 0
@@ -266,19 +272,70 @@ export default function HeaderSectionRenderer({
         />
       )}
       {shouldShowBizName && (
-        <span className={`min-w-0 ${bizNameClass}`}>{bizName}</span>
+        <span className={`min-w-0 ${bizNameClass}`}>
+          <InlineText
+            as="span"
+            sectionKey="headerData"
+            fieldKey="businessName"
+            value={headerData?.businessName}
+            fallback={bizName}
+            placeholder="Business Name..."
+            className="inline-block"
+          />
+        </span>
       )}
     </div>
   );
 
   const renderDesktopCta = () => {
-    if (!ctaText) return null;
+    if (!ctaText && !isEditor) return null;
     return (
-      <a href={ctaLink} className={finalCtaClass}>
-        {ctaText}
+      <a
+        href={isEditor ? undefined : ctaLink}
+        onClick={(e) => {
+          if (isEditor) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+        className={finalCtaClass}
+      >
+        <InlineText
+          as="span"
+          sectionKey="headerData"
+          fieldKey="ctaText"
+          value={headerData?.ctaText}
+          fallback="Contact Us"
+          placeholder="Contact Us"
+          className="inline-block"
+        />
       </a>
     );
   };
+
+  const renderNavItem = (item, linkClass = finalNavLinkClass) => (
+    <a
+      key={item.key || item.href}
+      href={isEditor ? undefined : item.href}
+      onClick={(e) => {
+        if (isEditor) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      className={linkClass}
+    >
+      <InlineText
+        as="span"
+        sectionKey="navLabels"
+        fieldKey={item.key}
+        value={headerData?.navLabels?.[item.key]}
+        fallback={item.label}
+        placeholder={item.label}
+        className="inline-block"
+      />
+    </a>
+  );
 
   return (
     <div className="w-full">
@@ -311,23 +368,13 @@ export default function HeaderSectionRenderer({
           return (
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-3 lg:gap-6 w-full">
               <div className="flex items-center justify-end gap-1.5 md:gap-2.5 lg:gap-4 xl:gap-6 min-w-0">
-                {showNav &&
-                  leftMenuItems.map((item) => (
-                    <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
-                      {item.label}
-                    </a>
-                  ))}
+                {showNav && leftMenuItems.map((item) => renderNavItem(item, finalNavLinkClass))}
               </div>
 
               {renderBrand("flex items-center justify-center gap-2 md:gap-2.5 lg:gap-3 px-2 md:px-3 lg:px-4 shrink-0")}
 
               <div className="flex items-center justify-start gap-1.5 md:gap-2.5 lg:gap-4 xl:gap-6 min-w-0">
-                {showNav &&
-                  rightMenuItems.map((item) => (
-                    <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
-                      {item.label}
-                    </a>
-                  ))}
+                {showNav && rightMenuItems.map((item) => renderNavItem(item, finalNavLinkClass))}
                 {renderDesktopCta()}
               </div>
             </div>
@@ -340,11 +387,7 @@ export default function HeaderSectionRenderer({
             {renderBrand("flex items-center justify-center gap-2 sm:gap-2.5 lg:gap-3 min-w-0")}
             {showNav && (
               <nav className="flex items-center justify-center flex-wrap gap-2 md:gap-3.5 lg:gap-6 pt-2 border-t border-slate-200/40 w-full">
-                {navList.map((item) => (
-                  <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
-                    {item.label}
-                  </a>
-                ))}
+                {navList.map((item) => renderNavItem(item, finalNavLinkClass))}
                 {renderDesktopCta()}
               </nav>
             )}
@@ -357,11 +400,7 @@ export default function HeaderSectionRenderer({
             {renderBrand("flex items-center gap-2 md:gap-2.5 lg:gap-3 min-w-0 shrink-0 max-w-[170px] md:max-w-[200px] lg:max-w-none")}
             {showNav && (
               <nav className="flex items-center gap-1.5 md:gap-2.5 lg:gap-4 xl:gap-6 min-w-0">
-                {navList.map((item) => (
-                  <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
-                    {item.label}
-                  </a>
-                ))}
+                {navList.map((item) => renderNavItem(item, finalNavLinkClass))}
               </nav>
             )}
             {renderDesktopCta()}
@@ -374,11 +413,7 @@ export default function HeaderSectionRenderer({
             {renderBrand("flex items-center gap-2 md:gap-2.5 lg:gap-3 min-w-0 shrink")}
             {showNav && (
               <nav className="flex items-center gap-2 md:gap-3 lg:gap-5 xl:gap-7 min-w-0">
-                {navList.map((item) => (
-                  <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
-                    {item.label}
-                  </a>
-                ))}
+                {navList.map((item) => renderNavItem(item, finalNavLinkClass))}
               </nav>
             )}
             {renderDesktopCta()}
@@ -391,11 +426,7 @@ export default function HeaderSectionRenderer({
             {renderBrand("flex items-center gap-2 md:gap-2.5 lg:gap-3 min-w-0 shrink-0 max-w-[170px] md:max-w-[200px] lg:max-w-none")}
             {showNav && (
               <nav className={`${finalPillNavClass} shrink-0`}>
-                {navList.map((item) => (
-                  <a key={item.key || item.href} href={item.href} className={finalPillLinkClass}>
-                    {item.label}
-                  </a>
-                ))}
+                {navList.map((item) => renderNavItem(item, finalPillLinkClass))}
               </nav>
             )}
             {renderDesktopCta()}
@@ -418,11 +449,7 @@ export default function HeaderSectionRenderer({
               <div className="flex items-center gap-2 md:gap-3 lg:gap-5 xl:gap-6 shrink-0">
                 {showNav && (
                   <nav className="flex items-center gap-1.5 md:gap-2.5 lg:gap-4 xl:gap-6">
-                    {navList.map((item) => (
-                      <a key={item.key || item.href} href={item.href} className={finalNavLinkClass}>
-                        {item.label}
-                      </a>
-                    ))}
+                    {navList.map((item) => renderNavItem(item, finalNavLinkClass))}
                   </nav>
                 )}
                 {renderDesktopCta()}

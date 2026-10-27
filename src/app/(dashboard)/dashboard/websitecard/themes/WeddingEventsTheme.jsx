@@ -8,6 +8,7 @@ import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
 import useReviewCta from "./useReviewCta";
 import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import InlineText from "../components/InlineText";
 
 /**
  * Theme 14: Wedding & Events
@@ -99,9 +100,22 @@ export default function WeddingEventsTheme({
       <div className="bg-[#FFF1F2] text-rose-900 text-[11px] py-2 px-4 sm:px-8 border-b border-rose-200 flex justify-between items-center tracking-wide font-serif italic">
         <span className="flex items-center gap-1.5">
           <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-400" />
-          Bespoke Celebrations, Destination Weddings & Romantic Experiences
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.wedding-events"
+            fieldKey="topBarTitle"
+            value={headerData?.themeOverrides?.["wedding-events"]?.topBarTitle}
+            fallback="Bespoke Celebrations, Destination Weddings & Romantic Experiences"
+          />
         </span>
-        <span className="hidden sm:inline text-rose-700 font-sans text-[10px] uppercase tracking-widest not-italic">Accepting 2026 & 2027 Inquiries</span>
+        <InlineText
+          as="span"
+          sectionKey="themeOverrides.wedding-events"
+          fieldKey="topBarSubtitle"
+          value={headerData?.themeOverrides?.["wedding-events"]?.topBarSubtitle}
+          fallback="Accepting 2026 & 2027 Inquiries"
+          className="hidden sm:inline text-rose-700 font-sans text-[10px] uppercase tracking-widest not-italic"
+        />
       </div>
 
       {/* Main Header */}
@@ -174,20 +188,76 @@ export default function WeddingEventsTheme({
       <section className="w-full min-w-0 bg-white border-y border-rose-100 py-8 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           <div>
-            <p className="text-2xl sm:text-3xl font-serif italic text-rose-700">350+</p>
-            <p className="text-stone-500 text-[11px] uppercase tracking-wider mt-1">Weddings Curated</p>
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.wedding-events"
+              fieldKey="stat1Number"
+              value={headerData?.themeOverrides?.["wedding-events"]?.stat1Number}
+              fallback="350+"
+              className="text-2xl sm:text-3xl font-serif italic text-rose-700"
+            />
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.wedding-events"
+              fieldKey="stat1Label"
+              value={headerData?.themeOverrides?.["wedding-events"]?.stat1Label}
+              fallback="Weddings Curated"
+              className="text-stone-500 text-[11px] uppercase tracking-wider mt-1"
+            />
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-serif italic text-rose-700">12+</p>
-            <p className="text-stone-500 text-[11px] uppercase tracking-wider mt-1">Global Destinations</p>
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.wedding-events"
+              fieldKey="stat2Number"
+              value={headerData?.themeOverrides?.["wedding-events"]?.stat2Number}
+              fallback="12+"
+              className="text-2xl sm:text-3xl font-serif italic text-rose-700"
+            />
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.wedding-events"
+              fieldKey="stat2Label"
+              value={headerData?.themeOverrides?.["wedding-events"]?.stat2Label}
+              fallback="Global Destinations"
+              className="text-stone-500 text-[11px] uppercase tracking-wider mt-1"
+            />
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-serif italic text-rose-700">100%</p>
-            <p className="text-stone-500 text-[11px] uppercase tracking-wider mt-1">Bespoke Design</p>
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.wedding-events"
+              fieldKey="stat3Number"
+              value={headerData?.themeOverrides?.["wedding-events"]?.stat3Number}
+              fallback="100%"
+              className="text-2xl sm:text-3xl font-serif italic text-rose-700"
+            />
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.wedding-events"
+              fieldKey="stat3Label"
+              value={headerData?.themeOverrides?.["wedding-events"]?.stat3Label}
+              fallback="Bespoke Design"
+              className="text-stone-500 text-[11px] uppercase tracking-wider mt-1"
+            />
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-serif italic text-rose-700">Top Rated</p>
-            <p className="text-stone-500 text-[11px] uppercase tracking-wider mt-1">Bridal Excellence</p>
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.wedding-events"
+              fieldKey="stat4Number"
+              value={headerData?.themeOverrides?.["wedding-events"]?.stat4Number}
+              fallback="Top Rated"
+              className="text-2xl sm:text-3xl font-serif italic text-rose-700"
+            />
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.wedding-events"
+              fieldKey="stat4Label"
+              value={headerData?.themeOverrides?.["wedding-events"]?.stat4Label}
+              fallback="Bridal Excellence"
+              className="text-stone-500 text-[11px] uppercase tracking-wider mt-1"
+            />
           </div>
         </div>
       </section>
@@ -210,11 +280,31 @@ export default function WeddingEventsTheme({
         <section id="services" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFFDFD] py-16 sm:py-24 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-14 max-w-2xl mx-auto">
-              <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Our Artistry</span>
-              <h2 className="text-2xl sm:text-4xl font-serif italic text-stone-900 tracking-tight">Curated Planning & Design Services</h2>
-              <p className="text-stone-500 text-xs sm:text-sm mt-3 font-light">
-                From full destination coordination to bespoke floral styling, we transform your dream into reality.
-              </p>
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="servicesEyebrow"
+                value={headerData?.themeOverrides?.["wedding-events"]?.servicesEyebrow}
+                fallback="Our Artistry"
+                className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2"
+              />
+              <InlineText
+                as="h2"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="servicesTitle"
+                value={headerData?.themeOverrides?.["wedding-events"]?.servicesTitle}
+                fallback="Curated Planning & Design Services"
+                className="text-2xl sm:text-4xl font-serif italic text-stone-900 tracking-tight"
+              />
+              <InlineText
+                as="p"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="servicesDescription"
+                value={headerData?.themeOverrides?.["wedding-events"]?.servicesDescription}
+                fallback="From full destination coordination to bespoke floral styling, we transform your dream into reality."
+                className="text-stone-500 text-xs sm:text-sm mt-3 font-light"
+                multiline={true}
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -237,11 +327,31 @@ export default function WeddingEventsTheme({
         <section id="products" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFF7F7] py-16 sm:py-24 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-14 max-w-2xl mx-auto">
-              <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Celebration Collections</span>
-              <h2 className="text-2xl sm:text-4xl font-serif italic text-stone-900 tracking-tight">Curated Packages & Bridal Touches</h2>
-              <p className="text-stone-500 text-xs sm:text-sm mt-3 font-light">
-                Carefully composed offerings tailored to your guest count, venue vision, and aesthetic desires.
-              </p>
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="productsEyebrow"
+                value={headerData?.themeOverrides?.["wedding-events"]?.productsEyebrow}
+                fallback="Celebration Collections"
+                className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2"
+              />
+              <InlineText
+                as="h2"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="productsTitle"
+                value={headerData?.themeOverrides?.["wedding-events"]?.productsTitle}
+                fallback="Curated Packages & Bridal Touches"
+                className="text-2xl sm:text-4xl font-serif italic text-stone-900 tracking-tight"
+              />
+              <InlineText
+                as="p"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="productsDescription"
+                value={headerData?.themeOverrides?.["wedding-events"]?.productsDescription}
+                fallback="Carefully composed offerings tailored to your guest count, venue vision, and aesthetic desires."
+                className="text-stone-500 text-xs sm:text-sm mt-3 font-light"
+                multiline={true}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -262,7 +372,14 @@ export default function WeddingEventsTheme({
       {/* Instagram Romance Journal Section */}
       {instagramData.enabled !== false && instagramData.username && (
         <section id="instagram" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFF5F5] px-4 sm:px-8 py-14 text-center">
-          <p className="font-serif italic text-xs uppercase tracking-widest text-rose-600 mb-1">Our Romance Journal</p>
+          <InlineText
+            as="p"
+            sectionKey="themeOverrides.wedding-events"
+            fieldKey="instagramEyebrow"
+            value={headerData?.themeOverrides?.["wedding-events"]?.instagramEyebrow}
+            fallback="Our Romance Journal"
+            className="font-serif italic text-xs uppercase tracking-widest text-rose-600 mb-1"
+          />
           <p className="font-serif italic text-base sm:text-xl text-stone-900 mb-4">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
@@ -271,7 +388,14 @@ export default function WeddingEventsTheme({
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-serif italic text-xs tracking-wider transition"
             >
-              <Instagram size={14} /> View Bridal Instagram Journal
+              <Instagram size={14} />
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="instagramCtaText"
+                value={headerData?.themeOverrides?.["wedding-events"]?.instagramCtaText}
+                fallback="View Bridal Instagram Journal"
+              />
             </a>
           )}
         </section>
@@ -282,8 +406,22 @@ export default function WeddingEventsTheme({
         <section id="photos" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFFDFD] py-16 sm:py-24 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Gallery of Moments</span>
-              <h2 className="text-2xl sm:text-3xl font-serif italic text-stone-900 tracking-tight">Real Celebrations & Vignettes</h2>
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="photosEyebrow"
+                value={headerData?.themeOverrides?.["wedding-events"]?.photosEyebrow}
+                fallback="Gallery of Moments"
+                className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2"
+              />
+              <InlineText
+                as="h2"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="photosTitle"
+                value={headerData?.themeOverrides?.["wedding-events"]?.photosTitle}
+                fallback="Real Celebrations & Vignettes"
+                className="text-2xl sm:text-3xl font-serif italic text-stone-900 tracking-tight"
+              />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
               {activePhotos.map((photo, i) => (
@@ -306,8 +444,22 @@ export default function WeddingEventsTheme({
         <section id="youtube" className="scroll-mt-20 w-full min-w-0 border-t border-rose-100 bg-[#FFF9F9] px-4 sm:px-8 py-16 sm:py-24">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2">Cinematic Love Stories</span>
-              <h2 className="text-2xl sm:text-3xl font-serif italic text-stone-900 tracking-tight">Wedding Films & Teasers</h2>
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="videosEyebrow"
+                value={headerData?.themeOverrides?.["wedding-events"]?.videosEyebrow}
+                fallback="Cinematic Love Stories"
+                className="text-rose-700 font-medium text-xs uppercase tracking-widest block mb-2"
+              />
+              <InlineText
+                as="h2"
+                sectionKey="themeOverrides.wedding-events"
+                fieldKey="videosTitle"
+                value={headerData?.themeOverrides?.["wedding-events"]?.videosTitle}
+                fallback="Wedding Films & Teasers"
+                className="text-2xl sm:text-3xl font-serif italic text-stone-900 tracking-tight"
+              />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {activeVideos.map((video, idx) => {
@@ -352,14 +504,32 @@ export default function WeddingEventsTheme({
             </div>
             <div>
               <span className="font-serif italic text-xs uppercase tracking-[0.26em] text-rose-700 inline-block mb-3">
-                Celebrations & Love Notes
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="eyebrow"
+                  value={reviewsData?.eyebrow}
+                  fallback="Celebrations & Love Notes"
+                />
               </span>
             </div>
             <h2 className="font-serif italic text-2xl sm:text-4xl lg:text-5xl font-light text-stone-900 tracking-tight max-w-2xl mx-auto mb-4 leading-tight">
-              {reviewCta.heading || "Rate Your Celebration with Us"}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="heading"
+                value={reviewsData?.heading}
+                fallback={reviewCta.heading || "Rate Your Celebration with Us"}
+              />
             </h2>
             <p className="font-serif italic text-xs sm:text-sm md:text-base font-light leading-relaxed text-stone-600 max-w-lg mx-auto mb-9">
-              {reviewCta.subheading || "Crafting unforgettable celebrations is our life's joy. We would be honored by your review on Google."}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="subheading"
+                value={reviewsData?.subheading}
+                fallback={reviewCta.subheading || "Crafting unforgettable celebrations is our life's joy. We would be honored by your review on Google."}
+              />
             </p>
             <div className="flex flex-col items-center justify-center">
               {reviewCta.hasValidLink ? (
@@ -371,7 +541,13 @@ export default function WeddingEventsTheme({
                   aria-label={`${reviewCta.buttonText} for ${bizName}`}
                 >
                   <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
-                  <span>{reviewCta.buttonText}</span>
+                  <InlineText
+                    as="span"
+                    sectionKey="reviewsData"
+                    fieldKey="buttonText"
+                    value={reviewsData?.buttonText}
+                    fallback={reviewCta.buttonText}
+                  />
                   <ArrowUpRight size={14} className="shrink-0 opacity-80 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </a>
               ) : (
@@ -382,7 +558,13 @@ export default function WeddingEventsTheme({
                     className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-rose-500 to-rose-600 text-white font-serif italic text-xs sm:text-sm tracking-wide px-9 sm:px-12 py-4 opacity-50 cursor-not-allowed"
                   >
                     <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
-                    <span>{reviewCta.buttonText}</span>
+                    <InlineText
+                      as="span"
+                      sectionKey="reviewsData"
+                      fieldKey="buttonText"
+                      value={reviewsData?.buttonText}
+                      fallback={reviewCta.buttonText}
+                    />
                     <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
                   </button>
                   <ReviewCtaEditorNotice />
@@ -410,12 +592,24 @@ export default function WeddingEventsTheme({
               )}
               <span className="font-serif italic text-stone-200 text-base">{bizName}</span>
             </div>
-            {footerData?.description && (
-              <p className="text-[11px] font-serif italic text-stone-400 max-w-sm">{footerData.description}</p>
-            )}
+            <InlineText
+              as="p"
+              sectionKey="footerData"
+              fieldKey="description"
+              value={footerData?.description}
+              fallback="Bespoke luxury wedding planning, destination celebrations, and floral artistry."
+              className="text-[11px] font-serif italic text-stone-400 max-w-sm"
+            />
           </div>
           <p className="text-[11px] text-stone-500 font-serif italic">
-            © {new Date().getFullYear()} {bizName}. Celebrating Love Across Continents.
+            © {new Date().getFullYear()} {bizName}.{" "}
+            <InlineText
+              as="span"
+              sectionKey="themeOverrides.wedding-events"
+              fieldKey="footerTagline"
+              value={headerData?.themeOverrides?.["wedding-events"]?.footerTagline}
+              fallback="Celebrating Love Across Continents."
+            />
           </p>
           <div className="flex gap-6 text-[11px]">
             <a href="#services" className="hover:text-stone-200 transition">Services</a>

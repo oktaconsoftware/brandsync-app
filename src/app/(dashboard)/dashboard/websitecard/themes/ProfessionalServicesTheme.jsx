@@ -8,6 +8,7 @@ import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
 import useReviewCta from "./useReviewCta";
 import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import InlineText from "../components/InlineText";
 
 /**
  * Theme 11: Professional Services
@@ -99,9 +100,22 @@ export default function ProfessionalServicesTheme({
       <div className="bg-slate-950 text-slate-300 text-[11px] py-2 px-4 sm:px-8 border-b border-slate-800 flex justify-between items-center tracking-wide">
         <span className="flex items-center gap-2">
           <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-          Fiduciary Governance & Strategic Advisory Practice
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.professional-services"
+            fieldKey="topBarTitle"
+            value={headerData?.themeOverrides?.["professional-services"]?.topBarTitle}
+            fallback="Fiduciary Governance & Strategic Advisory Practice"
+          />
         </span>
-        <span className="hidden sm:inline font-mono text-[10px] text-slate-400">Strict Client Confidentiality</span>
+        <InlineText
+          as="span"
+          sectionKey="themeOverrides.professional-services"
+          fieldKey="topBarSubtitle"
+          value={headerData?.themeOverrides?.["professional-services"]?.topBarSubtitle}
+          fallback="Strict Client Confidentiality"
+          className="hidden sm:inline font-mono text-[10px] text-slate-400"
+        />
       </div>
 
       {/* Main Header */}
@@ -174,20 +188,76 @@ export default function ProfessionalServicesTheme({
       <section className="w-full min-w-0 bg-white border-y border-slate-200 py-8 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           <div>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">$2.4B+</p>
-            <p className="text-slate-500 text-[11px] font-semibold uppercase tracking-wider mt-1">Transaction Value Advised</p>
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.professional-services"
+              fieldKey="stat1Number"
+              value={headerData?.themeOverrides?.["professional-services"]?.stat1Number}
+              fallback="$2.4B+"
+              className="text-2xl sm:text-3xl font-serif font-bold text-slate-900"
+            />
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.professional-services"
+              fieldKey="stat1Label"
+              value={headerData?.themeOverrides?.["professional-services"]?.stat1Label}
+              fallback="Transaction Value Advised"
+              className="text-slate-500 text-[11px] font-semibold uppercase tracking-wider mt-1"
+            />
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">99.4%</p>
-            <p className="text-slate-500 text-[11px] font-semibold uppercase tracking-wider mt-1">Retainer Renewal Rate</p>
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.professional-services"
+              fieldKey="stat2Number"
+              value={headerData?.themeOverrides?.["professional-services"]?.stat2Number}
+              fallback="99.4%"
+              className="text-2xl sm:text-3xl font-serif font-bold text-slate-900"
+            />
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.professional-services"
+              fieldKey="stat2Label"
+              value={headerData?.themeOverrides?.["professional-services"]?.stat2Label}
+              fallback="Retainer Renewal Rate"
+              className="text-slate-500 text-[11px] font-semibold uppercase tracking-wider mt-1"
+            />
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">28+ Yrs</p>
-            <p className="text-slate-500 text-[11px] font-semibold uppercase tracking-wider mt-1">Senior Advisory Leadership</p>
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.professional-services"
+              fieldKey="stat3Number"
+              value={headerData?.themeOverrides?.["professional-services"]?.stat3Number}
+              fallback="28+ Yrs"
+              className="text-2xl sm:text-3xl font-serif font-bold text-slate-900"
+            />
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.professional-services"
+              fieldKey="stat3Label"
+              value={headerData?.themeOverrides?.["professional-services"]?.stat3Label}
+              fallback="Senior Advisory Leadership"
+              className="text-slate-500 text-[11px] font-semibold uppercase tracking-wider mt-1"
+            />
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">Global</p>
-            <p className="text-slate-500 text-[11px] font-semibold uppercase tracking-wider mt-1">Cross-Border Reach</p>
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.professional-services"
+              fieldKey="stat4Number"
+              value={headerData?.themeOverrides?.["professional-services"]?.stat4Number}
+              fallback="Global"
+              className="text-2xl sm:text-3xl font-serif font-bold text-slate-900"
+            />
+            <InlineText
+              as="p"
+              sectionKey="themeOverrides.professional-services"
+              fieldKey="stat4Label"
+              value={headerData?.themeOverrides?.["professional-services"]?.stat4Label}
+              fallback="Cross-Border Reach"
+              className="text-slate-500 text-[11px] font-semibold uppercase tracking-wider mt-1"
+            />
           </div>
         </div>
       </section>
@@ -211,12 +281,32 @@ export default function ProfessionalServicesTheme({
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4 border-b border-slate-200 pb-6">
               <div>
-                <span className="text-blue-700 font-bold text-xs uppercase tracking-widest block mb-2">Practice Disciplines</span>
-                <h2 className="text-2xl sm:text-4xl font-serif font-bold text-slate-900 tracking-tight">Structured Advisory Engagements</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.professional-services"
+                  fieldKey="servicesEyebrow"
+                  value={headerData?.themeOverrides?.["professional-services"]?.servicesEyebrow}
+                  fallback="Practice Disciplines"
+                  className="text-blue-700 font-bold text-xs uppercase tracking-widest block mb-2"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.professional-services"
+                  fieldKey="servicesTitle"
+                  value={headerData?.themeOverrides?.["professional-services"]?.servicesTitle}
+                  fallback="Structured Advisory Engagements"
+                  className="text-2xl sm:text-4xl font-serif font-bold text-slate-900 tracking-tight"
+                />
               </div>
-              <p className="text-slate-500 text-xs sm:text-sm max-w-md">
-                Rigorous, partner-led counsel tailored to regulatory demands and strategic value creation.
-              </p>
+              <InlineText
+                as="p"
+                sectionKey="themeOverrides.professional-services"
+                fieldKey="servicesDescription"
+                value={headerData?.themeOverrides?.["professional-services"]?.servicesDescription}
+                fallback="Rigorous, partner-led counsel tailored to regulatory demands and strategic value creation."
+                className="text-slate-500 text-xs sm:text-sm max-w-md"
+                multiline={true}
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -240,12 +330,32 @@ export default function ProfessionalServicesTheme({
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4 border-b border-slate-800 pb-6">
               <div>
-                <span className="text-blue-400 font-bold text-xs uppercase tracking-widest block mb-2">Advisory Solutions</span>
-                <h2 className="text-2xl sm:text-4xl font-serif font-bold text-white tracking-tight">Fixed Retainers & Engagements</h2>
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.professional-services"
+                  fieldKey="productsEyebrow"
+                  value={headerData?.themeOverrides?.["professional-services"]?.productsEyebrow}
+                  fallback="Advisory Solutions"
+                  className="text-blue-400 font-bold text-xs uppercase tracking-widest block mb-2"
+                />
+                <InlineText
+                  as="h2"
+                  sectionKey="themeOverrides.professional-services"
+                  fieldKey="productsTitle"
+                  value={headerData?.themeOverrides?.["professional-services"]?.productsTitle}
+                  fallback="Fixed Retainers & Engagements"
+                  className="text-2xl sm:text-4xl font-serif font-bold text-white tracking-tight"
+                />
               </div>
-              <p className="text-slate-400 text-xs sm:text-sm max-w-md">
-                Transparent scope definitions, deliverables, and commercial frameworks.
-              </p>
+              <InlineText
+                as="p"
+                sectionKey="themeOverrides.professional-services"
+                fieldKey="productsDescription"
+                value={headerData?.themeOverrides?.["professional-services"]?.productsDescription}
+                fallback="Transparent scope definitions, deliverables, and commercial frameworks."
+                className="text-slate-400 text-xs sm:text-sm max-w-md"
+                multiline={true}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -266,7 +376,14 @@ export default function ProfessionalServicesTheme({
       {/* Instagram Section */}
       {instagramData.enabled !== false && instagramData.username && (
         <section id="instagram" className="scroll-mt-20 w-full min-w-0 border-t border-slate-200 bg-slate-100/70 px-4 sm:px-8 py-14 text-center">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-blue-700 mb-1">Corporate Insights</p>
+          <InlineText
+            as="p"
+            sectionKey="themeOverrides.professional-services"
+            fieldKey="instagramEyebrow"
+            value={headerData?.themeOverrides?.["professional-services"]?.instagramEyebrow}
+            fallback="Corporate Insights"
+            className="text-[10px] uppercase tracking-widest font-bold text-blue-700 mb-1"
+          />
           <p className="font-serif text-base sm:text-lg font-bold text-slate-900 mb-4">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
@@ -275,7 +392,14 @@ export default function ProfessionalServicesTheme({
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-slate-900 hover:bg-blue-700 text-white font-semibold text-xs tracking-wider transition"
             >
-              <Instagram size={14} /> View Corporate Journal
+              <Instagram size={14} />
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.professional-services"
+                fieldKey="instagramCtaText"
+                value={headerData?.themeOverrides?.["professional-services"]?.instagramCtaText}
+                fallback="View Corporate Journal"
+              />
             </a>
           )}
         </section>
@@ -286,8 +410,22 @@ export default function ProfessionalServicesTheme({
         <section id="photos" className="scroll-mt-20 w-full min-w-0 border-t border-slate-200 bg-white py-16 sm:py-24 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="mb-10 text-center">
-              <span className="text-blue-700 font-bold text-xs uppercase tracking-widest block mb-2">Practice Insights</span>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight">Executive Briefings & Summits</h2>
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.professional-services"
+                fieldKey="photosEyebrow"
+                value={headerData?.themeOverrides?.["professional-services"]?.photosEyebrow}
+                fallback="Practice Insights"
+                className="text-blue-700 font-bold text-xs uppercase tracking-widest block mb-2"
+              />
+              <InlineText
+                as="h2"
+                sectionKey="themeOverrides.professional-services"
+                fieldKey="photosTitle"
+                value={headerData?.themeOverrides?.["professional-services"]?.photosTitle}
+                fallback="Executive Briefings & Summits"
+                className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight"
+              />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
               {activePhotos.map((photo, i) => (
@@ -310,8 +448,22 @@ export default function ProfessionalServicesTheme({
         <section id="youtube" className="scroll-mt-20 w-full min-w-0 border-t border-slate-200 bg-slate-50 px-4 sm:px-8 py-16 sm:py-24">
           <div className="max-w-7xl mx-auto">
             <div className="mb-10 text-center">
-              <span className="text-blue-700 font-bold text-xs uppercase tracking-widest block mb-2">Executive Media</span>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight">Keynotes & Briefings</h2>
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.professional-services"
+                fieldKey="videosEyebrow"
+                value={headerData?.themeOverrides?.["professional-services"]?.videosEyebrow}
+                fallback="Executive Media"
+                className="text-blue-700 font-bold text-xs uppercase tracking-widest block mb-2"
+              />
+              <InlineText
+                as="h2"
+                sectionKey="themeOverrides.professional-services"
+                fieldKey="videosTitle"
+                value={headerData?.themeOverrides?.["professional-services"]?.videosTitle}
+                fallback="Keynotes & Briefings"
+                className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight"
+              />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {activeVideos.map((video, idx) => {
@@ -348,14 +500,32 @@ export default function ProfessionalServicesTheme({
             <div className="w-16 h-0.5 bg-slate-200 mx-auto mb-6" aria-hidden="true" />
             <div>
               <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 inline-block mb-3">
-                Client Advisory & Credibility
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="eyebrow"
+                  value={reviewsData?.eyebrow}
+                  fallback="Client Advisory & Credibility"
+                />
               </span>
             </div>
             <h2 className="font-bold text-2xl sm:text-4xl md:text-5xl tracking-tight text-slate-900 mb-4 leading-tight max-w-2xl mx-auto">
-              {reviewCta.heading || "Rate Our Advisory Services"}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="heading"
+                value={reviewsData?.heading}
+                fallback={reviewCta.heading || "Rate Our Advisory Services"}
+              />
             </h2>
             <p className="text-xs sm:text-sm md:text-base leading-relaxed text-slate-600 max-w-lg mx-auto mb-9 font-normal">
-              {reviewCta.subheading || "We value long-term partnerships built on integrity. Help other organizations discover our firm."}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="subheading"
+                value={reviewsData?.subheading}
+                fallback={reviewCta.subheading || "We value long-term partnerships built on integrity. Help other organizations discover our firm."}
+              />
             </p>
             <div className="flex flex-col items-center justify-center">
               {reviewCta.hasValidLink ? (
@@ -367,7 +537,13 @@ export default function ProfessionalServicesTheme({
                   aria-label={`${reviewCta.buttonText} for ${bizName}`}
                 >
                   <Star size={15} className="shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span>{reviewCta.buttonText}</span>
+                  <InlineText
+                    as="span"
+                    sectionKey="reviewsData"
+                    fieldKey="buttonText"
+                    value={reviewsData?.buttonText}
+                    fallback={reviewCta.buttonText}
+                  />
                   <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </a>
               ) : (
@@ -378,7 +554,13 @@ export default function ProfessionalServicesTheme({
                     className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-lg bg-[#1E3A5F] text-white text-xs font-bold uppercase tracking-wider px-8 sm:px-11 py-4 opacity-50 cursor-not-allowed"
                   >
                     <Star size={15} className="shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-                    <span>{reviewCta.buttonText}</span>
+                    <InlineText
+                      as="span"
+                      sectionKey="reviewsData"
+                      fieldKey="buttonText"
+                      value={reviewsData?.buttonText}
+                      fallback={reviewCta.buttonText}
+                    />
                     <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
                   </button>
                   <ReviewCtaEditorNotice />
@@ -406,12 +588,24 @@ export default function ProfessionalServicesTheme({
               )}
               <span className="font-serif font-bold text-slate-200 text-sm">{bizName}</span>
             </div>
-            {footerData?.description && (
-              <p className="text-[11px] text-slate-400 max-w-sm">{footerData.description}</p>
-            )}
+            <InlineText
+              as="p"
+              sectionKey="footerData"
+              fieldKey="description"
+              value={footerData?.description}
+              fallback="High-stakes strategic advisory, fiduciary governance, and corporate counsel."
+              className="text-[11px] text-slate-400 max-w-sm"
+            />
           </div>
           <p className="text-[11px] text-slate-500 font-mono">
-            © {new Date().getFullYear()} {bizName}. All rights reserved. Confidential & Privileged.
+            © {new Date().getFullYear()} {bizName}.{" "}
+            <InlineText
+              as="span"
+              sectionKey="themeOverrides.professional-services"
+              fieldKey="footerTagline"
+              value={headerData?.themeOverrides?.["professional-services"]?.footerTagline}
+              fallback="All rights reserved. Confidential & Privileged."
+            />
           </p>
           <div className="flex gap-6 text-[11px]">
             <a href="#services" className="hover:text-slate-200 transition">Practice Areas</a>

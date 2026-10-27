@@ -4,6 +4,7 @@
 import React, { memo, useMemo } from "react";
 
 import { THEME_RENDER_MAP } from "../themes/themeRegistry";
+import { InlineEditProvider } from "./InlineEditContext";
 
 import LuxuryHospitalityTheme from "../themes/LuxuryHospitalityTheme";
 import RestaurantCafeTheme from "../themes/RestaurantCafeTheme";
@@ -85,6 +86,7 @@ function WebsitePreview({
   footerData,
   business,
   isEditor = false,
+  onUpdateField,
 }) {
   const { themeId, Component } = useMemo(
     () => resolveThemeComponent(theme),
@@ -126,33 +128,35 @@ function WebsitePreview({
   );
 
   return (
-    <div
-      className="
-        website-preview-root
-        relative
-        mx-auto
-        w-full
-        min-w-0
-        max-w-full
-        bg-white
-        text-slate-900
-      "
-      data-theme={themeId}
-      aria-label="Website preview"
-    >
+    <InlineEditProvider isEditor={isEditor} onUpdateField={onUpdateField}>
       <div
         className="
-          website-preview-content
+          website-preview-root
+          relative
+          mx-auto
           w-full
           min-w-0
           max-w-full
           bg-white
-          [&_*]:box-border
+          text-slate-900
         "
+        data-theme={themeId}
+        aria-label="Website preview"
       >
-        <Component {...themeProps} />
+        <div
+          className="
+            website-preview-content
+            w-full
+            min-w-0
+            max-w-full
+            bg-white
+            [&_*]:box-border
+          "
+        >
+          <Component {...themeProps} />
+        </div>
       </div>
-    </div>
+    </InlineEditProvider>
   );
 }
 

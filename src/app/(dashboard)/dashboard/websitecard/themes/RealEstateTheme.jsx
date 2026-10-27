@@ -8,6 +8,8 @@ import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
 import useReviewCta from "./useReviewCta";
 import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import InlineText from "../components/InlineText";
+import ThemeSectionHeading from "./ThemeSectionHeading";
 
 /**
  * Theme 6: Real Estate & Estates
@@ -163,17 +165,18 @@ export default function RealEstateTheme({
       {activeProducts.length > 0 && (
         <section id="products" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#0B132B]">
           <div className="max-w-7xl mx-auto space-y-10">
-            <div className="text-center space-y-2">
-              <span className="text-[#C8963E] font-bold text-[10px] sm:text-xs uppercase tracking-[0.25em] bg-[#C8963E]/10 px-4 py-1.5 rounded-md border border-[#C8963E]/30 inline-block">
-                Exclusive Listings
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase">
-                Featured Properties & Penthouses
-              </h2>
-              <p className="text-slate-400 text-xs sm:text-sm font-light max-w-xl mx-auto">
-                Prime commercial hubs, luxury residential villas, and architectural developments.
-              </p>
-            </div>
+            <ThemeSectionHeading
+              themeKey="real-estate"
+              sectionPrefix="products"
+              headerData={headerData}
+              eyebrow="Exclusive Listings"
+              title="Featured Properties & Penthouses"
+              description="Prime commercial hubs, luxury residential villas, and architectural developments."
+              containerClass="text-center space-y-2"
+              eyebrowClass="text-[#C8963E] font-bold text-[10px] sm:text-xs uppercase tracking-[0.25em] bg-[#C8963E]/10 px-4 py-1.5 rounded-md border border-[#C8963E]/30 inline-block"
+              titleClass="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase"
+              descClass="text-slate-400 text-xs sm:text-sm font-light max-w-xl mx-auto"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {activeProducts.map((item) => (
                 <OfferingCardRenderer
@@ -192,17 +195,18 @@ export default function RealEstateTheme({
       {activeServices.length > 0 && (
         <section id="services" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#101935]">
           <div className="max-w-7xl mx-auto space-y-10">
-            <div className="text-center space-y-2">
-              <span className="text-[#C8963E] font-bold text-[10px] sm:text-xs uppercase tracking-[0.25em] bg-[#C8963E]/10 px-4 py-1.5 rounded-md border border-[#C8963E]/30 inline-block">
-                Advisory & Development
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase">
-                Real Estate Advisory Services
-              </h2>
-              <p className="text-slate-400 text-xs sm:text-sm font-light max-w-xl mx-auto">
-                Comprehensive asset management, architectural feasibility, and private brokerage.
-              </p>
-            </div>
+            <ThemeSectionHeading
+              themeKey="real-estate"
+              sectionPrefix="services"
+              headerData={headerData}
+              eyebrow="Advisory & Development"
+              title="Real Estate Advisory Services"
+              description="Comprehensive asset management, architectural feasibility, and private brokerage."
+              containerClass="text-center space-y-2"
+              eyebrowClass="text-[#C8963E] font-bold text-[10px] sm:text-xs uppercase tracking-[0.25em] bg-[#C8963E]/10 px-4 py-1.5 rounded-md border border-[#C8963E]/30 inline-block"
+              titleClass="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase"
+              descClass="text-slate-400 text-xs sm:text-sm font-light max-w-xl mx-auto"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {activeServices.map((item) => (
                 <OfferingCardRenderer
@@ -220,7 +224,15 @@ export default function RealEstateTheme({
       {/* 6. INSTAGRAM */}
       {instagramData.enabled !== false && instagramData.username && (
         <section id="instagram" className="scroll-mt-20 px-4 sm:px-8 py-14 border-t border-slate-800 text-center bg-[#0d152f]">
-          <p className="text-[10px] uppercase tracking-[0.25em] font-bold text-[#C8963E] mb-1">Architectural Highlights</p>
+          <p className="text-[10px] uppercase tracking-[0.25em] font-bold text-[#C8963E] mb-1">
+            <InlineText
+              as="span"
+              sectionKey="themeOverrides.real-estate"
+              fieldKey="instagramEyebrow"
+              value={headerData?.themeOverrides?.["real-estate"]?.instagramEyebrow}
+              fallback="Architectural Highlights"
+            />
+          </p>
           <p className="text-base sm:text-lg font-bold text-white mb-4">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
@@ -229,7 +241,14 @@ export default function RealEstateTheme({
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-[#C8963E] text-[#C8963E] hover:bg-[#C8963E] hover:text-slate-950 font-bold text-xs uppercase tracking-wider transition"
             >
-              <Instagram size={14} /> Open Instagram Portfolio
+              <Instagram size={14} />
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.real-estate"
+                fieldKey="instagramCtaText"
+                value={headerData?.themeOverrides?.["real-estate"]?.instagramCtaText}
+                fallback="Open Instagram Portfolio"
+              />
             </a>
           )}
         </section>
@@ -239,9 +258,13 @@ export default function RealEstateTheme({
       {activePhotos.length > 0 && (
         <section id="photos" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#0A0F24]">
           <div className="max-w-7xl mx-auto">
-            <h2 className="text-xs uppercase tracking-[0.25em] font-bold text-[#C8963E] text-center mb-10">
-              Property Photography
-            </h2>
+            <ThemeSectionHeading
+              themeKey="real-estate"
+              sectionPrefix="photos"
+              headerData={headerData}
+              title="Property Photography"
+              titleClass="text-xs uppercase tracking-[0.25em] font-bold text-[#C8963E] text-center mb-10"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
               {activePhotos.map((photo, i) => (
                 <div key={photo.id || photo.url || i} className="w-full flex items-center justify-center">
@@ -262,9 +285,13 @@ export default function RealEstateTheme({
       {activeVideos.length > 0 && (
         <section id="youtube" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#0d152f]">
           <div className="max-w-7xl mx-auto">
-            <h2 className="text-xs uppercase tracking-[0.25em] font-bold text-[#C8963E] text-center mb-10">
-              Architectural Walkthroughs
-            </h2>
+            <ThemeSectionHeading
+              themeKey="real-estate"
+              sectionPrefix="videos"
+              headerData={headerData}
+              title="Architectural Walkthroughs"
+              titleClass="text-xs uppercase tracking-[0.25em] font-bold text-[#C8963E] text-center mb-10"
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {activeVideos.map((video, idx) => {
                 const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
@@ -308,14 +335,33 @@ export default function RealEstateTheme({
 
             <div>
               <span className="inline-flex items-center gap-2 mb-4 px-3.5 py-1.5 rounded border border-[#C8963E]/30 bg-[#C8963E]/10 text-[#C8963E] text-xs font-semibold uppercase tracking-[0.22em]">
-                Client Reputation
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="eyebrow"
+                  value={reviewsData?.eyebrow}
+                  fallback="Client Reputation"
+                />
               </span>
             </div>
             <h2 className="font-bold text-2xl sm:text-4xl md:text-5xl uppercase tracking-tight text-white mb-4 leading-tight max-w-2xl mx-auto">
-              {reviewCta.heading || "Rate Our Property Advisory"}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="heading"
+                value={reviewsData?.heading}
+                fallback={reviewCta.heading || "Rate Our Property Advisory"}
+              />
             </h2>
             <p className="font-light text-xs sm:text-sm md:text-base leading-relaxed text-slate-300 max-w-lg mx-auto mb-9">
-              {reviewCta.subheading || "Trusted counsel in premier estates. Help home buyers and investors discover our advisory standards."}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="subheading"
+                value={reviewsData?.subheading}
+                fallback={reviewCta.subheading || "Trusted counsel in premier estates. Help home buyers and investors discover our advisory standards."}
+                multiline={true}
+              />
             </p>
             <div className="flex flex-col items-center justify-center">
               {reviewCta.hasValidLink ? (
@@ -327,7 +373,15 @@ export default function RealEstateTheme({
                   aria-label={`${reviewCta.buttonText} for ${bizName}`}
                 >
                   <Star size={15} className="shrink-0 fill-[#0c0d10] text-[#0c0d10]" aria-hidden="true" />
-                  <span>{reviewCta.buttonText}</span>
+                  <span>
+                    <InlineText
+                      as="span"
+                      sectionKey="reviewsData"
+                      fieldKey="buttonText"
+                      value={reviewsData?.buttonText}
+                      fallback={reviewCta.buttonText || "Rate Us on Google"}
+                    />
+                  </span>
                   <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </a>
               ) : (
@@ -338,7 +392,15 @@ export default function RealEstateTheme({
                     className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-lg bg-gradient-to-r from-[#D8A758] via-[#C8963E] to-[#A87928] px-8 sm:px-11 py-4 text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-950 opacity-50 cursor-not-allowed"
                   >
                     <Star size={15} className="shrink-0 fill-[#0c0d10] text-[#0c0d10]" aria-hidden="true" />
-                    <span>{reviewCta.buttonText}</span>
+                    <span>
+                      <InlineText
+                        as="span"
+                        sectionKey="reviewsData"
+                        fieldKey="buttonText"
+                        value={reviewsData?.buttonText}
+                        fallback={reviewCta.buttonText || "Rate Us on Google"}
+                      />
+                    </span>
                     <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
                   </button>
                   <ReviewCtaEditorNotice />
@@ -359,14 +421,30 @@ export default function RealEstateTheme({
       {/* 11. FOOTER */}
       <footer className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-20 bg-[#070b1a] border-t border-slate-800 text-slate-300 text-center space-y-4">
         <p className="font-bold text-base tracking-[0.2em] text-[#C8963E] uppercase">{bizName}</p>
-        {footerData.description && <p className="text-slate-400 text-xs max-w-md mx-auto font-light">{footerData.description}</p>}
+        <InlineText
+          as="p"
+          sectionKey="footerData"
+          fieldKey="description"
+          value={footerData.description}
+          fallback={footerData.description}
+          placeholder="Add firm description..."
+          multiline={true}
+          className="text-slate-400 text-xs max-w-md mx-auto font-light"
+        />
         <div className="text-xs text-slate-400 space-y-1 font-light pt-1">
           {footerData.phone && <p>📞 Brokerage Desk: {footerData.phone}</p>}
           {footerData.email && <p>✉️ {footerData.email}</p>}
           {footerData.address && <p>📍 Corporate Office: {footerData.address}</p>}
         </div>
         <p className="text-[10px] text-slate-600 pt-6 border-t border-slate-900 max-w-xl mx-auto">
-          © {new Date().getFullYear()} {bizName}. Licensed Real Estate & Architectural Holdings
+          © {new Date().getFullYear()} {bizName}.{" "}
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.real-estate"
+            fieldKey="footerTagline"
+            value={headerData?.themeOverrides?.["real-estate"]?.footerTagline}
+            fallback="Licensed Real Estate & Architectural Holdings."
+          />
         </p>
       </footer>
     </div>

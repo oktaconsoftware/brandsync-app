@@ -8,6 +8,8 @@ import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
 import useReviewCta from "./useReviewCta";
 import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import InlineText from "../components/InlineText";
+import ThemeSectionHeading from "./ThemeSectionHeading";
 
 /**
  * Theme 9: Education & Institutes
@@ -163,17 +165,18 @@ export default function EducationInstituteTheme({
       {activeProducts.length > 0 && (
         <section id="products" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-200 bg-[#F8FAFC]">
           <div className="max-w-7xl mx-auto space-y-10">
-            <div className="text-center space-y-2">
-              <span className="text-blue-900 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-blue-50 px-4 py-1.5 rounded-md border border-blue-200 inline-block">
-                Academic Programs
-              </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-slate-900 tracking-tight font-normal">
-                Courses & Certification Modules
-              </h2>
-              <p className="text-slate-600 text-xs sm:text-sm max-w-lg mx-auto font-normal">
-                Standardized curriculum designed by subject matter experts with certified diplomas.
-              </p>
-            </div>
+            <ThemeSectionHeading
+              themeKey="education-institute"
+              sectionPrefix="products"
+              headerData={headerData}
+              eyebrow="Academic Programs"
+              title="Courses & Certification Modules"
+              description="Standardized curriculum designed by subject matter experts with certified diplomas."
+              containerClass="text-center space-y-2"
+              eyebrowClass="text-blue-900 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-blue-50 px-4 py-1.5 rounded-md border border-blue-200 inline-block"
+              titleClass="font-serif text-2xl sm:text-4xl text-slate-900 tracking-tight font-normal"
+              descClass="text-slate-600 text-xs sm:text-sm max-w-lg mx-auto font-normal"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {activeProducts.map((item) => (
                 <OfferingCardRenderer
@@ -192,17 +195,18 @@ export default function EducationInstituteTheme({
       {activeServices.length > 0 && (
         <section id="services" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-200 bg-white">
           <div className="max-w-7xl mx-auto space-y-10">
-            <div className="text-center space-y-2">
-              <span className="text-blue-900 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-blue-50 px-4 py-1.5 rounded-md border border-blue-200 inline-block">
-                Faculty Support
-              </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-slate-900 tracking-tight font-normal">
-                Tutoring, Counseling & Career Mentorship
-              </h2>
-              <p className="text-slate-600 text-xs sm:text-sm max-w-lg mx-auto font-normal">
-                1-on-1 exam strategy, university admissions guidance, and scholarship reviews.
-              </p>
-            </div>
+            <ThemeSectionHeading
+              themeKey="education-institute"
+              sectionPrefix="services"
+              headerData={headerData}
+              eyebrow="Faculty Support"
+              title="Tutoring, Counseling & Career Mentorship"
+              description="1-on-1 exam strategy, university admissions guidance, and scholarship reviews."
+              containerClass="text-center space-y-2"
+              eyebrowClass="text-blue-900 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-blue-50 px-4 py-1.5 rounded-md border border-blue-200 inline-block"
+              titleClass="font-serif text-2xl sm:text-4xl text-slate-900 tracking-tight font-normal"
+              descClass="text-slate-600 text-xs sm:text-sm max-w-lg mx-auto font-normal"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {activeServices.map((item) => (
                 <OfferingCardRenderer
@@ -220,7 +224,14 @@ export default function EducationInstituteTheme({
       {/* 6. INSTAGRAM */}
       {instagramData.enabled !== false && instagramData.username && (
         <section id="instagram" className="scroll-mt-20 px-4 sm:px-6 py-14 border-t border-slate-200 text-center bg-blue-50/50">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-blue-900 mb-1">Campus Life & Updates</p>
+          <InlineText
+            as="p"
+            sectionKey="themeOverrides.education-institute"
+            fieldKey="instagramEyebrow"
+            value={headerData?.themeOverrides?.["education-institute"]?.instagramEyebrow}
+            fallback="Campus Life & Updates"
+            className="text-[10px] uppercase tracking-widest font-bold text-blue-900 mb-1"
+          />
           <p className="text-base sm:text-lg font-bold text-slate-900 mb-3">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
@@ -229,7 +240,14 @@ export default function EducationInstituteTheme({
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs shadow-xs transition"
             >
-              <Instagram size={14} /> View Campus Journal
+              <Instagram size={14} />
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.education-institute"
+                fieldKey="instagramCtaText"
+                value={headerData?.themeOverrides?.["education-institute"]?.instagramCtaText}
+                fallback="View Campus Journal"
+              />
             </a>
           )}
         </section>
@@ -239,9 +257,13 @@ export default function EducationInstituteTheme({
       {activePhotos.length > 0 && (
         <section id="photos" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 bg-white">
           <div className="max-w-7xl mx-auto">
-            <h2 className="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 text-center mb-8">
-              Classroom & Campus Facilities
-            </h2>
+            <ThemeSectionHeading
+              themeKey="education-institute"
+              sectionPrefix="photos"
+              headerData={headerData}
+              title="Classroom & Campus Facilities"
+              titleClass="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 text-center mb-8"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
               {activePhotos.map((photo, i) => (
                 <div key={photo.id || photo.url || i} className="w-full flex items-center justify-center">
@@ -262,9 +284,13 @@ export default function EducationInstituteTheme({
       {activeVideos.length > 0 && (
         <section id="youtube" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-slate-200 bg-slate-50/60">
           <div className="max-w-7xl mx-auto">
-            <h2 className="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 text-center mb-8">
-              Lectures, Webinars & Masterclasses
-            </h2>
+            <ThemeSectionHeading
+              themeKey="education-institute"
+              sectionPrefix="videos"
+              headerData={headerData}
+              title="Lectures, Webinars & Masterclasses"
+              titleClass="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 text-center mb-8"
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {activeVideos.map((video, idx) => {
                 const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
@@ -302,14 +328,32 @@ export default function EducationInstituteTheme({
             </div>
             <div>
               <span className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full border border-blue-900/15 bg-blue-900/5 text-blue-900 font-serif font-bold text-xs uppercase tracking-wider">
-                Academic Excellence
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="eyebrow"
+                  value={reviewsData?.eyebrow}
+                  fallback="Academic Excellence"
+                />
               </span>
             </div>
             <h2 className="font-serif font-bold text-2xl sm:text-4xl md:text-5xl tracking-tight text-slate-900 mb-4 leading-tight max-w-2xl mx-auto">
-              {reviewCta.heading || "Student & Parent Feedback"}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="heading"
+                value={reviewsData?.heading}
+                fallback={reviewCta.heading || "Student & Parent Feedback"}
+              />
             </h2>
             <p className="text-xs sm:text-sm md:text-base leading-relaxed text-slate-600 max-w-lg mx-auto mb-9">
-              {reviewCta.subheading || "Your educational journey matters. Share your learning and mentoring experience on Google."}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="subheading"
+                value={reviewsData?.subheading}
+                fallback={reviewCta.subheading || "Your educational journey matters. Share your learning and mentoring experience on Google."}
+              />
             </p>
             <div className="flex flex-col items-center justify-center">
               {reviewCta.hasValidLink ? (
@@ -321,7 +365,13 @@ export default function EducationInstituteTheme({
                   aria-label={`${reviewCta.buttonText} for ${bizName}`}
                 >
                   <Star size={15} className="shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span>{reviewCta.buttonText}</span>
+                  <InlineText
+                    as="span"
+                    sectionKey="reviewsData"
+                    fieldKey="buttonText"
+                    value={reviewsData?.buttonText}
+                    fallback={reviewCta.buttonText}
+                  />
                   <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </a>
               ) : (
@@ -332,7 +382,13 @@ export default function EducationInstituteTheme({
                     className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-lg border border-blue-950 bg-[#1E3A8A] text-white font-medium text-xs sm:text-sm tracking-wide px-8 sm:px-11 py-4 opacity-50 cursor-not-allowed"
                   >
                     <Star size={15} className="shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-                    <span>{reviewCta.buttonText}</span>
+                    <InlineText
+                      as="span"
+                      sectionKey="reviewsData"
+                      fieldKey="buttonText"
+                      value={reviewsData?.buttonText}
+                      fallback={reviewCta.buttonText}
+                    />
                     <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
                   </button>
                   <ReviewCtaEditorNotice />
@@ -353,14 +409,28 @@ export default function EducationInstituteTheme({
       {/* 11. FOOTER */}
       <footer className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-18 bg-[#0B1736] text-slate-200 text-center space-y-3">
         <p className="font-serif text-base font-bold tracking-wider text-white">{bizName}</p>
-        {footerData.description && <p className="text-slate-300 text-xs max-w-md mx-auto">{footerData.description}</p>}
+        <InlineText
+          as="p"
+          sectionKey="footerData"
+          fieldKey="description"
+          value={footerData.description}
+          fallback="Comprehensive academic courses and vocational training programs."
+          className="text-slate-300 text-xs max-w-md mx-auto"
+        />
         <div className="text-xs text-slate-300 space-y-1 pt-1 font-normal">
           {footerData.phone && <p>📞 Admissions Office: {footerData.phone}</p>}
           {footerData.email && <p>✉️ {footerData.email}</p>}
           {footerData.address && <p>📍 Campus Address: {footerData.address}</p>}
         </div>
         <p className="text-[10px] text-slate-400 pt-4 border-t border-slate-800 max-w-xl mx-auto">
-          © {new Date().getFullYear()} {bizName}. Educational Authority & Registered Learning Society.
+          © {new Date().getFullYear()} {bizName}.{" "}
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.education-institute"
+            fieldKey="footerTagline"
+            value={headerData?.themeOverrides?.["education-institute"]?.footerTagline}
+            fallback="Educational Authority & Registered Learning Society."
+          />
         </p>
       </footer>
     </div>

@@ -9,6 +9,8 @@ import ContactSectionRenderer from "./ContactSectionRenderer";
 import useReviewCta from "./useReviewCta";
 import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
 import GoogleGIcon from "./GoogleGIcon";
+import InlineText from "../components/InlineText";
+import ThemeSectionHeading from "./ThemeSectionHeading";
 
 /**
  * Theme 10: Medical & Healthcare
@@ -164,17 +166,18 @@ export default function MedicalHealthcareTheme({
       {activeProducts.length > 0 && (
         <section id="products" className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-20 border-t border-teal-100 bg-[#F0FDFA]">
           <div className="max-w-7xl mx-auto space-y-8">
-            <div className="text-center space-y-1.5">
-              <span className="text-teal-800 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-teal-50 px-3.5 py-1 rounded-full border border-teal-200 inline-block">
-                Care Packages
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                Health Checkups & Diagnostic Packages
-              </h2>
-              <p className="text-slate-500 text-xs sm:text-sm max-w-lg mx-auto font-normal">
-                Comprehensive health screenings, laboratory packages, and wellness diagnostics.
-              </p>
-            </div>
+            <ThemeSectionHeading
+              themeKey="medical-healthcare"
+              sectionPrefix="products"
+              headerData={headerData}
+              eyebrow="Care Packages"
+              title="Health Checkups & Diagnostic Packages"
+              description="Comprehensive health screenings, laboratory packages, and wellness diagnostics."
+              containerClass="text-center space-y-1.5"
+              eyebrowClass="text-teal-800 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-teal-50 px-3.5 py-1 rounded-full border border-teal-200 inline-block"
+              titleClass="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight"
+              descClass="text-slate-500 text-xs sm:text-sm max-w-lg mx-auto font-normal"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {activeProducts.map((item) => (
                 <OfferingCardRenderer
@@ -193,17 +196,18 @@ export default function MedicalHealthcareTheme({
       {activeServices.length > 0 && (
         <section id="services" className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-20 border-t border-teal-100 bg-white">
           <div className="max-w-7xl mx-auto space-y-8">
-            <div className="text-center space-y-1.5">
-              <span className="text-teal-800 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-teal-50 px-3.5 py-1 rounded-full border border-teal-200 inline-block">
-                Clinical Services
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                Doctor Consultations & Specialized Therapies
-              </h2>
-              <p className="text-slate-500 text-xs sm:text-sm max-w-lg mx-auto font-normal">
-                In-person clinic visits, specialized specialist referrals, and preventive care regimens.
-              </p>
-            </div>
+            <ThemeSectionHeading
+              themeKey="medical-healthcare"
+              sectionPrefix="services"
+              headerData={headerData}
+              eyebrow="Clinical Services"
+              title="Doctor Consultations & Specialized Therapies"
+              description="In-person clinic visits, specialized specialist referrals, and preventive care regimens."
+              containerClass="text-center space-y-1.5"
+              eyebrowClass="text-teal-800 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-teal-50 px-3.5 py-1 rounded-full border border-teal-200 inline-block"
+              titleClass="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight"
+              descClass="text-slate-500 text-xs sm:text-sm max-w-lg mx-auto font-normal"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {activeServices.map((item) => (
                 <OfferingCardRenderer
@@ -221,7 +225,14 @@ export default function MedicalHealthcareTheme({
       {/* 6. INSTAGRAM */}
       {instagramData.enabled !== false && instagramData.username && (
         <section id="instagram" className="scroll-mt-20 px-4 sm:px-6 py-12 border-t border-teal-100 text-center bg-teal-50/50">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-teal-700 mb-1">Health Tips & Updates</p>
+          <InlineText
+            as="p"
+            sectionKey="themeOverrides.medical-healthcare"
+            fieldKey="instagramEyebrow"
+            value={headerData?.themeOverrides?.["medical-healthcare"]?.instagramEyebrow}
+            fallback="Health Tips & Updates"
+            className="text-[10px] uppercase tracking-widest font-bold text-teal-700 mb-1"
+          />
           <p className="text-base sm:text-lg font-bold text-slate-900 mb-3">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
@@ -230,7 +241,14 @@ export default function MedicalHealthcareTheme({
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition"
             >
-              <Instagram size={14} /> View Health Tips on Instagram
+              <Instagram size={14} />
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.medical-healthcare"
+                fieldKey="instagramCtaText"
+                value={headerData?.themeOverrides?.["medical-healthcare"]?.instagramCtaText}
+                fallback="View Health Tips on Instagram"
+              />
             </a>
           )}
         </section>
@@ -240,9 +258,13 @@ export default function MedicalHealthcareTheme({
       {activePhotos.length > 0 && (
         <section id="photos" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-teal-100 bg-white">
           <div className="max-w-7xl mx-auto">
-            <h2 className="text-xs uppercase tracking-widest font-bold text-teal-700 text-center mb-8">
-              Clinic Sanitation & Equipment Gallery
-            </h2>
+            <ThemeSectionHeading
+              themeKey="medical-healthcare"
+              sectionPrefix="photos"
+              headerData={headerData}
+              title="Clinic Sanitation & Equipment Gallery"
+              titleClass="text-xs uppercase tracking-widest font-bold text-teal-700 text-center mb-8"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
               {activePhotos.map((photo, i) => (
                 <div key={photo.id || photo.url || i} className="w-full flex items-center justify-center">
@@ -263,9 +285,13 @@ export default function MedicalHealthcareTheme({
       {activeVideos.length > 0 && (
         <section id="youtube" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-14 sm:py-20 border-t border-teal-100 bg-teal-50/40">
           <div className="max-w-7xl mx-auto">
-            <h2 className="text-xs uppercase tracking-widest font-bold text-teal-700 text-center mb-8">
-              Doctor Insights & Health Awareness
-            </h2>
+            <ThemeSectionHeading
+              themeKey="medical-healthcare"
+              sectionPrefix="videos"
+              headerData={headerData}
+              title="Doctor Insights & Health Awareness"
+              titleClass="text-xs uppercase tracking-widest font-bold text-teal-700 text-center mb-8"
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {activeVideos.map((video, idx) => {
                 const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
@@ -303,14 +329,32 @@ export default function MedicalHealthcareTheme({
             </div>
             <div>
               <span className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full border border-teal-200 bg-teal-50 text-teal-800 text-xs font-semibold uppercase tracking-wider">
-                Patient Care & Trust
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="eyebrow"
+                  value={reviewsData?.eyebrow}
+                  fallback="Patient Care & Trust"
+                />
               </span>
             </div>
             <h2 className="font-bold text-2xl sm:text-4xl md:text-5xl tracking-tight text-slate-900 mb-4 leading-tight max-w-2xl mx-auto">
-              {reviewCta.heading || "How Was Your Consultation?"}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="heading"
+                value={reviewsData?.heading}
+                fallback={reviewCta.heading || "How Was Your Consultation?"}
+              />
             </h2>
             <p className="font-light text-xs sm:text-sm md:text-base leading-relaxed text-slate-600 max-w-lg mx-auto mb-9">
-              {reviewCta.subheading || "We are committed to compassionate, professional healthcare. Please share your feedback on Google."}
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="subheading"
+                value={reviewsData?.subheading}
+                fallback={reviewCta.subheading || "We are committed to compassionate, professional healthcare. Please share your feedback on Google."}
+              />
             </p>
             <div className="flex flex-col items-center justify-center">
               {reviewCta.hasValidLink ? (
@@ -322,7 +366,13 @@ export default function MedicalHealthcareTheme({
                   aria-label={`${reviewCta.buttonText} for ${bizName}`}
                 >
                   <GoogleGIcon className="w-4 h-4 shrink-0" variant="monochrome" />
-                  <span>{reviewCta.buttonText}</span>
+                  <InlineText
+                    as="span"
+                    sectionKey="reviewsData"
+                    fieldKey="buttonText"
+                    value={reviewsData?.buttonText}
+                    fallback={reviewCta.buttonText}
+                  />
                   <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </a>
               ) : (
@@ -333,7 +383,13 @@ export default function MedicalHealthcareTheme({
                     className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-teal-600 text-white font-semibold text-xs sm:text-sm px-8 sm:px-11 py-4 opacity-50 cursor-not-allowed"
                   >
                     <GoogleGIcon className="w-4 h-4 shrink-0" variant="monochrome" />
-                    <span>{reviewCta.buttonText}</span>
+                    <InlineText
+                      as="span"
+                      sectionKey="reviewsData"
+                      fieldKey="buttonText"
+                      value={reviewsData?.buttonText}
+                      fallback={reviewCta.buttonText}
+                    />
                     <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
                   </button>
                   <ReviewCtaEditorNotice />
@@ -354,14 +410,28 @@ export default function MedicalHealthcareTheme({
       {/* 11. FOOTER */}
       <footer className="scroll-mt-20 px-4 sm:px-8 py-14 sm:py-18 bg-[#042621] text-teal-100 text-center space-y-3">
         <p className="font-bold text-base text-white">{bizName}</p>
-        {footerData.description && <p className="text-teal-200/80 text-xs max-w-md mx-auto">{footerData.description}</p>}
+        <InlineText
+          as="p"
+          sectionKey="footerData"
+          fieldKey="description"
+          value={footerData.description}
+          fallback="Dedicated clinical healthcare and professional patient diagnostic consultations."
+          className="text-teal-200/80 text-xs max-w-md mx-auto"
+        />
         <div className="text-xs text-teal-200 space-y-1 pt-1 font-normal">
           {footerData.phone && <p>📞 24/7 Helpline: {footerData.phone}</p>}
           {footerData.email && <p>✉️ {footerData.email}</p>}
           {footerData.address && <p>📍 Clinic Address: {footerData.address}</p>}
         </div>
         <p className="text-[10px] text-teal-400 pt-4 border-t border-teal-800 max-w-xl mx-auto">
-          © {new Date().getFullYear()} {bizName}. Registered Medical Clinic.
+          © {new Date().getFullYear()} {bizName}.{" "}
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.medical-healthcare"
+            fieldKey="footerTagline"
+            value={headerData?.themeOverrides?.["medical-healthcare"]?.footerTagline}
+            fallback="Registered Medical Clinic."
+          />
         </p>
       </footer>
     </div>

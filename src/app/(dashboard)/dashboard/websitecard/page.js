@@ -10,7 +10,7 @@ import WebsitePreview from "./components/WebsitePreview";
 import DeleteWebsiteModal from "./components/DeleteWebsiteModal";
 import { deleteWebsiteImage, uploadWebsiteImage } from "./utils/imageCompressor";
 import { DEFAULT_MENU_ITEMS, getYouTubeVideoId } from "./themes/helpers";
-import { isValidTheme, getThemeById } from "./themes/themeRegistry";
+import { isValidTheme, getThemeById, THEME_RENDER_MAP } from "./themes/themeRegistry";
 
 export default function WebsiteCardDashboardPage() {
   const [loading, setLoading] = useState(true);
@@ -107,6 +107,8 @@ export default function WebsiteCardDashboardPage() {
   const [newVideoTitle, setNewVideoTitle] = useState("");
 
   const isSavingRef = useRef(false);
+  const pendingSaveRef = useRef(false);
+  const latestPayloadRef = useRef(null);
 
   // DYNAMIC PUBLIC WEBSITE URL RESOLUTION
   const publicSlug = business?.slug || business?.id || "";
@@ -385,49 +387,104 @@ export default function WebsiteCardDashboardPage() {
     setActiveSection("theme");
   }, [business]);
 
-  // DEBOUNCED AUTO-SAVE EFFECT (800ms DEBOUNCE WITH OVERLAP & DELETE PREVENTION)
+  // UNIVERSAL INLINE EDITING DISPATCHER
+  const handleInlineUpdate = useCallback((sectionKey, fieldKey, newValue) => {
+    if (sectionKey === "heroData" || sectionKey === "hero") {
+      setHeroData((prev) => ({ ...prev, [fieldKey]: newValue }));
+    } else if (sectionKey === "aboutData" || sectionKey === "about") {
+      setAboutData((prev) => ({ ...prev, [fieldKey]: newValue }));
+    } else if (sectionKey === "headerData" || sectionKey === "header") {
+      setHeaderData((prev) => ({ ...prev, [fieldKey]: newValue }));
+    } else if (sectionKey === "reviewsData" || sectionKey === "reviews") {
+      setReviewsData((prev) => ({ ...prev, [fieldKey]: newValue }));
+    } else if (sectionKey === "footerData" || sectionKey === "footer") {
+      setFooterData((prev) => ({ ...prev, [fieldKey]: newValue }));
+    } else if (sectionKey === "navLabels") {
+      setHeaderData((prev) => ({
+        ...prev,
+        navLabels: {
+          ...(prev?.navLabels || {}),
+          [fieldKey]: newValue,
+        },
+      }));
+    } else if (sectionKey === "themeOverrides" || sectionKey.startsWith("themeOverrides")) {
+      const explicitTheme = sectionKey.includes(".") ? sectionKey.split(".")[1] : null;
+      const rawTheme = explicitTheme || theme || "hospitality-luxury";
+      const normalizedTheme =
+        THEME_RENDER_MAP?.[String(rawTheme).trim().toLowerCase()] ||
+        String(rawTheme).trim().toLowerCase() ||
+        "hospitality-luxury";
+
+      setHeaderData((prev) => ({
+        ...prev,
+        themeOverrides: {
+          ...(prev?.themeOverrides || {}),
+          [normalizedTheme]: {
+            ...(prev?.themeOverrides?.[normalizedTheme] || {}),
+            [fieldKey]: newValue,
+          },
+        },
+      }));
+    }
+  }, [theme]);
+
+  // DEBOUNCED AUTO-SAVE EFFECT (800ms DEBOUNCE WITH QUEUED RETRY & DELETE PREVENTION)
   useEffect(() => {
     if (!isInitialLoaded || isDeletingRef.current || isSetupMode || activeSection === "theme" || !hasCompletedThemeSetup) return;
 
     setAutoSaveStatus("saving");
 
+    const payload = {
+      theme,
+      showLogo,
+      headerData,
+      heroData,
+      aboutData,
+      instagramData,
+      photosData,
+      videosData,
+      reviewsData,
+      footerData,
+      status,
+    };
+    latestPayloadRef.current = payload;
+
     const timer = setTimeout(async () => {
-      if (isSavingRef.current || isDeletingRef.current) return;
+      if (isDeletingRef.current) return;
+      if (isSavingRef.current) {
+        pendingSaveRef.current = true;
+        return;
+      }
       isSavingRef.current = true;
 
-      try {
-        const payload = {
-          theme,
-          showLogo,
-          headerData,
-          heroData,
-          aboutData,
-          instagramData,
-          photosData,
-          videosData,
-          reviewsData,
-          footerData,
-          status,
-        };
+      const executeSave = async (savePayload) => {
+        try {
+          const res = await fetch("/api/websitecard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(savePayload),
+          });
 
-        const res = await fetch("/api/websitecard", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || "Auto-save failed");
+          }
 
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.error || "Auto-save failed");
+          setAutoSaveStatus("saved");
+        } catch (err) {
+          console.error("[AUTO SAVE ERROR]", err);
+          setAutoSaveStatus("error");
+        } finally {
+          isSavingRef.current = false;
+          if (pendingSaveRef.current && !isDeletingRef.current && latestPayloadRef.current) {
+            pendingSaveRef.current = false;
+            isSavingRef.current = true;
+            executeSave(latestPayloadRef.current);
+          }
         }
+      };
 
-        setAutoSaveStatus("saved");
-      } catch (err) {
-        console.error("[AUTO SAVE ERROR]", err);
-        setAutoSaveStatus("error");
-      } finally {
-        isSavingRef.current = false;
-      }
+      await executeSave(latestPayloadRef.current || payload);
     }, 800);
 
     return () => clearTimeout(timer);
@@ -535,6 +592,9 @@ export default function WebsiteCardDashboardPage() {
 
   // MANUAL SAVE DRAFT BUTTON HANDLER
   const handleSave = async (explicitStatus = status) => {
+    if (typeof document !== "undefined" && document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
     const isThemeSelectionActive = isSetupMode || activeSection === "theme";
     if (isDeletingRef.current || isThemeSelectionActive || !hasCompletedThemeSetup) {
       if (isThemeSelectionActive || !hasCompletedThemeSetup) {
@@ -581,6 +641,9 @@ export default function WebsiteCardDashboardPage() {
 
   // PUBLISH HANDLER (SAVING LATEST PENDING CHANGES FIRST)
   const handlePublish = async () => {
+    if (typeof document !== "undefined" && document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
     if (isDeletingRef.current || isSetupMode || !hasCompletedThemeSetup) {
       if (isSetupMode || !hasCompletedThemeSetup) {
         toast.error("Please complete theme selection before publishing.");
@@ -906,6 +969,7 @@ export default function WebsiteCardDashboardPage() {
                 footerData={footerData}
                 business={business}
                 isEditor={true}
+                onUpdateField={handleInlineUpdate}
               />
             </div>
           </div>
