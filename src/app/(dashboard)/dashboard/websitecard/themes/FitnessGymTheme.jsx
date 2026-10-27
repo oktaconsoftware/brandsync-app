@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { Dumbbell, Instagram, Menu, Phone, ShoppingBag, Star, X, Zap, Trophy, Timer } from "lucide-react";
+import { Dumbbell, Instagram, Menu, Phone, ShoppingBag, Star, X, Zap, Trophy, Timer, ArrowUpRight } from "lucide-react";
 import { formatPrice, getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
 import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import InlineText from "../components/InlineText";
+import ThemeSectionHeading from "./ThemeSectionHeading";
 
 /**
  * Theme 8: Fitness & Athletic Club
@@ -25,6 +29,7 @@ export default function FitnessGymTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -32,15 +37,16 @@ export default function FitnessGymTheme({
   const logo = headerData.logo || headerData.logoUrl || business?.logoUrl;
   const heroImg = heroData.image || heroData.imageUrl || business?.logoUrl;
   const aboutImg = aboutData.imageUrl || aboutData.image || business?.logoUrl;
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   const headerTheme = {
     logoClass: "w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl shrink-0 border border-slate-800",
-    bizNameClass: "font-black text-sm sm:text-base tracking-wider text-white uppercase truncate",
-    navLinkClass: "hover:text-rose-500 transition-colors text-xs uppercase font-black tracking-wider text-slate-300",
-    ctaClass: "hidden sm:inline-block px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-wider rounded-xl transition shrink-0 ml-3 shadow-md",
+    bizNameClass: "min-w-0 font-black text-sm sm:text-base tracking-wider text-white uppercase truncate",
+    navLinkClass: "whitespace-nowrap hover:text-rose-500 transition-colors text-xs uppercase font-black tracking-wider text-slate-300",
+    ctaClass: "hidden md:inline-flex min-h-10 items-center justify-center px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-wider rounded-xl transition shrink-0 shadow-md whitespace-nowrap",
     mobileButtonClass: "md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition focus:outline-none",
     pillNavClass: "hidden md:flex items-center gap-2 bg-[#11131A] border border-slate-800 px-3.5 py-1.5 rounded-xl shadow-md",
-    pillLinkClass: "px-3 py-1 text-xs uppercase tracking-wider font-black text-slate-300 hover:text-rose-400 transition",
+    pillLinkClass: "whitespace-nowrap px-3 py-1 text-xs uppercase tracking-wider font-black text-slate-300 hover:text-rose-400 transition",
   };
 
   const heroTheme = {
@@ -74,7 +80,8 @@ export default function FitnessGymTheme({
   const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
   const activePhotos = (photosData || [])
     .map((p) => (typeof p === "string" ? { url: p } : p?.url ? p : p?.image ? { ...p, url: p.image } : null))
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 6);
   const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
 
   const navItems = getNavigationItems({
@@ -91,7 +98,7 @@ export default function FitnessGymTheme({
     <div className="bg-[#090A0F] text-slate-100 font-sans text-xs min-h-screen w-full overflow-x-hidden border border-slate-800 sm:rounded-2xl shadow-2xl relative">
       {/* 1. HEADER */}
       <header className="border-b border-slate-800 bg-[#090A0F]/95 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 sm:py-4">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-4">
           <HeaderSectionRenderer
             style={headerData.style}
             headerData={headerData}
@@ -158,17 +165,18 @@ export default function FitnessGymTheme({
       {activeProducts.length > 0 && (
         <section id="products" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#090A0F]">
           <div className="max-w-7xl mx-auto space-y-10">
-            <div className="text-center space-y-2">
-              <span className="text-rose-500 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-rose-600/10 px-4 py-1.5 rounded-full border border-rose-500/30 inline-block">
-                Memberships & Gear
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase">
-                Club Memberships & Performance Gear
-              </h2>
-              <p className="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto">
-                All-access facilities, olympic weightlifting platforms, cardio zones, and recovery suites.
-              </p>
-            </div>
+            <ThemeSectionHeading
+              themeKey="fitness-gym"
+              sectionPrefix="products"
+              headerData={headerData}
+              eyebrow="Memberships & Gear"
+              title="Club Memberships & Performance Gear"
+              description="All-access facilities, olympic weightlifting platforms, cardio zones, and recovery suites."
+              containerClass="text-center space-y-2"
+              eyebrowClass="text-rose-500 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-rose-600/10 px-4 py-1.5 rounded-full border border-rose-500/30 inline-block"
+              titleClass="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase"
+              descClass="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {activeProducts.map((item) => (
                 <OfferingCardRenderer
@@ -187,17 +195,18 @@ export default function FitnessGymTheme({
       {activeServices.length > 0 && (
         <section id="services" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#11131A]">
           <div className="max-w-7xl mx-auto space-y-10">
-            <div className="text-center space-y-2">
-              <span className="text-rose-500 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-rose-600/10 px-4 py-1.5 rounded-full border border-rose-500/30 inline-block">
-                Coaching & Classes
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase">
-                Personal Training & Group HIIT
-              </h2>
-              <p className="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto">
-                Custom periodized programming, body composition tracking, and nutrition coaching.
-              </p>
-            </div>
+            <ThemeSectionHeading
+              themeKey="fitness-gym"
+              sectionPrefix="services"
+              headerData={headerData}
+              eyebrow="Coaching & Classes"
+              title="Personal Training & Group HIIT"
+              description="Custom periodized programming, body composition tracking, and nutrition coaching."
+              containerClass="text-center space-y-2"
+              eyebrowClass="text-rose-500 font-bold text-[10px] sm:text-xs uppercase tracking-widest bg-rose-600/10 px-4 py-1.5 rounded-full border border-rose-500/30 inline-block"
+              titleClass="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase"
+              descClass="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {activeServices.map((item) => (
                 <OfferingCardRenderer
@@ -215,7 +224,14 @@ export default function FitnessGymTheme({
       {/* 6. INSTAGRAM */}
       {instagramData.enabled !== false && instagramData.username && (
         <section id="instagram" className="scroll-mt-20 px-4 sm:px-8 py-14 border-t border-slate-800 text-center bg-[#151924]">
-          <p className="text-[10px] uppercase tracking-widest font-black text-rose-500 mb-1">#TeamIronPeak</p>
+          <InlineText
+            as="p"
+            sectionKey="themeOverrides.fitness-gym"
+            fieldKey="instagramEyebrow"
+            value={headerData?.themeOverrides?.["fitness-gym"]?.instagramEyebrow}
+            fallback="#TeamIronPeak"
+            className="text-[10px] uppercase tracking-widest font-black text-rose-500 mb-1"
+          />
           <p className="text-base sm:text-lg font-bold text-white mb-4">@{instagramData.username}</p>
           {instagramData.profileUrl && (
             <a
@@ -224,7 +240,14 @@ export default function FitnessGymTheme({
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase tracking-wider transition"
             >
-              <Instagram size={14} /> Open Instagram Feed
+              <Instagram size={14} />
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.fitness-gym"
+                fieldKey="instagramCtaText"
+                value={headerData?.themeOverrides?.["fitness-gym"]?.instagramCtaText}
+                fallback="Open Instagram Feed"
+              />
             </a>
           )}
         </section>
@@ -232,62 +255,144 @@ export default function FitnessGymTheme({
 
       {/* 7. PHOTO GALLERY */}
       {activePhotos.length > 0 && (
-        <section id="photos" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 max-w-7xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-black text-rose-500 text-center mb-10">
-            Facility & Athletic Training Gallery
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {activePhotos.map((photo, i) => (
-              <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-slate-800 shadow-md">
-                <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-500" />
-              </div>
-            ))}
+        <section id="photos" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#0C0F17]">
+          <div className="max-w-7xl mx-auto">
+            <ThemeSectionHeading
+              themeKey="fitness-gym"
+              sectionPrefix="photos"
+              headerData={headerData}
+              title="Facility & Athletic Training Gallery"
+              titleClass="text-xs uppercase tracking-widest font-black text-rose-500 text-center mb-10"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
+              {activePhotos.map((photo, i) => (
+                <div key={photo.id || photo.url || i} className="w-full flex items-center justify-center">
+                  <img
+                    src={photo.url}
+                    alt={photo.alt || `Facility photo ${i + 1}`}
+                    className="w-full h-auto max-h-[320px] sm:max-h-[380px] object-contain"
+                    loading="lazy"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* 8. YOUTUBE */}
       {activeVideos.length > 0 && (
-        <section id="youtube" className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 max-w-7xl mx-auto">
-          <h2 className="text-xs uppercase tracking-widest font-black text-rose-500 text-center mb-10">
-            Workouts, Form Guides & Masterclasses
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {activeVideos.map((video, idx) => {
-              const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
-              return (
-                <div key={video.id || idx} className="space-y-2">
-                  {vidId ? (
-                    <div className="aspect-video rounded-2xl overflow-hidden border border-slate-800 bg-black shadow-xl w-full">
-                      <iframe
-                        src={`https://www.youtube.com/embed/${vidId}`}
-                        title={video.title || "Workout video"}
-                        className="w-full h-full border-0"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : null}
-                  {video.title && <p className="text-xs font-bold text-slate-300">{video.title}</p>}
-                </div>
-              );
-            })}
+        <section id="youtube" className="scroll-mt-20 w-full min-w-0 px-4 sm:px-8 py-16 sm:py-24 border-t border-slate-800 bg-[#151924]">
+          <div className="max-w-7xl mx-auto">
+            <ThemeSectionHeading
+              themeKey="fitness-gym"
+              sectionPrefix="videos"
+              headerData={headerData}
+              title="Workouts, Form Guides & Masterclasses"
+              titleClass="text-xs uppercase tracking-widest font-black text-rose-500 text-center mb-10"
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {activeVideos.map((video, idx) => {
+                const vidId = video.videoId || getYouTubeVideoId(video.youtubeUrl || video.url);
+                return (
+                  <div key={video.id || idx} className="space-y-2">
+                    {vidId ? (
+                      <div className="aspect-video rounded-2xl overflow-hidden border border-slate-800 bg-black shadow-xl w-full">
+                        <iframe
+                          src={`https://www.youtube.com/embed/${vidId}`}
+                          title={video.title || "Workout video"}
+                          className="w-full h-full border-0"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : null}
+                    {video.title && <p className="text-xs font-bold text-slate-300">{video.title}</p>}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
 
-      {/* 9. REVIEWS */}
-      {reviewsData.enabled !== false && (reviewsData.googleReviewUrl || reviewsData.googleMapsUrl) && (
-        <section id="reviews" className="scroll-mt-20 px-4 sm:px-6 py-12 border-t border-slate-800 text-center bg-[#11131A]">
-          <h2 className="text-xs uppercase tracking-widest font-black text-rose-500 mb-2">Member Transformations</h2>
-          <p className="text-slate-400 text-xs mb-4">Real results, PRs shattered, and lives changed</p>
-          <a
-            href={reviewsData.googleReviewUrl || reviewsData.googleMapsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-rose-500 text-rose-400 hover:bg-rose-600 hover:text-white font-black text-xs uppercase tracking-wider transition"
-          >
-            <Star size={14} className="text-rose-400 fill-rose-400" /> Read Google Reviews
-          </a>
+      {/* 9. Fitness Gym Review CTA Section */}
+      {reviewCta.shouldRender && (
+        <section
+          id="reviews"
+          className="scroll-mt-24 w-full min-w-0 border-t border-slate-800 bg-[#08090C] px-4 py-20 sm:py-28 text-center text-white relative overflow-hidden"
+          aria-label="Athlete Reviews Call to Action"
+        >
+          <div className="relative z-10 mx-auto max-w-3xl rounded-2xl border-l-4 border-l-rose-600 border border-slate-800/90 bg-gradient-to-b from-[#151722] to-[#0D0E15] p-8 sm:p-14 shadow-2xl relative overflow-hidden">
+            <div>
+              <span className="inline-flex items-center gap-2 mb-4 px-4 py-1.5 rounded-md border border-rose-500/30 bg-rose-500/15 text-rose-400 font-black text-xs uppercase tracking-widest">
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="eyebrow"
+                  value={reviewsData?.eyebrow}
+                  fallback="ATHLETE FEEDBACK"
+                />
+              </span>
+            </div>
+            <h2 className="font-black text-3xl sm:text-5xl md:text-6xl uppercase tracking-tighter text-white mb-4 leading-none max-w-2xl mx-auto">
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="heading"
+                value={reviewsData?.heading}
+                fallback={reviewCta.heading || "CRUSHED YOUR WORKOUT?"}
+              />
+            </h2>
+            <p className="font-medium text-xs sm:text-sm md:text-base leading-relaxed text-slate-400 max-w-lg mx-auto mb-9">
+              <InlineText
+                as="span"
+                sectionKey="reviewsData"
+                fieldKey="subheading"
+                value={reviewsData?.subheading}
+                fallback={reviewCta.subheading || "Fuel our fitness community. Let others know what it feels like to train with us by rating on Google."}
+              />
+            </p>
+            <div className="flex flex-col items-center justify-center">
+              {reviewCta.hasValidLink ? (
+                <a
+                  href={reviewCta.reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-xs sm:text-sm uppercase tracking-wider px-8 sm:px-11 py-4 shadow-[0_10px_30px_rgba(225,29,72,0.4)] transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090C]"
+                  aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                >
+                  <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
+                  <InlineText
+                    as="span"
+                    sectionKey="reviewsData"
+                    fieldKey="buttonText"
+                    value={reviewsData?.buttonText}
+                    fallback={reviewCta.buttonText}
+                  />
+                  <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <div className="flex flex-col items-center gap-3.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-xs sm:text-sm uppercase tracking-wider px-8 sm:px-11 py-4 opacity-50 cursor-not-allowed"
+                  >
+                    <Star size={15} className="shrink-0 fill-white text-white" aria-hidden="true" />
+                    <InlineText
+                      as="span"
+                      sectionKey="reviewsData"
+                      fieldKey="buttonText"
+                      value={reviewsData?.buttonText}
+                      fallback={reviewCta.buttonText}
+                    />
+                    <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                  </button>
+                  <ReviewCtaEditorNotice />
+                </div>
+              )}
+            </div>
+          </div>
         </section>
       )}
 
@@ -301,14 +406,28 @@ export default function FitnessGymTheme({
       {/* 11. FOOTER */}
       <footer className="scroll-mt-20 px-4 sm:px-8 py-16 sm:py-20 bg-[#05060A] border-t border-slate-800 text-slate-300 text-center space-y-4">
         <p className="font-black text-base tracking-wider text-rose-500 uppercase">{bizName}</p>
-        {footerData.description && <p className="text-slate-400 text-xs max-w-md mx-auto">{footerData.description}</p>}
+        <InlineText
+          as="p"
+          sectionKey="footerData"
+          fieldKey="description"
+          value={footerData.description}
+          fallback="State-of-the-art athletic conditioning and fitness performance club."
+          className="text-slate-400 text-xs max-w-md mx-auto"
+        />
         <div className="text-xs text-slate-400 space-y-1 pt-1">
           {footerData.phone && <p>📞 Front Desk: {footerData.phone}</p>}
           {footerData.email && <p>✉️ {footerData.email}</p>}
           {footerData.address && <p>📍 Facility Address: {footerData.address}</p>}
         </div>
         <p className="text-[10px] text-slate-600 pt-6 border-t border-slate-900 max-w-xl mx-auto">
-          © {new Date().getFullYear()} {bizName}. Train Hard. Stay Consistent.
+          © {new Date().getFullYear()} {bizName}.{" "}
+          <InlineText
+            as="span"
+            sectionKey="themeOverrides.fitness-gym"
+            fieldKey="footerTagline"
+            value={headerData?.themeOverrides?.["fitness-gym"]?.footerTagline}
+            fallback="Train Hard. Stay Consistent."
+          />
         </p>
       </footer>
     </div>

@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Instagram, Star, X } from "lucide-react";
+import { Instagram, Star, X, ArrowUpRight } from "lucide-react";
 
 import { getNavigationItems, getYouTubeVideoId } from "./helpers";
 import HeaderSectionRenderer from "./HeaderSectionRenderer";
@@ -10,6 +10,10 @@ import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import InlineText from "../components/InlineText";
+import ThemeSectionHeading from "./ThemeSectionHeading";
 
 export default function LuxuryHospitalityTheme({
   headerData = {},
@@ -24,6 +28,7 @@ export default function LuxuryHospitalityTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -64,9 +69,9 @@ export default function LuxuryHospitalityTheme({
 
   const heroTheme = {
     containerClass:
-      "mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-7 px-4 py-10 sm:gap-9 sm:px-6 sm:py-16 md:py-20 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-24 xl:gap-16 xl:py-28",
+      "mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-16 md:py-20 lg:px-8 lg:py-24 xl:py-28",
     titleClass:
-      "mb-4 font-serif text-[2.15rem] font-normal leading-[1.04] tracking-[-0.035em] text-[#FDFBF7] [overflow-wrap:anywhere] sm:mb-5 sm:text-4xl md:text-5xl xl:text-6xl",
+      "mb-4 font-serif text-[2.15rem] font-normal leading-[1.08] sm:leading-[1.04] tracking-[-0.035em] text-[#FDFBF7] break-words sm:mb-5 sm:text-4xl md:text-5xl xl:text-6xl",
     subtitleClass:
       "mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.28em] lg:text-sm",
     descClass:
@@ -81,7 +86,7 @@ export default function LuxuryHospitalityTheme({
       "mb-3 inline-flex max-w-full items-center rounded-full border border-[#C5A880]/30 bg-[#C5A880]/10 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-[#C5A880] sm:px-4 sm:text-[10px] sm:tracking-[0.22em]",
     overlayBg: "bg-[#0c0d10]/85 backdrop-blur-sm",
     overlayTitleClass:
-      "mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-white [overflow-wrap:anywhere] sm:text-4xl md:text-5xl xl:text-6xl",
+      "mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-white break-words sm:text-4xl md:text-5xl xl:text-6xl",
     overlaySubtitleClass:
       "mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.28em]",
     overlayDescClass:
@@ -91,8 +96,9 @@ export default function LuxuryHospitalityTheme({
   const aboutTheme = {
     containerClass:
       "w-full border-t border-[#C5A880]/20 bg-[#101014] px-4 py-11 sm:px-6 sm:py-16 lg:px-8 lg:py-24",
+    
     titleClass:
-      "mb-4 font-serif text-[1.8rem] font-normal leading-[1.08] tracking-[-0.025em] text-[#FDFBF7] [overflow-wrap:anywhere] sm:mb-5 sm:text-3xl md:text-4xl xl:text-5xl",
+      "mb-4 font-serif text-[1.8rem] font-normal leading-[1.08] tracking-[-0.025em] text-[#FDFBF7] break-words sm:mb-5 sm:text-3xl md:text-4xl xl:text-5xl",
     descClass:
       "whitespace-pre-line text-sm font-light leading-7 text-slate-300 sm:text-base sm:leading-8",
     badgeClass:
@@ -103,7 +109,7 @@ export default function LuxuryHospitalityTheme({
       "w-full min-w-0 space-y-4 rounded-2xl border border-white/10 bg-gradient-to-br from-[#19191c] to-[#111114] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.2)] sm:space-y-5 sm:rounded-3xl sm:p-8 lg:p-12",
     bannerOverlayBg: "bg-[#0c0d10]/80",
     bannerTitleClass:
-      "mb-4 font-serif text-2xl font-normal leading-tight tracking-tight text-[#FDFBF7] [overflow-wrap:anywhere] sm:text-3xl md:text-4xl xl:text-5xl",
+      "mb-4 font-serif text-2xl font-normal leading-tight tracking-tight text-[#FDFBF7] break-words sm:text-3xl md:text-4xl xl:text-5xl",
     bannerDescClass:
       "mx-auto max-w-2xl whitespace-pre-line text-sm font-light leading-7 text-slate-300 sm:text-base sm:leading-8",
   };
@@ -134,7 +140,8 @@ export default function LuxuryHospitalityTheme({
         if (photo?.image) return { ...photo, url: photo.image };
         return null;
       })
-      .filter((photo) => photo?.url);
+      .filter((photo) => photo?.url)
+      .slice(0, 6);
   }, [photosData]);
 
   const activeVideos = useMemo(
@@ -183,11 +190,7 @@ export default function LuxuryHospitalityTheme({
     instagramData?.enabled !== false &&
     Boolean(instagramData?.username);
 
-  const reviewUrl =
-    reviewsData?.googleReviewUrl || reviewsData?.googleMapsUrl;
-
-  const showReviews =
-    reviewsData?.enabled !== false && Boolean(reviewUrl);
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   return (
     <div
@@ -272,7 +275,13 @@ export default function LuxuryHospitalityTheme({
             style={heroData.style}
             heroData={heroData}
             heroImg={heroImg}
+            business={business}
             themeStyle={heroTheme}
+            themeConfig={heroTheme}
+            defaultSubtitle="Sanctuary of Refinement"
+            defaultTitle={`Welcome to ${bizName}`}
+            defaultDescription="Experience timeless grandeur, bespoke hospitality, and serene architectural elegance in an unforgettable sanctuary."
+            defaultButtonText="Reserve Your Stay"
           />
         </section>
 
@@ -295,6 +304,8 @@ export default function LuxuryHospitalityTheme({
           >
             <div className="mx-auto w-full max-w-7xl space-y-8 sm:space-y-10 lg:space-y-12">
               <SectionHeading
+                sectionPrefix="products"
+                headerData={headerData}
                 eyebrow="Exclusive Accommodations"
                 title="Suites & Private Villas"
                 description="Discover thoughtfully designed stays, private retreats, and memorable experiences tailored to you."
@@ -326,6 +337,8 @@ export default function LuxuryHospitalityTheme({
           >
             <div className="mx-auto w-full max-w-7xl space-y-8 sm:space-y-10 lg:space-y-12">
               <SectionHeading
+                sectionPrefix="services"
+                headerData={headerData}
                 eyebrow="Curated Amenities"
                 title="Experiences & Concierge"
                 description="Explore the thoughtful details, signature amenities, and personalized services that make every stay exceptional."
@@ -357,7 +370,13 @@ export default function LuxuryHospitalityTheme({
           >
             <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
               <span className="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.25em]">
-                Moments of Tranquility
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.hospitality-luxury"
+                  fieldKey="instagramEyebrow"
+                  value={headerData?.themeOverrides?.["hospitality-luxury"]?.instagramEyebrow}
+                  fallback="Moments of Tranquility"
+                />
               </span>
 
               <h2 className="mb-5 max-w-full break-words font-serif text-xl font-normal text-slate-100 sm:text-2xl md:text-3xl">
@@ -372,7 +391,13 @@ export default function LuxuryHospitalityTheme({
                   className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border border-[#C5A880]/40 px-5 py-3 text-center text-[10px] font-medium uppercase tracking-[0.12em] text-[#C5A880] transition-colors hover:bg-[#C5A880] hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] sm:px-6 sm:text-xs sm:tracking-[0.16em]"
                 >
                   <Instagram size={16} aria-hidden="true" />
-                  <span>View Instagram Profile</span>
+                  <InlineText
+                    as="span"
+                    sectionKey="themeOverrides.hospitality-luxury"
+                    fieldKey="instagramCtaText"
+                    value={headerData?.themeOverrides?.["hospitality-luxury"]?.instagramCtaText}
+                    fallback="View Instagram Profile"
+                  />
                 </a>
               )}
             </div>
@@ -388,21 +413,19 @@ export default function LuxuryHospitalityTheme({
             <div className="mx-auto w-full max-w-7xl">
               <div className="mb-7 sm:mb-10">
                 <SectionHeading
+                  sectionPrefix="photos"
+                  headerData={headerData}
                   eyebrow="A Visual Narrative"
                   title="Property Gallery"
                   description="A closer look at the spaces, details, and moments that define your stay."
                 />
               </div>
 
-              <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
                 {activePhotos.map((photo, index) => (
-                  <figure
+                  <div
                     key={photo.id || photo.url || index}
-                    className={`group relative min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#141418] sm:rounded-2xl ${
-                      activePhotos.length >= 4 && index === 0
-                        ? "col-span-2 aspect-[4/3] sm:row-span-2 sm:aspect-auto sm:min-h-[22rem] lg:min-h-[30rem]"
-                        : "aspect-[4/5]"
-                    }`}
+                    className="w-full flex items-center justify-center"
                   >
                     <img
                       src={photo.url}
@@ -414,15 +437,9 @@ export default function LuxuryHospitalityTheme({
                       }
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.045] motion-reduce:transform-none motion-reduce:transition-none"
+                      className="w-full h-auto max-h-[320px] sm:max-h-[380px] object-contain"
                     />
-
-                    {photo.caption && (
-                      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-3 pb-3 pt-8 text-xs text-white sm:px-4 sm:pb-4">
-                        {photo.caption}
-                      </figcaption>
-                    )}
-                  </figure>
+                  </div>
                 ))}
               </div>
             </div>
@@ -438,6 +455,8 @@ export default function LuxuryHospitalityTheme({
             <div className="mx-auto w-full max-w-7xl">
               <div className="mb-7 sm:mb-10">
                 <SectionHeading
+                  sectionPrefix="videos"
+                  headerData={headerData}
                   eyebrow="Cinematic Glimpse"
                   title="See the Experience"
                   description="Explore the destination through moving images and stories."
@@ -482,45 +501,103 @@ export default function LuxuryHospitalityTheme({
           </section>
         )}
 
-        {/* 9. Guest reviews */}
-        {showReviews && (
+        {/* 9. Guest Review CTA Section */}
+        {reviewCta.shouldRender && (
           <section
             id="reviews"
-            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#101014] px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8 lg:py-20"
+            className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20 bg-[#0c0d10] px-4 py-20 sm:py-28 text-center text-[#FDFBF7] relative overflow-hidden"
+            aria-label="Guest Reviews Call to Action"
           >
-            <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
-              <span className="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.25em]">
-                Guest Testimonials
-              </span>
-
-              <h2 className="mb-3 font-serif text-2xl font-normal leading-tight text-slate-100 sm:text-3xl md:text-4xl">
-                Exceptional Experiences
-              </h2>
-
-              <p className="mb-6 max-w-xl text-sm font-light leading-6 text-slate-400 sm:text-base sm:leading-7">
-                Discover feedback from guests and travelers who have experienced your hospitality.
-              </p>
-
-              <a
-                href={reviewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border border-[#C5A880]/40 bg-[#C5A880]/10 px-5 py-3 text-center text-[10px] font-medium uppercase tracking-[0.12em] text-[#C5A880] transition-colors hover:bg-[#C5A880] hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] sm:px-6 sm:text-xs sm:tracking-[0.16em]"
-              >
-                <Star
-                  size={15}
-                  className="shrink-0 fill-current"
-                  aria-hidden="true"
+            <div
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(197,168,128,0.14),transparent_75%)]"
+              aria-hidden="true"
+            />
+            <div className="relative z-10 mx-auto max-w-3xl rounded-2xl border border-[#C5A880]/30 bg-gradient-to-b from-[#14151C]/90 via-[#101117]/95 to-[#0b0c10]/98 p-8 sm:p-14 lg:p-16 shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-md">
+              <div className="flex items-center justify-center gap-3 mb-6" aria-hidden="true">
+                <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#C5A880]/50" />
+                <span className="w-1.5 h-1.5 rotate-45 border border-[#C5A880] bg-[#C5A880]/30" />
+                <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#C5A880]/50" />
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-2 mb-3 px-3.5 py-1 rounded-full border border-[#C5A880]/30 bg-[#C5A880]/10 text-[#C5A880] font-serif text-[10px] sm:text-xs uppercase tracking-[0.28em]">
+                  <InlineText
+                    as="span"
+                    sectionKey="reviewsData"
+                    fieldKey="eyebrow"
+                    value={reviewsData?.eyebrow}
+                    fallback="Guest Recognition"
+                  />
+                </span>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-normal leading-tight text-[#FDFBF7] tracking-tight mb-4 max-w-2xl mx-auto">
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="heading"
+                  value={reviewsData?.heading}
+                  fallback={reviewCta.heading || "Share Your Grand Experience"}
                 />
-                <span>Read Guest Reviews</span>
-              </a>
+              </h2>
+              <p className="font-serif font-light text-xs sm:text-sm md:text-base leading-relaxed text-slate-300/85 max-w-xl mx-auto mb-9">
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="subheading"
+                  value={reviewsData?.subheading}
+                  fallback={reviewCta.subheading || "Your impressions enrich our heritage of hospitality. We invite you to rate your stay on Google."}
+                  multiline={true}
+                />
+              </p>
+              <div className="flex flex-col items-center justify-center">
+                {reviewCta.hasValidLink ? (
+                  <a
+                    href={reviewCta.reviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-lg border border-[#F0DCB6]/40 bg-gradient-to-r from-[#DFCA9F] via-[#C5A880] to-[#AD895C] px-8 sm:px-10 py-4 text-xs font-serif font-bold uppercase tracking-[0.2em] text-slate-950 shadow-[0_12px_35px_rgba(197,168,128,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(197,168,128,0.42)] hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0d10]"
+                    aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                  >
+                    <Star size={15} className="shrink-0 fill-[#0c0d10] text-[#0c0d10]" aria-hidden="true" />
+                    <span>
+                      <InlineText
+                        as="span"
+                        sectionKey="reviewsData"
+                        fieldKey="buttonText"
+                        value={reviewsData?.buttonText}
+                        fallback={reviewCta.buttonText || "Rate Us on Google"}
+                      />
+                    </span>
+                    <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <div className="flex flex-col items-center gap-3.5">
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-lg border border-[#F0DCB6]/40 bg-gradient-to-r from-[#DFCA9F] via-[#C5A880] to-[#AD895C] px-8 sm:px-10 py-4 text-xs font-serif font-bold uppercase tracking-[0.2em] text-slate-950 opacity-50 cursor-not-allowed"
+                    >
+                      <Star size={15} className="shrink-0 fill-[#0c0d10] text-[#0c0d10]" aria-hidden="true" />
+                      <span>
+                        <InlineText
+                          as="span"
+                          sectionKey="reviewsData"
+                          fieldKey="buttonText"
+                          value={reviewsData?.buttonText}
+                          fallback={reviewCta.buttonText || "Rate Us on Google"}
+                        />
+                      </span>
+                      <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                    </button>
+                    <ReviewCtaEditorNotice />
+                  </div>
+                )}
+              </div>
             </div>
           </section>
         )}
 
         {/* 10. Contact and concierge */}
         <section
-          id="contact"
           className="scroll-mt-24 w-full min-w-0 border-t border-[#C5A880]/20"
         >
           <ContactSectionRenderer
@@ -538,11 +615,16 @@ export default function LuxuryHospitalityTheme({
             {bizName}
           </p>
 
-          {footerData.description && (
-            <p className="mx-auto max-w-2xl text-sm font-light leading-6 text-slate-400 sm:text-base sm:leading-7">
-              {footerData.description}
-            </p>
-          )}
+          <InlineText
+            as="p"
+            sectionKey="footerData"
+            fieldKey="description"
+            value={footerData.description}
+            fallback={footerData.description}
+            placeholder="Add footer description..."
+            multiline={true}
+            className="mx-auto max-w-2xl text-sm font-light leading-6 text-slate-400 sm:text-base sm:leading-7"
+          />
 
           {(footerData.phone || footerData.email || footerData.address) && (
             <address className="space-y-2 not-italic text-sm font-light leading-6 text-slate-400 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-6 sm:gap-y-2 sm:space-y-0">
@@ -571,22 +653,20 @@ export default function LuxuryHospitalityTheme({
   );
 }
 
-function SectionHeading({ eyebrow, title, description }) {
+function SectionHeading({ eyebrow, title, description, sectionPrefix = "section", headerData = {} }) {
   return (
-    <div className="mx-auto w-full max-w-3xl text-center">
-      <span className="inline-flex max-w-full items-center justify-center rounded-full border border-[#C5A880]/30 bg-[#C5A880]/[0.08] px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.16em] text-[#D8BD91] shadow-sm sm:px-4 sm:text-[10px] sm:tracking-[0.22em]">
-        {eyebrow}
-      </span>
-
-      <h2 className="mt-4 break-words font-serif text-[1.8rem] font-normal leading-[1.08] tracking-[-0.025em] text-[#FDFBF7] sm:mt-5 sm:text-3xl md:text-4xl xl:text-5xl">
-        {title}
-      </h2>
-
-      {description && (
-        <p className="mx-auto mt-3 max-w-2xl text-sm font-light leading-6 text-slate-400 sm:mt-4 sm:text-base sm:leading-7">
-          {description}
-        </p>
-      )}
-    </div>
+    <ThemeSectionHeading
+      themeKey="hospitality-luxury"
+      sectionPrefix={sectionPrefix}
+      headerData={headerData}
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      containerClass="mx-auto w-full max-w-3xl text-center"
+      eyebrowWrapperClass="inline-block"
+      eyebrowClass="inline-flex max-w-full items-center justify-center rounded-full border border-[#C5A880]/30 bg-[#C5A880]/[0.08] px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.16em] text-[#D8BD91] shadow-sm sm:px-4 sm:text-[10px] sm:tracking-[0.22em]"
+      titleClass="mt-4 break-words font-serif text-[1.8rem] font-normal leading-[1.08] tracking-[-0.025em] text-[#FDFBF7] sm:mt-5 sm:text-3xl md:text-4xl xl:text-5xl"
+      descClass="mx-auto mt-3 max-w-2xl text-sm font-light leading-6 text-slate-400 sm:mt-4 sm:text-base sm:leading-7"
+    />
   );
 }

@@ -16,6 +16,11 @@ import HeroSectionRenderer from "./HeroSectionRenderer";
 import AboutSectionRenderer from "./AboutSectionRenderer";
 import OfferingCardRenderer from "./OfferingCardRenderer";
 import ContactSectionRenderer from "./ContactSectionRenderer";
+import useReviewCta from "./useReviewCta";
+import ReviewCtaEditorNotice from "./ReviewCtaEditorNotice";
+import GoogleGIcon from "./GoogleGIcon";
+import InlineText from "../components/InlineText";
+import ThemeSectionHeading from "./ThemeSectionHeading";
 
 const THEME = {
   background: "#F7F6F2",
@@ -43,6 +48,7 @@ export default function RestaurantCafeTheme({
   footerData = {},
   business = {},
   showLogo = true,
+  isEditor = false,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -76,7 +82,7 @@ export default function RestaurantCafeTheme({
       "whitespace-nowrap text-xs font-semibold text-[#73766D] transition-colors duration-200 hover:text-[#D45D3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D45D3F]",
 
     ctaClass:
-      "hidden min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#D45D3F] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition duration-200 hover:bg-[#B94A30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D45D3F] focus-visible:ring-offset-2 sm:inline-flex",
+      "hidden min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D45D3F] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition duration-200 hover:bg-[#B94A30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D45D3F] focus-visible:ring-offset-2 sm:inline-flex",
 
     mobileButtonClass:
       "inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-[#20231F] transition-colors hover:bg-[#F6E6DF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D45D3F] md:hidden",
@@ -189,7 +195,8 @@ export default function RestaurantCafeTheme({
 
         return null;
       })
-      .filter((photo) => photo?.url);
+      .filter((photo) => photo?.url)
+      .slice(0, 6);
   }, [photosData]);
 
   const activeVideos = useMemo(
@@ -244,11 +251,7 @@ export default function RestaurantCafeTheme({
     instagramData?.enabled !== false &&
     Boolean(instagramData?.username);
 
-  const reviewUrl =
-    reviewsData?.googleReviewUrl || reviewsData?.googleMapsUrl;
-
-  const showReviews =
-    reviewsData?.enabled !== false && Boolean(reviewUrl);
+  const reviewCta = useReviewCta({ reviewsData, business, isEditor });
 
   return (
     <div
@@ -389,6 +392,8 @@ export default function RestaurantCafeTheme({
           >
             <div className="mx-auto w-full max-w-7xl">
               <SectionHeading
+                sectionPrefix="products"
+                headerData={headerData}
                 eyebrow="Made Fresh, Served With Care"
                 title="A Menu Worth Exploring"
                 description="Seasonal ingredients, thoughtful preparation, and signature flavors made for sharing."
@@ -430,6 +435,8 @@ export default function RestaurantCafeTheme({
           >
             <div className="mx-auto w-full max-w-7xl">
               <SectionHeading
+                sectionPrefix="services"
+                headerData={headerData}
                 eyebrow="Beyond The Dining Table"
                 title="Made For Your Moments"
                 description="From intimate dinners to large celebrations, bring your people together around great food."
@@ -471,7 +478,13 @@ export default function RestaurantCafeTheme({
           >
             <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
               <span className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#D45D3F] sm:text-xs">
-                From Our Kitchen
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.restaurant-cafe"
+                  fieldKey="instagramEyebrow"
+                  value={headerData?.themeOverrides?.["restaurant-cafe"]?.instagramEyebrow}
+                  fallback="From Our Kitchen"
+                />
               </span>
 
               <h2 className="mb-5 max-w-full break-words text-2xl font-extrabold tracking-[-0.04em] text-[#20231F] sm:text-3xl md:text-4xl">
@@ -495,7 +508,13 @@ export default function RestaurantCafeTheme({
                   "
                 >
                   <Instagram size={17} aria-hidden="true" />
-                  <span>Follow Our Story</span>
+                  <InlineText
+                    as="span"
+                    sectionKey="themeOverrides.restaurant-cafe"
+                    fieldKey="instagramCtaText"
+                    value={headerData?.themeOverrides?.["restaurant-cafe"]?.instagramCtaText}
+                    fallback="Follow Our Story"
+                  />
                   <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
               )}
@@ -515,32 +534,16 @@ export default function RestaurantCafeTheme({
           >
             <div className="mx-auto w-full max-w-7xl">
               <SectionHeading
+                sectionPrefix="photos"
+                headerData={headerData}
                 eyebrow="A Visual Taste"
                 title="The Details Matter"
                 description="A look at our dishes, the atmosphere, and the moments around the table."
               />
 
-              <div
-                className="
-                  mt-8 grid grid-cols-2 gap-2.5
-                  sm:mt-10 sm:grid-cols-3 sm:gap-4
-                  lg:grid-cols-4 lg:gap-5
-                "
-              >
+              <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
                 {activePhotos.map((photo, index) => (
-                  <figure
-                    key={photo.id || photo.url || index}
-                    className={`
-                      group relative min-w-0 overflow-hidden
-                      rounded-xl border border-[#E6E3DA]
-                      bg-[#EEEAE1] sm:rounded-2xl
-                      ${
-                        activePhotos.length >= 4 && index === 0
-                          ? "col-span-2 aspect-[4/3] sm:row-span-2 sm:aspect-auto sm:min-h-[22rem] lg:min-h-[28rem]"
-                          : "aspect-[4/5]"
-                      }
-                    `}
-                  >
+                  <div key={photo.id || photo.url || index} className="w-full flex items-center justify-center">
                     <img
                       src={photo.url}
                       alt={
@@ -551,29 +554,9 @@ export default function RestaurantCafeTheme({
                       }
                       loading="lazy"
                       decoding="async"
-                      className="
-                        h-full w-full object-cover
-                        transition-transform duration-500
-                        group-hover:scale-[1.04]
-                        motion-reduce:transform-none
-                        motion-reduce:transition-none
-                      "
+                      className="w-full h-auto max-h-[320px] sm:max-h-[380px] object-contain"
                     />
-
-                    {photo.caption && (
-                      <figcaption
-                        className="
-                          absolute inset-x-0 bottom-0
-                          bg-gradient-to-t from-black/75
-                          to-transparent px-3 pb-3 pt-8
-                          text-xs font-medium text-white
-                          sm:px-4 sm:pb-4
-                        "
-                      >
-                        {photo.caption}
-                      </figcaption>
-                    )}
-                  </figure>
+                  </div>
                 ))}
               </div>
             </div>
@@ -592,6 +575,8 @@ export default function RestaurantCafeTheme({
           >
             <div className="mx-auto w-full max-w-7xl">
               <SectionHeading
+                sectionPrefix="videos"
+                headerData={headerData}
                 eyebrow="Behind The Scenes"
                 title="Our Kitchen In Motion"
                 description="Get to know the craft and creativity that go into every plate."
@@ -651,52 +636,92 @@ export default function RestaurantCafeTheme({
           </section>
         )}
 
-        {/* 9. Reviews */}
-        {showReviews && (
+        {/* 9. Artisan Review CTA Section */}
+        {reviewCta.shouldRender && (
           <section
             id="reviews"
-            className="
-              scroll-mt-24 w-full min-w-0 border-t
-              border-[#E6E3DA] bg-white
-              px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8
-            "
+            className="scroll-mt-24 w-full min-w-0 border-t border-[#E7E2D6] bg-[#FAF8F5] px-4 py-20 sm:py-26 text-center text-[#1C1917] relative overflow-hidden"
+            aria-label="Guest Reviews Call to Action"
           >
-            <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
-              <span className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#D45D3F] sm:text-xs">
-                Good Food, Good Company
-              </span>
-
-              <h2 className="mb-3 text-2xl font-extrabold leading-tight tracking-[-0.04em] text-[#20231F] sm:text-3xl md:text-4xl">
-                Loved By Our Guests
-              </h2>
-
-              <p className="mb-6 max-w-xl text-sm leading-7 text-[#73766D] sm:text-base">
-                Your feedback keeps us creating food and experiences worth coming back for.
-              </p>
-
-              <a
-                href={reviewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="
-                  inline-flex min-h-12 max-w-full items-center
-                  justify-center gap-2 rounded-full
-                  border border-[#E6E3DA] bg-[#F7F6F2]
-                  px-5 py-3 text-center text-sm font-bold
-                  text-[#20231F] transition-colors
-                  hover:border-[#D45D3F] hover:text-[#D45D3F]
-                  focus-visible:outline-none focus-visible:ring-2
-                  focus-visible:ring-[#D45D3F]
-                "
-              >
-                <Star
-                  size={17}
-                  className="shrink-0 fill-[#E6A23C] text-[#E6A23C]"
-                  aria-hidden="true"
+            <div
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_100%,rgba(194,65,12,0.06),transparent_75%)]"
+              aria-hidden="true"
+            />
+            <div className="relative z-10 mx-auto max-w-3xl rounded-3xl border border-[#E7E2D6] bg-white/95 p-8 sm:p-14 shadow-[0_16px_50px_rgba(194,65,12,0.07)] backdrop-blur-xs">
+              <div>
+                <span className="inline-flex items-center gap-2 mb-4 px-4 py-1.5 rounded-full border border-[#C2410C]/20 bg-[#C2410C]/8 text-[#C2410C] text-xs font-bold uppercase tracking-wider">
+                  <InlineText
+                    as="span"
+                    sectionKey="reviewsData"
+                    fieldKey="eyebrow"
+                    value={reviewsData?.eyebrow}
+                    fallback="Artisan Kitchen & Dining"
+                  />
+                </span>
+              </div>
+              <h2 className="font-extrabold text-2xl sm:text-4xl md:text-5xl text-[#1C1917] tracking-tight leading-tight mb-4 max-w-2xl mx-auto">
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="heading"
+                  value={reviewsData?.heading}
+                  fallback={reviewCta.heading || "Loved Your Meal with Us?"}
                 />
-                <span>Read Customer Reviews</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
+              </h2>
+              <p className="text-xs sm:text-sm md:text-base leading-relaxed text-[#78716C] max-w-lg mx-auto mb-9 font-normal">
+                <InlineText
+                  as="span"
+                  sectionKey="reviewsData"
+                  fieldKey="subheading"
+                  value={reviewsData?.subheading}
+                  fallback={reviewCta.subheading || "Every dish is crafted with heart. Help other food lovers discover our kitchen by rating us on Google."}
+                  multiline={true}
+                />
+              </p>
+              <div className="flex flex-col items-center justify-center">
+                {reviewCta.hasValidLink ? (
+                  <a
+                    href={reviewCta.reviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex min-h-[50px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#C2410C] via-[#D94F04] to-[#EA580C] px-8 sm:px-11 py-4 text-xs sm:text-sm font-bold text-white shadow-[0_10px_25px_rgba(194,65,12,0.3)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_14px_32px_rgba(194,65,12,0.4)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C] focus-visible:ring-offset-2"
+                    aria-label={`${reviewCta.buttonText} for ${bizName}`}
+                  >
+                    <GoogleGIcon className="w-4 h-4 shrink-0" variant="monochrome" />
+                    <span>
+                      <InlineText
+                        as="span"
+                        sectionKey="reviewsData"
+                        fieldKey="buttonText"
+                        value={reviewsData?.buttonText}
+                        fallback={reviewCta.buttonText || "Rate Us on Google"}
+                      />
+                    </span>
+                    <ArrowUpRight size={14} className="shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <div className="flex flex-col items-center gap-3.5">
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex min-h-[50px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#C2410C] via-[#D94F04] to-[#EA580C] px-8 sm:px-11 py-4 text-xs sm:text-sm font-bold text-white opacity-50 cursor-not-allowed"
+                    >
+                      <GoogleGIcon className="w-4 h-4 shrink-0" variant="monochrome" />
+                      <span>
+                        <InlineText
+                          as="span"
+                          sectionKey="reviewsData"
+                          fieldKey="buttonText"
+                          value={reviewsData?.buttonText}
+                          fallback={reviewCta.buttonText || "Rate Us on Google"}
+                        />
+                      </span>
+                      <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+                    </button>
+                    <ReviewCtaEditorNotice />
+                  </div>
+                )}
+              </div>
             </div>
           </section>
         )}
@@ -735,14 +760,25 @@ export default function RestaurantCafeTheme({
                 </p>
               </div>
 
-              {footerData.description && (
-                <p className="mx-auto max-w-lg text-sm leading-7 text-white/65 sm:mx-0">
-                  {footerData.description}
-                </p>
-              )}
+              <InlineText
+                as="p"
+                sectionKey="footerData"
+                fieldKey="description"
+                value={footerData.description}
+                fallback={footerData.description}
+                placeholder="Add restaurant story or footer description..."
+                multiline={true}
+                className="mx-auto max-w-lg text-sm leading-7 text-white/65 sm:mx-0"
+              />
 
               <p className="mt-4 text-xs font-semibold text-[#F2A187]">
-                Thoughtful food. Good people. Memorable moments.
+                <InlineText
+                  as="span"
+                  sectionKey="themeOverrides.restaurant-cafe"
+                  fieldKey="footerSlogan"
+                  value={headerData?.themeOverrides?.["restaurant-cafe"]?.footerSlogan}
+                  fallback="Thoughtful food. Good people. Memorable moments."
+                />
               </p>
             </div>
 
@@ -783,7 +819,13 @@ export default function RestaurantCafeTheme({
             </p>
 
             <p className="mt-1 sm:mt-0">
-              Made with care, served with love.
+              <InlineText
+                as="span"
+                sectionKey="themeOverrides.restaurant-cafe"
+                fieldKey="footerSignoff"
+                value={headerData?.themeOverrides?.["restaurant-cafe"]?.footerSignoff}
+                fallback="Made with care, served with love."
+              />
             </p>
           </div>
         </div>
@@ -792,41 +834,20 @@ export default function RestaurantCafeTheme({
   );
 }
 
-function SectionHeading({ eyebrow, title, description }) {
+function SectionHeading({ eyebrow, title, description, sectionPrefix = "section", headerData = {} }) {
   return (
-    <div className="mx-auto w-full max-w-3xl text-center">
-      <span
-        className="
-          inline-flex max-w-full items-center justify-center
-          rounded-full border border-[#E6E3DA] bg-white
-          px-3.5 py-1.5 text-[9px] font-extrabold
-          uppercase tracking-[0.16em] text-[#D45D3F]
-          sm:px-4 sm:text-[10px] sm:tracking-[0.2em]
-        "
-      >
-        {eyebrow}
-      </span>
-
-      <h2
-        className="
-          mt-4 break-words text-[1.9rem] font-extrabold
-          leading-[1.04] tracking-[-0.045em] text-[#20231F]
-          sm:mt-5 sm:text-3xl md:text-4xl xl:text-5xl
-        "
-      >
-        {title}
-      </h2>
-
-      {description && (
-        <p
-          className="
-            mx-auto mt-3 max-w-2xl text-sm leading-6
-            text-[#73766D] sm:mt-4 sm:text-base sm:leading-7
-          "
-        >
-          {description}
-        </p>
-      )}
-    </div>
+    <ThemeSectionHeading
+      themeKey="restaurant-cafe"
+      sectionPrefix={sectionPrefix}
+      headerData={headerData}
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      containerClass="mx-auto w-full max-w-3xl text-center"
+      eyebrowWrapperClass="inline-block"
+      eyebrowClass="inline-flex max-w-full items-center justify-center rounded-full border border-[#E6E3DA] bg-white px-3.5 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#D45D3F] sm:px-4 sm:text-[10px] sm:tracking-[0.2em]"
+      titleClass="mt-4 break-words text-[1.9rem] font-extrabold leading-[1.04] tracking-[-0.045em] text-[#20231F] sm:mt-5 sm:text-3xl md:text-4xl xl:text-5xl"
+      descClass="mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#73766D] sm:mt-4 sm:text-base sm:leading-7"
+    />
   );
 }

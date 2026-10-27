@@ -9,6 +9,7 @@ import {
   isValidTheme,
   normalizeTheme,
 } from "@/app/(dashboard)/dashboard/websitecard/themes/themeRegistry";
+import { signBusinessId, isReviewConfigured } from "@/lib/reviewLink";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,7 @@ export async function GET() {
         facebookUrl: businesses.facebookUrl,
         googleMapsUrl: businesses.googleMapsUrl,
         googleReviewUrl: businesses.googleReviewUrl,
+        googlePlaceId: businesses.googlePlaceId,
       })
       .from(businesses)
       .where(eq(businesses.userId, session.user.id))
@@ -82,12 +84,47 @@ export async function GET() {
         .orderBy(sql`${websiteItems.sortOrder} ASC, ${websiteItems.createdAt} ASC`);
     }
 
+    let reviewToken = null;
+    let reviewUrl = "";
+    try {
+      reviewToken = signBusinessId(biz.id);
+      reviewUrl = reviewToken ? `/review/${reviewToken}` : "";
+    } catch (e) {
+      console.warn("[GET /api/websitecard] Failed to sign review token:", e);
+    }
+
+    const hasReviewDestination = isReviewConfigured(biz);
+
+    const enrichedWebsiteCard = card
+      ? {
+          ...card,
+          reviewsData: {
+            heading: "Rate Us on Google",
+            subheading: "Your feedback helps us grow and serve our community better.",
+            buttonText: "Rate Us on Google",
+            ...(card.reviewsData || {}),
+            reviewToken,
+            reviewUrl,
+            googleReviewUrl: biz.googleReviewUrl || "",
+            googlePlaceId: biz.googlePlaceId || "",
+            isReviewConfigured: hasReviewDestination,
+          },
+        }
+      : null;
+
     return NextResponse.json({
-      business: biz,
-      websiteCard: card || null,
+      business: {
+        ...biz,
+        reviewToken,
+        reviewUrl,
+        isReviewConfigured: hasReviewDestination,
+      },
+      websiteCard: enrichedWebsiteCard,
       items: items || [],
       businessType,
       limits,
+      reviewToken,
+      reviewUrl,
     });
   } catch (err) {
     console.error("[GET /api/websitecard]", err);
@@ -108,7 +145,11 @@ export async function POST(req) {
     }
 
     const [biz] = await db
-      .select({ id: businesses.id })
+      .select({
+        id: businesses.id,
+        googleReviewUrl: businesses.googleReviewUrl,
+        googlePlaceId: businesses.googlePlaceId,
+      })
       .from(businesses)
       .where(eq(businesses.userId, session.user.id))
       .limit(1);
@@ -145,6 +186,15 @@ export async function POST(req) {
 
     const rawShowLogo = body.showLogo !== undefined ? body.showLogo : body.show_logo;
 
+    let reviewToken = null;
+    let reviewUrl = "";
+    try {
+      reviewToken = signBusinessId(biz.id);
+      reviewUrl = reviewToken ? `/review/${reviewToken}` : "";
+    } catch (e) {
+      console.warn("[POST /api/websitecard] Failed to sign review token:", e);
+    }
+
     const payload = {
       headerData: body.headerData || {},
       heroData: body.heroData || {},
@@ -152,7 +202,17 @@ export async function POST(req) {
       instagramData: body.instagramData || {},
       photosData: Array.isArray(body.photosData) ? body.photosData : [],
       videosData: Array.isArray(body.videosData) ? body.videosData : [],
-      reviewsData: body.reviewsData || {},
+      reviewsData: {
+        heading: "Rate Us on Google",
+        subheading: "Your feedback helps us grow and serve our community better.",
+        buttonText: "Rate Us on Google",
+        ...(body.reviewsData || {}),
+        reviewToken,
+        reviewUrl,
+        googleReviewUrl: biz.googleReviewUrl || "",
+        googlePlaceId: biz.googlePlaceId || "",
+        isReviewConfigured: isReviewConfigured(biz),
+      },
       footerData: body.footerData || {},
       status: body.status === "published" ? "published" : "draft",
       updatedAt: new Date(),

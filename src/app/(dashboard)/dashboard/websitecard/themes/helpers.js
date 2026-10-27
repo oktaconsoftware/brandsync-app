@@ -36,6 +36,7 @@ export function getNavigationItems({
   activeVideos,
   videosData,
   reviewsData = {},
+  business = {},
 } = {}) {
   const menuItems = headerData?.menuItems || DEFAULT_MENU_ITEMS;
   const sList = activeServices || services || [];
@@ -43,16 +44,30 @@ export function getNavigationItems({
   const phList = activePhotos || photosData || [];
   const vList = activeVideos || videosData || [];
 
+  const hasReviewConfig =
+    Boolean(
+      reviewsData?.reviewUrl ||
+      reviewsData?.reviewToken ||
+      reviewsData?.googleReviewUrl ||
+      reviewsData?.googleMapsUrl ||
+      business?.reviewToken ||
+      business?.reviewUrl ||
+      business?.googleReviewUrl ||
+      business?.googleMapsUrl ||
+      business?.isReviewConfigured
+    );
+
+  const customLabels = headerData?.navLabels || {};
   const allItems = [
-    { key: "home", label: "Home", href: "#home", isAvailable: true },
-    { key: "about", label: "About Us", href: "#about", isAvailable: true },
-    { key: "services", label: "Services", href: "#services", isAvailable: sList.length > 0 },
-    { key: "products", label: "Products", href: "#products", isAvailable: pList.length > 0 },
-    { key: "instagram", label: "Instagram", href: "#instagram", isAvailable: instagramData?.enabled !== false && Boolean(instagramData?.username) },
-    { key: "photos", label: "Photos", href: "#photos", isAvailable: phList.length > 0 },
-    { key: "youtube", label: "YouTube", href: "#youtube", isAvailable: vList.length > 0 },
-    { key: "reviews", label: "Reviews", href: "#reviews", isAvailable: reviewsData?.enabled !== false && Boolean(reviewsData?.googleReviewUrl || reviewsData?.googleMapsUrl) },
-    { key: "contact", label: "Contact", href: "#contact", isAvailable: true },
+    { key: "home", label: customLabels.home || "Home", href: "#home", isAvailable: true },
+    { key: "about", label: customLabels.about || "About Us", href: "#about", isAvailable: true },
+    { key: "services", label: customLabels.services || "Services", href: "#services", isAvailable: sList.length > 0 },
+    { key: "products", label: customLabels.products || "Products", href: "#products", isAvailable: pList.length > 0 },
+    { key: "instagram", label: customLabels.instagram || "Instagram", href: "#instagram", isAvailable: instagramData?.enabled !== false && Boolean(instagramData?.username) },
+    { key: "photos", label: customLabels.photos || "Photos", href: "#photos", isAvailable: phList.length > 0 },
+    { key: "youtube", label: customLabels.youtube || "YouTube", href: "#youtube", isAvailable: vList.length > 0 },
+    { key: "reviews", label: customLabels.reviews || "Reviews", href: "#reviews", isAvailable: reviewsData?.enabled !== false && hasReviewConfig },
+    { key: "contact", label: customLabels.contact || "Contact", href: "#contact", isAvailable: true },
   ];
 
   return allItems.filter((item) => {

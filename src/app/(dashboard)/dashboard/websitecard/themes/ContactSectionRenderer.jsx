@@ -13,13 +13,18 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { THEME_RENDER_MAP } from "./themeRegistry";
-
+import InlineText from "../components/InlineText";
+import { useInlineEdit } from "../components/InlineEditContext";
 
 export default function ContactSectionRenderer({
   business = {},
   footerData = {},
   theme = "modern",
+  isEditor: isEditorProp,
 }) {
+  const inlineEdit = useInlineEdit();
+  const isEditor =
+    isEditorProp !== undefined ? Boolean(isEditorProp) : Boolean(inlineEdit?.isEditor);
   const [formData, setFormData] = useState({
     name: "",
     whatsappNumber: "",
@@ -583,12 +588,36 @@ export default function ContactSectionRenderer({
       <div className="max-w-6xl mx-auto space-y-8">
         {/* SECTION HEADER */}
         <div className="text-center space-y-1">
-          <span className={currentTheme.badge}>Get In Touch</span>
-          <h2 className={currentTheme.heading}>Contact Us</h2>
-          <p className={currentTheme.subheading}>
-            Have questions or want to inquire about our offerings? Send us a
-            message and we will get back to you promptly.
-          </p>
+          <div>
+            <InlineText
+              as="span"
+              sectionKey="footerData"
+              fieldKey="contactBadge"
+              value={footerData?.contactBadge}
+              fallback="Get In Touch"
+              placeholder="Get In Touch"
+              className={currentTheme.badge}
+            />
+          </div>
+          <InlineText
+            as="h2"
+            sectionKey="footerData"
+            fieldKey="contactHeading"
+            value={footerData?.contactHeading}
+            fallback="Contact Us"
+            placeholder="Contact Us"
+            className={currentTheme.heading}
+          />
+          <InlineText
+            as="p"
+            sectionKey="footerData"
+            fieldKey="contactSubheading"
+            value={footerData?.contactSubheading}
+            fallback="Have questions or want to inquire about our offerings? Send us a message and we will get back to you promptly."
+            placeholder="Have questions or want to inquire about our offerings?..."
+            multiline={true}
+            className={currentTheme.subheading}
+          />
         </div>
 
         {/* 2-COLUMN RESPONSIVE GRID */}
@@ -675,12 +704,27 @@ export default function ContactSectionRenderer({
                   Need an instant response?
                 </p>
                 <a
-                  href={whatsappChatUrl}
+                  href={isEditor ? undefined : whatsappChatUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => {
+                    if (isEditor) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }
+                  }}
                   className={currentTheme.chatButton}
                 >
-                  <MessageCircle size={14} /> Chat on WhatsApp
+                  <MessageCircle size={14} />
+                  <InlineText
+                    as="span"
+                    sectionKey="footerData"
+                    fieldKey="chatButtonText"
+                    value={footerData?.chatButtonText}
+                    fallback="Chat on WhatsApp"
+                    placeholder="Chat on WhatsApp"
+                    className="inline-block"
+                  />
                 </a>
               </div>
             )}
@@ -689,12 +733,24 @@ export default function ContactSectionRenderer({
           {/* RIGHT COLUMN: CONTACT FORM */}
           <div className={`lg:col-span-7 ${currentTheme.formCard}`}>
             <div>
-              <h3 className={`text-sm sm:text-base font-medium ${currentTheme.infoHeading}`}>
-                Send an Enquiry
-              </h3>
-              <p className="text-[11px] opacity-75 mt-0.5 font-normal">
-                Fill in the details below and we will respond as soon as possible.
-              </p>
+              <InlineText
+                as="h3"
+                sectionKey="footerData"
+                fieldKey="formTitle"
+                value={footerData?.formTitle}
+                fallback="Send an Enquiry"
+                placeholder="Send an Enquiry"
+                className={`text-sm sm:text-base font-medium ${currentTheme.infoHeading}`}
+              />
+              <InlineText
+                as="p"
+                sectionKey="footerData"
+                fieldKey="formSubtitle"
+                value={footerData?.formSubtitle}
+                fallback="Fill in the details below and we will respond as soon as possible."
+                placeholder="Fill in the details below..."
+                className="text-[11px] opacity-75 mt-0.5 font-normal"
+              />
             </div>
 
             {/* SUCCESS BANNER */}
@@ -826,7 +882,13 @@ export default function ContactSectionRenderer({
                 ) : (
                   <>
                     <Send size={14} />
-                    <span>Send Enquiry</span>
+                    <InlineText
+                      as="span"
+                      sectionKey="footerData"
+                      fieldKey="submitButtonText"
+                      value={footerData?.submitButtonText}
+                      fallback="Send Enquiry"
+                    />
                   </>
                 )}
               </button>
