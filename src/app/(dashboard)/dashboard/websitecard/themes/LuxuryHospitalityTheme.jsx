@@ -67,9 +67,9 @@ export default function LuxuryHospitalityTheme({
 
   const heroTheme = {
     containerClass:
-      "mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-7 px-4 py-10 sm:gap-9 sm:px-6 sm:py-16 md:py-20 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-24 xl:gap-16 xl:py-28",
+      "mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-16 md:py-20 lg:px-8 lg:py-24 xl:py-28",
     titleClass:
-      "mb-4 font-serif text-[2.15rem] font-normal leading-[1.04] tracking-[-0.035em] text-[#FDFBF7] [overflow-wrap:anywhere] sm:mb-5 sm:text-4xl md:text-5xl xl:text-6xl",
+      "mb-4 font-serif text-[2.15rem] font-normal leading-[1.08] sm:leading-[1.04] tracking-[-0.035em] text-[#FDFBF7] break-words sm:mb-5 sm:text-4xl md:text-5xl xl:text-6xl",
     subtitleClass:
       "mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.28em] lg:text-sm",
     descClass:
@@ -84,7 +84,7 @@ export default function LuxuryHospitalityTheme({
       "mb-3 inline-flex max-w-full items-center rounded-full border border-[#C5A880]/30 bg-[#C5A880]/10 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-[#C5A880] sm:px-4 sm:text-[10px] sm:tracking-[0.22em]",
     overlayBg: "bg-[#0c0d10]/85 backdrop-blur-sm",
     overlayTitleClass:
-      "mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-white [overflow-wrap:anywhere] sm:text-4xl md:text-5xl xl:text-6xl",
+      "mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-white break-words sm:text-4xl md:text-5xl xl:text-6xl",
     overlaySubtitleClass:
       "mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[#C5A880] sm:text-xs sm:tracking-[0.28em]",
     overlayDescClass:
@@ -137,7 +137,8 @@ export default function LuxuryHospitalityTheme({
         if (photo?.image) return { ...photo, url: photo.image };
         return null;
       })
-      .filter((photo) => photo?.url);
+      .filter((photo) => photo?.url)
+      .slice(0, 6);
   }, [photosData]);
 
   const activeVideos = useMemo(
@@ -271,7 +272,13 @@ export default function LuxuryHospitalityTheme({
             style={heroData.style}
             heroData={heroData}
             heroImg={heroImg}
+            business={business}
             themeStyle={heroTheme}
+            themeConfig={heroTheme}
+            defaultSubtitle="Sanctuary of Refinement"
+            defaultTitle={`Welcome to ${bizName}`}
+            defaultDescription="Experience timeless grandeur, bespoke hospitality, and serene architectural elegance in an unforgettable sanctuary."
+            defaultButtonText="Reserve Your Stay"
           />
         </section>
 
@@ -393,15 +400,11 @@ export default function LuxuryHospitalityTheme({
                 />
               </div>
 
-              <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
                 {activePhotos.map((photo, index) => (
-                  <figure
+                  <div
                     key={photo.id || photo.url || index}
-                    className={`group relative min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#141418] sm:rounded-2xl ${
-                      activePhotos.length >= 4 && index === 0
-                        ? "col-span-2 aspect-[4/3] sm:row-span-2 sm:aspect-auto sm:min-h-[22rem] lg:min-h-[30rem]"
-                        : "aspect-[4/5]"
-                    }`}
+                    className="w-full flex items-center justify-center"
                   >
                     <img
                       src={photo.url}
@@ -413,15 +416,9 @@ export default function LuxuryHospitalityTheme({
                       }
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.045] motion-reduce:transform-none motion-reduce:transition-none"
+                      className="w-full h-auto max-h-[320px] sm:max-h-[380px] object-contain"
                     />
-
-                    {photo.caption && (
-                      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-3 pb-3 pt-8 text-xs text-white sm:px-4 sm:pb-4">
-                        {photo.caption}
-                      </figcaption>
-                    )}
-                  </figure>
+                  </div>
                 ))}
               </div>
             </div>

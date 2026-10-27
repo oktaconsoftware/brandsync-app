@@ -78,7 +78,8 @@ export default function PortfolioCreatorTheme({
   const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
   const activePhotos = (photosData || [])
     .map((p) => (typeof p === "string" ? { url: p } : p?.url ? p : p?.image ? { ...p, url: p.image } : null))
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 6);
   const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
 
   const navItems = getNavigationItems({
@@ -180,7 +181,7 @@ export default function PortfolioCreatorTheme({
       />
 
       {/* Portfolio Works / Photo Exhibition */}
-      {photosData && photosData.length > 0 && (
+      {activePhotos.length > 0 && (
         <section id="photos" className="scroll-mt-20 w-full min-w-0 border-t border-zinc-200 bg-white py-20 sm:py-32 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="mb-14 flex items-end justify-between border-b border-zinc-300 pb-6">
@@ -188,26 +189,18 @@ export default function PortfolioCreatorTheme({
                 <span className="text-zinc-400 font-mono text-[11px] uppercase tracking-widest block mb-2">CATALOGUE</span>
                 <h2 className="text-3xl sm:text-5xl font-serif font-light text-zinc-950">Exhibited Plates</h2>
               </div>
-              <span className="font-mono text-xs text-zinc-400 hidden sm:inline">{photosData.length} ARCHIVAL WORKS</span>
+              <span className="font-mono text-xs text-zinc-400 hidden sm:inline">{activePhotos.length} ARCHIVAL WORKS</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-12">
-              {photosData.map((photo, i) => (
-                <div key={i} className="group space-y-3">
-                  <div className="border border-zinc-200 bg-white p-3 sm:p-4 shadow-xs">
-                    <div className="overflow-hidden aspect-[4/5] bg-zinc-100">
-                      <img
-                        src={photo.url || photo}
-                        alt={`Archival Plate ${i + 1}`}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102"
-                        loading="lazy"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex justify-between items-baseline px-1 font-mono text-[11px] text-zinc-500 uppercase">
-                    <span>Plate № {String(i + 1).padStart(2, "0")}</span>
-                    <span className="text-zinc-400">Archival Pigment</span>
-                  </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
+              {activePhotos.map((photo, i) => (
+                <div key={photo.id || photo.url || i} className="w-full flex items-center justify-center">
+                  <img
+                    src={photo.url || photo}
+                    alt={photo.alt || `Archival Plate ${i + 1}`}
+                    className="w-full h-auto max-h-[320px] sm:max-h-[380px] object-contain"
+                    loading="lazy"
+                  />
                 </div>
               ))}
             </div>

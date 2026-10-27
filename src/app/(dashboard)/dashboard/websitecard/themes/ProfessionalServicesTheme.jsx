@@ -78,7 +78,8 @@ export default function ProfessionalServicesTheme({
   const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
   const activePhotos = (photosData || [])
     .map((p) => (typeof p === "string" ? { url: p } : p?.url ? p : p?.image ? { ...p, url: p.image } : null))
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 6);
   const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
 
   const navItems = getNavigationItems({
@@ -281,20 +282,20 @@ export default function ProfessionalServicesTheme({
       )}
 
       {/* Photos / Engagements Gallery */}
-      {photosData && photosData.length > 0 && (
+      {activePhotos.length > 0 && (
         <section id="photos" className="scroll-mt-20 w-full min-w-0 border-t border-slate-200 bg-white py-16 sm:py-24 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="mb-10 text-center">
               <span className="text-blue-700 font-bold text-xs uppercase tracking-widest block mb-2">Practice Insights</span>
               <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight">Executive Briefings & Summits</h2>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {photosData.map((photo, i) => (
-                <div key={i} className="group relative rounded-xl overflow-hidden aspect-[4/3] bg-slate-100 border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
+              {activePhotos.map((photo, i) => (
+                <div key={photo.id || photo.url || i} className="w-full flex items-center justify-center">
                   <img
                     src={photo.url || photo}
-                    alt={`Briefing ${i + 1}`}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    alt={photo.alt || `Briefing ${i + 1}`}
+                    className="w-full h-auto max-h-[320px] sm:max-h-[380px] object-contain"
                     loading="lazy"
                   />
                 </div>

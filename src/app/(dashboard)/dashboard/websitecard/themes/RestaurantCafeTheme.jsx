@@ -193,7 +193,8 @@ export default function RestaurantCafeTheme({
 
         return null;
       })
-      .filter((photo) => photo?.url);
+      .filter((photo) => photo?.url)
+      .slice(0, 6);
   }, [photosData]);
 
   const activeVideos = useMemo(
@@ -520,27 +521,9 @@ export default function RestaurantCafeTheme({
                 description="A look at our dishes, the atmosphere, and the moments around the table."
               />
 
-              <div
-                className="
-                  mt-8 grid grid-cols-2 gap-2.5
-                  sm:mt-10 sm:grid-cols-3 sm:gap-4
-                  lg:grid-cols-4 lg:gap-5
-                "
-              >
+              <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
                 {activePhotos.map((photo, index) => (
-                  <figure
-                    key={photo.id || photo.url || index}
-                    className={`
-                      group relative min-w-0 overflow-hidden
-                      rounded-xl border border-[#E6E3DA]
-                      bg-[#EEEAE1] sm:rounded-2xl
-                      ${
-                        activePhotos.length >= 4 && index === 0
-                          ? "col-span-2 aspect-[4/3] sm:row-span-2 sm:aspect-auto sm:min-h-[22rem] lg:min-h-[28rem]"
-                          : "aspect-[4/5]"
-                      }
-                    `}
-                  >
+                  <div key={photo.id || photo.url || index} className="w-full flex items-center justify-center">
                     <img
                       src={photo.url}
                       alt={
@@ -551,29 +534,9 @@ export default function RestaurantCafeTheme({
                       }
                       loading="lazy"
                       decoding="async"
-                      className="
-                        h-full w-full object-cover
-                        transition-transform duration-500
-                        group-hover:scale-[1.04]
-                        motion-reduce:transform-none
-                        motion-reduce:transition-none
-                      "
+                      className="w-full h-auto max-h-[320px] sm:max-h-[380px] object-contain"
                     />
-
-                    {photo.caption && (
-                      <figcaption
-                        className="
-                          absolute inset-x-0 bottom-0
-                          bg-gradient-to-t from-black/75
-                          to-transparent px-3 pb-3 pt-8
-                          text-xs font-medium text-white
-                          sm:px-4 sm:pb-4
-                        "
-                      >
-                        {photo.caption}
-                      </figcaption>
-                    )}
-                  </figure>
+                  </div>
                 ))}
               </div>
             </div>

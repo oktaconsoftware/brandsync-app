@@ -78,7 +78,8 @@ export default function CreativeAgencyTheme({
   const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
   const activePhotos = (photosData || [])
     .map((p) => (typeof p === "string" ? { url: p } : p?.url ? p : p?.image ? { ...p, url: p.image } : null))
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 6);
   const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
 
   const navItems = getNavigationItems({
@@ -274,7 +275,7 @@ export default function CreativeAgencyTheme({
       )}
 
       {/* Gallery / Visual Index */}
-      {photosData && photosData.length > 0 && (
+      {activePhotos.length > 0 && (
         <section id="photos" className="scroll-mt-20 w-full min-w-0 border-t border-zinc-800 bg-[#090A0F] py-20 sm:py-28 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="mb-12 flex items-center justify-between border-b border-zinc-800 pb-6">
@@ -282,20 +283,17 @@ export default function CreativeAgencyTheme({
                 <span className="text-violet-400 font-mono text-xs uppercase tracking-widest block mb-1">// EXHIBIT</span>
                 <h2 className="text-2xl sm:text-4xl font-black text-white uppercase tracking-tighter">Selected Visual Index</h2>
               </div>
-              <span className="font-mono text-xs text-zinc-500 hidden sm:inline">{photosData.length} WORKS ARCHIVED</span>
+              <span className="font-mono text-xs text-zinc-500 hidden sm:inline">{activePhotos.length} WORKS ARCHIVED</span>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              {photosData.map((photo, i) => (
-                <div key={i} className="group relative rounded-2xl overflow-hidden aspect-[4/5] bg-zinc-900 border border-zinc-800">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
+              {activePhotos.map((photo, i) => (
+                <div key={photo.id || photo.url || i} className="w-full flex items-center justify-center">
                   <img
                     src={photo.url || photo}
-                    alt={`Exhibit ${i + 1}`}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    alt={photo.alt || `Exhibit ${i + 1}`}
+                    className="w-full h-auto max-h-[320px] sm:max-h-[380px] object-contain"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-4 flex items-end">
-                    <span className="font-mono text-[10px] text-violet-300 uppercase tracking-widest">Plate #{i + 1}</span>
-                  </div>
                 </div>
               ))}
             </div>

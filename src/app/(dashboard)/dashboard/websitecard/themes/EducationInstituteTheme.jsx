@@ -78,7 +78,8 @@ export default function EducationInstituteTheme({
   const activeProducts = (products || []).filter((p) => p && p.isActive !== false);
   const activePhotos = (photosData || [])
     .map((p) => (typeof p === "string" ? { url: p } : p?.url ? p : p?.image ? { ...p, url: p.image } : null))
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 6);
   const activeVideos = (videosData || []).filter((v) => v && (v.youtubeUrl || v.url || v.videoId));
 
   const navItems = getNavigationItems({
@@ -241,10 +242,15 @@ export default function EducationInstituteTheme({
             <h2 className="font-serif text-xs uppercase tracking-widest font-bold text-blue-900 text-center mb-8">
               Classroom & Campus Facilities
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 items-center justify-items-center">
               {activePhotos.map((photo, i) => (
-                <div key={photo.id || i} className="aspect-square rounded-2xl overflow-hidden border border-slate-200 shadow-2xs">
-                  <img src={photo.url} alt="" className="w-full h-full object-cover hover:scale-105 transition duration-300" />
+                <div key={photo.id || photo.url || i} className="w-full flex items-center justify-center">
+                  <img
+                    src={photo.url}
+                    alt={photo.alt || `Campus photo ${i + 1}`}
+                    className="w-full h-auto max-h-[320px] sm:max-h-[380px] object-contain"
+                    loading="lazy"
+                  />
                 </div>
               ))}
             </div>

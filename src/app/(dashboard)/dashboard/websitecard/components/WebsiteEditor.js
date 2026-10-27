@@ -1066,13 +1066,15 @@ export default function WebsiteEditor({
             </label>
             <span className="text-[11px] text-slate-400">{photosData.length} photo(s) in gallery</span>
           </div>
-          <div className="grid grid-cols-3 gap-3 pt-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2 items-center">
             {photosData.map((photo) => (
-              <div key={photo.id} className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 group">
-                <img src={photo.url} alt="" className="w-full h-full object-cover" />
+              <div key={photo.id} className="relative group flex items-center justify-center">
+                <img src={photo.url} alt="" className="w-full h-auto max-h-32 object-contain" />
                 <button
+                  type="button"
                   onClick={() => handleRemovePhoto(photo)}
-                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center opacity-90 hover:opacity-100 transition shadow"
+                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center opacity-90 hover:opacity-100 transition"
+                  aria-label="Remove photo"
                 >
                   <X size={12} />
                 </button>
