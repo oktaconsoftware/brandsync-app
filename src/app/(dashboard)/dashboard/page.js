@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import Ads from "@/app/(dashboard)/components/Ads";
+import ReputationAutopilotSection, {
+  normalizeLiveGoogleReview,
+  safeArray,
+} from "@/app/(dashboard)/components/ReputationAutopilot";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   AreaChart, Area, ComposedChart, Line,
@@ -544,6 +548,37 @@ const [aiGeneratedKeywords, setAiGeneratedKeywords] = useState([]);
 const [isGenerating, setIsGenerating] = useState(false);
 
   const [insights, setInsights] = useState({ marketData: null, keywordRanks: [] });
+  const [googleReviews, setGoogleReviews] = useState([]);
+  const [googleReviewsLoading, setGoogleReviewsLoading] = useState(false);
+  const [autopilotToast, setAutopilotToast] = useState(null);
+
+  const showAutopilotToast = useCallback((message) => {
+    setAutopilotToast(message);
+    window.setTimeout(() => {
+      setAutopilotToast(null);
+    }, 2800);
+  }, []);
+
+  const loadGoogleReviews = useCallback(async () => {
+    try {
+      setGoogleReviewsLoading(true);
+      const res = await fetch("/api/google/business", {
+        method: "GET",
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const json = await res.json().catch(() => ({}));
+        const normalized = safeArray(json?.reviews)
+          .map(normalizeLiveGoogleReview)
+          .filter(Boolean);
+        setGoogleReviews(normalized);
+      }
+    } catch (err) {
+      console.warn("Failed to load Google reviews for Overview:", err);
+    } finally {
+      setGoogleReviewsLoading(false);
+    }
+  }, []);
   
 
   const fetchRealData = async () => {
@@ -594,8 +629,9 @@ const [isGenerating, setIsGenerating] = useState(false);
     const hour = new Date().getHours();
     setGreeting(hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
     fetchRealData();
-    loadAnnouncements()
-  }, []);
+    loadAnnouncements();
+    loadGoogleReviews();
+  }, [loadGoogleReviews]);
 
 
 
@@ -1131,6 +1167,8 @@ const keywordCount =
     )
     .filter(Boolean);
 
+    const hasSeoKeywords = cleanActiveKeywords.length > 0;
+
   
 
 
@@ -1138,6 +1176,12 @@ const keywordCount =
 
   return (
     <>
+      {autopilotToast && (
+        <div className="fixed left-1/2 top-5 z-[110] flex -translate-x-1/2 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-xl">
+          <CheckCircle2 size={14} className="text-emerald-400" />
+          {autopilotToast}
+        </div>
+      )}
     <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 bg-[#f8fafc] min-h-screen text-slate-700">
 
 <AnnouncementsBanner announcements={announcements} />
@@ -1198,7 +1242,10 @@ const keywordCount =
                 <Headphones size={16} />
               </button>
               <button
-                onClick={fetchRealData}
+                onClick={() => {
+                  fetchRealData();
+                  loadGoogleReviews();
+                }}
                 disabled={loading}
                 className="flex-1 sm:flex-none px-4 py-3 bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
               >
@@ -1226,6 +1273,16 @@ const keywordCount =
 
         </div>
       </div>
+
+      {/* ───────────── REPUTATION AUTOPILOT (CONDITION A: KEYWORDS AVAILABLE) ───────────── */}
+      {hasSeoKeywords && (
+        <ReputationAutopilotSection
+          reviews={googleReviews}
+          onToast={showAutopilotToast}
+          businessName={businessName}
+          loading={googleReviewsLoading}
+        />
+      )}
 
 {/* ───────────── SEO KEYWORD MANAGER ───────────── */}
       <div
@@ -1574,6 +1631,15 @@ const keywordCount =
         )}
       </div>
 
+      {/* ───────────── REPUTATION AUTOPILOT (CONDITION B: NO KEYWORDS AVAILABLE) ───────────── */}
+      {!hasSeoKeywords && (
+        <ReputationAutopilotSection
+          reviews={googleReviews}
+          onToast={showAutopilotToast}
+          businessName={businessName}
+          loading={googleReviewsLoading}
+        />
+      )}
 
 {/* ───────────── CORE METRICS — COMPACT MATRIX ───────────── */}
 <div className="mb-6 p-5 overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] border border-slate-200/70 bg-white shadow-sm">
