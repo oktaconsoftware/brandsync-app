@@ -625,11 +625,38 @@ export const ecommerceOrders = pgTable(
       "customer_address"
     ),
 
+    customerEmail: varchar(
+      "customer_email",
+      {
+        length: 255,
+      }
+    ),
+
+    notes: text("notes"),
+
     paymentMethod: varchar(
       "payment_method",
       {
         length: 30,
       }).default("cod"),
+
+    paymentStatus: varchar(
+      "payment_status",
+      {
+        length: 30,
+      }
+    )
+      .default("pending")
+      .notNull(),
+
+    fulfillmentType: varchar(
+      "fulfillment_type",
+      {
+        length: 30,
+      }
+    )
+      .default("delivery")
+      .notNull(),
 
     status: varchar(
       "status",
@@ -654,6 +681,12 @@ export const ecommerceOrders = pgTable(
 
     createdAt: timestamp(
       "created_at"
+    )
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp(
+      "updated_at"
     )
       .defaultNow()
       .notNull(),
@@ -698,6 +731,8 @@ export const ecommerceOrderItems = pgTable(
       {
         length: 255,
       }).notNull(),
+
+    imageUrl: text("image_url"),
 
     quantity: integer(
       "quantity"
