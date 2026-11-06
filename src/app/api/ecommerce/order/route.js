@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { ecommerceOrders, ecommerceOrderItems, ecommerceCarts, businesses } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import {
+  ecommerceOrders,
+  ecommerceOrderItems,
+  ecommerceCarts,
+  businesses,
+  websiteItems,
+} from "@/db/schema";
+import { eq, and, inArray } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -47,8 +53,11 @@ export async function POST(req) {
       customerName,
       customerPhone,
       customerAddress,
+      customerEmail,
+      notes,
       items = [],
       paymentMethod = "cod",
+      fulfillmentType = "delivery",
     } = body;
 
     const bId = Number(businessId);
@@ -59,9 +68,31 @@ export async function POST(req) {
       );
     }
 
-    if (!customerName || !customerPhone || !customerAddress) {
+    const trimmedName = typeof customerName === "string" ? customerName.trim() : "";
+    const trimmedPhone = typeof customerPhone === "string" ? customerPhone.trim() : "";
+    const trimmedAddress = typeof customerAddress === "string" ? customerAddress.trim() : "";
+    const trimmedEmail = typeof customerEmail === "string" && customerEmail.trim() ? customerEmail.trim() : null;
+    const trimmedNotes = typeof notes === "string" && notes.trim() ? notes.trim() : null;
+
+    if (!trimmedName || trimmedName.length < 2) {
       return NextResponse.json(
-        { error: "Customer Name, Mobile Number, and Delivery Address are required." },
+        { error: "Customer name is required (minimum 2 characters)." },
+        { status: 400 }
+      );
+    }
+
+    // Strip non-digits to test phone length
+    const digitsOnly = trimmedPhone.replace(/\D/g, "");
+    if (!trimmedPhone || digitsOnly.length < 7 || digitsOnly.length > 15) {
+      return NextResponse.json(
+        { error: "A valid mobile phone number is required (7-15 digits)." },
+        { status: 400 }
+      );
+    }
+
+    if (!trimmedAddress || trimmedAddress.length < 3) {
+      return NextResponse.json(
+        { error: "Delivery address is required (minimum 3 characters)." },
         { status: 400 }
       );
     }
@@ -73,7 +104,7 @@ export async function POST(req) {
       );
     }
 
-    // Fetch business details
+    // Fetch and verify business details
     const [biz] = await db
       .select({
         id: businesses.id,
@@ -92,28 +123,75 @@ export async function POST(req) {
       );
     }
 
-    // Calculate item snapshots and totals
+    // Extract item IDs and fetch trusted records from database
+    const itemIds = items
+      .map((item) => Number(item.id))
+      .filter((id) => !isNaN(id) && id > 0);
+
+    if (itemIds.length === 0) {
+      return NextResponse.json(
+        { error: "Invalid item data provided in cart." },
+        { status: 400 }
+      );
+    }
+
+    const dbItems = await db
+      .select({
+        id: websiteItems.id,
+        businessId: websiteItems.businessId,
+        type: websiteItems.type,
+        title: websiteItems.title,
+        price: websiteItems.price,
+        imageUrl: websiteItems.imageUrl,
+        isActive: websiteItems.isActive,
+      })
+      .from(websiteItems)
+      .where(
+        and(
+          inArray(websiteItems.id, itemIds),
+          eq(websiteItems.businessId, bId),
+          eq(websiteItems.isActive, true)
+        )
+      );
+
+    const dbItemMap = new Map(dbItems.map((di) => [di.id, di]));
+
+    // Validate that every item in order exists for this business and is active
     let subtotal = 0;
-    const preparedItems = items.map((item) => {
-      const unitPrice = parsePrice(item.priceNumeric ?? item.price);
-      const qty = Math.max(1, Number(item.quantity) || 1);
-      const itemTotal = unitPrice * qty;
+    const preparedItems = [];
+
+    for (const clientItem of items) {
+      const parsedId = Number(clientItem.id);
+      const dbItem = dbItemMap.get(parsedId);
+
+      if (!dbItem) {
+        return NextResponse.json(
+          {
+            error: `Product "${clientItem.title || clientItem.name || "Item"}" is no longer available or does not belong to this store.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      // Secure: server-side verified price only
+      const verifiedUnitPrice = parsePrice(dbItem.price);
+      const qty = Math.max(1, Math.min(100, Math.floor(Number(clientItem.quantity) || 1)));
+      const itemTotal = verifiedUnitPrice * qty;
       subtotal += itemTotal;
 
-      const isService = item.type === "service";
-      const rawId = Number(item.id);
-      const parsedId = !isNaN(rawId) && rawId > 0 ? rawId : null;
+      const isService = dbItem.type === "service";
 
-      return {
+      preparedItems.push({
         itemType: isService ? "service" : "product",
-        productId: !isService ? parsedId : null,
-        serviceId: isService ? parsedId : null,
-        productName: String(item.title || item.name || (isService ? "Service" : "Product")),
+        productId: !isService ? dbItem.id : null,
+        serviceId: isService ? dbItem.id : null,
+        productName: dbItem.title || (isService ? "Service" : "Product"),
+        imageUrl: dbItem.imageUrl || null,
         quantity: qty,
-        price: unitPrice,
+        price: verifiedUnitPrice,
         total: itemTotal,
-      };
-    });
+      });
+    }
 
     const shipping = 0;
     const grandTotal = subtotal + shipping;
@@ -126,14 +204,20 @@ export async function POST(req) {
         .values({
           businessId: bId,
           orderNumber,
-          customerName: customerName.trim(),
-          customerPhone: customerPhone.trim(),
-          customerAddress: customerAddress.trim(),
-          paymentMethod,
+          customerName: trimmedName,
+          customerPhone: trimmedPhone,
+          customerAddress: trimmedAddress,
+          customerEmail: trimmedEmail,
+          notes: trimmedNotes,
+          paymentMethod: String(paymentMethod || "cod").slice(0, 30),
+          paymentStatus: "pending",
+          fulfillmentType: String(fulfillmentType || "delivery").slice(0, 30),
           status: "pending",
           subtotal,
           shipping,
           total: grandTotal,
+          createdAt: new Date(),
+          updatedAt: new Date(),
         })
         .returning();
 
@@ -145,6 +229,7 @@ export async function POST(req) {
             productId: pi.productId,
             serviceId: pi.serviceId,
             productName: pi.productName,
+            imageUrl: pi.imageUrl,
             quantity: pi.quantity,
             price: pi.price,
             total: pi.total,
@@ -173,21 +258,6 @@ export async function POST(req) {
     });
 
     // Format WhatsApp Message
-    // Example:
-    // New Order - #BS-1024
-    //
-    // Customer: Rahul Patil
-    // Mobile: 98XXXXXXXX
-    // Address: Kolhapur
-    //
-    // Items:
-    // 1. Cement
-    //    Qty: 10
-    //    Rate: ₹450
-    //    Total: ₹4,500
-    //
-    // Grand Total: ₹5,000
-
     const itemsFormatted = preparedItems
       .map(
         (pi, idx) =>
@@ -196,17 +266,29 @@ export async function POST(req) {
       .join("\n\n");
 
     const messageLines = [
-      `New Order - #${orderNumber}`,
+      `New Website Order - #${orderNumber}`,
       "",
-      `Customer: ${customerName.trim()}`,
-      `Mobile: ${customerPhone.trim()}`,
-      `Address: ${customerAddress.trim()}`,
+      `Customer: ${trimmedName}`,
+      `Mobile: ${trimmedPhone}`,
+      `Address: ${trimmedAddress}`,
+    ];
+
+    if (trimmedEmail) {
+      messageLines.push(`Email: ${trimmedEmail}`);
+    }
+    if (trimmedNotes) {
+      messageLines.push(`Notes: ${trimmedNotes}`);
+    }
+
+    messageLines.push(
+      `Fulfillment: ${fulfillmentType === "pickup" ? "Self Pickup" : "Delivery"}`,
+      `Payment: ${paymentMethod ? paymentMethod.toUpperCase() : "COD"}`,
       "",
       "Items:",
       itemsFormatted,
       "",
-      `Grand Total: ₹${grandTotal.toLocaleString("en-IN")}`,
-    ];
+      `Grand Total: ₹${grandTotal.toLocaleString("en-IN")}`
+    );
 
     const fullMessage = messageLines.join("\n");
 
@@ -231,6 +313,11 @@ export async function POST(req) {
         customerName: createdOrder.customerName,
         customerPhone: createdOrder.customerPhone,
         customerAddress: createdOrder.customerAddress,
+        customerEmail: createdOrder.customerEmail,
+        notes: createdOrder.notes,
+        paymentStatus: createdOrder.paymentStatus,
+        fulfillmentType: createdOrder.fulfillmentType,
+        status: createdOrder.status,
       },
       whatsappUrl,
       whatsappMessage: fullMessage,

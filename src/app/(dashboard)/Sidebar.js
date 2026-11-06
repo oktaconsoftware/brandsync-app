@@ -493,6 +493,7 @@ import {
   User,
   IdCard,
   ClipboardList,
+  ShoppingBag,
 } from "lucide-react";
 
 import {
@@ -551,6 +552,21 @@ export default function Sidebar({
   const [
     ordersLoading,
     setOrdersLoading,
+  ] = useState(true);
+
+  const [
+    hasWebsiteOrders,
+    setHasWebsiteOrders,
+  ] = useState(false);
+
+  const [
+    websiteOrdersCount,
+    setWebsiteOrdersCount,
+  ] = useState(0);
+
+  const [
+    websiteOrdersLoading,
+    setWebsiteOrdersLoading,
   ] = useState(true);
 
   const themeColor =
@@ -699,6 +715,86 @@ export default function Sidebar({
   }, [
     loadOrderAvailability,
   ]);
+
+  /* ==========================================================
+     LOAD WEBSITE ORDER AVAILABILITY
+     
+     Website Orders is shown ONLY when the currently logged-in
+     business has at least one ACTIVE website order
+     (pending, confirmed, processing, shipped).
+     Delivered and cancelled orders are inactive.
+  ========================================================== */
+
+  const loadWebsiteOrderAvailability = useCallback(async () => {
+    try {
+      setWebsiteOrdersLoading(true);
+
+      const response = await fetch("/api/business/website-orders/count", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        setHasWebsiteOrders(false);
+        setWebsiteOrdersCount(0);
+        return;
+      }
+
+      const data = await response.json().catch(() => ({}));
+      const activeCount = Number(data?.activeCount || 0);
+      const hasActive = data?.hasActiveOrders === true || activeCount > 0;
+
+      setHasWebsiteOrders(hasActive);
+      setWebsiteOrdersCount(activeCount);
+    } catch (error) {
+      console.error("SIDEBAR_WEBSITE_ORDER_CHECK_ERROR:", error);
+      setHasWebsiteOrders(false);
+      setWebsiteOrdersCount(0);
+    } finally {
+      setWebsiteOrdersLoading(false);
+    }
+  }, []);
+
+  /* Initial Website Orders Check */
+  useEffect(() => {
+    loadWebsiteOrderAvailability();
+  }, [loadWebsiteOrderAvailability]);
+
+  /* Refresh Website Orders when tab becomes visible */
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        loadWebsiteOrderAvailability();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [loadWebsiteOrderAvailability]);
+
+  /* Instant sync via custom event */
+  useEffect(() => {
+    const handleSync = () => {
+      loadWebsiteOrderAvailability();
+    };
+
+    window.addEventListener("website-orders-updated", handleSync);
+    return () => {
+      window.removeEventListener("website-orders-updated", handleSync);
+    };
+  }, [loadWebsiteOrderAvailability]);
+
+  /* Website Orders Polling (every 15s) */
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      loadWebsiteOrderAvailability();
+    }, 15000);
+
+    return () => window.clearInterval(interval);
+  }, [loadWebsiteOrderAvailability]);
 
   /* ==========================================================
      CLOSE PROFILE WHEN CLICKING OUTSIDE
@@ -1102,6 +1198,7 @@ const [loggingOut, setLoggingOut] = useState(false);
             Reputation
           </p>
 
+          {/* <SidebarLink
           <SidebarLink
             href="/dashboard/reviews"
             icon={
@@ -1117,7 +1214,7 @@ const [loggingOut, setLoggingOut] = useState(false);
             onClose={
               closeSidebar
             }
-          />
+          /> */}
 
           <SidebarLink
             href="/dashboard/reviews/qr-manager"
@@ -1244,6 +1341,37 @@ const [loggingOut, setLoggingOut] = useState(false);
           />
 
           {/* =================================================
+              WEBSITE ORDERS
+
+              Shown ONLY when at least one ACTIVE website order
+              (pending, confirmed, processing, shipped) exists
+              for the logged-in business.
+          ================================================= */}
+
+          {!websiteOrdersLoading &&
+            hasWebsiteOrders && (
+              <SidebarLink
+                href="/dashboard/website-orders"
+                icon={
+                  <ShoppingBag
+                    size={18}
+                  />
+                }
+                label="Website Orders"
+                badge={websiteOrdersCount > 0 ? websiteOrdersCount : null}
+                active={isActive(
+                  "/dashboard/website-orders",
+                )}
+                brandColor={
+                  themeColor
+                }
+                onClose={
+                  closeSidebar
+                }
+              />
+            )}
+
+          {/* =================================================
               ENTERPRISE
           ================================================= */}
 
@@ -1363,6 +1491,7 @@ function SidebarLink({
   href,
   icon,
   label,
+  badge,
   active,
   brandColor,
   available = true,
@@ -1420,7 +1549,19 @@ function SidebarLink({
         {label}
       </span>
 
-      {active && (
+      {badge !== undefined && badge !== null && (
+        <span
+          className="ml-auto inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-bold"
+          style={{
+            backgroundColor: `${brandColor}20`,
+            color: brandColor,
+          }}
+        >
+          {badge}
+        </span>
+      )}
+
+      {active && !badge && (
         <span
           className="ml-auto h-4 w-1 rounded-full"
           style={{
