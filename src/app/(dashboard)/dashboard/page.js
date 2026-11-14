@@ -559,6 +559,7 @@ const [isGenerating, setIsGenerating] = useState(false);
     }, 2800);
   }, []);
 
+  //added by aditya salokhe for review sync and review reply
   const loadGoogleReviews = useCallback(async () => {
     try {
       setGoogleReviewsLoading(true);
@@ -1279,6 +1280,7 @@ const keywordCount =
         <ReputationAutopilotSection
           reviews={googleReviews}
           onToast={showAutopilotToast}
+          onRefresh={loadGoogleReviews}
           businessName={businessName}
           loading={googleReviewsLoading}
         />
@@ -1636,6 +1638,7 @@ const keywordCount =
         <ReputationAutopilotSection
           reviews={googleReviews}
           onToast={showAutopilotToast}
+          onRefresh={loadGoogleReviews}
           businessName={businessName}
           loading={googleReviewsLoading}
         />
@@ -2294,7 +2297,7 @@ const keywordCount =
           className="relative z-10 mt-10 max-w-xl"
         >
           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">
-            Today's content
+            Today&apos;s content
           </p>
 
           <h3 className="mt-2 text-2xl font-black leading-tight tracking-[-0.04em] text-white sm:text-3xl">
