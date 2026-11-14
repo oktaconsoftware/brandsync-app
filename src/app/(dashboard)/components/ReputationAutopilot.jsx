@@ -8,10 +8,10 @@ import {
   Loader2,
   Sparkles,
   Check,
-  ExternalLink,
   Copy,
   CheckCircle2,
   Bot,
+  RefreshCw,
 } from "lucide-react";
 
 /* =========================================================
@@ -74,22 +74,27 @@ export function normalizeLiveGoogleReview(review) {
     review?.createdAt ||
     review?.createTime ||
     review?.updateTime ||
+    review?.date ||
     new Date().toISOString();
 
   const replyText =
     review?.replyText || review?.reply?.comment || null;
+
+  // Genuine Google Review ID check: ignore synthetic Places IDs ("17382910-0")
+  const candidateGId = review?.googleReviewId;
+  const isSynthetic = candidateGId && /^\d+-\d+$/.test(candidateGId);
+  const genuineGoogleReviewId = isSynthetic ? null : candidateGId || null;
 
   return {
     ...review,
 
     id:
       review?.id ||
-      review?.googleReviewId ||
+      genuineGoogleReviewId ||
       review?.name ||
       `google-${createdAt}`,
 
-    googleReviewId:
-      review?.googleReviewId || review?.id || null,
+    googleReviewId: genuineGoogleReviewId,
 
     customerName:
       review?.customerName ||
@@ -187,6 +192,7 @@ export function Section({ icon, iconBg, title, children }) {
 export function ReviewInbox({
   initialReviews = [],
   onToast,
+  onRefresh,
   businessName,
   loading = false,
 }) {
@@ -198,6 +204,8 @@ export function ReviewInbox({
   const [variants, setVariants] = useState({});
   const [variantBusy, setVariantBusy] = useState(null);
   const [failedPhotos, setFailedPhotos] = useState({});
+  const [publishingId, setPublishingId] = useState(null);
+  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     setReviews(safeArray(initialReviews));
@@ -261,7 +269,7 @@ export function ReviewInbox({
   }, [customerReviews, filter]);
 
   /* =======================================================
-     GENERATE AI REPLY
+     GENERATE AI REPLY (UNCHANGED)
   ======================================================= */
 
   const generateReply = async (review) => {
@@ -289,13 +297,13 @@ export function ReviewInbox({
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data?.error || "Unable to generate AI reply.");
+        throw new Error(data?.error || "Unable to generate reply.");
       }
 
       const reply = String(data?.reply || "").trim();
 
       if (!reply) {
-        throw new Error("AI did not return a reply.");
+        throw new Error("Did not receive a reply.");
       }
 
       setDrafts((previous) => ({
@@ -303,10 +311,10 @@ export function ReviewInbox({
         [review.id]: reply,
       }));
 
-      onToast?.("AI reply generated. Edit it directly before posting.");
+      onToast?.("Reply generated. Edit it directly before publishing.");
     } catch (error) {
       console.error("GENERATE_GOOGLE_REPLY_ERROR:", error);
-      onToast?.(error?.message || "Unable to generate AI reply.");
+      onToast?.(error?.message || "Unable to generate reply.");
     } finally {
       setBusyId(null);
     }
@@ -320,7 +328,7 @@ export function ReviewInbox({
     const reply = String(drafts?.[reviewId] || "").trim();
 
     if (!reply) {
-      onToast?.("Generate an AI reply first.");
+      onToast?.("Write or generate a reply first.");
       return;
     }
 
@@ -328,7 +336,7 @@ export function ReviewInbox({
   };
 
   /* =======================================================
-     COPY
+     COPY REPLY
   ======================================================= */
 
   const copyReply = async (reviewId, reply) => {
@@ -348,40 +356,112 @@ export function ReviewInbox({
   };
 
   /* =======================================================
-     APPROVE & POST
+     APPROVE & PUBLISH DIRECTLY TO GOOGLE
   ======================================================= */
 
-  const handleApproveAndPost = async (review) => {
+  //added by aditya salokhe for review sync and review reply
+  const handleApproveAndPublish = async (review) => {
     const reply = String(
       drafts?.[review.id] ?? review?.replyText ?? ""
     ).trim();
 
     if (!reply) {
-      onToast?.("Generate an AI reply first.");
+      onToast?.("Please write or generate a reply first.");
       return;
     }
 
-    try {
-      await navigator.clipboard.writeText(reply);
-      setCopiedId(review.id);
-      onToast?.("Reply copied. Opening Google Business Profile...");
+    if (publishingId === review.id) {
+      return; // Prevent duplicate concurrent publishing requests
+    }
 
-      window.setTimeout(() => {
-        window.open(
-          "https://business.google.com/reviews",
-          "_blank",
-          "noopener,noreferrer"
-        );
-        setCopiedId(null);
-      }, 800);
+    setPublishingId(review.id);
+
+    try {
+      const response = await fetch("/api/google/reviews/reply", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          reviewId: review.id,
+          googleReviewId: review.googleReviewId,
+          replyText: reply,
+          customerName: review.customerName,
+          rating: review.rating,
+          reviewText: review.text || review.reviewText || "",
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data?.error || "Failed to publish reply to Google.");
+      }
+
+      // Success verified by Google: update review status to 'replied'
+      setReviews((prev) =>
+        prev.map((r) =>
+          r.id === review.id
+            ? { ...r, status: "replied", replyText: reply }
+            : r
+        )
+      );
+
+      // Remove from drafts
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[review.id];
+        return next;
+      });
+
+      onToast?.("Reply published to Google Business Profile successfully!");
+
+      // Refresh parent dashboard data in background to preserve state
+      if (typeof onRefresh === "function") {
+        onRefresh();
+      }
     } catch (error) {
-      console.error("APPROVE_AND_POST_ERROR:", error);
-      onToast?.("Failed to copy the reply.");
+      console.error("APPROVE_AND_PUBLISH_ERROR:", error);
+      // Keep review in Pending, preserve draft text in textarea for owner retry
+      onToast?.(error?.message || "Failed to publish reply to Google.");
+    } finally {
+      setPublishingId(null);
     }
   };
 
   /* =======================================================
-     TONE VARIANTS
+     MANUAL SYNC REVIEWS FROM GOOGLE
+  ======================================================= */
+
+  const handleSyncReviews = async () => {
+    if (syncing) return;
+    setSyncing(true);
+
+    try {
+      const res = await fetch("/api/google/reviews/sync", {
+        method: "POST",
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data?.error || "Failed to sync reviews from Google.");
+      }
+
+      onToast?.(data?.message || "Google reviews synchronized successfully!");
+
+      if (typeof onRefresh === "function") {
+        await onRefresh();
+      }
+    } catch (err) {
+      console.error("SYNC_REVIEWS_ERROR:", err);
+      onToast?.(err?.message || "Unable to sync Google reviews.");
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  /* =======================================================
+     TONE VARIANTS (PRESERVED)
   ======================================================= */
 
   const loadVariants = async (reviewId) => {
@@ -435,7 +515,7 @@ export function ReviewInbox({
       [reviewId]: null,
     }));
 
-    onToast?.("Tone selected. Edit it directly before posting.");
+    onToast?.("Tone selected. Edit it directly before publishing.");
   };
 
   /* =======================================================
@@ -494,7 +574,7 @@ export function ReviewInbox({
               </div>
 
               <p className="mt-1 max-w-2xl text-[10px] font-medium leading-relaxed text-slate-400 sm:text-[11px]">
-                Generate an AI reply, edit it directly, then approve and post it to Google.
+                Review customer feedback, generate or edit replies, and publish directly to Google Business Profile.
               </p>
             </div>
           </div>
@@ -523,22 +603,35 @@ export function ReviewInbox({
           </div>
         </div>
 
-        <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilter(tab.id)}
-              className={`shrink-0 rounded-xl px-3 py-2 text-[10px] font-bold ${
-                filter === tab.id
-                  ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-500 hover:bg-slate-200"
-              }`}
-            >
-              {tab.label}
-              <span className="ml-1 opacity-60">({tab.count})</span>
-            </button>
-          ))}
+        <div className="mt-5 flex items-center justify-between gap-2 overflow-x-auto pb-1">
+          <div className="flex gap-2">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`shrink-0 rounded-xl px-3 py-2 text-[10px] font-bold ${
+                  filter === tab.id
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                }`}
+              >
+                {tab.label}
+                <span className="ml-1 opacity-60">({tab.count})</span>
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSyncReviews}
+            disabled={syncing}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            title="Sync latest reviews from Google Business Profile"
+          >
+            <RefreshCw size={11} className={syncing ? "animate-spin text-blue-500" : ""} />
+            {syncing ? "Syncing..." : "Sync from Google"}
+          </button>
         </div>
       </div>
 
@@ -564,7 +657,7 @@ export function ReviewInbox({
             </p>
 
             <p className="mt-1 text-xs text-slate-400">
-              Google reviews will appear here automatically when your saved Google Place ID is available.
+              Google reviews will appear here automatically when synced with your Google Business Profile.
             </p>
           </div>
         ) : (
@@ -575,6 +668,9 @@ export function ReviewInbox({
             const hasPhoto =
               Boolean(review?.customerPhoto) &&
               !failedPhotos[review.id];
+
+            const isReplied =
+              Boolean(review?.replyText) || review?.status === "replied";
 
             return (
               <div key={review.id} className="p-5 sm:p-6">
@@ -669,15 +765,27 @@ export function ReviewInbox({
                       </div>
                     )}
 
-                    {/* AI REPLY GENERATED & EDITABLE */}
+                    {/* REPLY GENERATED / PUBLISHED */}
                     {replyText && (
                       <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50/40 p-4">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[9px] font-bold uppercase tracking-widest text-[#4285F4]">
-                            AI reply — edit before posting
+                          <span
+                            className={`text-[9px] font-bold uppercase tracking-widest ${
+                              isReplied ? "text-emerald-600" : "text-[#4285F4]"
+                            }`}
+                          >
+                            {isReplied
+                              ? "Google Business Reply"
+                              : "AI reply — edit before publishing"}
                           </span>
-                          <span className="text-[8px] font-semibold text-slate-400">
-                            Draft
+                          <span
+                            className={`rounded-md px-1.5 py-0.5 text-[8px] font-semibold ${
+                              isReplied
+                                ? "border border-emerald-200 bg-emerald-50 text-emerald-600"
+                                : "text-slate-400"
+                            }`}
+                          >
+                            {isReplied ? "Published" : "Draft"}
                           </span>
                         </div>
 
@@ -689,16 +797,16 @@ export function ReviewInbox({
                               [review.id]: event.target.value,
                             }))
                           }
-                          rows={5}
+                          rows={4}
                           className="mt-3 w-full rounded-xl border border-blue-100 bg-white p-3 text-xs leading-6 text-slate-700 outline-none transition focus:border-[#4285F4] focus:ring-2 focus:ring-[#4285F4]/10"
-                          placeholder="AI generated reply will appear here..."
+                          placeholder="Reply text will appear here..."
                         />
 
                         <div className="mt-3 flex flex-wrap gap-2">
                           <button
                             type="button"
                             onClick={() => saveDraft(review.id)}
-                            disabled={!replyText.trim()}
+                            disabled={!replyText.trim() || publishingId === review.id}
                             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Check size={12} />
@@ -707,12 +815,21 @@ export function ReviewInbox({
 
                           <button
                             type="button"
-                            onClick={() => handleApproveAndPost(review)}
-                            disabled={!replyText.trim()}
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#4285F4] px-3 py-2 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            onClick={() => handleApproveAndPublish(review)}
+                            disabled={!replyText.trim() || publishingId === review.id}
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#4285F4] px-3 py-2 text-[10px] font-bold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            <ExternalLink size={12} />
-                            Approve & Post
+                            {publishingId === review.id ? (
+                              <>
+                                <Loader2 size={12} className="animate-spin" />
+                                Publishing...
+                              </>
+                            ) : (
+                              <>
+                                <CheckCircle2 size={12} />
+                                {isReplied ? "Update Reply" : "Approve & Publish"}
+                              </>
+                            )}
                           </button>
 
                           <button
@@ -769,6 +886,7 @@ export function ReviewInbox({
 export default function ReputationAutopilotSection({
   reviews = [],
   onToast,
+  onRefresh,
   businessName = "Our Business",
   loading = false,
 }) {
@@ -781,10 +899,10 @@ export default function ReputationAutopilotSection({
       <ReviewInbox
         initialReviews={reviews}
         onToast={onToast}
+        onRefresh={onRefresh}
         businessName={businessName}
         loading={loading}
       />
     </Section>
   );
 }
-
