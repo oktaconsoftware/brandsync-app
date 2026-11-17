@@ -3,8 +3,8 @@ import { reviewSignals } from "@/db/schema";
 import { eq, desc, and, ne } from "drizzle-orm";
 
 // status lives on the signal row: pending | replied | shielded | sent_to_google
+//Updated for the Review reply and sync by aditya salokhe
 export function toView(signal) {
-  //added by aditya salokhe for review sync and review reply
   return {
     id: signal.id,
     googleReviewId: signal.googleReviewId || null,
@@ -27,6 +27,7 @@ export function toView(signal) {
       : (signal.createdAt || new Date().toISOString()),
   };
 }
+//Updated for the Review reply and sync by aditya salokhe
 
 // The feed powering the AI Reply Center.
 // "RATING" rows are funnel events (status "event"), not reviews — excluded.
