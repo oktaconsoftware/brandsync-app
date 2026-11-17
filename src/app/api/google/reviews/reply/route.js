@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { googleBusinessConnections, reviewSignals, businesses } from "@/db/schema";
-import { eq } from "drizzle-orm";
+//Updated for the Review reply and sync by aditya salokhe
+import { reviewSignals, businesses } from "@/db/schema";
+import { eq, and } from "drizzle-orm";
+//Updated for the Review reply and sync by aditya salokhe
 import { auth } from "@/auth";
 
 export async function POST(req) {
@@ -11,79 +13,119 @@ export async function POST(req) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { reviewId, replyText } = await req.json();
+//Updated for the Review reply and sync by aditya salokhe
+    const {
+      reviewId,
+      googleReviewId,
+      replyText,
+      customerName,
+      rating,
+      reviewText,
+      createdAt,
+    } = await req.json();
 
-    if (!reviewId || !replyText) {
+    if (!reviewId || !String(replyText || "").trim()) {
       return NextResponse.json({ error: "Missing reviewId or replyText" }, { status: 400 });
     }
 
-    // 1. Get the specific review to find its googleReviewId
-    const [review] = await db
-      .select()
-      .from(reviewSignals)
-      .where(eq(reviewSignals.id, Number(reviewId)))
-      .limit(1);
-
-    if (!review || !review.googleReviewId) {
-      return NextResponse.json({ 
-        error: "Cannot publish: This review does not have a Google Review ID attached." 
-      }, { status: 400 });
-    }
-
-    // 2. Get the Business for the googlePlaceId
+    // 1. Get the business belonging to the authenticated user
     const [business] = await db
-      .select()
+      .select({ id: businesses.id })
       .from(businesses)
-      .where(eq(businesses.id, review.businessId))
+      .where(eq(businesses.userId, session.user.id))
       .limit(1);
 
-    if (!business || !business.googlePlaceId) {
-      return NextResponse.json({ error: "Google Location ID not mapped." }, { status: 400 });
+    if (!business) {
+      return NextResponse.json({ error: "Business not found." }, { status: 404 });
     }
 
-    // 3. Get the Google Tokens
-    const [connection] = await db
-      .select()
-      .from(googleBusinessConnections)
-      .where(eq(googleBusinessConnections.businessId, business.id))
-      .limit(1);
+    const trimmedReply = String(replyText).trim();
+    const targetGoogleId = String(googleReviewId || reviewId || "").trim();
 
-    if (!connection || !connection.accessToken) {
-      return NextResponse.json({ error: "Google account not connected." }, { status: 401 });
+    // 2. Find if the review already exists in BrandSync's database
+    let existingReview = null;
+
+    const numericId = Number(reviewId);
+    if (Number.isInteger(numericId) && numericId > 0 && !String(reviewId).includes("-")) {
+      const [byNumericId] = await db
+        .select()
+        .from(reviewSignals)
+        .where(
+          and(
+            eq(reviewSignals.id, numericId),
+            eq(reviewSignals.businessId, business.id)
+          )
+        )
+        .limit(1);
+      if (byNumericId) existingReview = byNumericId;
     }
 
-    // 4. Hit the Google API to post the reply
-    const googleApiUrl = `https://mybusiness.googleapis.com/v4/${business.googlePlaceId}/reviews/${review.googleReviewId}/reply`;
+    if (!existingReview && targetGoogleId) {
+      const [byGoogleId] = await db
+        .select()
+        .from(reviewSignals)
+        .where(
+          and(
+            eq(reviewSignals.googleReviewId, targetGoogleId),
+            eq(reviewSignals.businessId, business.id)
+          )
+        )
+        .limit(1);
+      if (byGoogleId) existingReview = byGoogleId;
+    }
 
-    const response = await fetch(googleApiUrl, {
-      method: "PUT",
-      headers: {
-        Authorization: `Bearer ${connection.accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        comment: replyText,
-      }),
+    if (!existingReview && reviewText) {
+      const [byContent] = await db
+        .select()
+        .from(reviewSignals)
+        .where(
+          and(
+            eq(reviewSignals.businessId, business.id),
+            eq(reviewSignals.reviewText, String(reviewText).trim())
+          )
+        )
+        .limit(1);
+      if (byContent) existingReview = byContent;
+    }
+
+    // 3. Save the approved reply in BrandSync's database and update status to 'replied'
+    let savedRecord;
+
+    if (existingReview) {
+      const [updated] = await db
+        .update(reviewSignals)
+        .set({
+          status: "replied",
+          replyText: trimmedReply,
+        })
+        .where(eq(reviewSignals.id, existingReview.id))
+        .returning();
+      savedRecord = updated;
+    } else {
+      const [inserted] = await db
+        .insert(reviewSignals)
+        .values({
+          businessId: business.id,
+          googleReviewId: targetGoogleId || null,
+          customerName: customerName || "Google Customer",
+          starRating: Number(rating) || 5,
+          reviewText: reviewText || "",
+          actionType: "google_review",
+          status: "replied",
+          replyText: trimmedReply,
+          sourceTag: "google",
+          createdAt: createdAt ? new Date(createdAt) : new Date(),
+        })
+        .returning();
+      savedRecord = inserted;
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Reply saved in BrandSync database.",
+      review: savedRecord,
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error("Google API Publish Error:", data);
-      throw new Error(data.error?.message || "Failed to publish reply to Google.");
-    }
-
-    // 5. Success! Mark it as published in the database
-    await db
-      .update(reviewSignals)
-      .set({ 
-        status: "published_to_google",
-        replyText: replyText 
-      })
-      .where(eq(reviewSignals.id, Number(reviewId)));
-
-    return NextResponse.json({ success: true, message: "Reply published successfully on Google." });
-
+//Updated for the Review reply and sync by aditya salokhe
   } catch (error) {
     console.error("PUBLISH API ERROR:", error);
     return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });

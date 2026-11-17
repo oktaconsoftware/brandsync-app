@@ -227,11 +227,11 @@ export function ReviewInbox({
 
     const average = rated.length
       ? (
-          rated.reduce(
-            (total, review) => total + Number(review.rating),
-            0
-          ) / rated.length
-        ).toFixed(1)
+        rated.reduce(
+          (total, review) => total + Number(review.rating),
+          0
+        ) / rated.length
+      ).toFixed(1)
       : "—";
 
     return {
@@ -315,6 +315,7 @@ export function ReviewInbox({
      SAVE DRAFT
   ======================================================= */
 
+//Updated for the Review reply and sync by aditya salokhe
   const saveDraft = (reviewId) => {
     const reply = String(drafts?.[reviewId] || "").trim();
 
@@ -323,8 +324,17 @@ export function ReviewInbox({
       return;
     }
 
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem(`brandsync_draft_${reviewId}`, reply);
+      }
+    } catch {
+      // ignore storage errors
+    }
+
     onToast?.("Reply draft saved.");
   };
+//Updated for the Review reply and sync by aditya salokhe
 
   /* =======================================================
      COPY
@@ -350,6 +360,7 @@ export function ReviewInbox({
      APPROVE & POST
   ======================================================= */
 
+//Updated for the Review reply and sync by aditya salokhe
   const handleApproveAndPost = async (review) => {
     const reply = String(
       drafts?.[review.id] ?? review?.replyText ?? ""
@@ -360,24 +371,97 @@ export function ReviewInbox({
       return;
     }
 
+    setBusyId(review.id);
+
+    // 1. Copy the approved reply text to the clipboard
     try {
       await navigator.clipboard.writeText(reply);
       setCopiedId(review.id);
-      onToast?.("Reply copied. Opening Google Business Profile...");
+    } catch (clipErr) {
+      console.error("APPROVE_AND_POST_CLIPBOARD_ERROR:", clipErr);
+      onToast?.("Failed to copy reply to clipboard.");
+      setBusyId(null);
+      return;
+    }
 
+    // 3. Save the approved reply in BrandSync's database
+    try {
+      const response = await fetch("/api/google/reviews/reply", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          reviewId: review.id,
+          googleReviewId: review.googleReviewId || review.id,
+          replyText: reply,
+          customerName: review.customerName || "Google Customer",
+          rating: Number(review.rating) || 5,
+          reviewText: review.text || review.reviewText || "",
+          createdAt:
+            review.createdAt ||
+            review.createTime ||
+            review.date ||
+            new Date().toISOString(),
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data?.error || "Failed to save reply in BrandSync database.");
+      }
+
+      // 4. Update the internal review status to 'replied'
+      // 5. Move the review from Need Reply to Replied in the UI
+      // 6. Display the saved reply and an appropriate Posted status in BrandSync
+      setReviews((previous) =>
+        previous.map((item) =>
+          item.id === review.id ||
+          (review.googleReviewId && item.googleReviewId === review.googleReviewId)
+            ? {
+                ...item,
+                status: "replied",
+                replyText: reply,
+              }
+            : item
+        )
+      );
+
+      // Clear draft since it is now persisted in BrandSync
+      setDrafts((previous) => {
+        const next = { ...previous };
+        delete next[review.id];
+        return next;
+      });
+
+      try {
+        if (typeof window !== "undefined" && window.localStorage) {
+          window.localStorage.removeItem(`brandsync_draft_${review.id}`);
+        }
+      } catch {
+        // ignore
+      }
+
+      // 2. Open the existing Google Reviews page in a new browser tab, using the current working URL and behavior
+      window.open(
+        "https://business.google.com/reviews",
+        "_blank",
+        "noopener,noreferrer"
+      );
+
+      onToast?.("Reply approved & saved in BrandSync! Opening Google Reviews to paste...");
+    } catch (saveErr) {
+      console.error("APPROVE_AND_POST_SAVE_ERROR:", saveErr);
+      onToast?.(saveErr?.message || "Failed to save reply in BrandSync database.");
+    } finally {
+      setBusyId(null);
       window.setTimeout(() => {
-        window.open(
-          "https://business.google.com/reviews",
-          "_blank",
-          "noopener,noreferrer"
-        );
         setCopiedId(null);
-      }, 800);
-    } catch (error) {
-      console.error("APPROVE_AND_POST_ERROR:", error);
-      onToast?.("Failed to copy the reply.");
+      }, 1800);
     }
   };
+//Updated for the Review reply and sync by aditya salokhe
 
   /* =======================================================
      TONE VARIANTS
@@ -447,6 +531,220 @@ export function ReviewInbox({
       [reviewId]: true,
     }));
   };
+
+//Updated for the Review reply and sync by aditya salokhe
+  const renderReplySection = (review) => {
+    const isReplied =
+      Boolean(review?.replyText) || review?.status === "replied";
+
+    const savedReply = String(review?.replyText || "").trim();
+    const currentDraft = drafts?.[review.id];
+    const hasDraft =
+      typeof currentDraft === "string" && currentDraft.length > 0;
+    const isBusy = busyId === review.id;
+
+    return (
+      <div className="mt-3 space-y-3">
+        {/* REPLIED SECTION: Display existing saved reply and Posted status */}
+        {isReplied && (
+          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-emerald-100">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                  <CheckCircle2 size={11} className="text-emerald-700" />
+                  Posted (BrandSync)
+                </span>
+                <span className="text-[10px] text-slate-500">
+                  Saved in BrandSync · Handed off to Google for manual posting (not verified by Google)
+                </span>
+              </div>
+
+              {savedReply && (
+                <button
+                  type="button"
+                  onClick={() => copyReply(review.id, savedReply)}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-600 shadow-2xs hover:bg-slate-50"
+                >
+                  {copiedId === review.id ? (
+                    <CheckCircle2 size={11} className="text-emerald-600" />
+                  ) : (
+                    <Copy size={11} />
+                  )}
+                  {copiedId === review.id ? "Copied" : "Copy saved reply"}
+                </button>
+              )}
+            </div>
+
+            <p className="mt-2 text-xs leading-relaxed text-slate-700">
+              {savedReply || "No reply text saved."}
+            </p>
+          </div>
+        )}
+
+        {/* CONTROLS: Keep Generate Reply visible and functional */}
+        <div className="flex flex-wrap items-center gap-2">
+          {(!isReplied || !hasDraft) && (
+            <button
+              type="button"
+              onClick={() => generateReply(review)}
+              disabled={isBusy}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold shadow-2xs transition disabled:opacity-50 ${
+                isReplied
+                  ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  : "bg-slate-900 text-white hover:bg-slate-800"
+              }`}
+            >
+              {isBusy ? (
+                <Loader2 size={12} className="animate-spin" />
+              ) : (
+                <Sparkles size={12} className={isReplied ? "text-amber-500" : ""} />
+              )}
+              {isReplied ? "Generate replacement reply" : "Generate AI reply"}
+            </button>
+          )}
+
+          {(!isReplied && !hasDraft) && (
+            <button
+              type="button"
+              onClick={() => loadVariants(review.id)}
+              disabled={variantBusy === review.id}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              {variantBusy === review.id ? (
+                <Loader2 size={12} className="animate-spin" />
+              ) : (
+                <Sparkles size={12} />
+              )}
+              Tone variants
+            </button>
+          )}
+
+          {isReplied && hasDraft && (
+            <button
+              type="button"
+              onClick={() => generateReply(review)}
+              disabled={isBusy}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+            >
+              {isBusy ? (
+                <Loader2 size={12} className="animate-spin" />
+              ) : (
+                <Sparkles size={12} className="text-amber-500" />
+              )}
+              Regenerate AI replacement
+            </button>
+          )}
+
+          {isReplied && (
+            <button
+              type="button"
+              onClick={() => loadVariants(review.id)}
+              disabled={variantBusy === review.id}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+            >
+              {variantBusy === review.id ? (
+                <Loader2 size={12} className="animate-spin" />
+              ) : (
+                <Sparkles size={12} />
+              )}
+              Tone variants
+            </button>
+          )}
+        </div>
+
+        {/* DRAFT / REPLACEMENT EDITING AREA */}
+        {hasDraft && (
+          <div className="rounded-xl border border-blue-100 bg-blue-50/30 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-bold tracking-wide text-[#4285F4]">
+                {isReplied
+                  ? "Replacement reply draft — preserves existing reply until approved"
+                  : "AI reply draft — edit before posting"}
+              </span>
+              <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-semibold text-[#4285F4]">
+                Draft
+              </span>
+            </div>
+
+            <textarea
+              value={currentDraft}
+              onChange={(event) =>
+                setDrafts((previous) => ({
+                  ...previous,
+                  [review.id]: event.target.value,
+                }))
+              }
+              rows={4}
+              className="mt-2 w-full rounded-lg border border-blue-200/60 bg-white p-2.5 text-xs leading-relaxed text-slate-800 outline-none transition focus:border-[#4285F4] focus:ring-2 focus:ring-[#4285F4]/10"
+              placeholder={
+                isReplied
+                  ? "Type or generate replacement reply..."
+                  : "AI generated reply will appear here..."
+              }
+            />
+
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => saveDraft(review.id)}
+                disabled={!currentDraft.trim()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                <Check size={12} />
+                Save draft
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleApproveAndPost(review)}
+                disabled={!currentDraft.trim() || isBusy}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#4285F4] px-3 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition hover:bg-blue-600 disabled:opacity-50"
+              >
+                {isBusy ? (
+                  <Loader2 size={12} className="animate-spin" />
+                ) : (
+                  <ExternalLink size={12} />
+                )}
+                Approve & Post
+              </button>
+
+              <button
+                type="button"
+                onClick={() => copyReply(review.id, currentDraft)}
+                disabled={!currentDraft.trim()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                {copiedId === review.id ? (
+                  <CheckCircle2 size={12} className="text-emerald-600" />
+                ) : (
+                  <Copy size={12} />
+                )}
+                {copiedId === review.id ? "Copied" : "Copy draft"}
+              </button>
+
+              {isReplied && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrafts((prev) => {
+                      const next = { ...prev };
+                      delete next[review.id];
+                      return next;
+                    });
+                    onToast?.("Replacement draft cancelled. Existing reply preserved.");
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-500 hover:bg-slate-50"
+                >
+                  Discard replacement
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+//Updated for the Review reply and sync by aditya salokhe
 
   const tabs = [
     {
@@ -522,11 +820,10 @@ export function ReviewInbox({
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                filter === tab.id
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/60"
-              }`}
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${filter === tab.id
+                ? "bg-slate-900 text-white shadow-2xs"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/60"
+                }`}
             >
               {tab.label}
               <span className="ml-1 opacity-70">({tab.count})</span>
@@ -560,9 +857,6 @@ export function ReviewInbox({
           </div>
         ) : (
           visibleReviews.map((review) => {
-            const replyText =
-              drafts?.[review.id] ?? review?.replyText ?? "";
-
             const hasPhoto =
               Boolean(review?.customerPhoto) &&
               !failedPhotos[review.id];
@@ -602,8 +896,8 @@ export function ReviewInbox({
                         <span className="text-[10px] font-medium text-slate-400">
                           {timeAgo(
                             review.createdAt ||
-                              review.createTime ||
-                              review.date
+                            review.createTime ||
+                            review.date
                           )}
                         </span>
                         <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-500">
@@ -620,101 +914,10 @@ export function ReviewInbox({
                         "No written review."}
                     </p>
 
-                    {/* AI REPLY NOT GENERATED YET */}
-                    {!replyText && (
-                      <div className="mt-3 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => generateReply(review)}
-                          disabled={busyId === review.id}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition hover:bg-slate-800 disabled:opacity-50"
-                        >
-                          {busyId === review.id ? (
-                            <Loader2 size={12} className="animate-spin" />
-                          ) : (
-                            <Sparkles size={12} />
-                          )}
-                          Generate AI reply
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => loadVariants(review.id)}
-                          disabled={variantBusy === review.id}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
-                        >
-                          {variantBusy === review.id ? (
-                            <Loader2 size={12} className="animate-spin" />
-                          ) : (
-                            <Sparkles size={12} />
-                          )}
-                          Tone variants
-                        </button>
-                      </div>
-                    )}
-
-                    {/* AI REPLY GENERATED & EDITABLE */}
-                    {replyText && (
-                      <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50/30 p-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-bold tracking-wide text-[#4285F4]">
-                            AI reply — edit before posting
-                          </span>
-                          <span className="text-[9px] font-medium text-slate-400">
-                            Draft
-                          </span>
-                        </div>
-
-                        <textarea
-                          value={replyText}
-                          onChange={(event) =>
-                            setDrafts((previous) => ({
-                              ...previous,
-                              [review.id]: event.target.value,
-                            }))
-                          }
-                          rows={4}
-                          className="mt-2 w-full rounded-lg border border-blue-200/60 bg-white p-2.5 text-xs leading-relaxed text-slate-800 outline-none transition focus:border-[#4285F4] focus:ring-2 focus:ring-[#4285F4]/10"
-                          placeholder="AI generated reply will appear here..."
-                        />
-
-                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => saveDraft(review.id)}
-                            disabled={!replyText.trim()}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
-                          >
-                            <Check size={12} />
-                            Save draft
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleApproveAndPost(review)}
-                            disabled={!replyText.trim()}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#4285F4] px-3 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition hover:bg-blue-600 disabled:opacity-50"
-                          >
-                            <ExternalLink size={12} />
-                            Approve & Post
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => copyReply(review.id, replyText)}
-                            disabled={!replyText.trim()}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
-                          >
-                            {copiedId === review.id ? (
-                              <CheckCircle2 size={12} className="text-emerald-600" />
-                            ) : (
-                              <Copy size={12} />
-                            )}
-                            {copiedId === review.id ? "Copied" : "Copy"}
-                          </button>
-                        </div>
-                      </div>
-                    )}
+                    {/* REVIEW REPLY WORKFLOW */}
+                    {/* //Updated for the Review reply and sync by aditya salokhe */}
+                    {renderReplySection(review)}
+                    {/* //Updated for the Review reply and sync by aditya salokhe */}
 
                     {/* VARIANT OPTIONS */}
                     {safeArray(variants?.[review.id]).length > 0 && (
