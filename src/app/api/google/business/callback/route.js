@@ -3939,9 +3939,6 @@ export async function GET(
       .set({
         googleAccountId,
 
-        //added by aditya salokhe for review sync and review reply
-        googleLocationId,
-
         updatedAt:
           new Date(),
       })

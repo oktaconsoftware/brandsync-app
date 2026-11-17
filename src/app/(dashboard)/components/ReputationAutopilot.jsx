@@ -8,10 +8,10 @@ import {
   Loader2,
   Sparkles,
   Check,
+  ExternalLink,
   Copy,
   CheckCircle2,
   Bot,
-  RefreshCw,
 } from "lucide-react";
 
 /* =========================================================
@@ -74,27 +74,22 @@ export function normalizeLiveGoogleReview(review) {
     review?.createdAt ||
     review?.createTime ||
     review?.updateTime ||
-    review?.date ||
     new Date().toISOString();
 
   const replyText =
     review?.replyText || review?.reply?.comment || null;
-
-  // Genuine Google Review ID check: ignore synthetic Places IDs ("17382910-0")
-  const candidateGId = review?.googleReviewId;
-  const isSynthetic = candidateGId && /^\d+-\d+$/.test(candidateGId);
-  const genuineGoogleReviewId = isSynthetic ? null : candidateGId || null;
 
   return {
     ...review,
 
     id:
       review?.id ||
-      genuineGoogleReviewId ||
+      review?.googleReviewId ||
       review?.name ||
       `google-${createdAt}`,
 
-    googleReviewId: genuineGoogleReviewId,
+    googleReviewId:
+      review?.googleReviewId || review?.id || null,
 
     customerName:
       review?.customerName ||
@@ -140,7 +135,7 @@ export function normalizeLiveGoogleReview(review) {
    STARS COMPONENT
 ========================================================= */
 
-export function Stars({ rating, size = 13 }) {
+export function Stars({ rating, size = 12 }) {
   const safe = Math.max(
     0,
     Math.min(5, Math.round(Number(rating) || 0))
@@ -170,12 +165,11 @@ export function Stars({ rating, size = 13 }) {
 export function Section({ icon, iconBg, title, children }) {
   return (
     <section>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-sm font-bold tracking-tight text-slate-900 sm:text-base">
           <div className={`rounded-lg p-1.5 ${iconBg}`}>
             {icon}
           </div>
-
           {title}
         </h2>
       </div>
@@ -192,7 +186,6 @@ export function Section({ icon, iconBg, title, children }) {
 export function ReviewInbox({
   initialReviews = [],
   onToast,
-  onRefresh,
   businessName,
   loading = false,
 }) {
@@ -204,8 +197,6 @@ export function ReviewInbox({
   const [variants, setVariants] = useState({});
   const [variantBusy, setVariantBusy] = useState(null);
   const [failedPhotos, setFailedPhotos] = useState({});
-  const [publishingId, setPublishingId] = useState(null);
-  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     setReviews(safeArray(initialReviews));
@@ -269,7 +260,7 @@ export function ReviewInbox({
   }, [customerReviews, filter]);
 
   /* =======================================================
-     GENERATE AI REPLY (UNCHANGED)
+     GENERATE AI REPLY
   ======================================================= */
 
   const generateReply = async (review) => {
@@ -297,13 +288,13 @@ export function ReviewInbox({
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data?.error || "Unable to generate reply.");
+        throw new Error(data?.error || "Unable to generate AI reply.");
       }
 
       const reply = String(data?.reply || "").trim();
 
       if (!reply) {
-        throw new Error("Did not receive a reply.");
+        throw new Error("AI did not return a reply.");
       }
 
       setDrafts((previous) => ({
@@ -311,10 +302,10 @@ export function ReviewInbox({
         [review.id]: reply,
       }));
 
-      onToast?.("Reply generated. Edit it directly before publishing.");
+      onToast?.("AI reply generated. Edit it directly before posting.");
     } catch (error) {
       console.error("GENERATE_GOOGLE_REPLY_ERROR:", error);
-      onToast?.(error?.message || "Unable to generate reply.");
+      onToast?.(error?.message || "Unable to generate AI reply.");
     } finally {
       setBusyId(null);
     }
@@ -328,7 +319,7 @@ export function ReviewInbox({
     const reply = String(drafts?.[reviewId] || "").trim();
 
     if (!reply) {
-      onToast?.("Write or generate a reply first.");
+      onToast?.("Generate an AI reply first.");
       return;
     }
 
@@ -336,7 +327,7 @@ export function ReviewInbox({
   };
 
   /* =======================================================
-     COPY REPLY
+     COPY
   ======================================================= */
 
   const copyReply = async (reviewId, reply) => {
@@ -356,112 +347,40 @@ export function ReviewInbox({
   };
 
   /* =======================================================
-     APPROVE & PUBLISH DIRECTLY TO GOOGLE
+     APPROVE & POST
   ======================================================= */
 
-  //added by aditya salokhe for review sync and review reply
-  const handleApproveAndPublish = async (review) => {
+  const handleApproveAndPost = async (review) => {
     const reply = String(
       drafts?.[review.id] ?? review?.replyText ?? ""
     ).trim();
 
     if (!reply) {
-      onToast?.("Please write or generate a reply first.");
+      onToast?.("Generate an AI reply first.");
       return;
     }
 
-    if (publishingId === review.id) {
-      return; // Prevent duplicate concurrent publishing requests
-    }
-
-    setPublishingId(review.id);
-
     try {
-      const response = await fetch("/api/google/reviews/reply", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          reviewId: review.id,
-          googleReviewId: review.googleReviewId,
-          replyText: reply,
-          customerName: review.customerName,
-          rating: review.rating,
-          reviewText: review.text || review.reviewText || "",
-        }),
-      });
+      await navigator.clipboard.writeText(reply);
+      setCopiedId(review.id);
+      onToast?.("Reply copied. Opening Google Business Profile...");
 
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data?.error || "Failed to publish reply to Google.");
-      }
-
-      // Success verified by Google: update review status to 'replied'
-      setReviews((prev) =>
-        prev.map((r) =>
-          r.id === review.id
-            ? { ...r, status: "replied", replyText: reply }
-            : r
-        )
-      );
-
-      // Remove from drafts
-      setDrafts((prev) => {
-        const next = { ...prev };
-        delete next[review.id];
-        return next;
-      });
-
-      onToast?.("Reply published to Google Business Profile successfully!");
-
-      // Refresh parent dashboard data in background to preserve state
-      if (typeof onRefresh === "function") {
-        onRefresh();
-      }
+      window.setTimeout(() => {
+        window.open(
+          "https://business.google.com/reviews",
+          "_blank",
+          "noopener,noreferrer"
+        );
+        setCopiedId(null);
+      }, 800);
     } catch (error) {
-      console.error("APPROVE_AND_PUBLISH_ERROR:", error);
-      // Keep review in Pending, preserve draft text in textarea for owner retry
-      onToast?.(error?.message || "Failed to publish reply to Google.");
-    } finally {
-      setPublishingId(null);
+      console.error("APPROVE_AND_POST_ERROR:", error);
+      onToast?.("Failed to copy the reply.");
     }
   };
 
   /* =======================================================
-     MANUAL SYNC REVIEWS FROM GOOGLE
-  ======================================================= */
-
-  const handleSyncReviews = async () => {
-    if (syncing) return;
-    setSyncing(true);
-
-    try {
-      const res = await fetch("/api/google/reviews/sync", {
-        method: "POST",
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data?.error || "Failed to sync reviews from Google.");
-      }
-
-      onToast?.(data?.message || "Google reviews synchronized successfully!");
-
-      if (typeof onRefresh === "function") {
-        await onRefresh();
-      }
-    } catch (err) {
-      console.error("SYNC_REVIEWS_ERROR:", err);
-      onToast?.(err?.message || "Unable to sync Google reviews.");
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  /* =======================================================
-     TONE VARIANTS (PRESERVED)
+     TONE VARIANTS
   ======================================================= */
 
   const loadVariants = async (reviewId) => {
@@ -515,7 +434,7 @@ export function ReviewInbox({
       [reviewId]: null,
     }));
 
-    onToast?.("Tone selected. Edit it directly before publishing.");
+    onToast?.("Tone selected. Edit it directly before posting.");
   };
 
   /* =======================================================
@@ -550,114 +469,93 @@ export function ReviewInbox({
   return (
     <div
       id="review-inbox"
-      className="overflow-hidden rounded-[1.5rem] border border-slate-200/70 bg-white shadow-sm sm:rounded-[2rem]"
+      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs"
     >
       {/* ===================================================
           HEADER
-      =================================================== */}
-      <div className="border-b border-slate-100 p-5 sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-blue-50 text-[#4285F4]">
-              <MessageSquareReply size={19} />
+      ================================================   */}
+      <div className="border-b border-slate-100 bg-slate-50/50 px-4 py-3.5 sm:px-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#4285F4]">
+              <MessageSquareReply size={16} />
             </div>
 
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
+              <div className="flex items-center gap-2">
+                <h3 className="text-xs font-bold tracking-tight text-slate-900 sm:text-sm">
                   Google review replies
-                </h2>
-
-                <span className="rounded-lg border border-blue-100 bg-blue-50 px-2 py-1 text-[8px] font-semibold text-[#4285F4]">
+                </h3>
+                <span className="rounded-md border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[9px] font-semibold text-[#4285F4]">
                   Owner approval
                 </span>
               </div>
-
-              <p className="mt-1 max-w-2xl text-[10px] font-medium leading-relaxed text-slate-400 sm:text-[11px]">
-                Review customer feedback, generate or edit replies, and publish directly to Google Business Profile.
+              <p className="text-[10px] text-slate-500">
+                Generate AI replies, edit directly, and post to Google.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 sm:min-w-[300px]">
-            <div className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-center">
-              <p className="text-lg font-semibold text-slate-900">
-                {stats.average}
-              </p>
-              <p className="text-[8px] text-slate-400">Avg rating</p>
+          {/* STATS PILLS */}
+          <div className="flex items-center gap-1.5 self-start sm:self-auto">
+            <div className="rounded-lg border border-slate-200/60 bg-white px-2.5 py-1 text-center shadow-2xs">
+              <span className="text-xs font-bold text-slate-900">{stats.average}</span>
+              <span className="ml-1 text-[9px] text-slate-400">Avg</span>
             </div>
 
-            <div className="rounded-xl border border-amber-100 bg-amber-50/60 px-3 py-2.5 text-center">
-              <p className="text-lg font-semibold text-amber-600">
-                {stats.pending}
-              </p>
-              <p className="text-[8px] text-slate-400">Pending</p>
+            <div className="rounded-lg border border-amber-200/60 bg-amber-50/50 px-2.5 py-1 text-center shadow-2xs">
+              <span className="text-xs font-bold text-amber-600">{stats.pending}</span>
+              <span className="ml-1 text-[9px] text-amber-500/80">Pending</span>
             </div>
 
-            <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-2.5 text-center">
-              <p className="text-lg font-semibold text-emerald-600">
-                {stats.replied}
-              </p>
-              <p className="text-[8px] text-slate-400">Replied</p>
+            <div className="rounded-lg border border-emerald-200/60 bg-emerald-50/50 px-2.5 py-1 text-center shadow-2xs">
+              <span className="text-xs font-bold text-emerald-600">{stats.replied}</span>
+              <span className="ml-1 text-[9px] text-emerald-500/80">Replied</span>
             </div>
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-2 overflow-x-auto pb-1">
-          <div className="flex gap-2">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilter(tab.id)}
-                className={`shrink-0 rounded-xl px-3 py-2 text-[10px] font-bold ${
-                  filter === tab.id
-                    ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-500 hover:bg-slate-200"
-                }`}
-              >
-                {tab.label}
-                <span className="ml-1 opacity-60">({tab.count})</span>
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSyncReviews}
-            disabled={syncing}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-            title="Sync latest reviews from Google Business Profile"
-          >
-            <RefreshCw size={11} className={syncing ? "animate-spin text-blue-500" : ""} />
-            {syncing ? "Syncing..." : "Sync from Google"}
-          </button>
+        {/* TABS & FILTER BAR */}
+        <div className="mt-3 flex items-center gap-1.5 border-t border-slate-200/60 pt-3">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                filter === tab.id
+                  ? "bg-slate-900 text-white shadow-2xs"
+                  : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/60"
+              }`}
+            >
+              {tab.label}
+              <span className="ml-1 opacity-70">({tab.count})</span>
+            </button>
+          ))}
         </div>
       </div>
 
       {/* ===================================================
           REVIEW LIST
-      =================================================== */}
+      ================================================   */}
       <div className="divide-y divide-slate-100">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 px-5 py-14 text-center">
-            <Loader2 size={18} className="animate-spin text-slate-400" />
-            <p className="text-xs font-semibold text-slate-500">
+          <div className="flex items-center justify-center gap-2 py-10 text-center">
+            <Loader2 size={16} className="animate-spin text-slate-400" />
+            <p className="text-xs font-medium text-slate-500">
               Loading Google reviews...
             </p>
           </div>
         ) : visibleReviews.length === 0 ? (
-          <div className="px-5 py-14 text-center">
-            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-400">
-              <Inbox size={21} />
+          <div className="py-10 text-center">
+            <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-400">
+              <Inbox size={18} />
             </div>
-
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-xs font-semibold text-slate-800">
               No reviews found
             </p>
-
-            <p className="mt-1 text-xs text-slate-400">
-              Google reviews will appear here automatically when synced with your Google Business Profile.
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              Google reviews will appear here automatically when connected.
             </p>
           </div>
         ) : (
@@ -669,25 +567,22 @@ export function ReviewInbox({
               Boolean(review?.customerPhoto) &&
               !failedPhotos[review.id];
 
-            const isReplied =
-              Boolean(review?.replyText) || review?.status === "replied";
-
             return (
-              <div key={review.id} className="p-5 sm:p-6">
+              <div key={review.id} className="p-4 transition-colors hover:bg-slate-50/40 sm:p-5">
                 <div className="flex items-start gap-3">
-                  {/* CUSTOMER IMAGE WITH FALLBACK */}
-                  <div className="h-10 w-10 shrink-0">
+                  {/* CUSTOMER IMAGE / INITIALS */}
+                  <div className="h-9 w-9 shrink-0">
                     {hasPhoto ? (
                       <img
                         src={review.customerPhoto}
                         alt={review.customerName || "Google Customer"}
-                        className="h-10 w-10 rounded-full object-cover"
+                        className="h-9 w-9 rounded-full object-cover ring-1 ring-slate-200"
                         loading="lazy"
                         referrerPolicy="no-referrer"
                         onError={() => handlePhotoError(review.id)}
                       />
                     ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-500">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 ring-1 ring-slate-200">
                         {getInitial(review.customerName)}
                       </div>
                     )}
@@ -695,31 +590,30 @@ export function ReviewInbox({
 
                   <div className="min-w-0 flex-1">
                     {/* REVIEW HEADER */}
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-semibold text-slate-900">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xs font-bold text-slate-900">
                           {review.customerName}
-                        </p>
-
-                        <div className="mt-1 flex items-center gap-2">
-                          <Stars rating={review.rating} size={12} />
-                          <span className="text-[9px] text-slate-400">
-                            {timeAgo(
-                              review.createdAt ||
-                                review.createTime ||
-                                review.date
-                            )}
-                          </span>
-                        </div>
+                        </span>
+                        <Stars rating={review.rating} size={11} />
                       </div>
 
-                      <span className="rounded-lg bg-slate-100 px-2 py-1 text-[8px] font-bold uppercase tracking-wider text-slate-500">
-                        Google
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-medium text-slate-400">
+                          {timeAgo(
+                            review.createdAt ||
+                              review.createTime ||
+                              review.date
+                          )}
+                        </span>
+                        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                          Google
+                        </span>
+                      </div>
                     </div>
 
                     {/* REVIEW TEXT */}
-                    <p className="mt-3 text-xs leading-6 text-slate-600">
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
                       {review.text ||
                         review.reviewText ||
                         review.comment ||
@@ -728,18 +622,15 @@ export function ReviewInbox({
 
                     {/* AI REPLY NOT GENERATED YET */}
                     {!replyText && (
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-3 flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => generateReply(review)}
                           disabled={busyId === review.id}
-                          className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition hover:bg-slate-800 disabled:opacity-50"
                         >
                           {busyId === review.id ? (
-                            <Loader2
-                              size={12}
-                              className="animate-spin"
-                            />
+                            <Loader2 size={12} className="animate-spin" />
                           ) : (
                             <Sparkles size={12} />
                           )}
@@ -750,13 +641,10 @@ export function ReviewInbox({
                           type="button"
                           onClick={() => loadVariants(review.id)}
                           disabled={variantBusy === review.id}
-                          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
                         >
                           {variantBusy === review.id ? (
-                            <Loader2
-                              size={12}
-                              className="animate-spin"
-                            />
+                            <Loader2 size={12} className="animate-spin" />
                           ) : (
                             <Sparkles size={12} />
                           )}
@@ -765,27 +653,15 @@ export function ReviewInbox({
                       </div>
                     )}
 
-                    {/* REPLY GENERATED / PUBLISHED */}
+                    {/* AI REPLY GENERATED & EDITABLE */}
                     {replyText && (
-                      <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50/40 p-4">
+                      <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50/30 p-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`text-[9px] font-bold uppercase tracking-widest ${
-                              isReplied ? "text-emerald-600" : "text-[#4285F4]"
-                            }`}
-                          >
-                            {isReplied
-                              ? "Google Business Reply"
-                              : "AI reply — edit before publishing"}
+                          <span className="text-[10px] font-bold tracking-wide text-[#4285F4]">
+                            AI reply — edit before posting
                           </span>
-                          <span
-                            className={`rounded-md px-1.5 py-0.5 text-[8px] font-semibold ${
-                              isReplied
-                                ? "border border-emerald-200 bg-emerald-50 text-emerald-600"
-                                : "text-slate-400"
-                            }`}
-                          >
-                            {isReplied ? "Published" : "Draft"}
+                          <span className="text-[9px] font-medium text-slate-400">
+                            Draft
                           </span>
                         </div>
 
@@ -798,16 +674,16 @@ export function ReviewInbox({
                             }))
                           }
                           rows={4}
-                          className="mt-3 w-full rounded-xl border border-blue-100 bg-white p-3 text-xs leading-6 text-slate-700 outline-none transition focus:border-[#4285F4] focus:ring-2 focus:ring-[#4285F4]/10"
-                          placeholder="Reply text will appear here..."
+                          className="mt-2 w-full rounded-lg border border-blue-200/60 bg-white p-2.5 text-xs leading-relaxed text-slate-800 outline-none transition focus:border-[#4285F4] focus:ring-2 focus:ring-[#4285F4]/10"
+                          placeholder="AI generated reply will appear here..."
                         />
 
-                        <div className="mt-3 flex flex-wrap gap-2">
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => saveDraft(review.id)}
-                            disabled={!replyText.trim() || publishingId === review.id}
-                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            disabled={!replyText.trim()}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
                           >
                             <Check size={12} />
                             Save draft
@@ -815,31 +691,22 @@ export function ReviewInbox({
 
                           <button
                             type="button"
-                            onClick={() => handleApproveAndPublish(review)}
-                            disabled={!replyText.trim() || publishingId === review.id}
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#4285F4] px-3 py-2 text-[10px] font-bold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            onClick={() => handleApproveAndPost(review)}
+                            disabled={!replyText.trim()}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#4285F4] px-3 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition hover:bg-blue-600 disabled:opacity-50"
                           >
-                            {publishingId === review.id ? (
-                              <>
-                                <Loader2 size={12} className="animate-spin" />
-                                Publishing...
-                              </>
-                            ) : (
-                              <>
-                                <CheckCircle2 size={12} />
-                                {isReplied ? "Update Reply" : "Approve & Publish"}
-                              </>
-                            )}
+                            <ExternalLink size={12} />
+                            Approve & Post
                           </button>
 
                           <button
                             type="button"
                             onClick={() => copyReply(review.id, replyText)}
                             disabled={!replyText.trim()}
-                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
                           >
                             {copiedId === review.id ? (
-                              <CheckCircle2 size={12} />
+                              <CheckCircle2 size={12} className="text-emerald-600" />
                             ) : (
                               <Copy size={12} />
                             )}
@@ -851,7 +718,7 @@ export function ReviewInbox({
 
                     {/* VARIANT OPTIONS */}
                     {safeArray(variants?.[review.id]).length > 0 && (
-                      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                      <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
                         {safeArray(variants[review.id]).map(
                           (variant, index) => (
                             <button
@@ -860,7 +727,7 @@ export function ReviewInbox({
                               onClick={() =>
                                 applyVariant(review.id, variant)
                               }
-                              className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-[10px] leading-5 text-slate-600 transition hover:bg-white"
+                              className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-left text-[11px] leading-relaxed text-slate-600 transition hover:bg-white hover:border-slate-300"
                             >
                               {variant}
                             </button>
@@ -886,20 +753,18 @@ export function ReviewInbox({
 export default function ReputationAutopilotSection({
   reviews = [],
   onToast,
-  onRefresh,
   businessName = "Our Business",
   loading = false,
 }) {
   return (
     <Section
-      icon={<Bot size={18} />}
+      icon={<Bot size={16} />}
       iconBg="bg-violet-100 text-violet-600"
       title="Reputation Autopilot"
     >
       <ReviewInbox
         initialReviews={reviews}
         onToast={onToast}
-        onRefresh={onRefresh}
         businessName={businessName}
         loading={loading}
       />

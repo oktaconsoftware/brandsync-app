@@ -4,27 +4,20 @@ import { eq, desc, and, ne } from "drizzle-orm";
 
 // status lives on the signal row: pending | replied | shielded | sent_to_google
 export function toView(signal) {
-  //added by aditya salokhe for review sync and review reply
   return {
     id: signal.id,
-    googleReviewId: signal.googleReviewId || null,
-    reviewerName: signal.customerName || "Google Customer",
-    customerName: signal.customerName || "Google Customer",
+    reviewerName: signal.customerName || "Guest Customer",
     rating: signal.starRating || 0,
-    content: signal.reviewText || "",
-    text: signal.reviewText || "",
-    reviewText: signal.reviewText || "",
+    content: signal.reviewText,
     chips: signal.selectedChips
       ? signal.selectedChips.split(",").map((c) => c.trim()).filter(Boolean)
       : [],
     actionType: signal.actionType,
     locationId: signal.locationId,
     sourceTag: signal.sourceTag || null,
-    status: signal.status || (signal.replyText ? "replied" : "pending"),
+    status: signal.status || "pending",
     replyText: signal.replyText || null,
-    createdAt: signal.createdAt instanceof Date
-      ? signal.createdAt.toISOString()
-      : (signal.createdAt || new Date().toISOString()),
+    createdAt: signal.createdAt?.toISOString(),
   };
 }
 

@@ -3,7 +3,6 @@ import { db } from "@/db";
 import { googleBusinessConnections, businesses } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
-import { getValidAccessToken } from "@/lib/googleAuth";
 
 export async function POST(req) {
   try {
@@ -23,24 +22,25 @@ export async function POST(req) {
       return NextResponse.json({ error: "Business not found." }, { status: 404 });
     }
 
-    // 2. Get the valid Google access token (auto-refreshed if needed)
-    let accessToken;
-    try {
-      accessToken = await getValidAccessToken(business.id);
-    } catch (authErr) {
-      return NextResponse.json(
-        { error: authErr.message || "Google account not connected." },
-        { status: 401 }
-      );
+    // 2. Get the Google Tokens
+    const [connection] = await db
+      .select()
+      .from(googleBusinessConnections)
+      .where(eq(googleBusinessConnections.businessId, business.id))
+      .limit(1);
+
+    if (!connection || !connection.accessToken) {
+      return NextResponse.json({ error: "Google account not connected." }, { status: 401 });
     }
 
-    // 3. Ask Google for your Account ID
+// 3. Ask Google for your Account ID
     const accountsRes = await fetch("https://mybusinessaccountmanagement.googleapis.com/v1/accounts", {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: "no-store",
+      headers: { Authorization: `Bearer ${connection.accessToken}` },
     });
-
+    
     const accountsData = await accountsRes.json();
+    
+    // 🚀 THE MAGIC LOG: This will print exactly what Google is thinking
     console.log("🔍 [DEBUG] RAW GOOGLE ACCOUNTS RESPONSE:", JSON.stringify(accountsData, null, 2));
 
     if (!accountsData.accounts || accountsData.accounts.length === 0) {
@@ -48,52 +48,35 @@ export async function POST(req) {
     }
 
     // 4. Ask Google for the Locations under that Account
-    //added by aditya salokhe for review sync and review reply
-    const accountName = accountsData.accounts[0].name; // e.g. "accounts/123456789"
-    const accId = accountName.replace(/^accounts\//, "");
-
-    const locationsRes = await fetch(
-      `https://mybusinessbusinessinformation.googleapis.com/v1/${accountName}/locations?readMask=name,title`,
-      {
-        headers: { Authorization: `Bearer ${accessToken}` },
-        cache: "no-store",
-      }
-    );
-
+    const locationsRes = await fetch(`https://mybusinessbusinessinformation.googleapis.com/v1/${accountName}/locations?readMask=name,title`, {
+      headers: { Authorization: `Bearer ${connection.accessToken}` },
+    });
+    
     const locationsData = await locationsRes.json();
 
     if (!locationsData.locations || locationsData.locations.length === 0) {
       return NextResponse.json({ error: "No locations found in this Google account." }, { status: 404 });
     }
 
-    // 5. Take the primary location and save both to business & connection
+    // 5. Take the first location and AUTO-SAVE it to the database
     const primaryLocation = locationsData.locations[0];
-    const locId = primaryLocation.name.replace(/^locations\//, "");
-    const fullLocationPath = `accounts/${accId}/locations/${locId}`;
+    const googlePlaceId = primaryLocation.name; // e.g., "accounts/123/locations/456"
 
     await db
       .update(businesses)
-      .set({ googlePlaceId: fullLocationPath })
+      .set({ googlePlaceId: googlePlaceId })
       .where(eq(businesses.id, business.id));
-
-    await db
-      .update(googleBusinessConnections)
-      .set({
-        googleAccountId: accId,
-        googleLocationId: locId,
-        updatedAt: new Date(),
-      })
-      .where(eq(googleBusinessConnections.businessId, business.id));
 
     return NextResponse.json({
       success: true,
       message: `Successfully linked location: ${primaryLocation.title}`,
-      googleAccountId: accId,
-      googleLocationId: locId,
-      locationPath: fullLocationPath,
+      googlePlaceId: googlePlaceId
     });
+
   } catch (error) {
     console.error("AUTO-LINK ERROR:", error);
     return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });
   }
 }
+
+//src\app\api\google\locations\auto-link
