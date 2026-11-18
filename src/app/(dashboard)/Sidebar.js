@@ -961,9 +961,8 @@ const [loggingOut, setLoggingOut] = useState(false);
       {/* ======================================================
           MOBILE HEADER
       ====================================================== */}
-
       {/*Changed by aditya salokhe for mobile header logo and profile dropdown */}
-      <header className="sticky top-0 z-40 flex min-h-[calc(4rem+var(--safe-area-top))] w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 pt-[var(--safe-area-top)] shadow-sm backdrop-blur-xl md:hidden">
+      <header className="sticky top-0 z-50 flex min-h-[calc(4rem+var(--safe-area-top))] w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 pt-[var(--safe-area-top)] shadow-sm backdrop-blur-xl md:hidden">
         <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
           <div className="flex h-full w-36 shrink-0 items-center justify-center sm:w-44">
             <img
@@ -976,7 +975,7 @@ const [loggingOut, setLoggingOut] = useState(false);
 
         {/* Right Actions: Profile Dropdown Only */}
         <div className="flex items-center gap-2.5">
-          <div className="relative" ref={dropdownRef}>
+          <div className="relative" id="mobile-profile-dropdown">
             <button
               type="button"
               onClick={() => setIsProfileOpen((previous) => !previous)}
@@ -1003,7 +1002,10 @@ const [loggingOut, setLoggingOut] = useState(false);
 
                 <Link
                   href="/dashboard/settings"
-                  onClick={() => setIsProfileOpen(false)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsProfileOpen(false);
+                  }}
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
                 >
                   <Settings size={14} />
@@ -1012,7 +1014,10 @@ const [loggingOut, setLoggingOut] = useState(false);
 
                 <Link
                   href="/dashboard/helpdesk"
-                  onClick={() => setIsProfileOpen(false)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsProfileOpen(false);
+                  }}
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
                 >
                   <HelpCircle size={14} />
@@ -1023,7 +1028,11 @@ const [loggingOut, setLoggingOut] = useState(false);
 
                 <button
                   type="button"
-                  onClick={handleCompleteSignOut}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsProfileOpen(false);
+                    handleCompleteSignOut();
+                  }}
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-red-600 transition-all hover:bg-red-50 active:scale-[0.98]"
                 >
                   <LogOut size={14} />
