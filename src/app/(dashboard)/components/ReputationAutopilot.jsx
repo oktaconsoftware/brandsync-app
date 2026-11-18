@@ -793,10 +793,10 @@ export function ReviewInbox({
               <Inbox size={18} />
             </div>
             <p className="text-xs font-semibold text-slate-800">
-              No reviews found
+              No New Reviews found
             </p>
             <p className="mt-0.5 text-[11px] text-slate-400">
-              Google reviews will appear here automatically when connected.
+              Google reviews will appear here automatically.
             </p>
           </div>
         ) : (
