@@ -288,7 +288,7 @@ export default function Profile({ profile, onRefresh, showToast, theme = "genera
             <ShieldCheck size={20} className="text-emerald-600" /> Official Support ID Pass
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">
-            Your verified {profile?.designation || "Support"} role pass
+            Your verified {profile?.designation || "Support"} role pass.
           </p>
         </div>
 
