@@ -481,12 +481,12 @@
 
 //   return (
 //     <section className="relative overflow-hidden bg-white border border-slate-200 rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-8 shadow-sm mt-6">
-      
+
 //       {/* Signature Ambient Blur Accent */}
 //       <div className="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 rounded-full blur-[100px] opacity-20 pointer-events-none bg-blue-500"></div>
 
 //       <div className="relative z-10 flex flex-col gap-6 sm:gap-8">
-        
+
 //         {/* ================= HEADER ================= */}
 //         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5">
 //           <div className="flex min-w-0 items-start gap-4">
@@ -514,7 +514,7 @@
 //             </div>
 //           </div>
 
-         
+
 //         </div>
 
 //         {/* ================= KPI BENTO ================= */}
@@ -551,7 +551,7 @@
 
 //         {/* ================= ANALYTICS BENTO ================= */}
 //         <div className="grid gap-4 sm:grid-cols-2">
-          
+
 //           {/* Review activity inner card */}
 //           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 shadow-sm">
 //             <div className="flex items-start justify-between gap-3 mb-5">
@@ -684,7 +684,7 @@
 //                       isHigh ? "bg-rose-400" : isMedium ? "bg-amber-400" : "bg-emerald-400"
 //                     }`}
 //                   />
-                  
+
 //                   <div className="flex items-start gap-3.5">
 //                     <div
 //                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
@@ -855,7 +855,7 @@
 //           MAIN PERFORMANCE (Minimal 2-col on mobile)
 //       ================================================= */}
 //       <div className="relative z-10 mt-5 grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
-        
+
 //         {/* QR taps (1 col -> Side-by-side on mobile) */}
 //         <div className="col-span-1 flex flex-col justify-center rounded-2xl border border-slate-100 bg-slate-50/50 p-3.5 sm:p-4">
 //           <p className="text-[10px] font-medium text-slate-500">QR Taps</p>
@@ -3092,7 +3092,7 @@
 // /* ══════════════════════════════ 11. THE PAGE ══════════════════════════════ */
 
 // export default function ReviewsDashboard() {
-  
+
 //   const [data, setData] = useState(null);
 //   const [error, setError] = useState(null);
 //   const [toast, setToast] = useState(null);
@@ -3105,7 +3105,7 @@
 //   const handleMagicSetupAndSync = async () => {
 //     setIsAutomating(true);
 //     setSetupMessage("Finding your Google Location...");
-    
+
 //     try {
 //       // Step 1: Auto-Link the Location to the Database
 //       const linkResponse = await fetch("/api/google/locations/auto-link", { method: "POST" });
@@ -3126,7 +3126,7 @@
 //       }
 
 //       setSetupMessage(`Success! Synced ${syncData.newReviewsCount} new reviews.`);
-      
+
 //       // Refresh the page to show the new reviews
 //       setTimeout(() => {
 //         setSetupMessage("");
@@ -3176,7 +3176,7 @@
 //   if (error) {
 //     const missingRoute = error === "MISSING_ROUTE";
 
-    
+
 //     return (
 //       <div className="min-h-[60vh] flex items-center justify-center px-5 py-10 font-['Poppins',sans-serif]">
 //         <div className="p-7 bg-white rounded-3xl border border-slate-200/60 shadow-sm max-w-lg w-full">
@@ -3505,7 +3505,7 @@ function timeAgo(value) {
 
   const minutes = Math.floor(
     (Date.now() - timestamp) /
-      60000
+    60000
   );
 
   if (minutes < 1) {
@@ -3541,8 +3541,8 @@ function normalizeLiveGoogleReview(
 
   const rating = Number(
     review?.rating ??
-      review?.starRating ??
-      0
+    review?.starRating ??
+    0
   );
 
   const createdAt =
@@ -3833,10 +3833,9 @@ function CommandPalette({
             icon: (
               <QrCode size={15} />
             ),
-            title: `QR for ${
-              location.name ||
+            title: `QR for ${location.name ||
               "Location"
-            }`,
+              }`,
             action: () => {
               router.push(
                 `/dashboard/reviews/qr-manager?location=${location.id}`
@@ -3854,10 +3853,9 @@ function CommandPalette({
                 size={15}
               />
             ),
-            title: `Preview gateway · ${
-              location.name ||
+            title: `Preview gateway · ${location.name ||
               "Location"
-            }`,
+              }`,
             action: () => {
               window.open(
                 `/review/${location.id}`,
@@ -3928,7 +3926,7 @@ function CommandPalette({
           (event.metaKey ||
             event.ctrlKey) &&
           event.key.toLowerCase() ===
-            "k"
+          "k"
         ) {
           event.preventDefault();
 
@@ -3981,7 +3979,7 @@ function CommandPalette({
                 value + 1,
                 Math.max(
                   filtered.length -
-                    1,
+                  1,
                   0
                 )
               )
@@ -4100,7 +4098,7 @@ function CommandPalette({
 
             <div className="max-h-[52vh] overflow-y-auto py-2">
               {filtered.length ===
-              0 ? (
+                0 ? (
                 <p className="py-10 text-center text-xs text-slate-400">
                   No commands match
                   “{query}”
@@ -4146,15 +4144,14 @@ function CommandPalette({
                               onClick={
                                 command.action
                               }
-                              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left ${
-                                active
-                                  ? "bg-[#4285F4] text-white"
-                                  : "text-slate-700 hover:bg-slate-50"
-                              }`}
+                              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left ${active
+                                ? "bg-[#4285F4] text-white"
+                                : "text-slate-700 hover:bg-slate-50"
+                                }`}
                             >
                               <span>
                                 {busy ===
-                                command.id ? (
+                                  command.id ? (
                                   <Loader2
                                     size={
                                       15
@@ -4248,48 +4245,47 @@ function Sparkline({
   const step =
     safeTrend.length > 1
       ? (width -
-          pad * 2) /
-        (safeTrend.length -
-          1)
+        pad * 2) /
+      (safeTrend.length -
+        1)
       : 0;
 
   const points =
     safeTrend.length
       ? safeTrend.map(
-          (item, index) => [
-            pad +
-              index *
-                step,
+        (item, index) => [
+          pad +
+          index *
+          step,
 
-            height -
-              pad -
-              ((Number(
-                item?.count
-              ) || 0) /
-                max) *
-                (height -
-                  pad * 2),
-          ]
-        )
+          height -
+          pad -
+          ((Number(
+            item?.count
+          ) || 0) /
+            max) *
+          (height -
+            pad * 2),
+        ]
+      )
       : [
-          [
-            pad,
-            height / 2,
-          ],
-          [
-            width - pad,
-            height / 2,
-          ],
-        ];
+        [
+          pad,
+          height / 2,
+        ],
+        [
+          width - pad,
+          height / 2,
+        ],
+      ];
 
   const path =
     points
       .map(
         (point, index) =>
-          `${
-            index === 0
-              ? "M"
-              : "L"
+          `${index === 0
+            ? "M"
+            : "L"
           }${point[0].toFixed(
             1
           )},${point[1].toFixed(
@@ -4303,7 +4299,7 @@ function Sparkline({
 
   const last =
     points[
-      points.length - 1
+    points.length - 1
     ];
 
   return (
@@ -4397,10 +4393,9 @@ function InsightStat({
 
   return (
     <div
-      className={`rounded-2xl border px-3 py-3 ${
-        styles[tone] ||
+      className={`rounded-2xl border px-3 py-3 ${styles[tone] ||
         styles.blue
-      }`}
+        }`}
     >
       <div className="flex items-end gap-1">
         <span className="text-xl font-bold tracking-tight text-slate-900">
@@ -4436,18 +4431,18 @@ function AiInsights({
   const sevenDaysAgo =
     now -
     7 *
-      24 *
-      60 *
-      60 *
-      1000;
+    24 *
+    60 *
+    60 *
+    1000;
 
   const fourteenDaysAgo =
     now -
     14 *
-      24 *
-      60 *
-      60 *
-      1000;
+    24 *
+    60 *
+    60 *
+    1000;
 
   const thisWeek =
     safeReviews.filter(
@@ -4455,8 +4450,8 @@ function AiInsights({
         const time =
           new Date(
             review?.createdAt ||
-              review?.createTime ||
-              review?.date
+            review?.createTime ||
+            review?.date
           ).getTime();
 
         return (
@@ -4464,7 +4459,7 @@ function AiInsights({
             time
           ) &&
           time >=
-            sevenDaysAgo
+          sevenDaysAgo
         );
       }
     );
@@ -4475,8 +4470,8 @@ function AiInsights({
         const time =
           new Date(
             review?.createdAt ||
-              review?.createTime ||
-              review?.date
+            review?.createTime ||
+            review?.date
           ).getTime();
 
         return (
@@ -4484,9 +4479,9 @@ function AiInsights({
             time
           ) &&
           time >=
-            fourteenDaysAgo &&
+          fourteenDaysAgo &&
           time <
-            sevenDaysAgo
+          sevenDaysAgo
         );
       }
     );
@@ -4530,51 +4525,51 @@ function AiInsights({
   const currentAverage =
     ratedReviews.length
       ? ratedReviews.reduce(
-          (
-            total,
-            review
-          ) =>
-            total +
-            Number(
-              review.rating
-            ),
-          0
-        ) /
-        ratedReviews.length
+        (
+          total,
+          review
+        ) =>
+          total +
+          Number(
+            review.rating
+          ),
+        0
+      ) /
+      ratedReviews.length
       : null;
 
   const previousAverage =
     previousRated.length
       ? previousRated.reduce(
-          (
-            total,
-            review
-          ) =>
-            total +
-            Number(
-              review.rating
-            ),
-          0
-        ) /
-        previousRated.length
+        (
+          total,
+          review
+        ) =>
+          total +
+          Number(
+            review.rating
+          ),
+        0
+      ) /
+      previousRated.length
       : null;
 
   const averageRating =
     currentAverage !== null
       ? currentAverage.toFixed(
-          1
-        )
+        1
+      )
       : "—";
 
   const ratingDelta =
     currentAverage !== null &&
-    previousAverage !== null
+      previousAverage !== null
       ? Number(
-          (
-            currentAverage -
-            previousAverage
-          ).toFixed(1)
-        )
+        (
+          currentAverage -
+          previousAverage
+        ).toFixed(1)
+      )
       : 0;
 
   const pending =
@@ -4594,10 +4589,10 @@ function AiInsights({
   const responseRate =
     safeReviews.length
       ? Math.round(
-          (replied /
-            safeReviews.length) *
-            100
-        )
+        (replied /
+          safeReviews.length) *
+        100
+      )
       : 0;
 
   const trend =
@@ -4618,8 +4613,8 @@ function AiInsights({
 
         date.setDate(
           date.getDate() -
-            (13 -
-              index)
+          (13 -
+            index)
         );
 
         const count =
@@ -4628,8 +4623,8 @@ function AiInsights({
               const reviewDate =
                 new Date(
                   review?.createdAt ||
-                    review?.createTime ||
-                    review?.date
+                  review?.createTime ||
+                  review?.date
                 );
 
               return (
@@ -4698,11 +4693,10 @@ function AiInsights({
           size={16}
         />
       ),
-      title: `${pending} review${
-        pending === 1
-          ? ""
-          : "s"
-      } waiting for reply`,
+      title: `${pending} review${pending === 1
+        ? ""
+        : "s"
+        } waiting for reply`,
       detail:
         "Generate the AI reply while the interaction is still fresh.",
       action:
@@ -4731,7 +4725,7 @@ function AiInsights({
 
   if (
     currentAverage !==
-      null &&
+    null &&
     currentAverage < 4
   ) {
     actions.push({
@@ -4875,7 +4869,7 @@ function AiInsights({
             tone="amber"
             suffix={
               ratingDelta !==
-              0 ? (
+                0 ? (
                 <span
                   className={
                     ratingDelta > 0
@@ -4884,7 +4878,7 @@ function AiInsights({
                   }
                 >
                   {ratingDelta >
-                  0
+                    0
                     ? "+"
                     : ""}
                   {ratingDelta}
@@ -4898,7 +4892,7 @@ function AiInsights({
             value={`${responseRate}%`}
             tone={
               responseRate >=
-              80
+                80
                 ? "green"
                 : responseRate > 0
                   ? "amber"
@@ -4913,7 +4907,7 @@ function AiInsights({
             }
             tone={
               pending ===
-              0
+                0
                 ? "green"
                 : "rose"
             }
@@ -4955,10 +4949,10 @@ function AiInsights({
 
               <span>
                 {ratingDelta >
-                0
+                  0
                   ? `+${ratingDelta}★`
                   : ratingDelta <
-                      0
+                    0
                     ? `${ratingDelta}★`
                     : "Stable"}
               </span>
@@ -4966,7 +4960,7 @@ function AiInsights({
               <span>
                 {trend[
                   trend.length -
-                    1
+                  1
                 ]?.date ||
                   ""}
               </span>
@@ -5019,25 +5013,23 @@ function AiInsights({
                           width: 0,
                         }}
                         animate={{
-                          width: `${
-                            (item.count /
-                              maxDistribution) *
+                          width: `${(item.count /
+                            maxDistribution) *
                             100
-                          }%`,
+                            }%`,
                         }}
                         transition={{
                           duration: 0.7,
                           ease: "easeOut",
                         }}
-                        className={`h-full rounded-full ${
-                          item.star >=
+                        className={`h-full rounded-full ${item.star >=
                           4
-                            ? "bg-[#3956BC]"
-                            : item.star ===
-                                3
-                              ? "bg-amber-400"
-                              : "bg-rose-400"
-                        }`}
+                          ? "bg-[#3956BC]"
+                          : item.star ===
+                            3
+                            ? "bg-amber-400"
+                            : "bg-rose-400"
+                          }`}
                       />
                     </div>
 
@@ -5098,24 +5090,22 @@ function AiInsights({
                       className="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm transition hover:bg-white sm:rounded-2xl sm:p-5"
                     >
                       <span
-                        className={`absolute inset-y-0 left-0 w-1 ${
-                          high
-                            ? "bg-rose-400"
-                            : medium
-                              ? "bg-amber-400"
-                              : "bg-emerald-400"
-                        }`}
+                        className={`absolute inset-y-0 left-0 w-1 ${high
+                          ? "bg-rose-400"
+                          : medium
+                            ? "bg-amber-400"
+                            : "bg-emerald-400"
+                          }`}
                       />
 
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3.5">
                         <div
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border sm:h-11 sm:w-11 sm:rounded-xl ${
-                            high
-                              ? "border-rose-200 bg-rose-50 text-rose-500"
-                              : medium
-                                ? "border-amber-200 bg-amber-50 text-amber-500"
-                                : "border-emerald-200 bg-emerald-50 text-emerald-500"
-                          }`}
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border sm:h-11 sm:w-11 sm:rounded-xl ${high
+                            ? "border-rose-200 bg-rose-50 text-rose-500"
+                            : medium
+                              ? "border-amber-200 bg-amber-50 text-amber-500"
+                              : "border-emerald-200 bg-emerald-50 text-emerald-500"
+                            }`}
                         >
                           {
                             item.icon
@@ -5136,13 +5126,12 @@ function AiInsights({
                           </p>
 
                           <span
-                            className={`mt-2 inline-flex rounded-md px-2 py-1 text-[8px] font-bold uppercase tracking-widest sm:mt-3.5 ${
-                              high
-                                ? "border border-rose-200 bg-rose-50 text-rose-600"
-                                : medium
-                                  ? "border border-amber-200 bg-amber-50 text-amber-600"
-                                  : "border border-emerald-200 bg-emerald-50 text-emerald-600"
-                            }`}
+                            className={`mt-2 inline-flex rounded-md px-2 py-1 text-[8px] font-bold uppercase tracking-widest sm:mt-3.5 ${high
+                              ? "border border-rose-200 bg-rose-50 text-rose-600"
+                              : medium
+                                ? "border border-amber-200 bg-amber-50 text-amber-600"
+                                : "border border-emerald-200 bg-emerald-50 text-emerald-600"
+                              }`}
                           >
                             {
                               item.action
@@ -5176,8 +5165,8 @@ function QrPerformanceCard({
   ] = useState(
     locations[0]?.id
       ? String(
-          locations[0].id
-        )
+        locations[0].id
+      )
       : ""
   );
 
@@ -5227,16 +5216,16 @@ function QrPerformanceCard({
 
   const locationFunnel =
     activeLocation?.id &&
-    funnelByLocation?.[
+      funnelByLocation?.[
       String(
         activeLocation.id
       )
-    ]
+      ]
       ? funnelByLocation[
-          String(
-            activeLocation.id
-          )
-        ]
+      String(
+        activeLocation.id
+      )
+      ]
       : funnel;
 
   const taps =
@@ -5278,10 +5267,10 @@ function QrPerformanceCard({
   const conversion =
     taps > 0
       ? Math.round(
-          (submitted /
-            taps) *
-            100
-        )
+        (submitted /
+          taps) *
+        100
+      )
       : 0;
 
   return (
@@ -5308,7 +5297,7 @@ function QrPerformanceCard({
         </div>
 
         {locations.length >
-        1 ? (
+          1 ? (
           <select
             value={
               activeLocationId
@@ -5479,9 +5468,9 @@ export default function ReviewsDashboard() {
 
           if (
             dashboardResponse.status ===
-              401 ||
+            401 ||
             googleResponse.status ===
-              401
+            401
           ) {
             window.location.href =
               "/auth";
@@ -5508,21 +5497,21 @@ export default function ReviewsDashboard() {
           ) {
             throw new Error(
               dashboardJson?.error ||
-                `Dashboard request failed (${dashboardResponse.status})`
+              `Dashboard request failed (${dashboardResponse.status})`
             );
           }
 
           const liveReviews =
             googleResponse.ok
               ? safeArray(
-                  googleJson?.reviews
+                googleJson?.reviews
+              )
+                .map(
+                  normalizeLiveGoogleReview
                 )
-                  .map(
-                    normalizeLiveGoogleReview
-                  )
-                  .filter(
-                    Boolean
-                  )
+                .filter(
+                  Boolean
+                )
               : [];
 
           if (
@@ -5531,7 +5520,7 @@ export default function ReviewsDashboard() {
             console.warn(
               "GOOGLE_REVIEWS_LOAD_FAILED:",
               googleJson?.error ||
-                `Google reviews request failed (${googleResponse.status})`
+              `Google reviews request failed (${googleResponse.status})`
             );
           }
 
@@ -5580,11 +5569,11 @@ export default function ReviewsDashboard() {
                 googleResponse.ok
                   ? null
                   : googleJson?.error ||
-                    "Google reviews could not be loaded.",
+                  "Google reviews could not be loaded.",
             },
           });
         } catch (
-          loadError
+        loadError
         ) {
           console.error(
             "REVIEWS_DASHBOARD_LOAD_ERROR:",
@@ -5593,7 +5582,7 @@ export default function ReviewsDashboard() {
 
           setError(
             loadError?.message ||
-              "Unable to load dashboard."
+            "Unable to load dashboard."
           );
         }
       },
@@ -5817,7 +5806,7 @@ export default function ReviewsDashboard() {
       (review) =>
         !review?.replyText &&
         review?.status !==
-          "replied"
+        "replied"
     ).length;
 
   return (

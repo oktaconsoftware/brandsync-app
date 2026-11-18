@@ -226,7 +226,7 @@ function ReviewCard({ review, businessName }) {
     }
   };
 
-// 2. Copy and open Google Business Profile reviews
+  // 2. Copy and open Google Business Profile reviews
   const handleApproveAndPost = async () => {
     try {
       await navigator.clipboard.writeText(aiReply);
