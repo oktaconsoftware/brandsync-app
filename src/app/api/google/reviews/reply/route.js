@@ -13,7 +13,7 @@ export async function POST(req) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-//Updated for the Review reply and sync by aditya salokhe
+    //Updated for the Review reply and sync by aditya salokhe
     const {
       reviewId,
       googleReviewId,
@@ -125,7 +125,7 @@ export async function POST(req) {
       message: "Reply saved in BrandSync database.",
       review: savedRecord,
     });
-//Updated for the Review reply and sync by aditya salokhe
+    //Updated for the Review reply and sync by aditya salokhe
   } catch (error) {
     console.error("PUBLISH API ERROR:", error);
     return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });
