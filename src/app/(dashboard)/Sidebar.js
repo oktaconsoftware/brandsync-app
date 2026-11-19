@@ -487,6 +487,10 @@ import {
   QrCode,
   MessageSquare,
   Star,
+  Link2,
+  BookOpen,
+  Sparkles,
+  Home,
   Settings,
   X,
   AirVent,
@@ -494,6 +498,8 @@ import {
   IdCard,
   ClipboardList,
   ShoppingBag,
+  LayoutGrid, 
+  BookMarked,  Globe2,
 } from "lucide-react";
 
 import {
@@ -1035,11 +1041,9 @@ const [loggingOut, setLoggingOut] = useState(false);
         </div>
       </header>
       {/*CHanged by aditya salokhe for mobile header logo and profile dropdown */}
-
       {/* ======================================================
           MOBILE BACKDROP
       ====================================================== */}
-
       {isOpen && (
         <button
           type="button"
@@ -1048,51 +1052,53 @@ const [loggingOut, setLoggingOut] = useState(false);
           aria-label="Close navigation"
         />
       )}
-
       {/* ======================================================
           MAIN SIDEBAR
       ====================================================== */}
       {/*Whatsapp like btn navigation changed by aditya salokhe */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-slate-200/80 bg-white/95 px-2 py-3 backdrop-blur-xl md:hidden pb-[calc(0.75rem+var(--safe-area-bottom))] shadow-[0_-6px_24px_rgba(0,0,0,0.08)]">
-        <BottomNavLink
-          href="/dashboard"
-          icon={<LayoutDashboard size={24} />}
-          label="Dashboard"
-          active={isActive("/dashboard")}
-          brandColor={themeColor}
-          wrapperClassName="h-11 w-11 rounded-full flex items-center justify-center transition-all"
-        />
-        <BottomNavLink
-          href="/dashboard/reviews/qr-manager"
-          icon={<QrCode size={24} />}
-          label="QR Panel"
-          active={isActive("/dashboard/reviews/qr-manager")}
-          brandColor={themeColor}
-        />
-        <BottomNavLink
-          href="/dashboard/brandpost"
-          icon={<Megaphone size={24} />}
-          label="Brand Post"
-          active={isActive("/dashboard/brandpost")}
-          brandColor={themeColor}
-        />
-        <BottomNavLink
-          href="/dashboard/menu"
-          icon={<IdCard size={24} />}
-          label="Menu Card"
-          active={isActive("/dashboard/menu")}
-          brandColor={themeColor}
-        />
-        <BottomNavLink
-          href="/dashboard/websitecard"
-          icon={<Globe size={24} />}
-          label="Website"
-          active={isActive("/dashboard/websitecard")}
-          brandColor={themeColor}
-        />
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-3 bottom-0 z-40 mx-auto max-w-md md:hidden pb-[max(0.375rem,var(--safe-area-bottom))]"
+      >
+        <div className="flex items-stretch justify-between gap-1 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12),0_2px_6px_-1px_rgba(15,23,42,0.05),inset_0_1px_0_0_rgba(255,255,255,0.9)] backdrop-blur-2xl ring-1 ring-slate-950/[0.04]">
+          <BottomNavLink
+            href="/dashboard"
+            icon={<LayoutGrid size={17} strokeWidth={2} />}
+            label="Dashboard"
+            active={isActive("/dashboard")}
+            brandColor={themeColor}
+          />
+          <BottomNavLink
+            href="/dashboard/reviews/qr-manager"
+            icon={<QrCode size={17} strokeWidth={2} />}
+            label="QR Panel"
+            active={isActive("/dashboard/reviews/qr-manager")}
+            brandColor={themeColor}
+          />
+          <BottomNavLink
+            href="/dashboard/brandpost"
+            icon={<Sparkles size={17} strokeWidth={2} />}
+            label="Brand Post"
+            active={isActive("/dashboard/brandpost")}
+            brandColor={themeColor}
+          />
+          <BottomNavLink
+            href="/dashboard/menu"
+            icon={<BookMarked size={17} strokeWidth={2} />}
+            label="Menu Card"
+            active={isActive("/dashboard/menu")}
+            brandColor={themeColor}
+          />
+          <BottomNavLink
+            href="/dashboard/websitecard"
+            icon={<Globe2 size={17} strokeWidth={2} />}
+            label="Website"
+            active={isActive("/dashboard/websitecard")}
+            brandColor={themeColor}
+          />
+        </div>
       </nav>
       {/*Whatsapp like btn navigation changed by aditya salokhe */}
-
       <aside
         className={`fixed inset-y-0 left-0 z-[60] flex w-[86vw] max-w-[320px] flex-col overflow-hidden border-r border-slate-200/70 bg-white/95 font-sans shadow-[0_20px_60px_-15px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-transform duration-300 ease-in-out md:sticky md:top-0 md:z-40 md:h-screen md:w-64 md:max-w-none md:translate-x-0 md:shadow-none ${
           isOpen ? "translate-x-0" : "-translate-x-full"
@@ -1434,25 +1440,60 @@ const [loggingOut, setLoggingOut] = useState(false);
 
 
 {/*whatsapp like btn navigation changed by aditya salokhe */}
-function BottomNavLink({ href, icon, label, active, brandColor, wrapperClassName = "p-1 rounded-full" }) {
+function BottomNavLink({
+  href,
+  icon,
+  label,
+  active,
+  brandColor,
+  wrapperClassName = "",
+}) {
   return (
     <Link
       href={href}
       prefetch={true}
-      className={`flex flex-1 flex-col items-center justify-center py-1.5 transition-all duration-200 ${
-        active ? "text-slate-900 font-bold" : "text-slate-500 hover:text-slate-800"
-      }`}
-      style={active ? { color: brandColor } : undefined}
+      aria-current={active ? "page" : undefined}
+      className={`group relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-xl py-1.5 px-1 transition-all duration-200 ease-out active:scale-[0.96] ${
+        active
+          ? "font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.05)]"
+          : "font-medium text-slate-400 hover:bg-slate-50/80 hover:text-slate-600"
+      } ${wrapperClassName}`}
+      style={
+        active
+          ? {
+              backgroundColor: `${brandColor}10`,
+              color: brandColor,
+            }
+          : undefined
+      }
     >
-      <div 
-        className={`transition-all ${wrapperClassName}`}
-        style={active ? { backgroundColor: `${brandColor}15` } : undefined}
-      >
-        {icon}
+      {/* Subtle top-edge inner highlight when active */}
+      {active && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset"
+          style={{
+            boxShadow: `inset 0 0 0 1px ${brandColor}25`,
+          }}
+        />
+      )}
+
+      <div className="flex h-5 w-6 items-center justify-center transition-transform duration-200 ease-out group-hover:-translate-y-[1px]">
+        <span className="shrink-0">{icon}</span>
       </div>
-      <span className="text-[10px] font-medium tracking-tight mt-0.5 whitespace-nowrap">
+
+      <span className="mt-1 max-w-full truncate text-[9.5px] leading-none tracking-[-0.01em]">
         {label}
       </span>
+
+      {/* Precision bottom accent bar */}
+      <span
+        aria-hidden="true"
+        className={`mt-1 h-[2px] rounded-full transition-all duration-200 ease-out ${
+          active ? "w-4 opacity-100" : "w-0 opacity-0"
+        }`}
+        style={active ? { backgroundColor: brandColor } : undefined}
+      />
     </Link>
   );
 }
