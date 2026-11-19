@@ -576,8 +576,8 @@ export default function Sidebar({
      REFS
   ========================================================== */
 
-  const dropdownRef =
-    useRef(null);
+  const dropdownRef = useRef(null);
+  const mobileDropdownRef = useRef(null);
 
   /* ==========================================================
      CLOSE SIDEBAR
@@ -800,36 +800,29 @@ export default function Sidebar({
      CLOSE PROFILE WHEN CLICKING OUTSIDE
   ========================================================== */
 
-  useEffect(() => {
-    const handleClickOutside =
-      (event) => {
-        if (
-          dropdownRef.current &&
-          !dropdownRef.current.contains(
-            event.target,
-          )
-        ) {
+    useEffect(() => {
+      const handleClickOutside = (event) => {
+        const clickedInsideDesktop = dropdownRef.current?.contains(
+          event.target,
+        );
+
+        const clickedInsideMobile = mobileDropdownRef.current?.contains(
+          event.target,
+        );
+
+        if (!clickedInsideDesktop && !clickedInsideMobile) {
           setIsProfileOpen(false);
         }
       };
 
-    if (isProfileOpen) {
-      document.addEventListener(
-        "mousedown",
-        handleClickOutside,
-      );
-    }
+      if (isProfileOpen) {
+        document.addEventListener("mousedown", handleClickOutside);
+      }
 
-    return () => {
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside,
-      );
-    };
-  }, [
-    isProfileOpen,
-  ]);
-
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }, [isProfileOpen]);
   /* ==========================================================
      CLOSE SIDEBAR ON ROUTE CHANGE
   ========================================================== */
@@ -975,7 +968,12 @@ const [loggingOut, setLoggingOut] = useState(false);
 
         {/* Right Actions: Profile Dropdown Only */}
         <div className="flex items-center gap-2.5">
-          <div className="relative" id="mobile-profile-dropdown">
+          {/* Updated for the Review reply and sync by aditya salokhe */}
+          <div
+            className="relative"
+            id="mobile-profile-dropdown"
+            ref={mobileDropdownRef}
+          >
             <button
               type="button"
               onClick={() => setIsProfileOpen((previous) => !previous)}
@@ -1002,10 +1000,7 @@ const [loggingOut, setLoggingOut] = useState(false);
 
                 <Link
                   href="/dashboard/settings"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsProfileOpen(false);
-                  }}
+                  onClick={() => setIsProfileOpen(false)}
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
                 >
                   <Settings size={14} />
@@ -1014,10 +1009,7 @@ const [loggingOut, setLoggingOut] = useState(false);
 
                 <Link
                   href="/dashboard/helpdesk"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsProfileOpen(false);
-                  }}
+                  onClick={() => setIsProfileOpen(false)}
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
                 >
                   <HelpCircle size={14} />
@@ -1028,8 +1020,7 @@ const [loggingOut, setLoggingOut] = useState(false);
 
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() => {
                     setIsProfileOpen(false);
                     handleCompleteSignOut();
                   }}
