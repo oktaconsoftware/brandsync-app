@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   ArrowLeft,
   Eye,
@@ -16,13 +16,306 @@ import {
   Banknote,
   Mail,
     KeyRound,
+  Download,//for QR Download by aditya salokhe
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { jsPDF } from "jspdf";
+import QRCode from "qrcode";//for QR Code Generation  by aditya salokhe
+import { toBlob } from "html-to-image"; //for QR Code Generation  by aditya salokhe
 
 const INPUT_CLASS =
   "w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/10 transition-colors";
 
+
+//for QR Code Download in Busines Section by aditya salokhe
+const BRAND = "#3956BC";
+
+const STANDEE = {
+  width: 600,
+  height: 840,
+  exportWidth: 1500,
+  exportHeight: 2100,
+};
+
+function getBusinessGatewayUrl(biz) {
+  if (!biz) return "";
+  if (biz.reviewUrl || biz.gatewayUrl) {
+    return String(biz.reviewUrl || biz.gatewayUrl).trim();
+  }
+  const token =
+    biz.reviewToken ||
+    biz.review_token ||
+    biz.reviewSlug ||
+    biz.slug ||
+    "";
+  if (!token) return "";
+
+  const origin =
+    typeof window !== "undefined" && window.location?.origin
+      ? window.location.origin.replace(/\/+$/, "")
+      : "";
+
+  return origin ? `${origin}/review/${token}` : `/review/${token}`;
+}
+
+async function createHighQualityQrDataUrl(value, color = "#0F172A") {
+  if (!value) throw new Error("Review URL is missing.");
+  return QRCode.toDataURL(value, {
+    errorCorrectionLevel: "H",
+    width: 1400,
+    margin: 5,
+    color: {
+      dark: color || "#0F172A",
+      light: "#FFFFFF",
+    },
+  });
+}
+
+function waitForImages(root, timeoutMs = 12000) {
+  const images = Array.from(root?.querySelectorAll("img") || []);
+  if (!images.length) return Promise.resolve();
+
+  return Promise.all(
+    images.map(
+      (img) =>
+        new Promise((resolve) => {
+          if (img.complete && img.naturalWidth > 0) {
+            resolve();
+            return;
+          }
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            img.removeEventListener("load", finish);
+            img.removeEventListener("error", finish);
+            resolve();
+          };
+          img.addEventListener("load", finish, { once: true });
+          img.addEventListener("error", finish, { once: true });
+          window.setTimeout(finish, timeoutMs);
+        })
+    )
+  );
+}
+
+function StandeeCanvas({ businessName, gatewayUrl, exportQrDataUrl = "", innerRef }) {
+  const qrSize = 390;
+
+  return (
+    <div
+      ref={innerRef}
+      style={{
+        width: `${STANDEE.width}px`,
+        height: `${STANDEE.height}px`,
+        position: "relative",
+        overflow: "hidden",
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        background: "linear-gradient(150deg,#F2F6FF 0%,#FFFFFF 74%)",
+        color: "#0F172A",
+        border: "1px solid #D7E3FF",
+        padding: "20px 30px 74px",
+        fontFamily: "Manrope, Inter, system-ui, sans-serif",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "6px",
+          background:
+            "linear-gradient(90deg,#4285F4 0%,#EA4335 33%,#FBBC04 66%,#34A853 100%)",
+        }}
+      />
+
+      <img
+        src="/Google_review.png"
+        alt="Google Review"
+        style={{ width: "190px", height: "120px", objectFit: "contain" }}
+        draggable={false}
+      />
+
+      <div
+        style={{
+          width: "100%",
+          marginTop: "8px",
+          textAlign: "center",
+          color: "#0F172A",
+          fontSize: "42px",
+          lineHeight: "1.1",
+          fontWeight: 600,
+          letterSpacing: "-0.04em",
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+        }}
+      >
+        {businessName || "Your Business"}
+      </div>
+
+      <div
+        style={{
+          maxWidth: "96%",
+          margin: "8px auto 0",
+          textAlign: "center",
+          fontSize: "18px",
+          lineHeight: "1.3",
+          fontWeight: 500,
+        }}
+      >
+        Review us on Google
+      </div>
+
+      <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <span
+            key={i}
+            style={{ color: "#FFB000", fontSize: "26px", lineHeight: "1" }}
+          >
+            ★
+          </span>
+        ))}
+      </div>
+
+      <div
+        style={{
+          maxWidth: "90%",
+          margin: "12px auto 0",
+          textAlign: "center",
+          color: "#5B6B83",
+          fontSize: "15px",
+          lineHeight: "1.4",
+        }}
+      >
+        Your feedback helps our business grow.
+      </div>
+
+      <div
+        style={{
+          display: "inline-flex",
+          justifyContent: "center",
+          alignItems: "center",
+          margin: "6px auto 0",
+          padding: "1px",
+          background: "#FFFFFF",
+          border: "1px solid #D7E3FF",
+          borderRadius: "6px",
+          boxShadow: "0 10px 24px rgba(15, 23, 42, 0.08)",
+        }}
+      >
+        <div
+          style={{
+            position: "relative",
+            width: qrSize,
+            height: qrSize,
+            background: "#FFFFFF",
+            flexShrink: 0,
+          }}
+        >
+          {exportQrDataUrl && (
+            <img
+              src={exportQrDataUrl}
+              alt="QR Code"
+              style={{
+                display: "block",
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+              }}
+              draggable={false}
+            />
+          )}
+
+          {gatewayUrl && (
+            <div
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "50%",
+                transform: "translate(-50%, -50%)",
+                width: Math.max(42, qrSize * 0.13),
+                height: Math.max(42, qrSize * 0.13),
+                border: "5px solid white",
+                borderRadius: "18%",
+                background: "#FFFFFF",
+                boxShadow: "0 4px 14px rgba(15,23,42,.12)",
+                display: "grid",
+                placeItems: "center",
+              }}
+            >
+              <img
+                src="/Google_review.png"
+                alt=""
+                style={{ width: "78%", height: "78%", objectFit: "contain" }}
+                draggable={false}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div
+        style={{
+          marginTop: "10px",
+          padding: "11px 26px",
+          minWidth: "170px",
+          borderRadius: "999px",
+          background: BRAND,
+          color: "#fffffe",
+          fontSize: "15px",
+          lineHeight: "1",
+          fontWeight: 600,
+          textAlign: "center",
+        }}
+      >
+        Scan to share your Review
+      </div>
+
+      <div
+        style={{
+          marginTop: "9px",
+          color: "#5B6B83",
+          fontSize: "10px",
+          fontWeight: 500,
+          lineHeight: "1",
+        }}
+      >
+        1. Scan • 2. Rate • 3. Share
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: "10px",
+          right: "10px",
+          bottom: "12px",
+          paddingTop: "8px",
+          borderTop: "1px solid #D7E3FF",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "2px",
+        }}
+      >
+        <span style={{ color: "#5B6B83", fontSize: "8px", lineHeight: "1" }}>
+          Powered by
+        </span>
+        <img
+          src="/whitebglogo.png"
+          alt="BrandSync"
+          style={{ width: "105px", height: "18px", objectFit: "contain" }}
+          draggable={false}
+        />
+      </div>
+    </div>
+  );
+}
+//for Qr Code Generation in Business Section by aditya salokhe
 const normalizeDate = (value) => {
   if (!value) return "";
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -302,7 +595,135 @@ const [cashForm, setCashForm] = useState({
 });
 
 
+//for QR Generation in Business Section by aditya salokhe
+const [qrDownloading, setQrDownloading] = useState(false);
+const [exportQrDataUrl, setExportQrDataUrl] = useState("");
+const standeeExportRef = useRef(null);
 
+const selectedGatewayUrl = useMemo(
+  () => getBusinessGatewayUrl(selectedBusiness),
+  [selectedBusiness]
+);
+
+useEffect(() => {
+  let cancelled = false;
+
+  async function buildQr() {
+    if (!selectedGatewayUrl) {
+      setExportQrDataUrl("");
+      return;
+    }
+    try {
+      const url = await createHighQualityQrDataUrl(
+        selectedGatewayUrl,
+        "#0F172A"
+      );
+      if (!cancelled) setExportQrDataUrl(url);
+    } catch (err) {
+      console.error("QR generation error:", err);
+      if (!cancelled) setExportQrDataUrl("");
+    }
+  }
+
+  buildQr();
+  return () => {
+    cancelled = true;
+  };
+}, [selectedGatewayUrl]);
+
+const handleDownloadBusinessQr = async (biz) => {
+  if (qrDownloading || !biz) return;
+
+  const targetUrl = getBusinessGatewayUrl(biz);
+  if (!targetUrl) {
+    toast.error("Review link is not available for this business.");
+    return;
+  }
+
+  const exportElement = standeeExportRef.current;
+  if (!exportElement) {
+    toast.error("Standee export is not ready yet.");
+    return;
+  }
+
+  setQrDownloading(true);
+  const toastId = toast.loading("Preparing 5 × 7 in QR standee...");
+
+  try {
+    const qrDataUrl =
+      exportQrDataUrl ||
+      (await createHighQualityQrDataUrl(targetUrl, "#0F172A"));
+
+    setExportQrDataUrl(qrDataUrl);
+
+    if (document.fonts?.ready) {
+      try {
+        await document.fonts.ready;
+      } catch {}
+    }
+
+    await waitForImages(exportElement);
+
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
+
+    exportElement.style.width = `${STANDEE.width}px`;
+    exportElement.style.height = `${STANDEE.height}px`;
+
+    const blob = await toBlob(exportElement, {
+      cacheBust: true,
+      backgroundColor: "#F3F7FF",
+      width: STANDEE.width,
+      height: STANDEE.height,
+      canvasWidth: STANDEE.exportWidth,
+      canvasHeight: STANDEE.exportHeight,
+      pixelRatio: 1,
+      style: {
+        transform: "none",
+        transformOrigin: "top left",
+        margin: "0",
+        left: "0",
+        top: "0",
+      },
+    });
+
+    if (!blob || blob.size === 0) {
+      throw new Error("PNG generation failed.");
+    }
+
+    const safeName = String(biz.businessName || "business")
+      .trim()
+      .replace(/[^a-z0-9]+/gi, "_")
+      .replace(/^_+|_+$/g, "");
+
+    const fileName = `${safeName || "business"}_google_review_standee_5x7.png`;
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = fileName;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    window.setTimeout(() => {
+      URL.revokeObjectURL(objectUrl);
+    }, 2000);
+
+    toast.success("QR standee downloaded", { id: toastId });
+  } catch (err) {
+    console.error("STANDEE_EXPORT_ERROR:", err);
+    toast.error(err?.message || "Unable to download QR standee.", {
+      id: toastId,
+    });
+  } finally {
+    setQrDownloading(false);
+  }
+};
+//for QR Generation in Business Section by aditya salokhe
   const fetchBusinesses = async () => {
     setLoading(true);
 
@@ -2861,21 +3282,35 @@ const handleResetOwnerPassword = async () => {
               <ArrowLeft size={16} />
               Back to Businesses
             </button>
-
+            {/* QR Download Button by Aditya Salokhe */}
             <div className="flex items-center gap-2 self-start sm:self-auto">
               {!isEditMode ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    openEdit(
-                      selectedBusiness
-                    )
-                  }
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 text-sm font-semibold"
-                >
-                  <Pencil size={15} />
-                  Edit Business
-                </button>
+                <>
+                  <button
+                    type="button"
+                    disabled={qrDownloading}
+                    onClick={() => handleDownloadBusinessQr(selectedBusiness)}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-semibold hover:bg-emerald-100 disabled:opacity-60"
+                  >
+                    {qrDownloading ? (
+                      <Loader2 size={15} className="animate-spin" />
+                    ) : (
+                      <Download size={15} />
+                    )}
+                    {qrDownloading ? "Preparing..." : "Download QR"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openEdit(selectedBusiness)}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 text-sm font-semibold"
+                  >
+                    <Pencil size={15} />
+                    Edit Business
+                  </button>
+                  {/* QR Download Button by Aditya Salokhe */}
+                </>
+                
               ) : (
                 <>
                   <button
@@ -2885,13 +3320,9 @@ const handleResetOwnerPassword = async () => {
                         ...selectedBusiness,
                       });
 
-                      setIsEditMode(
-                        false
-                      );
+                      setIsEditMode(false);
 
-                      setPasswordError(
-                        ""
-                      );
+                      setPasswordError("");
                     }}
                     className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold"
                   >
@@ -2900,19 +3331,12 @@ const handleResetOwnerPassword = async () => {
 
                   <button
                     type="button"
-                    disabled={
-                      actionLoading
-                    }
-                    onClick={
-                      handleEditSubmit
-                    }
+                    disabled={actionLoading}
+                    onClick={handleEditSubmit}
                     className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-60"
                   >
                     {actionLoading && (
-                      <Loader2
-                        size={15}
-                        className="animate-spin"
-                      />
+                      <Loader2 size={15} className="animate-spin" />
                     )}
                     Save Changes
                   </button>
@@ -2923,22 +3347,10 @@ const handleResetOwnerPassword = async () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-6">
             <BusinessLogo
-              src={
-                isEditMode
-                  ? editFormData.logoUrl
-                  : selectedBusiness.logoUrl
-              }
-              error={
-                isEditMode
-                  ? editLogoError
-                  : logoError
-              }
+              src={isEditMode ? editFormData.logoUrl : selectedBusiness.logoUrl}
+              error={isEditMode ? editLogoError : logoError}
               onError={() =>
-                isEditMode
-                  ? setEditLogoError(
-                      true
-                    )
-                  : setLogoError(true)
+                isEditMode ? setEditLogoError(true) : setLogoError(true)
               }
             />
 
@@ -2948,40 +3360,29 @@ const handleResetOwnerPassword = async () => {
                   {displayValue(
                     isEditMode
                       ? editFormData.businessName
-                      : selectedBusiness.businessName
+                      : selectedBusiness.businessName,
                   )}
                 </h1>
 
-                <StatusBadge
-                  active={
-                    !!selectedBusiness.isOnboarded
-                  }
-                />
+                <StatusBadge active={!!selectedBusiness.isOnboarded} />
               </div>
 
               <p className="text-sm text-slate-500 mt-1">
-                {displayValue(
-                  selectedBusiness.businessType
-                )}{" "}
-                ·{" "}
-                {selectedBusiness.city ||
-                  "Location not provided"}
+                {displayValue(selectedBusiness.businessType)} ·{" "}
+                {selectedBusiness.city || "Location not provided"}
               </p>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
                   <Mail size={12} />
                   {displayValue(
-                    selectedBusiness.userEmail ||
-                      selectedBusiness.emailAddress
+                    selectedBusiness.userEmail || selectedBusiness.emailAddress,
                   )}
                 </span>
 
                 <span className="inline-flex items-center gap-1.5">
                   <Phone size={12} />
-                  {displayValue(
-                    selectedBusiness.businessPhone
-                  )}
+                  {displayValue(selectedBusiness.businessPhone)}
                 </span>
               </div>
             </div>
@@ -2989,29 +3390,23 @@ const handleResetOwnerPassword = async () => {
         </div>
 
         {isEditMode ? (
-      <EditForm
-  data={editFormData}
-  setField={setField}
-  setData={setEditFormData}
-  actionLoading={actionLoading}
-  onSubmit={handleEditSubmit}
-newOwnerPassword={newOwnerPassword}
-setNewOwnerPassword={setNewOwnerPassword}
-resettingOwnerPassword={resettingOwnerPassword}
-onResetPassword={handleResetOwnerPassword}
-/>
+          <EditForm
+            data={editFormData}
+            setField={setField}
+            setData={setEditFormData}
+            actionLoading={actionLoading}
+            onSubmit={handleEditSubmit}
+            newOwnerPassword={newOwnerPassword}
+            setNewOwnerPassword={setNewOwnerPassword}
+            resettingOwnerPassword={resettingOwnerPassword}
+            onResetPassword={handleResetOwnerPassword}
+          />
         ) : (
           <DetailsView
-            biz={
-              selectedBusiness
-            }
+            biz={selectedBusiness}
             plan={details}
             gateway={gateway}
-            onInvoice={() =>
-              handlePreviewInvoice(
-                selectedBusiness
-              )
-            }
+            onInvoice={() => handlePreviewInvoice(selectedBusiness)}
           />
         )}
       </div>
@@ -3019,17 +3414,11 @@ onResetPassword={handleResetOwnerPassword}
       <Modal
         open={isPasswordModalOpen}
         title="Confirm Sensitive Changes"
-        onClose={() =>
-          !confirmLoading &&
-          setIsPasswordModalOpen(
-            false
-          )
-        }
+        onClose={() => !confirmLoading && setIsPasswordModalOpen(false)}
       >
         <p className="text-sm text-slate-600 leading-6">
-          You are changing payment or
-          subscription information. Enter the
-          admin password to continue.
+          You are changing payment or subscription information. Enter the admin
+          password to continue.
         </p>
 
         {passwordError && (
@@ -3047,15 +3436,8 @@ onResetPassword={handleResetOwnerPassword}
             type="password"
             autoFocus
             value={confirmPassword}
-            onChange={(e) =>
-              setConfirmPassword(
-                e.target.value
-              )
-            }
-            onKeyDown={(e) =>
-              e.key === "Enter" &&
-              confirmSensitiveChanges()
-            }
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && confirmSensitiveChanges()}
             placeholder="Enter admin password"
             className={INPUT_CLASS}
           />
@@ -3065,11 +3447,7 @@ onResetPassword={handleResetOwnerPassword}
           <button
             type="button"
             disabled={confirmLoading}
-            onClick={() =>
-              setIsPasswordModalOpen(
-                false
-              )
-            }
+            onClick={() => setIsPasswordModalOpen(false)}
             className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold"
           >
             Cancel
@@ -3078,21 +3456,39 @@ onResetPassword={handleResetOwnerPassword}
           <button
             type="button"
             disabled={confirmLoading}
-            onClick={
-              confirmSensitiveChanges
-            }
+            onClick={confirmSensitiveChanges}
             className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold flex items-center gap-2"
           >
-            {confirmLoading && (
-              <Loader2
-                size={15}
-                className="animate-spin"
-              />
-            )}
+            {confirmLoading && <Loader2 size={15} className="animate-spin" />}
             Confirm & Save
           </button>
         </div>
       </Modal>
+
+      {/* QR Download Button by Aditya Salokhe */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          left: "-12000px",
+          top: "0",
+          width: `${STANDEE.width}px`,
+          height: `${STANDEE.height}px`,
+          overflow: "hidden",
+          pointerEvents: "none",
+          opacity: 1,
+          zIndex: 9999,
+          background: "#FFFFFF",
+        }}
+      >
+        <StandeeCanvas
+          innerRef={standeeExportRef}
+          businessName={selectedBusiness?.businessName}
+          gatewayUrl={selectedGatewayUrl}
+          exportQrDataUrl={exportQrDataUrl}
+        />
+      </div>
+      {/* QR Download Button by Aditya Salokhe */}
     </div>
   );
 }
