@@ -863,67 +863,6 @@ export default function Sidebar({
     isOpen,
   ]);
 
-  /* ==========================================================
-     SIGN OUT
-  ========================================================== */
-
-  // const handleCompleteSignOut =
-  //   async () => {
-  //     /* -------------------------------------------------------
-  //        1. Clear local/session storage
-  //     ------------------------------------------------------- */
-
-  //     try {
-  //       localStorage.clear();
-  //       sessionStorage.clear();
-  //     } catch (error) {
-  //       console.error(
-  //         "Storage clear error:",
-  //         error,
-  //       );
-  //     }
-
-  //     /* -------------------------------------------------------
-  //        2. Clear browser cookies
-  //     ------------------------------------------------------- */
-
-  //     try {
-  //       document.cookie
-  //         .split(";")
-  //         .forEach(
-  //           (cookie) => {
-  //             document.cookie =
-  //               cookie
-  //                 .replace(
-  //                   /^ +/,
-  //                   "",
-  //                 )
-  //                 .replace(
-  //                   /=.*/,
-  //                   "=;expires=" +
-  //                     new Date(
-  //                       0,
-  //                     ).toUTCString() +
-  //                     ";path=/",
-  //                 );
-  //           },
-  //         );
-  //     } catch (error) {
-  //       console.error(
-  //         "Cookie clear error:",
-  //         error,
-  //       );
-  //     }
-
-  //     /* -------------------------------------------------------
-  //        3. NextAuth sign out
-  //     ------------------------------------------------------- */
-
-  //     await signOut({
-  //       callbackUrl:
-  //         "/auth",
-  //     });
-  //   };
 const [loggingOut, setLoggingOut] = useState(false);
   const handleCompleteSignOut = async () => {
   if (loggingOut) return;
@@ -1056,48 +995,64 @@ const [loggingOut, setLoggingOut] = useState(false);
           MAIN SIDEBAR
       ====================================================== */}
       {/*Whatsapp like btn navigation changed by aditya salokhe */}
-      <nav
-        aria-label="Mobile navigation"
-        className="fixed inset-x-3 bottom-0 z-40 mx-auto max-w-md md:hidden pb-[max(0.375rem,var(--safe-area-bottom))]"
-      >
-        <div className="flex items-stretch justify-between gap-1 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12),0_2px_6px_-1px_rgba(15,23,42,0.05),inset_0_1px_0_0_rgba(255,255,255,0.9)] backdrop-blur-2xl ring-1 ring-slate-950/[0.04]">
-          <BottomNavLink
-            href="/dashboard"
-            icon={<LayoutGrid size={17} strokeWidth={2} />}
-            label="Dashboard"
-            active={isActive("/dashboard")}
-            brandColor={themeColor}
-          />
-          <BottomNavLink
-            href="/dashboard/reviews/qr-manager"
-            icon={<QrCode size={17} strokeWidth={2} />}
-            label="QR Panel"
-            active={isActive("/dashboard/reviews/qr-manager")}
-            brandColor={themeColor}
-          />
-          <BottomNavLink
-            href="/dashboard/brandpost"
-            icon={<Sparkles size={17} strokeWidth={2} />}
-            label="Brand Post"
-            active={isActive("/dashboard/brandpost")}
-            brandColor={themeColor}
-          />
-          <BottomNavLink
-            href="/dashboard/menu"
-            icon={<BookMarked size={17} strokeWidth={2} />}
-            label="Menu Card"
-            active={isActive("/dashboard/menu")}
-            brandColor={themeColor}
-          />
-          <BottomNavLink
-            href="/dashboard/websitecard"
-            icon={<Globe2 size={17} strokeWidth={2} />}
-            label="Website"
-            active={isActive("/dashboard/websitecard")}
-            brandColor={themeColor}
-          />
-        </div>
-      </nav>
+ 
+{/* ======================================================
+    MOBILE APP BOTTOM NAVIGATION
+====================================================== */}
+
+<nav
+  aria-label="Mobile navigation"
+  className="fixed inset-x-0 bottom-0 z-40 md:hidden"
+>
+  <div className="mx-auto w-full max-w-[560px] px-3 pb-[calc(8px+var(--safe-area-bottom))]">
+    <div className="relative flex items-center justify-between gap-1 rounded-[24px] border border-slate-200/80 bg-white/95 p-2 shadow-[0_8px_35px_rgba(15,23,42,0.12)] backdrop-blur-2xl">
+
+      <BottomNavLink
+        href="/dashboard"
+        icon={<LayoutGrid size={21} strokeWidth={2} />}
+        label="Home"
+        active={isActive("/dashboard")}
+        brandColor={themeColor}
+      />
+
+      <BottomNavLink
+        href="/dashboard/reviews/qr-manager"
+        icon={<QrCode size={21} strokeWidth={2} />}
+        label="QR Panel"
+        active={isActive("/dashboard/reviews/qr-manager")}
+        brandColor={themeColor}
+      />
+
+      <BottomNavLink
+        href="/dashboard/brandpost"
+        icon={<Sparkles size={21} strokeWidth={2} />}
+        label="Brand Post"
+        active={isActive("/dashboard/brandpost")}
+        brandColor={themeColor}
+      />
+
+      <BottomNavLink
+        href="/dashboard/menu"
+        icon={<BookMarked size={21} strokeWidth={2} />}
+        label="Menu"
+        active={isActive("/dashboard/menu")}
+        brandColor={themeColor}
+      />
+
+      <BottomNavLink
+        href="/dashboard/websitecard"
+        icon={<Globe2 size={21} strokeWidth={2} />}
+        label="Website"
+        active={isActive("/dashboard/websitecard")}
+        brandColor={themeColor}
+      />
+
+    </div>
+  </div>
+</nav>
+
+
+
       {/*Whatsapp like btn navigation changed by aditya salokhe */}
       <aside
         className={`fixed inset-y-0 left-0 z-[60] flex w-[86vw] max-w-[320px] flex-col overflow-hidden border-r border-slate-200/70 bg-white/95 font-sans shadow-[0_20px_60px_-15px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-transform duration-300 ease-in-out md:sticky md:top-0 md:z-40 md:h-screen md:w-64 md:max-w-none md:translate-x-0 md:shadow-none ${
@@ -1453,46 +1408,59 @@ function BottomNavLink({
       href={href}
       prefetch={true}
       aria-current={active ? "page" : undefined}
-      className={`group relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-xl py-1.5 px-1 transition-all duration-200 ease-out active:scale-[0.96] ${
+      className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] px-1 py-2 transition-all duration-200 ease-out active:scale-[0.94] ${
         active
-          ? "font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.05)]"
-          : "font-medium text-slate-400 hover:bg-slate-50/80 hover:text-slate-600"
+          ? "font-semibold"
+          : "text-slate-500 hover:text-slate-800"
       } ${wrapperClassName}`}
       style={
         active
           ? {
-              backgroundColor: `${brandColor}10`,
               color: brandColor,
             }
           : undefined
       }
     >
-      {/* Subtle top-edge inner highlight when active */}
+      {/* Active background */}
       {active && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset"
-          style={{
-            boxShadow: `inset 0 0 0 1px ${brandColor}25`,
-          }}
+          className="absolute inset-0 rounded-[18px]"
+     
         />
       )}
 
-      <div className="flex h-5 w-6 items-center justify-center transition-transform duration-200 ease-out group-hover:-translate-y-[1px]">
-        <span className="shrink-0">{icon}</span>
-      </div>
+      {/* Icon */}
+      <span
+        className={`relative z-10 flex h-7 w-7 items-center justify-center transition-transform duration-200 ${
+          active ? "scale-105" : ""
+        }`}
+      >
+        {icon}
+      </span>
 
-      <span className="mt-1 max-w-full truncate text-[9.5px] leading-none tracking-[-0.01em]">
+      {/* Label */}
+      <span
+        className={`relative z-10 w-full truncate text-center text-[10px] leading-tight tracking-normal ${
+          active
+            ? "font-bold"
+            : "font-medium"
+        }`}
+      >
         {label}
       </span>
 
-      {/* Precision bottom accent bar */}
+      {/* Active indicator */}
       <span
         aria-hidden="true"
-        className={`mt-1 h-[2px] rounded-full transition-all duration-200 ease-out ${
-          active ? "w-4 opacity-100" : "w-0 opacity-0"
+        className={`relative z-10 h-[3px] rounded-full transition-all duration-200 ${
+          active
+            ? "w-5 opacity-100"
+            : "w-0 opacity-0"
         }`}
-        style={active ? { backgroundColor: brandColor } : undefined}
+        style={{
+          backgroundColor: brandColor,
+        }}
       />
     </Link>
   );
