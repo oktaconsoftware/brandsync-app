@@ -1007,42 +1007,70 @@ const [loggingOut, setLoggingOut] = useState(false);
   <div className="mx-auto w-full max-w-[560px] px-3 pb-[calc(8px+var(--safe-area-bottom))]">
     <div className="relative flex items-center justify-between gap-1 rounded-[24px] border border-slate-200/80 bg-white/95 p-2 shadow-[0_8px_35px_rgba(15,23,42,0.12)] backdrop-blur-2xl">
 
-      <BottomNavLink
-        href="/dashboard"
-        icon={<LayoutGrid size={21} strokeWidth={2} />}
-        label="Home"
-        active={isActive("/dashboard")}
-        brandColor={themeColor}
-      />
-
+      {/* QR Panel */}
       <BottomNavLink
         href="/dashboard/reviews/qr-manager"
-        icon={<QrCode size={21} strokeWidth={2} />}
-        label="QR Panel"
+        icon={
+          <img
+            src="/qrpanel.png"
+            alt="QR Panel"
+            className="h-[72px] w-[72px] object-contain"
+          />
+        }
         active={isActive("/dashboard/reviews/qr-manager")}
         brandColor={themeColor}
       />
 
+      {/* Brand Post */}
       <BottomNavLink
         href="/dashboard/brandpost"
-        icon={<Sparkles size={21} strokeWidth={2} />}
-        label="Brand Post"
+        icon={
+          <img
+            src="/brandposts.png"
+            alt="Brand Post"
+            className="h-[72px] w-[62px] object-contain"
+          />
+        }
         active={isActive("/dashboard/brandpost")}
         brandColor={themeColor}
       />
-
+{/* Home */}
+      <BottomNavLink
+        href="/dashboard"
+        icon={
+          <img
+            src="/overview.png"
+            alt="Home"
+            className="h-[72px] w-[72px] object-contain"
+          />
+        }
+        active={isActive("/dashboard")}
+        brandColor={themeColor}
+      />
+      {/* Menu */}
       <BottomNavLink
         href="/dashboard/menu"
-        icon={<BookMarked size={21} strokeWidth={2} />}
-        label="Menu"
+        icon={
+          <img
+            src="/digitalmenucard.png"
+            alt="Menu"
+            className="h-[72px] w-[72px] object-contain"
+          />
+        }
         active={isActive("/dashboard/menu")}
         brandColor={themeColor}
       />
 
+      {/* Website */}
       <BottomNavLink
         href="/dashboard/websitecard"
-        icon={<Globe2 size={21} strokeWidth={2} />}
-        label="Website"
+        icon={
+          <img
+            src="/website.png"
+            alt="Website"
+            className="h-[72px] w-[72px] object-contain"
+          />
+        }
         active={isActive("/dashboard/websitecard")}
         brandColor={themeColor}
       />
