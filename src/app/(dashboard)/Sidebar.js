@@ -1,470 +1,3 @@
-// "use client";
-
-// import {
-//   useState,
-//   useRef,
-//   useEffect,
-// } from "react";
-
-// import Link from "next/link";
-
-// import { usePathname } from "next/navigation";
-
-// import {
-//   HelpCircle,
-//   Globe,
-//   LayoutDashboard,
-//   LogOut,
-//   Megaphone,
-//   Menu,
-//   QrCode,
-//   MessageSquare ,
-//   Star,
-//   Settings,
-//   X,
-//   AirVent,
-//   User,
-//   IdCard,
-// } from "lucide-react";
-
-// import {
-//   signOut,
-// } from "next-auth/react";
-
-// export default function Sidebar({
-//   brandColor,
-//   businessName,
-//   logoUrl,
-//   userEmail,
-// }) {
-//   const pathname = usePathname();
-
-// const isActive = (path) => {
-//   // Dashboard should only match exactly
-//   if (path === "/dashboard") {
-//     return pathname === "/dashboard";
-//   }
-
-//   // AI Reviews should only be active on its own page,
-//   // not on QR Manager or other nested pages.
-//   if (path === "/dashboard/reviews") {
-//     return pathname === "/dashboard/reviews";
-//   }
-
-//   // Everything else can support nested routes.
-//   return (
-//     pathname === path ||
-//     pathname.startsWith(`${path}/`)
-//   );
-// };
-
-//   const [isOpen, setIsOpen] =
-//     useState(false);
-
-//   const themeColor =
-//     brandColor || "#3b82f6";
-
-//   const closeSidebar = () =>
-//     setIsOpen(false);
-
-//   const toggleSidebar = () =>
-//     setIsOpen((prev) => !prev);
-
-//   const [
-//     isProfileOpen,
-//     setIsProfileOpen,
-//   ] = useState(false);
-
-//   const dropdownRef =
-//     useRef(null);
-// useEffect(() => {
-//   const handleClickOutside = (event) => {
-//     if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-//       setIsProfileOpen(false);
-//     }
-//   };
-
-//   if (isProfileOpen) {
-//     document.addEventListener("mousedown", handleClickOutside);
-//   }
-
-//   return () => {
-//     document.removeEventListener("mousedown", handleClickOutside);
-//   };
-// }, [isProfileOpen])
-//   useEffect(() => {
-//     setIsOpen(false);
-//   }, [pathname]);
-//   useEffect(() => {
-//     if (!isOpen) return;
-
-//     const previousOverflow = document.body.style.overflow;
-//     document.body.style.overflow = "hidden";
-
-//     return () => {
-//       document.body.style.overflow = previousOverflow;
-//     };
-//   }, [isOpen]);
-
-//   const handleCompleteSignOut = async () => {
-//   // 1. Clear local & session storage
-//   try {
-//     localStorage.clear();
-//     sessionStorage.clear();
-//   } catch (e) {
-//     console.error("Storage clear error:", e);
-//   }
-
-//   // 2. Clear all browser cookies explicitly
-//   try {
-//     document.cookie.split(";").forEach((c) => {
-//       document.cookie = c
-//         .replace(/^ +/, "")
-//         .replace(/=.*/, "=;expires=" + new Date(0).toUTCString() + ";path=/");
-//     });
-//   } catch (e) {
-//     console.error("Cookie clear error:", e);
-//   }
-
-//   // 3. Trigger NextAuth client sign out and redirect to auth
-//   await signOut({ callbackUrl: "/auth" });
-// };
-
-//   return (
-//     <>
-
-// {/* Mobile Header Bar */}
-//       <header className="sticky top-0 z-40 flex h-20 w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 shadow-sm backdrop-blur-xl md:hidden">
-//         <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
-//           <div className="flex h-full w-40 sm:w-48 shrink-0 items-center justify-center">
-//             <img 
-//               src={'/whitebglogo.png'} 
-//               alt={businessName || "Business"} 
-//               className="h-full w-full object-contain p-1.5" 
-//             />
-//           </div>
-//         </Link>
-
-//         {/* Right Side Actions */}
-//         <div className="flex items-center gap-2.5">
-          
-//           {/* User Profile Dropdown (Added ref here) */}
-//           <div className="relative" ref={dropdownRef}>
-//             <button
-//               type="button"
-//               onClick={() => setIsProfileOpen(!isProfileOpen)}
-//               className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 shadow-sm transition-all hover:bg-slate-100 active:scale-[0.95]"
-//               aria-label="User profile"
-//             >
-//               <User size={18} />
-//             </button>
-
-// {isProfileOpen && (
-//   <div className="absolute right-0 mt-3 w-56 origin-top-right rounded-2xl border border-slate-200/70 bg-white p-2 shadow-xl ring-1 ring-black/5">
-
-//     <div className="px-3 py-2.5 border-b border-slate-100 mb-1">
-//       <p className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
-//         Signed In As
-//       </p>
-
-//       <p
-//         className="mt-1 truncate text-xs font-bold text-slate-900"
-//         title={userEmail || "Not available"}
-//       >
-//         {userEmail || "Not available"}
-//       </p>
-//     </div>
-
-//     <button
-//       type="button"
-//       onClick={() =>
-//         signOut({
-//           callbackUrl: "/",
-//         })
-//       }
-//       className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-red-600 transition-all hover:bg-red-50 active:scale-[0.98]"
-//     >
-//       <LogOut size={14} />
-//       Log Out
-//     </button>
-//   </div>
-// )}
-//           </div>
-
-//     {/* Custom Hamburger Menu */}
-//           <button
-//             type="button"
-//             onClick={toggleSidebar}
-//             className="flex h-11 w-11 items-center justify-center rounded-xl  bg-white shadow-sm transition-all hover:bg-slate-50 active:scale-[0.95]"
-//             aria-label="Toggle navigation"
-//             aria-expanded={isOpen}
-//           >
-//             <svg 
-//               width="34" 
-//               height="34" 
-//               viewBox="0 0 24 24" 
-//               fill="none" 
-//               xmlns="http://www.w3.org/2000/svg"
-//               className={`transition-all duration-300 ${isOpen ? "-rotate-180 scale-90 opacity-80" : "rotate-0 scale-100"}`}
-//             >
-//               {/* Top Bar - Blue, Right-aligned */}
-//               <rect x="11" y="5" width="11" height="3.5" rx="1.75" className="fill-[#0C7DFD]" />
-              
-//               {/* Middle Bar - Blue, Full-width */}
-//               <rect x="2" y="10.25" width="20" height="3.5" rx="1.75" className="fill-[#0C7DFD]" />
-              
-//               {/* Bottom Bar - Yellow, Centered */}
-//               <rect x="7" y="15.5" width="10" height="3.5" rx="1.75" className="fill-[#FEC60B]" />
-//             </svg>
-//           </button>
-//         </div>
-//       </header>
-
-//       {/* Backdrop overlay for mobile */}
-//       {isOpen && (
-//         <button
-//           type="button"
-//           className="fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-sm md:hidden"
-//           onClick={closeSidebar}
-//           aria-label="Close navigation"
-//         />
-//       )}
-
-//       {/* Main Sidebar Component */}
-//       <aside
-//         className={`fixed inset-y-0 left-0 z-[60] flex w-[86vw] max-w-[320px] flex-col overflow-hidden border-r border-slate-200/70 bg-white/95 font-sans shadow-[0_20px_60px_-15px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-transform duration-300 ease-in-out md:sticky md:top-0 md:z-40 md:h-screen md:w-64 md:max-w-none md:translate-x-0 md:shadow-none ${
-//           isOpen ? "translate-x-0" : "-translate-x-full"
-//         }`}
-//       >
-//         {/* Branding & Mobile Close Section */}
-//         <div className="relative flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
-//           <div className="flex min-w-0 items-center gap-3">
-//             <div className="flex h-full w-46 shrink-0 items-center justify-center overflow-hidden ">
-           
-//                 <img src={'/whitebglogo.png'} alt={businessName || "Business"} className="h-full w-full object-contain p-1.5" />
-             
-//             </div>
-
-           
-//           </div>
-
-//           <button
-//             type="button"
-//             onClick={closeSidebar}
-//             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-700 md:hidden"
-//             aria-label="Close navigation"
-//           >
-//             <X size={18} />
-//           </button>
-//         </div>
-
-//         {/* Navigation Section */}
-//         <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4 pt-5">
-//           <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
-//             Core Terminal
-//           </p>
-//           <SidebarLink
-//             href="/dashboard"
-//             icon={<LayoutDashboard size={18} />}
-//             label="Overview"
-//             active={isActive ("/dashboard")}
-//             brandColor={themeColor}
-//             onClose={closeSidebar}
-//           />
-
-//           <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400 mt-4">
-//             Reputation
-//           </p>
-//       <SidebarLink
-//   href="/dashboard/reviews"
-//   icon={<Star size={18} />}
-//   label="AI Reviews"
-//   active={isActive("/dashboard/reviews")}
-//   brandColor={themeColor}
-//   onClose={closeSidebar}
-// />
-
-//              <SidebarLink
-//             href="/dashboard/reviews/qr-manager"
-//             icon={<QrCode size={18} />}
-//             label="QR Panel"
-//               active={isActive("/dashboard/reviews/qr-manager")}
-            
-//             brandColor={themeColor}
-   
-//             onClose={closeSidebar}
-//           />
-// {/* 
-//     <SidebarLink
-//   href="/dashboard/google"
-//   icon={<MessageSquare size={18} />}
-//   label="Google Reviews"
-//   active={isActive("/dashboard/google")}
-//   brandColor={themeColor}
-//   onClose={closeSidebar}
-// /> */}
-
-//           <div className="mx-3 my-4 border-t border-slate-100" />
-
-//           <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
-//             Asset Nodes
-//           </p>
-       
-//           <SidebarLink
-//             href="/dashboard/brandpost"
-//             icon={<Megaphone size={18} />}
-//             label="Brand Post"
-//             active={isActive("/dashboard/brandpost")}
-//             brandColor={themeColor}
-   
-//             onClose={closeSidebar}
-//           />
-
-//           {/* //changes tp add menu card logic  */}
-//           <SidebarLink
-//             href="/dashboard/menu"
-//             icon={<IdCard size={18} />}
-//             label="Digital Menu Card"
-//             active={isActive("/dashboard/menu")}
-//             brandColor={themeColor}
-   
-//             onClose={closeSidebar}
-//           />
-
-//           <SidebarLink
-//             href="/dashboard/websitecard"
-//             icon={<Globe size={18} />}
-//             label="Website Builder"
-//             active={isActive("/dashboard/websitecard")}
-//             brandColor={themeColor}
-   
-//             onClose={closeSidebar}
-//           />
-
-    
-//                     <div className="mx-3 my-4 border-t border-slate-100" />
-
-//           <p className="mb-2 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
-//             Enterprise
-//           </p>
-    
-//           <SidebarLink
-//             href="/dashboard/ai-manager"
-//             icon={<><AirVent size={18} /></>}
-//             label="AI Marketing Manager"
-//             active={pathname ==="/dashboard/ai-manager"}
-//             brandColor={themeColor}
-   
-//             onClose={closeSidebar}
-//           />
-
-//                   <SidebarLink
-//             href="/dashboard/whatsapp-hub"
-//             icon={<><Globe size={18} /></>}
-//             label="WhatsApp Hub"
-//             active={isActive("/dashboard/whatsapp-hub")}
-//             brandColor={themeColor}
-   
-//             onClose={closeSidebar}
-//           />
-//         </nav>
-
-//         {/* Footer Section */}
-//         <div className="shrink-0 border-t border-slate-100 bg-white p-3 pb-5">
-//           <SidebarLink
-//             href="/dashboard/settings"
-//             icon={<Settings size={18} />}
-//             label="Settings"
-//             active={isActive("/dashboard/settings")}
-//             brandColor={themeColor}
-   
-//             onClose={closeSidebar}
-//           />
-
-// <SidebarLink
-//             href="/dashboard/helpdesk"
-//             icon={<HelpCircle size={18} />}
-//             label="Help Desk"
-//             active={isActive("/dashboard/helpdesk")}
-//             brandColor={themeColor}
-   
-//             onClose={closeSidebar}
-//           />
-// <button
-//   type="button"
-//   onClick={handleCompleteSignOut}
-//   className="group mt-1 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold text-slate-400 transition-all hover:bg-red-50 hover:text-red-500 md:py-2.5 md:text-[12px]"
-// >
-//   <LogOut size={18} className="transition-transform group-hover:translate-x-1" />
-//   <span>Exit System</span>
-// </button>
-//         </div>
-//       </aside>
-//     </>
-//   );
-// }
-
-// function SidebarLink({
-//   href,
-//   icon,
-//   label,
-//   active,
-//   brandColor,
-//   available = true,
-//   onClose,
-// }) {
-//   if (!available) {
-//     return (
-//       <div className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold text-slate-300 md:py-2.5 md:text-[12px]">
-//         <span className="shrink-0">{icon}</span>
-//         <span className="whitespace-nowrap">
-//           {label}
-//         </span>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <Link
-//       href={href}
-//       prefetch={true}
-//       onClick={onClose}
-//       className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold transition-all duration-150 active:scale-[0.98] md:py-2.5 md:text-[12px] ${
-//         active
-//           ? "shadow-sm"
-//           : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-//       }`}
-//       style={
-//         active
-//           ? {
-//               backgroundColor: `${brandColor}12`,
-//               color: brandColor,
-//             }
-//           : undefined
-//       }
-//     >
-//       <span className="shrink-0">
-//         {icon}
-//       </span>
-
-//       <span className="whitespace-nowrap">
-//         {label}
-//       </span>
-
-//       {active && (
-//         <span
-//           className="ml-auto h-4 w-1 rounded-full"
-//           style={{
-//             backgroundColor: brandColor,
-//           }}
-//         />
-//       )}
-//     </Link>
-//   );
-// }
-
-
-
 
 "use client";
 
@@ -475,8 +8,10 @@ import {
   useCallback,
 } from "react";
 
+import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
 
 import {
   HelpCircle,
@@ -493,7 +28,7 @@ import {
   Home,
   Settings,
   X,
-  AirVent,
+  ChevronRight,
   User,
   IdCard,
   ClipboardList,
@@ -505,6 +40,8 @@ import {
 import {
   signOut,
 } from "next-auth/react";
+
+
 
 export default function Sidebar({
   brandColor,
@@ -839,6 +376,9 @@ export default function Sidebar({
     pathname,
   ]);
 
+
+
+  
   /* ==========================================================
      PREVENT BODY SCROLL WHEN MOBILE SIDEBAR IS OPEN
   ========================================================== */
@@ -894,91 +434,232 @@ const [loggingOut, setLoggingOut] = useState(false);
      RENDER
   ========================================================== */
 
+
+  const [profileLogo, setProfileLogo] = useState(logoUrl || null);
+
+useEffect(() => {
+  const fetchBusinessProfile = async () => {
+    try {
+      const response = await fetch("/api/business/profile", {
+        cache: "no-store",
+      });
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+
+      setProfileLogo(data.logoUrl || null);
+    } catch (error) {
+      console.error("PROFILE_LOGO_ERROR:", error);
+    }
+  };
+
+  fetchBusinessProfile();
+}, []);
+
   return (
     <>
       {/* ======================================================
           MOBILE HEADER
       ====================================================== */}
       {/*Changed by aditya salokhe for mobile header logo and profile dropdown */}
-      <header className="sticky top-0 z-50 flex min-h-[calc(4rem+var(--safe-area-top))] w-full items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 pt-[var(--safe-area-top)] shadow-sm backdrop-blur-xl md:hidden">
-        <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
-          <div className="flex h-full w-36 shrink-0 items-center justify-center sm:w-44">
+   
+
+{/* MODERN MOBILE HEADER */}
+<header
+  className="
+    sticky top-0 z-50 md:hidden
+    flex min-h-[calc(4rem+var(--safe-area-top,0px))]
+    w-full items-center justify-between
+    border-b border-slate-200/60
+    bg-white/85 px-4
+    pt-[var(--safe-area-top,0px)]
+    shadow-sm backdrop-blur-2xl
+  "
+>
+  {/* BUSINESS LOGO */}
+  <Link
+    href="/dashboard"
+    className="flex min-w-0 flex-1 items-center"
+  >
+    <div className="flex h-18 w-42 shrink-0 items-center justify-start sm:w-44 ">
+      <img
+        src="/whitebglogo.png"
+        alt={businessName || "Business"}
+        className="h-full w-full object-contain object-left p-1"
+      />
+    </div>
+  </Link>
+
+  {/* BUSINESS PROFILE */}
+  <div className="relative ml-3 shrink-0" ref={mobileDropdownRef}>
+
+    <button
+      type="button"
+      onClick={() => setIsProfileOpen((prev) => !prev)}
+      aria-label="Business profile"
+      aria-expanded={isProfileOpen}
+      className={`
+        relative flex h-12 w-12 shrink-0
+        items-center justify-center overflow-hidden
+        rounded-full border-2 bg-white
+        transition-all duration-300 active:scale-90
+        ${
+          isProfileOpen
+            ? "border-blue-300 shadow-lg ring-4 ring-blue-100"
+            : "border-slate-200 shadow-md hover:border-blue-300"
+        }
+      `}
+    >
+      {logoUrl ? (
+        <img
+          src={logoUrl}
+          alt={businessName || "Business Logo"}
+          className="h-full w-full object-contain "
+        />
+      ) : (
+        <User size={22} className="text-slate-500" />
+      )}
+
+      {/* Status Indicator */}
+      <span className="
+        absolute bottom-0 right-0
+        h-3 w-3 rounded-full
+        
+        bg-emerald-500
+      " />
+    </button>
+
+    {/* PROFILE POPUP */}
+    <div
+      className={`
+        absolute right-0 top-[calc(100%+14px)]
+        z-[100] w-[min(290px,calc(100vw-24px))]
+        origin-top-right
+        rounded-[24px]
+        border border-white/80
+        bg-white/90 p-3
+        shadow-[0_15px_50px_rgba(15,23,42,0.18)]
+        backdrop-blur-2xl
+        transition-all duration-200 ease-out
+        ${
+          isProfileOpen
+            ? "visible translate-y-0 scale-100 opacity-100"
+            : "invisible -translate-y-2 scale-95 opacity-0 pointer-events-none"
+        }
+      `}
+    >
+
+      {/* BUSINESS PROFILE INFO */}
+      <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/90 p-3">
+
+        <div className="
+          flex h-12 w-12 shrink-0 items-center
+          justify-center overflow-hidden
+          rounded-full border border-slate-200
+          bg-white shadow-sm
+        ">
+          {logoUrl ? (
             <img
-              src="/whitebglogo.png"
+              src={logoUrl}
               alt={businessName || "Business"}
-              className="h-full w-full object-contain p-1.5"
+              className="h-full w-full object-contain p-1"
             />
-          </div>
+          ) : (
+            <User size={22} className="text-slate-500" />
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Business Account
+          </p>
+
+          <p className="mt-1 truncate text-sm font-bold text-slate-900">
+            {businessName || "My Business"}
+          </p>
+
+          <p
+            className="mt-0.5 truncate text-[10px] font-medium text-slate-500"
+            title={userEmail || ""}
+          >
+            {userEmail || "Not available"}
+          </p>
+        </div>
+      </div>
+
+      {/* ACCOUNT OPTIONS */}
+      <div className="mt-3 space-y-1">
+
+        <Link
+          href="/dashboard/settings"
+          onClick={() => setIsProfileOpen(false)}
+          className="
+            flex items-center gap-3 rounded-xl px-3 py-3
+            text-sm font-semibold text-slate-700
+            transition-colors hover:bg-blue-50 hover:text-blue-600
+            active:scale-[0.98]
+          "
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+            <Settings size={18} />
+          </span>
+
+          <span className="flex-1">Settings</span>
+
+          <ChevronRight size={16} className="text-slate-400" />
         </Link>
 
-        {/* Right Actions: Profile Dropdown Only */}
-        <div className="flex items-center gap-2.5">
-          {/* Updated for the Review reply and sync by aditya salokhe */}
-          <div
-            className="relative"
-            id="mobile-profile-dropdown"
-            ref={mobileDropdownRef}
-          >
-            <button
-              type="button"
-              onClick={() => setIsProfileOpen((previous) => !previous)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 shadow-sm transition-all hover:bg-slate-100 active:scale-[0.95]"
-              aria-label="User profile"
-              aria-expanded={isProfileOpen}
-            >
-              <User size={18} />
-            </button>
+        <Link
+          href="/dashboard/helpdesk"
+          onClick={() => setIsProfileOpen(false)}
+          className="
+            flex items-center gap-3 rounded-xl px-3 py-3
+            text-sm font-semibold text-slate-700
+            transition-colors hover:bg-blue-50 hover:text-blue-600
+            active:scale-[0.98]
+          "
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+            <HelpCircle size={18} />
+          </span>
 
-            {isProfileOpen && (
-              <div className="absolute right-0 mt-3 w-56 origin-top-right rounded-2xl border border-slate-200/70 bg-white p-2 shadow-xl ring-1 ring-black/5 z-50">
-                <div className="mb-1 border-b border-slate-100 px-3 py-2.5">
-                  <p className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
-                    Signed In As
-                  </p>
-                  <p
-                    className="mt-1 truncate text-xs font-bold text-slate-900"
-                    title={userEmail || "Not available"}
-                  >
-                    {userEmail || "Not available"}
-                  </p>
-                </div>
+          <span className="flex-1">Help & Support</span>
 
-                <Link
-                  href="/dashboard/settings"
-                  onClick={() => setIsProfileOpen(false)}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
-                >
-                  <Settings size={14} />
-                  Settings
-                </Link>
+          <ChevronRight size={16} className="text-slate-400" />
+        </Link>
 
-                <Link
-                  href="/dashboard/helpdesk"
-                  onClick={() => setIsProfileOpen(false)}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98]"
-                >
-                  <HelpCircle size={14} />
-                  Helpdesk
-                </Link>
+      </div>
 
-                <div className="my-1 border-t border-slate-100" />
+      {/* LOGOUT */}
+      <div className="mt-2 border-t border-slate-100 pt-2">
+        <button
+          type="button"
+          disabled={loggingOut}
+          onClick={() => {
+            setIsProfileOpen(false);
+            handleCompleteSignOut();
+          }}
+          className="
+            flex w-full items-center gap-3 rounded-xl px-3 py-3
+            text-sm font-bold text-red-600
+            transition-colors hover:bg-red-50
+            active:scale-[0.98] disabled:opacity-50
+          "
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50">
+            <LogOut size={18} />
+          </span>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsProfileOpen(false);
-                    handleCompleteSignOut();
-                  }}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-red-600 transition-all hover:bg-red-50 active:scale-[0.98]"
-                >
-                  <LogOut size={14} />
-                  Exit System
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
+          {loggingOut ? "Signing out..." : "Sign Out"}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+
       {/*CHanged by aditya salokhe for mobile header logo and profile dropdown */}
       {/* ======================================================
           MOBILE BACKDROP
@@ -991,86 +672,68 @@ const [loggingOut, setLoggingOut] = useState(false);
           aria-label="Close navigation"
         />
       )}
-      {/* ======================================================
-          MAIN SIDEBAR
-      ====================================================== */}
-      {/*Whatsapp like btn navigation changed by aditya salokhe */}
- 
+
 {/* ======================================================
     MOBILE APP BOTTOM NAVIGATION
 ====================================================== */}
 
+
+
+
 <nav
   aria-label="Mobile navigation"
-  className="fixed inset-x-0 bottom-0 z-40 md:hidden"
+  className="fixed inset-x-0 bottom-0 z-50 md:hidden"
 >
-  <div className="mx-auto w-full max-w-[560px] px-3 pb-[calc(8px+var(--safe-area-bottom))]">
-    <div className="relative flex items-center justify-between gap-1 rounded-[24px] border border-slate-200/80 bg-white/95 p-2 shadow-[0_8px_35px_rgba(15,23,42,0.12)] backdrop-blur-2xl">
+  <div className="mx-auto w-full max-w-[560px] px-3 pb-[calc(12px+var(--safe-area-bottom,0px))]">
 
-      {/* QR Panel */}
+    <div className="
+      relative grid grid-cols-5 items-end
+      rounded-[28px]
+      bg-white/65
+      px-2 pt-3 pb-2
+      shadow-[0_12px_40px_rgba(15,23,42,0.16)]
+      backdrop-blur-3xl
+      ring-1 ring-slate-900/[0.04]
+    ">
+
+      <BottomNavLink
+        href="/dashboard"
+        label="Overview"
+        icon={<img src="/overview.png" alt="" />}
+        active={isActive("/dashboard")}
+        brandColor={themeColor}
+      />
+      
       <BottomNavLink
         href="/dashboard/reviews/qr-manager"
-        icon={
-          <img
-            src="/qrpanel.png"
-            alt="QR Panel"
-            className="h-[72px] w-[72px] object-contain"
-          />
-        }
+        label="QR Panel"
+        icon={<img src="/qrpanel.png" alt="" />}
         active={isActive("/dashboard/reviews/qr-manager")}
         brandColor={themeColor}
       />
 
-      {/* Brand Post */}
       <BottomNavLink
         href="/dashboard/brandpost"
-        icon={
-          <img
-            src="/brandposts.png"
-            alt="Brand Post"
-            className="h-[72px] w-[62px] object-contain"
-          />
-        }
+        label="Brand Post"
+        icon={<img src="/brandposts.png" alt="" />}
         active={isActive("/dashboard/brandpost")}
         brandColor={themeColor}
       />
-{/* Home */}
-      <BottomNavLink
-        href="/dashboard"
-        icon={
-          <img
-            src="/overview.png"
-            alt="Home"
-            className="h-[72px] w-[72px] object-contain"
-          />
-        }
-        active={isActive("/dashboard")}
-        brandColor={themeColor}
-      />
-      {/* Menu */}
+
+
+
       <BottomNavLink
         href="/dashboard/menu"
-        icon={
-          <img
-            src="/digitalmenucard.png"
-            alt="Menu"
-            className="h-[72px] w-[72px] object-contain"
-          />
-        }
+        label="Menu"
+        icon={<img src="/digitalmenucard.png" alt="" />}
         active={isActive("/dashboard/menu")}
         brandColor={themeColor}
       />
 
-      {/* Website */}
       <BottomNavLink
         href="/dashboard/websitecard"
-        icon={
-          <img
-            src="/website.png"
-            alt="Website"
-            className="h-[72px] w-[72px] object-contain"
-          />
-        }
+        label="Website"
+        icon={<img src="/website.png" alt="" />}
         active={isActive("/dashboard/websitecard")}
         brandColor={themeColor}
       />
@@ -1078,6 +741,8 @@ const [loggingOut, setLoggingOut] = useState(false);
     </div>
   </div>
 </nav>
+
+
 
 
 
@@ -1423,76 +1088,103 @@ const [loggingOut, setLoggingOut] = useState(false);
 
 
 {/*whatsapp like btn navigation changed by aditya salokhe */}
+
+
+
 function BottomNavLink({
   href,
   icon,
   label,
   active,
   brandColor,
-  wrapperClassName = "",
 }) {
   return (
     <Link
       href={href}
       prefetch={true}
+      aria-label={label}
       aria-current={active ? "page" : undefined}
-      className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] px-1 py-2 transition-all duration-200 ease-out active:scale-[0.94] ${
-        active
-          ? "font-semibold"
-          : "text-slate-500 hover:text-slate-800"
-      } ${wrapperClassName}`}
-      style={
-        active
-          ? {
-              color: brandColor,
-            }
-          : undefined
-      }
+      className={`
+        relative flex min-w-0 flex-col
+        items-center justify-end
+        transition-all duration-300 ease-out
+        active:scale-90
+        ${active ? "-translate-y-3" : "translate-y-0"}
+      `}
     >
-      {/* Active background */}
-      {active && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 rounded-[18px]"
-     
-        />
-      )}
 
-      {/* Icon */}
+      {/* Icon Glass Container */}
       <span
-        className={`relative z-10 flex h-7 w-7 items-center justify-center transition-transform duration-200 ${
-          active ? "scale-105" : ""
-        }`}
+        className={`
+          relative flex items-center justify-center
+          rounded-[42px]
+          transition-all duration-300 ease-out
+          ${
+            active
+              ? "h-[66px] w-[66px] min-[380px]:h-[72px] min-[380px]:w-[72px] -mt-5 border border-white/80 shadow-[0_8px_25px_rgba(15,23,42,0.16)]"
+              : "h-11 w-11 min-[380px]:h-12 min-[380px]:w-12 border border-transparent"
+          }
+        `}
+        style={
+          active
+            ? {
+                background: `linear-gradient(145deg, ${brandColor}20, rgba(255,255,255,0.96))`,
+                boxShadow: `0 8px 25px ${brandColor}25, inset 0 1px 3px rgba(255,255,255,0.9)`,
+              }
+            : undefined
+        }
       >
-        {icon}
+
+        <span
+          className={`
+            flex items-center justify-center
+            transition-all duration-300
+            ${
+              active
+                ? "h-12 w-12 min-[380px]:h-14 min-[380px]:w-14 scale-110"
+                : "h-9 w-9 min-[380px]:h-10 min-[380px]:w-10 opacity-75"
+            }
+          `}
+        >
+          {React.cloneElement(icon, {
+            className: "h-full w-full object-contain",
+          })}
+        </span>
+
+        {/* Active Glow */}
+        {active && (
+          <span
+            className="absolute -inset-1 -z-10 rounded-[24px] blur-xl opacity-30"
+            style={{ backgroundColor: brandColor }}
+          />
+        )}
       </span>
 
-      {/* Label */}
+      {/* Navigation Label */}
       <span
-        className={`relative z-10 w-full truncate text-center text-[10px] leading-tight tracking-normal ${
-          active
-            ? "font-bold"
-            : "font-medium"
-        }`}
+        className={`
+          mt-1.5 whitespace-nowrap
+          transition-all duration-300
+          ${
+            active
+              ? "text-[10px] font-extrabold"
+              : "text-[9px] font-medium text-slate-500"
+          }
+        `}
+        style={active ? { color: brandColor } : undefined}
       >
         {label}
       </span>
 
-      {/* Active indicator */}
-      <span
-        aria-hidden="true"
-        className={`relative z-10 h-[3px] rounded-full transition-all duration-200 ${
-          active
-            ? "w-5 opacity-100"
-            : "w-0 opacity-0"
-        }`}
-        style={{
-          backgroundColor: brandColor,
-        }}
-      />
+
+
     </Link>
   );
 }
+
+
+
+
 {/*Whatsapp like btn navigation changed by aditya salokhe */}
 
 
