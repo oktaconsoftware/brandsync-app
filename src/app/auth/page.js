@@ -662,7 +662,7 @@ function AuthContent() {
   };
 
   return (
-    <main className="h-[100dvh] w-full overflow-hidden bg-[#f8fafc] font-['Inter',sans-serif] text-[#0f172a] selection:bg-[#3b82f6]/20 selection:text-[#0f172a]">
+    <main className="h-[100dvh] w-full overflow-hidden lg:flex font-['Inter',sans-serif] text-[#0f172a] selection:bg-[#3b82f6]/20 selection:text-[#0f172a]">
       <Toaster
         position="top-center"
         toastOptions={{
